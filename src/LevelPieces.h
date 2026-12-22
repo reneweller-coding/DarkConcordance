@@ -162,6 +162,13 @@ public:
      * @return false if there is no such piece
      */
     bool starLifter( const std::string &name, unsigned v );
+    /**
+     * @brief What the containers of the ore stream are known by (LevelStream.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool oreStream( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
