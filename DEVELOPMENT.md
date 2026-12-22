@@ -1292,7 +1292,8 @@ boarders (charging, advancing, a heavy walking) to and fro before the hero at th
 kinds` wakes enemies of those kinds or creature families (`louse,shield,beast:2,…`) in a row ten metres north of a
 hero who cannot be hurt (with `--camyaw 90` they come from the side), `--figures 3` the shield: Dorra and a market
 guard ready, blocking, blocking while walking; `--lang de|en` picks the
-language; `--hero dorra|corvin` skips the choice; `--level FILE` starts elsewhere than the prologue; `--flags a,b`
+language; `--hero dorra|corvin` skips the choice; `--level FILE` starts elsewhere than the prologue (both
+together: straight into the place, no title menu, nothing saved); `--flags a,b`
 sets what has happened, `--talk id` opens a conversation and `--shop 1|2` the trader or the workshop for the picture;
 `--panel 0|1|2|3` shows the inventory, skills, character or map page, `--map` the map over the game; `--seed n` picks
 a generated level's layout, `--dumpgen FILE` writes the generated level file, `--herolevel n`, `--loot n` (items

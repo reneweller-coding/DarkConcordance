@@ -60,6 +60,7 @@ struct Options
     int                      m_quality = -1;   ///< 0 low, 1 middle, 2 high, 3 frugal (negative: the setting's)
     std::string              m_shot;           ///< render this picture and exit
     std::string              m_level = "gute_hoffnung.txt";   ///< the level (the prologue starts the game)
+    bool                     m_levelAsked = false;            ///< --level was given
     bool                     m_hasAt = false;                 ///< --at was given
     float                    m_x = 0.0f;                      ///< where to put the hero (east)
     float                    m_z = 0.0f;                      ///< (south)
@@ -193,7 +194,7 @@ Options parse( int argc, char **argv )
         else if ( a == "--scoretest" && i + 1 < argc )
             o.m_scoreTest = argv[++i];
         else if ( a == "--level" )
-            o.m_level = next();
+            o.m_level = next(), o.m_levelAsked = true;
         else if ( a == "--warm" )
             o.m_warm = (float)atof( next().c_str() );
         else if ( a == "--exposure" )
@@ -1822,7 +1823,8 @@ int runGame( const Options &o, Gfx &gfx )
         SLOTS,
         SCREEN,
         CARRY
-    } mode = o.m_autoplay ? PLAY : TITLE;
+    } mode = o.m_autoplay || ( o.m_levelAsked && !o.m_hero.empty() ) ? PLAY : TITLE;
+    // (A place and a hero asked for: straight into it. The title's "Continue" would load the player's own save.)
     std::vector<int> finished;   ///< for a new game: the slots whose run with this hero is through (CARRY)
     auto             menuOf = [&]() { return mode == SCREEN ? 3 : mode == OPTIONS ? 2 : ( mode == TITLE ? 0 : 1 ); };
     // The window as the settings have it (not for pictures, nor on a Deck): borderless over the screen or a window
