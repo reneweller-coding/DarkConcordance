@@ -235,3 +235,4 @@ fallen.title      = FALLEN
 fallen.line       = %s  ·  level %d  ·  %s
 fallen.about      = There was only this one life. The save is closed.
 coop.down         = down
+ui.section       = Section

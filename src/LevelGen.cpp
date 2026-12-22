@@ -61,24 +61,52 @@ enum RoomKind
 
 struct Room
 {
-    Rect        m_r;         ///< the floor inside the walls
-    int         m_kind;      ///< START, MAIN, SIDE, ARENA
-    std::string m_theme;     ///< its theme's name
-    int         m_in = -1;   ///< the corridor one comes in by
+    Rect        m_r;                ///< the floor inside the walls
+    int         m_kind;             ///< START, MAIN, SIDE, ARENA
+    std::string m_theme;            ///< its theme's name
+    int         m_in = -1;          ///< the corridor one comes in by
+    std::string m_role;             ///< what it is for (a plan's room: LevelSets.cpp), else ""
+    int         m_section = 0;      ///< the section it lies in (a plan's), else 0
+    char        m_size = 0;         ///< its class in the plan (PlanRoom), else 0
+    bool        m_plain = false;    ///< a side room without a champion's hoard
+    bool        m_window = false;   ///< a window in its floor
+    bool        m_rows = false;     ///< rows of crates in it
 };
 
 struct Hall
 {
-    Rect m_r;            ///< its floor (through both walls)
-    int  m_from, m_to;   ///< the rooms it joins
-    int  m_dir;          ///< from `from` to `to`: 0 north, 1 east, 2 south, 3 west
-    bool m_door;         ///< a door in the wall of `to`
+    Rect m_r;                  ///< its floor (through both walls)
+    int  m_from, m_to;         ///< the rooms it joins
+    int  m_dir;                ///< from `from` to `to`: 0 north, 1 east, 2 south, 3 west
+    bool m_door;               ///< a door in the wall of `to`
+    bool m_bulkhead = false;   ///< the door between two sections of a plan
+    char m_trigger = 0;        ///< the trigger it carries (a plan's), else 0
+};
+
+/**
+ * @brief A room the recipe asks for ("genroom"): what it is for, its theme, its class.
+ * @details The classes: k a cabin, s small, m middling, l large, g a gangway (long, four cells wide), a an alley (long, six or
+ *          seven cells wide), b the set piece's hall.
+ */
+struct PlanRoom
+{
+    std::string           m_role, m_theme;
+    char                  m_size = 'm';       ///< its class
+    float                 m_chance = 1.0f;    ///< how likely it is there at all
+    char                  m_trigger = 0;      ///< a trigger in the corridor into it
+    bool                  m_window = false;   ///< a window in its floor
+    bool                  m_rows = false;     ///< rows of crates (or what its theme has for them)
+    bool                  m_shut = false;     ///< a side room: behind a door, with lockers and a champion
+    int                   m_section = 0;      ///< its section
+    std::vector<PlanRoom> m_sides;            ///< the rooms that open off it
+    bool long_() const { return m_size == 'g' || m_size == 'a'; }
 };
 
 struct Pack
 {
-    std::string m_letters;   ///< who (map letters)
-    float       m_weight;    ///< how often
+    std::string           m_letters;   ///< who (map letters)
+    float                 m_weight;    ///< how often
+    std::set<std::string> m_where;     ///< in rooms of these themes only (none: everywhere)
 };
 
 /** @brief What the gen... lines ask for. */
@@ -113,7 +141,8 @@ struct Recipe
     int                    m_power = 0;          ///< the ark: every door on the way locked until powered (its cost)
     /// "genmix small large": the shares of small (12-16 m) and of large rooms (24-32 m), the rest middling; below 0
     /// every room by gensize. A room's packs then follow its class, not its floor alone.
-    float m_mixSmall = -1.0f, m_mixLarge = 0.0f;
+    float                 m_mixSmall = -1.0f, m_mixLarge = 0.0f;
+    std::vector<PlanRoom> m_plan;   ///< the rooms on the way by name, in their order; none: by the dice
     bool mixed() const { return m_mixSmall >= 0.0f; }
     bool machine() const
     {
@@ -148,6 +177,85 @@ std::string trim( const std::string &s )
     return a == std::string::npos ? std::string() : s.substr( a, b - a + 1 );
 }
 
+/**
+ * @brief One "genroom" line: a room on the way and the rooms that open off it.
+ * @details `genroom <role> <theme> <class> [?chance] [@trigger]`, then for each side room `+` (behind a door, with a
+ *          champion and lockers) or `:` (open or with a plain door) and the same again. `a|b` as a role: one of them;
+ *          `=_` a window in its floor, `=+` rows of crates in it.
+ * @param[in] in       the line after its key
+ * @param[in] section  the section it lies in
+ * @param[in,out] plan the rooms so far
+ */
+void planRoom( std::istream &in, int section, std::vector<PlanRoom> &plan )
+{
+    PlanRoom    room;
+    PlanRoom   *at = &room;
+    int         field = 0;
+    std::string word;
+    room.m_section = section;
+    while ( in >> word )
+    {
+        if ( word == "+" || word == ":" )
+        {
+            room.m_sides.push_back( PlanRoom{} );
+            at = &room.m_sides.back();
+            at->m_section = section;
+            at->m_shut = word == "+";
+            field = 0;
+        }
+        else if ( word[0] == '?' )
+            at->m_chance = (float)atof( word.c_str() + 1 );
+        else if ( word[0] == '@' && word.size() > 1 )
+            at->m_trigger = word[1];
+        else if ( word == "=_" )
+            at->m_window = true;
+        else if ( word == "=+" )
+            at->m_rows = true;
+        else if ( field == 0 )
+            at->m_role = word, ++field;
+        else if ( field == 1 )
+            at->m_theme = word, ++field;
+        else
+            at->m_size = word[0];
+    }
+    if ( !room.m_role.empty() && !room.m_theme.empty() ) plan.push_back( room );
+}
+
+/**
+ * @brief The recipe with its plan thrown: which of the rooms that may be missing are there, which role of several.
+ * @param[in] r     the recipe
+ * @param[in] seed  the level's
+ */
+Recipe thrown( Recipe r, unsigned seed )
+{
+    if ( r.m_plan.empty() ) return r;
+    Rng                   dice{ seed * 40503u + 977u };
+    std::vector<PlanRoom> plan;
+    auto                  pick = [&]( PlanRoom &p )
+    {
+        std::vector<std::string> names;
+        std::stringstream        in( p.m_role );
+        std::string              one;
+        while ( std::getline( in, one, '|' ) ) names.push_back( one );
+        p.m_role = names[dice.next() % names.size()];
+    };
+    for ( PlanRoom p : r.m_plan )
+    {
+        if ( !dice.chance( p.m_chance ) ) continue;
+        pick( p );
+        std::vector<PlanRoom> sides;
+        for ( PlanRoom s : p.m_sides )
+            if ( dice.chance( s.m_chance ) ) pick( s ), sides.push_back( s );
+        p.m_sides = sides;
+        plan.push_back( p );
+    }
+    r.m_plan = plan;
+    r.m_rooms = (int)plan.size();
+    r.m_side = 0;
+    if ( !r.mixed() ) r.m_mixSmall = 0.0f;   // (its rooms are of classes, too)
+    return r;
+}
+
 /** @brief Splits a level file into its recipe, the header lines to pass on and its sections. */
 Recipe parse( const std::string &text, std::string &head, std::string &tail )
 {
@@ -155,6 +263,7 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
     std::stringstream in( text );
     std::string       line;
     bool              body = false;
+    int               section = 0;
     while ( std::getline( in, line ) )
     {
         if ( !line.empty() && line.back() == '\r' ) line.pop_back();
@@ -182,14 +291,24 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
             kv >> r.m_wMin >> r.m_wMax >> r.m_hMin >> r.m_hMax;
         else if ( key == "genmix" )
             kv >> r.m_mixSmall >> r.m_mixLarge;
+        else if ( key == "gensection" )
+        {
+            // The sections of a plan: passed on to the level (their names, gravity and lamps).
+            kv >> section;
+            std::getline( kv, s );
+            head += "section " + std::to_string( section ) + s + "\n";
+        }
+        else if ( key == "genroom" )
+            planRoom( kv, section, r.m_plan );
         else if ( key == "gentheme" )
             while ( kv >> s ) r.m_themes.push_back( s );
         else if ( key == "genarenatheme" )
             kv >> r.m_arenaTheme;
         else if ( key == "genpack" )
         {
-            Pack p{ "", 1.0f };
+            Pack p{ "", 1.0f, {} };
             kv >> p.m_letters >> p.m_weight;
+            while ( kv >> s ) p.m_where.insert( s );
             if ( !p.m_letters.empty() ) r.m_packs.push_back( p );
         }
         else if ( key == "gendensity" )
@@ -255,8 +374,13 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
 class Gen
 {
 public:
-    Gen( const Recipe &r, unsigned seed )
-        : m_rc( r ), m_rng{ seed * 2654435761u + 12345u }, m_wildRng{ seed * 7919u + 17u }
+    /**
+     * @param[in] r       the recipe
+     * @param[in] seed    this try's
+     * @param[in] strict  a plan's side rooms must all find their place
+     */
+    Gen( const Recipe &r, unsigned seed, bool strict )
+        : m_rc( r ), m_strict( strict ), m_rng{ seed * 2654435761u + 12345u }, m_wildRng{ seed * 7919u + 17u }
     {
     }
 
@@ -302,6 +426,7 @@ public:
 
 private:
     const Recipe             m_rc;
+    const bool               m_strict;   ///< a plan's side rooms must all find their place
     Rng                      m_rng;
     Rng                      m_wildRng;   ///< the wild shapes' own dice: the rest of the level stays as without them
     std::vector<Room>        m_rooms;
@@ -355,17 +480,27 @@ private:
     /**
      * @brief A room beside room `from` in direction `dir`, joined by a straight corridor `len` cells long (through
      *        both walls) and `width` wide, if it fits.
+     * @param[in] slim           gangways hardly wider than the corridor are allowed (their ends open into it)
+     * @param[in] along0,along1  where along `from`'s wall it may leave (0 .. 1)
      */
-    bool place( int from, int dir, int w, int h, int len, int width, Room &room, Hall &hall )
+    bool place( int from, int dir, int w, int h, int len, int width, Room &room, Hall &hall, bool slim = false,
+                float along0 = 0.0f, float along1 = 1.0f )
     {
         const Rect &a = m_rooms[from].m_r;
         bool        vertical = dir == 0 || dir == 2;
         int         lo = vertical ? a.m_c0 + 1 : a.m_r0 + 1;
         int         hi = vertical ? a.m_c1 - width : a.m_r1 - width;
         int         span = vertical ? w : h;
-        if ( hi < lo || span < width + 2 ) return false;
+        bool        tight = span < width + 2;
+        if ( slim && hi < lo ) --lo, ++hi;
+        if ( hi < lo || ( tight && !( slim && span >= width ) ) ) return false;
+        if ( along0 > 0.0f || along1 < 1.0f )
+        {
+            int from0 = lo + (int)( ( hi - lo ) * along0 + 0.5f ), to0 = lo + (int)( ( hi - lo ) * along1 + 0.5f );
+            lo = from0, hi = to0;
+        }
         int  k = m_rng.range( lo, hi );
-        int  s0 = m_rng.range( k + width - span + 1, k - 1 );
+        int  s0 = tight ? m_rng.range( k + width - span, k ) : m_rng.range( k + width - span + 1, k - 1 );
         Rect b, c;
         switch ( dir )
         {
@@ -406,6 +541,7 @@ private:
         m_halls.clear();
         m_hasExit = false;
         m_hasTug = false;
+        if ( !m_rc.m_plan.empty() ) return layoutPlan();
         Room start;
         start.m_kind = START;
         start.m_r = { 0, 0, m_rng.range( 8, 10 ) - 1, m_rng.range( 9, 11 ) - 1 };
@@ -502,6 +638,156 @@ private:
         return true;
     }
 
+    /**
+     * @brief The rooms of a plan: each after the one before it, a section's with short ways between them, a longer one
+     *        with a bulkhead door from section to section; the rooms that open off each along its walls.
+     * @return false if they would not fit
+     */
+    bool layoutPlan()
+    {
+        const std::vector<PlanRoom> &plan = m_rc.m_plan;
+        auto                         size = [&]( char kind, int dir, int &w, int &h )
+        {
+            if ( kind == 'k' )
+                w = m_rng.range( 5, 6 ), h = 5;
+            else if ( kind == 's' )
+                w = m_rng.range( 6, 8 ), h = m_rng.range( 5, 7 );
+            else if ( kind == 'l' )
+                w = m_rng.range( 12, 15 ), h = m_rng.range( 9, 12 );
+            else if ( kind == 'b' )
+                w = m_rng.range( 20, 24 ), h = m_rng.range( 15, 18 );
+            else if ( kind == 'g' || kind == 'a' )
+            {
+                // Long the way one goes on: rooms open off its sides.
+                int len = kind == 'g' ? m_rng.range( 15, 20 ) : m_rng.range( 14, 19 );
+                int wide = kind == 'g' ? 4 : m_rng.range( 6, 7 );
+                w = dir % 2 ? len : wide, h = dir % 2 ? wide : len;
+            }
+            else
+                w = m_rng.range( 8, 11 ), h = m_rng.range( 7, 9 );
+        };
+        auto named = []( Room &room, const PlanRoom &p )
+        {
+            room.m_theme = p.m_theme, room.m_role = p.m_role;
+            room.m_section = p.m_section, room.m_size = p.m_size;
+            room.m_window = p.m_window, room.m_rows = p.m_rows;
+        };
+        int              prev = m_rng.range( 0, 3 ), cur = 0;
+        std::vector<int> way = { 0 };   // the rooms on the way, by their place in m_rooms
+        Room             start;
+        int              w = 0, h = 0;
+        size( plan[0].m_size, prev, w, h );
+        start.m_r = { 0, 0, h - 1, w - 1 };
+        start.m_kind = START;
+        named( start, plan[0] );
+        m_rooms.push_back( start );
+        for ( size_t i = 0; i < plan.size(); ++i )
+        {
+            if ( i > 0 )
+            {
+                const PlanRoom &p = plan[i];
+                const bool      arena = i + 1 == plan.size(), ahead = p.m_section != plan[i - 1].m_section;
+                bool            ok = false;
+                for ( int t = 0; t < 90 && !ok; ++t )
+                {
+                    int dir = m_rng.chance( 0.4f ) ? prev : m_rng.range( 0, 3 );
+                    if ( dir == ( prev + 2 ) % 4 || ( arena && dir == 0 ) ) continue;
+                    size( p.m_size, dir, w, h );
+                    int len = ahead || arena ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
+                    // Out of a long room by its far end: one walks its whole length.
+                    float along0 = 0.0f, along1 = 1.0f;
+                    if ( plan[i - 1].long_() && i > 1 )
+                    {
+                        const Rect &a = m_rooms[cur].m_r;
+                        const Rect &in = m_halls[m_rooms[cur].m_in].m_r;
+                        const bool  lying = a.width() > a.height();
+                        if ( lying == ( dir % 2 == 0 ) )
+                        {
+                            float at = lying ? ( ( in.m_c0 + in.m_c1 ) * 0.5f - a.m_c0 ) / a.width()
+                                             : ( ( in.m_r0 + in.m_r1 ) * 0.5f - a.m_r0 ) / a.height();
+                            ( at < 0.5f ? along0 : along1 ) = at < 0.5f ? 0.7f : 0.3f;
+                        }
+                    }
+                    Room room;
+                    Hall hall;
+                    if ( !place( cur, dir, w, h, len, 3, room, hall, true, along0, along1 ) ) continue;
+                    if ( arena )
+                    {
+                        // Its way out leaves by the south wall.
+                        int  mid = ( room.m_r.m_c0 + room.m_r.m_c1 ) / 2;
+                        Rect exit = { room.m_r.m_r1 + 1, mid - 2, room.m_r.m_r1 + 7, mid + 2 };
+                        bool clash = exit.hits( hall.m_r, 1 );
+                        for ( const Room &o : m_rooms ) clash = clash || exit.hits( o.m_r, 2 );
+                        for ( const Hall &o : m_halls ) clash = clash || exit.hits( o.m_r, 1 );
+                        if ( clash ) continue;
+                        m_exit = exit, m_hasExit = true;
+                    }
+                    room.m_kind = arena ? ARENA : MAIN;
+                    named( room, p );
+                    room.m_in = (int)m_halls.size();
+                    // A door between sections, before the set piece, and from a gangway into a room or back.
+                    hall.m_bulkhead = ahead;
+                    hall.m_door = ahead || arena || ( ( p.m_size == 'g' ) != ( plan[i - 1].m_size == 'g' ) );
+                    hall.m_trigger = p.m_trigger;
+                    hall.m_to = (int)m_rooms.size();
+                    way.push_back( hall.m_to );
+                    m_rooms.push_back( room );
+                    m_halls.push_back( hall );
+                    prev = dir;
+                    cur = way.back();
+                    ok = true;
+                }
+                if ( !ok ) return false;
+            }
+            for ( const PlanRoom &s : plan[i].m_sides )
+            {
+                bool ok = false;
+                for ( int t = 0; t < 90 && !ok; ++t )
+                {
+                    // Off a long room by its long walls.
+                    const Rect &a = m_rooms[cur].m_r;
+                    int         dir = m_rng.range( 0, 3 );
+                    if ( plan[i].long_() ) dir = ( a.width() > a.height() ? 0 : 1 ) + 2 * m_rng.range( 0, 1 );
+                    size( s.m_size, dir, w, h );
+                    Room room;
+                    Hall hall;
+                    if ( !place( cur, dir, w, h, 2, 3, room, hall, true ) ) continue;
+                    room.m_kind = SIDE;
+                    room.m_plain = !s.m_shut;
+                    named( room, s );
+                    room.m_in = (int)m_halls.size();
+                    hall.m_door = s.m_shut || plan[i].m_size == 'g';
+                    hall.m_trigger = s.m_trigger;
+                    m_rooms.push_back( room );
+                    m_halls.push_back( hall );
+                    ok = true;
+                }
+                if ( !ok && m_strict ) return false;
+            }
+        }
+        // The rooms on the way first, as everything after this counts on it; then the side rooms.
+        std::vector<int> order = way, place( m_rooms.size() );
+        for ( int i = 0; i < (int)m_rooms.size(); ++i )
+            if ( std::find( way.begin(), way.end(), i ) == way.end() ) order.push_back( i );
+        std::vector<Room> rooms;
+        std::vector<Hall> halls;
+        for ( size_t i = 0; i < order.size(); ++i ) place[order[i]] = (int)i;
+        for ( int i : order )
+        {
+            Room room = m_rooms[i];
+            if ( room.m_in >= 0 )
+            {
+                Hall hall = m_halls[room.m_in];
+                hall.m_from = place[hall.m_from], hall.m_to = place[hall.m_to];
+                room.m_in = (int)halls.size();
+                halls.push_back( hall );
+            }
+            rooms.push_back( room );
+        }
+        m_rooms = rooms, m_halls = halls;
+        return true;
+    }
+
     /** @brief Moves everything so the map starts at (0, 0) with two cells of rock around. */
     void normalise()
     {
@@ -567,6 +853,11 @@ private:
             // The door sits in the wall of the room it leads into, walls on both sides of it.
             const Rect &c = h.m_r;
             int         wall = h.m_dir == 0 ? c.m_r0 : ( h.m_dir == 2 ? c.m_r1 : ( h.m_dir == 1 ? c.m_c1 : c.m_c0 ) );
+            if ( h.m_bulkhead )
+                m_extra.push_back( "bulkhead " +
+                                   cellText( h.m_dir % 2 ? c.m_r0 + 1 : wall, h.m_dir % 2 ? wall : c.m_c0 + 1 ) + " " +
+                                   std::to_string( h.m_dir ) + " " + std::to_string( m_rooms[h.m_from].m_section ) +
+                                   " " + std::to_string( m_rooms[h.m_to].m_section ) );
             for ( int i = 0; i < 3; ++i )
             {
                 int r = h.m_dir == 0 || h.m_dir == 2 ? wall : c.m_r0 + i;
@@ -835,6 +1126,27 @@ private:
         const std::string &t = room.m_theme;
         bool               big = r.width() >= 12 && r.height() >= 10;
         if ( room.m_kind == START ) return;
+        // A plan's rooms are furnished by their sets; only a hold has its rows of crates.
+        if ( !m_rc.m_plan.empty() && room.m_kind != ARENA )
+        {
+            const bool tall = t == "cargo" || t == "works" || t == "hold";
+            if ( room.m_window )
+            {
+                int cr = ( r.m_r0 + r.m_r1 ) / 2, cc = ( r.m_c0 + r.m_c1 ) / 2;
+                block( r, { cr - 1, cc - 2, cr + 1, cc + 1 }, '_' );
+            }
+            if ( room.m_rows )
+                for ( int y = r.m_r0 + 2; y <= r.m_r1 - 2; y += 3 )
+                    for ( int x = r.m_c0 + 2; x <= r.m_c1 - 3; )
+                    {
+                        int len = m_rng.range( 2, 5 );
+                        block( r, { y, x, y, std::min( x + len - 1, r.m_c1 - 2 ) }, '+' );
+                        x += len + 2;
+                    }
+            else if ( tall && big && m_rng.chance( 0.4f ) )
+                ledge( r );
+            return;
+        }
         if ( room.m_kind == ARENA )
         {
             // A vault's hall: racks of cores along the long walls (the fight goes on among them).
@@ -847,7 +1159,7 @@ private:
                 for ( int sc : { -1, 1 } )
                 {
                     int cr = ( r.m_r0 + r.m_r1 ) / 2 + sr * qr, cc = ( r.m_c0 + r.m_c1 ) / 2 + sc * qc;
-                    block( r, { cr, cc, cr + 1, cc + 1 }, 'F' );
+                    block( r, { cr, cc, cr + 1, cc + 1 }, t == "bridge" ? '+' : 'F' );   // (a bridge: consoles)
                 }
             return;
         }
@@ -1215,17 +1527,22 @@ private:
         return true;
     }
 
-    const Pack &somePack()
+    const Pack &somePack( const std::string &theme )
     {
+        // Who keeps to rooms of other themes stays out of the draw (nobody in particular: the draw as ever).
+        auto  here = [&]( const Pack &p ) { return p.m_where.empty() || p.m_where.count( theme ) > 0; };
         float total = 0.0f;
-        for ( const Pack &p : m_rc.m_packs ) total += p.m_weight;
-        float pick = m_rng.f() * total;
+        for ( const Pack &p : m_rc.m_packs ) total += here( p ) ? p.m_weight : 0.0f;
+        float       pick = m_rng.f() * total;
+        const Pack *last = &m_rc.m_packs.back();
         for ( const Pack &p : m_rc.m_packs )
         {
+            if ( !here( p ) ) continue;
+            last = &p;
             pick -= p.m_weight;
             if ( pick <= 0.0f ) return p;
         }
-        return m_rc.m_packs.back();
+        return *last;
     }
 
     void put( const Rect &room, char what )
@@ -1256,9 +1573,15 @@ private:
         // Triggers in the corridors on the way (the lines and hints use them), before anything stands there.
         auto mainHall = [&]( int i ) -> const Hall & { return m_halls[std::min( n - 2, i )]; };
         markHall( m_halls[0], 'b' );
-        markHall( mainHall( std::max( 1, n / 3 - 1 ) ), 'c' );
-        markHall( mainHall( std::max( 2, n / 2 - 1 ) ), 'e' );
-        markHall( mainHall( std::max( 3, 2 * n / 3 - 1 ) ), 'd' );
+        if ( m_rc.m_plan.empty() )
+        {
+            markHall( mainHall( std::max( 1, n / 3 - 1 ) ), 'c' );
+            markHall( mainHall( std::max( 2, n / 2 - 1 ) ), 'e' );
+            markHall( mainHall( std::max( 3, 2 * n / 3 - 1 ) ), 'd' );
+        }
+        else   // where the plan says: what the lines speak of stands there
+            for ( const Hall &h : m_halls )
+                if ( h.m_trigger ) markHall( h, h.m_trigger );
         markHall( m_halls[n - 2], 'g' );
 
         // The start, with its trigger round it.
@@ -1309,7 +1632,8 @@ private:
                                   []( int, int ) { return true; } ) )
                         m_g[y][x] = ';';
                 }
-                pack( r, somePack().m_letters, ( r.m_r0 + r.m_r1 ) * 0.5f, ( r.m_c0 + r.m_c1 ) * 0.5f, false );
+                pack( r, somePack( a.m_theme ).m_letters, ( r.m_r0 + r.m_r1 ) * 0.5f, ( r.m_c0 + r.m_c1 ) * 0.5f,
+                      false );
             }
             else if ( m_rc.m_arena == "mother" )
             {
@@ -1366,8 +1690,8 @@ private:
                 std::string guard( 1, m_rc.m_guard[m_rng.next() % m_rc.m_guard.size()] );
                 pack( r, guard, br, bc, false, true );
                 for ( int k = 0; k < 2; ++k )
-                    pack( r, somePack().m_letters, m_rng.range( r.m_r0, r.m_r1 ), m_rng.range( r.m_c0, r.m_c1 ),
-                          false );
+                    pack( r, somePack( a.m_theme ).m_letters, m_rng.range( r.m_r0, r.m_r1 ),
+                          m_rng.range( r.m_c0, r.m_c1 ), false );
             }
         }
 
@@ -1390,16 +1714,17 @@ private:
                                                  : 2 + ( m_rng.f() < 0.5f * m_rc.m_density ? 1 : 0 ) );
             }
             if ( room.m_kind == SIDE ) packs = 1;
+            if ( room.m_plain ) packs = m_rng.chance( 0.45f ) ? 1 : 0;
             for ( int k = 0; k < packs; ++k )
             {
                 // Somewhere not right at the door one came in by.
                 float cr = ir, cc = ic;
                 for ( int t = 0; t < 20 && fabsf( cr - ir ) + fabsf( cc - ic ) < 5.0f; ++t )
                     cr = (float)m_rng.range( r.m_r0, r.m_r1 ), cc = (float)m_rng.range( r.m_c0, r.m_c1 );
-                bool elite = room.m_kind == SIDE || m_rng.chance( m_rc.m_elite );
-                pack( r, somePack().m_letters, cr, cc, elite );
+                bool elite = ( room.m_kind == SIDE && !room.m_plain ) || m_rng.chance( m_rc.m_elite );
+                pack( r, somePack( room.m_theme ).m_letters, cr, cc, elite );
             }
-            int lockers = room.m_kind == SIDE ? m_rng.range( 2, 3 ) : ( m_rng.chance( 0.3f ) ? 1 : 0 );
+            int lockers = room.m_kind == SIDE && !room.m_plain ? m_rng.range( 2, 3 ) : ( m_rng.chance( 0.3f ) ? 1 : 0 );
             for ( int k = 0; k < lockers; ++k )
             {
                 int y = 0, x = 0;
@@ -1496,7 +1821,7 @@ private:
             const Hall &hall = m_halls[h];
             int         len = std::max( hall.m_r.width(), hall.m_r.height() );
             if ( len < 6 || !m_rng.chance( 0.35f ) ) continue;
-            std::string who = somePack().m_letters.substr( 0, m_rng.range( 1, 2 ) );
+            std::string who = somePack( m_rooms[hall.m_from].m_theme ).m_letters.substr( 0, m_rng.range( 1, 2 ) );
             float       cr = ( hall.m_r.m_r0 + hall.m_r.m_r1 ) * 0.5f, cc = ( hall.m_r.m_c0 + hall.m_r.m_c1 ) * 0.5f;
             for ( size_t k = 0; k < who.size(); ++k )
             {
@@ -1576,7 +1901,18 @@ private:
         }
         for ( const Room &room : m_rooms ) zone( room.m_r.grown( 1 ), room.m_theme );
         for ( const Hall &h : m_halls ) zone( h.m_r.grown( 1 ), m_rooms[h.m_from].m_theme );
-        if ( m_hasExit ) zone( m_exit, m_rc.m_arenaTheme );
+        if ( m_hasExit ) zone( m_exit, m_rc.m_plan.empty() ? m_rc.m_arenaTheme : m_rc.m_plan.back().m_theme );
+        if ( !m_rc.m_plan.empty() )
+        {
+            // What each room is for and the section it and its corridor lie in.
+            auto role = [&]( const Rect &r, int section, const std::string &name )
+            {
+                m_extra.push_back( "roomrole " + cellText( r.m_r0, r.m_c0 ) + " " + cellText( r.m_r1, r.m_c1 ) + " " +
+                                   std::to_string( section ) + " " + name );
+            };
+            for ( const Room &room : m_rooms ) role( room.m_r, room.m_section, room.m_role );
+            for ( const Hall &h : m_halls ) role( h.m_r, m_rooms[h.m_from].m_section, "-" );
+        }
         // The autopilot's way: through each corridor on the way, then into the middle of the set piece.
         std::string route = "route";
         auto        add = [&]( const Rect &m )
@@ -1607,7 +1943,7 @@ bool isRecipe( const std::string &text )
     while ( std::getline( in, line ) )
     {
         std::string t = trim( line );
-        if ( t.rfind( "genrooms", 0 ) == 0 ) return true;
+        if ( t.rfind( "genroom", 0 ) == 0 ) return true;   // (genrooms, or a plan's genroom)
         if ( !t.empty() && t[0] == '[' ) return false;
     }
     return false;
@@ -1617,9 +1953,10 @@ std::string generateLevel( const std::string &recipe, unsigned seed )
 {
     std::string head, tail;
     Recipe      rc = parse( recipe, head, tail );
+    rc = thrown( rc, seed );
     for ( unsigned attempt = 0; attempt < 400; ++attempt )
     {
-        Gen gen( rc, seed + attempt * 7919u );
+        Gen gen( rc, seed + attempt * 7919u, attempt < 300 );
         if ( gen.run() ) return gen.text( head, tail, seed );
     }
     return recipe;

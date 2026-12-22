@@ -46,3 +46,9 @@ note.birds.title     = Note on a cage
 note.birds           = Do not feed. The birds from the drum die when they land. They never learnt how. | – B.
 note.receipt.title   = Receipt, unread
 note.receipt         = Delivery: 61 bodies, origin Talgrund. Recipient: the Yard at the Gate, via the Mill collection point. | Signed: the Assessor. Countersigned: a seal with an eye inside a cogwheel.
+
+sec.l2_dock      = Cargo handling
+sec.l2_markt     = Market lanes
+sec.l2_versorgung = Services
+sec.l2_schaetzung = Cold rooms and appraisal
+sec.l2_taxator   = The Taxator's hall

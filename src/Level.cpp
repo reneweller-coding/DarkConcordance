@@ -592,9 +592,40 @@ bool Level::loadText( const std::string &text )
             kv >> m_ambUp.x >> m_ambUp.y >> m_ambUp.z >> m_ambDown.x >> m_ambDown.y >> m_ambDown.z;
         else if ( key == "sets" )
         {
-            int on = 0;
-            kv >> on;
-            m_sets = on != 0;
+            // "sets 1" (roles of any family) or "sets ship".
+            kv >> m_setFamily;
+            m_sets = m_setFamily != "0";
+            if ( m_setFamily == "0" || m_setFamily == "1" ) m_setFamily.clear();
+        }
+        else if ( key == "section" )
+        {
+            int         n = 0;
+            std::string what;
+            kv >> n;
+            Section &sec = m_sections[n];
+            kv >> sec.m_name;
+            while ( kv >> what )
+                if ( what == "gravity" )
+                    kv >> sec.m_gravity;
+                else if ( what == "lamp" )
+                    kv >> sec.m_lamp >> sec.m_gain;
+        }
+        else if ( key == "roomrole" )
+        {
+            RoleRect at;
+            kv >> at.m_r0 >> at.m_c0 >> at.m_r1 >> at.m_c1 >> at.m_section >> at.m_role;
+            m_roles.push_back( at );
+        }
+        else if ( key == "bulkhead" )
+        {
+            Bulkhead b;
+            kv >> b.m_row >> b.m_col >> b.m_dir >> b.m_from >> b.m_to;
+            m_bulkheads.push_back( b );
+        }
+        else if ( key == "bare" )
+        {
+            std::string name;
+            while ( kv >> name ) m_bare |= 1ull << (int)themeOf( name );
         }
         else if ( key == "camera" )
             kv >> m_near;   // the camera's distance here, times the player's own (0.85: closer)
@@ -2096,8 +2127,9 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 }
                 continue;
             }
-            if ( k.m_kind == CellE::COUNTER && ( theme( r, c ) == ThemeE::PODS || theme( r, c ) == ThemeE::HOLD ||
-                                                 theme( r, c ) == ThemeE::STATION ) )
+            if ( k.m_kind == CellE::COUNTER &&
+                 ( theme( r, c ) == ThemeE::PODS || theme( r, c ) == ThemeE::HOLD || theme( r, c ) == ThemeE::STATION ||
+                   ( m_sets && theme( r, c ) == ThemeE::BRIDGE ) ) )
             {
                 // Waist high, one shoots over it: in an ark a sleeper's pod (white, a window of blue light, frost
                 // on it), in a transport a crate of cores (blue slits), in the station a console.
@@ -2456,7 +2488,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 Vector3 start = Vector3Subtract( face, Vector3Scale( along, CellSize * 0.5f ) );
                 Matrix  axis = DR[d] != 0 ? MatrixRotateZ( -PI * 0.5f ) : MatrixRotateX( PI * 0.5f );
                 rust.m_color = look.m_pipe;
-                for ( int i = 0; i < look.m_pipes; ++i )
+                for ( int i = 0; i < ( m_bare >> (int)theme( r, c ) & 1u ? 0 : look.m_pipes ); ++i )
                 {
                     // Two rows under the wall's top, one lower (as high as they were under 4.5 m walls).
                     float   top = m_wallHeight - base;
@@ -3056,7 +3088,11 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             // A place with a palette: its key light, its accent where a red lamp hung, as bright as those.
             if ( m_hasPalette )
             {
-                colour = Vector3Scale( lampColour( red ? "accent" : "key" ), red ? 9.0f : 23.0f );
+                auto        sec = m_sections.find( sectionAt( m.m_row, m.m_col ) );
+                const bool  own = sec != m_sections.end() && !sec->second.m_lamp.empty();
+                std::string key = red ? "accent" : ( own ? sec->second.m_lamp : "key" );
+                colour = Vector3Scale( lampColour( key ),
+                                       red ? ( own ? 5.0f : 9.0f ) : 23.0f * ( own ? sec->second.m_gain : 1.0f ) );
                 glow = { colour.x * 0.26f, colour.y * 0.26f, colour.z * 0.26f, 0.0f };
             }
             // A street's lantern lights a lane, not a hall: under half a work lamp's light (phase F5: by Velm's light
@@ -3067,7 +3103,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             // lamp's cone would stay lit while it goes dark); on a pole or out in the open the old housing. Where the
             // place runs pipes along its walls, out in front of them (phase F4: at 2.35 m it hung between their rows,
             // which reach half a metre out, and from above one saw the pipes, not the lamp).
-            float reach = Looks[(int)t].m_pipes > 0 ? 0.36f : 0.0f;
+            float reach = Looks[(int)t].m_pipes > 0 && !( m_bare >> (int)t & 1u ) ? 0.36f : 0.0f;
             if ( wall < 0 || sloped( m.m_row + DR[wall], m.m_col + DC[wall] ) ||
                  !lamp( at, n, t, glow, colour, h % 4 != 0, kit, reach ) )
             {

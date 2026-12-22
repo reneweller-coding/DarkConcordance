@@ -47,3 +47,9 @@ note.birds.title     = Zettel an einem Käfig
 note.birds           = Nicht füttern. Die Vögel aus der Trommel sterben, wenn sie landen. Sie haben nie gelernt, wie das geht. | – B.
 note.receipt.title   = Quittung, ungelesen
 note.receipt         = Lieferung: 61 Körper, Herkunft Talgrund. Empfänger: Werft am Tor, über Sammelstelle Mühle. | Gezeichnet: der Taxator. Gegengezeichnet: ein Siegel mit einem Auge in einem Zahnrad.
+
+sec.l2_dock      = Umschlag
+sec.l2_markt     = Marktgassen
+sec.l2_versorgung = Versorgung
+sec.l2_schaetzung = Kühlräume und Schätzstuben
+sec.l2_taxator   = Halle des Taxators

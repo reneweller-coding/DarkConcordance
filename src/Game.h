@@ -1131,6 +1131,11 @@ private:
     bool      m_metering = false, m_meterHot = false;   ///< the meter drains now; on the day side (heat, not frost)
     void loadWorld();
     void updateWorld( float dt );
+    /** @brief The section of a place built to a plan the hero is in: its name shown, its gravity felt. */
+    void updateSection( float dt );
+    int   m_section = 0;           ///< the section the hero is in (0: none)
+    float m_sectionTimer = 0.0f;   ///< how long its name still shows
+    float m_placeGravity = 0.0f;   ///< the place's own gravity (0: not asked yet)
     void poseWorld( std::vector<Drawable> &out );
     void drawWorldHud( int w, int h, float s );
     void drainHero( float amount );

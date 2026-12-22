@@ -437,9 +437,10 @@ public:
     bool walkable( int r, int c ) const;
     /**
      * @brief Reads sets and roles (assets/sets/<family>.txt) into the ones there are.
-     * @param[in] text  the file
+     * @param[in] text    the file
+     * @param[in] family  its name: a place with "sets <family>" takes its roles from there (the sets are everyone's)
      */
-    static void loadSets( const std::string &text );
+    static void loadSets( const std::string &text, const std::string &family );
     /** @brief Forgets all sets and roles. */
     static void clearSets();
     /**
@@ -574,7 +575,39 @@ public:
     bool        m_ice = false;    ///< the glass is ice over an ocean: it breaks; falling in is cold
     std::string m_below;          ///< what open space shows below: "" the stars, "ocean", "clouds"
     bool        m_dark = false;   ///< darkness: enemies see near only, the hero carries a lamp
-    bool        m_sets = false;   ///< its rooms are furnished by sets ("sets 1"; LevelSets.cpp)
+    /** @brief A section of a place built to a plan ("section <n> <name> [gravity g] [lamp colour gain]"). */
+    struct Section
+    {
+        std::string m_name;             ///< its name's text key
+        float       m_gravity = 0.0f;   ///< m/s^2 there (0: the place's)
+        std::string m_lamp;             ///< its wall lamps' colour (lampColour; "": the place's)
+        float       m_gain = 1.0f;      ///< ... this much stronger
+    };
+    /** @brief What a stretch of the place is for ("roomrole"): a room's role, "-" a corridor. */
+    struct RoleRect
+    {
+        int         m_r0, m_c0, m_r1, m_c1;   ///< rows and columns (inclusive)
+        int         m_section;                ///< the section it lies in
+        std::string m_role;                   ///< its role (LevelSets.cpp)
+    };
+    /** @brief The door between two sections: a frame in their colours, their numbers. */
+    struct Bulkhead
+    {
+        int m_row, m_col;   ///< the door's cell
+        int m_dir;          ///< through it: 0 north, 1 east, 2 south, 3 west
+        int m_from, m_to;   ///< the sections before and behind it
+    };
+    std::map<int, Section> m_sections;    ///< by number (none: a place without)
+    std::vector<RoleRect>  m_roles;       ///< its rooms and corridors by what they are for (a plan's)
+    std::vector<Bulkhead>  m_bulkheads;   ///< the doors between its sections
+    unsigned long long     m_bare = 0;    ///< themes whose walls run no pipes here ("bare gangway clinic")
+    std::string            m_setFamily;   ///< whose roles furnish it ("sets ship"; "": any)
+    /**
+     * @param[in] r,c  a cell
+     * @return the section it lies in (0: none)
+     */
+    int sectionAt( int r, int c ) const;
+    bool m_sets = false;   ///< its rooms are furnished by sets ("sets 1"; LevelSets.cpp)
     /// The place's colours (assets/palettes.txt; linear): ground, second, accent, key light, shadow; none: as built.
     bool        m_hasPalette = false;
     Vector3     m_palette[5] = {};
@@ -878,6 +911,13 @@ private:
      * @param[in,out] kit  the builders the pieces add to
      */
     void placeSets( const LevelSurfaces &s, DressKit &kit );
+    /**
+     * @brief The frame round the door between two sections: a beam in the colour of the one behind it, its number beside
+     *        the door and on the floor.
+     * @param[in] b        which door
+     * @param[in,out] kit  the builders it adds to
+     */
+    void bulkhead( const Bulkhead &b, DressKit &kit );
     /**
      * @brief Builds one piece of a set.
      * @param[in] name     which (LevelSets.cpp)

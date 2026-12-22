@@ -115,6 +115,25 @@ void Game::loadWorld()
     }
 }
 
+void Game::updateSection( float dt )
+{
+    if ( m_level.m_sections.empty() ) return;
+    m_sectionTimer = fmaxf( 0.0f, m_sectionTimer - dt );
+    int r, c;
+    m_level.cellOf( m_pos, r, c );
+    int now = m_level.sectionAt( r, c );
+    if ( now && now != m_section ) m_section = now, m_sectionTimer = 4.0f;
+    // Only where a section has a gravity of its own (a freighter's holds do not turn with its ring).
+    bool any = false;
+    for ( const auto &[n, sec] : m_level.m_sections ) any = any || sec.m_gravity > 0.0f;
+    if ( !any ) return;
+    if ( m_placeGravity <= 0.0f ) m_placeGravity = m_level.m_gravity;
+    auto  sec = m_level.m_sections.find( m_section );
+    float want =
+        sec != m_level.m_sections.end() && sec->second.m_gravity > 0.0f ? sec->second.m_gravity : m_placeGravity;
+    m_level.m_gravity += Clamp( want - m_level.m_gravity, -6.0f * dt, 6.0f * dt );
+}
+
 void Game::updateWorld( float dt )
 {
     // Under water: slow, floating, the current turns one round; the breath runs out.

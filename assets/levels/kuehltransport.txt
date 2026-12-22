@@ -3,6 +3,10 @@
 # immer neue Leute (pressure: Sekunden zwischen den Trupps; die Uhr zur Mühle läuft). Am Ende der Wachführer – dann
 # kommen die Schiffe des Kollegiums, und alles wird weiß.
 #
+# Ein Frachter, wie ihn Fernhändler fliegen: hinten die Laderäume, kalt, dunkel und fast ohne Schwere, durch Schleuse und
+# Verbindungsgang getrennt von der Technik und dem Ring, der sich dreht: Frachtbüro, Kabinen, Krankenstation, Messe mit
+# Kombüse, zuletzt Wache und Brücke (gensection, genroom: siehe knochenmarkt.txt).
+#
 #   pressure s              alle s Sekunden ein Trupp (nach Ablauf der Uhr schneller)
 #   whiteout ereignis       nach diesem Ereignis wird alles weiß: das Ende des Akts
 #   next end level          das Spiel geht danach ins Titelmenü; gespeichert wird bei diesem Level
@@ -16,6 +20,15 @@ fog      0.003 0.01 0.55 0.9
 fogcolor 0.0012 0.0016 0.0028
 ambient  0.045 0.05 0.065 0.02 0.025 0.035
 walls    3.2
+walltex  gangway podwall
+walltex  bridge podwall
+floortex gangway composite
+floortex bridge composite
+floortex station heavyplate
+bare     gangway bridge clinic
+lampgain 1.2 0.9
+sets     ship
+camera   0.85
 sky      nebula
 view     planet
 planet   mill 0.7
@@ -34,8 +47,27 @@ bossmusic boss2
 genrooms      16
 genside       6
 gensize       12 18 10 14
+gensection 1  sec.l13_fracht gravity 3.0 lamp cold 0.8
+genroom  schleuse hold m  : ausruestung station s
+genroom  laderaum hold l
+genroom  kernlager hold l @c =+  + kernlager hold s
+genroom  umschlagraum hold m  : laderaum hold s ?0.6
+genroom  laderaum hold l @d =_
+gensection 2  sec.l13_verbindung gravity 6.0
+genroom  verbindung station g
+gensection 3  sec.l13_technik lamp key 0.8
+genroom  lebenserhaltung station m
+genroom  maschinenraum station m  + bordwerkstatt station s
+gensection 4  sec.l13_ring lamp soft 0.8
+genroom  frachtbuero gangway s @e
+genroom  ringgang gangway g  : kabine gangway k  + kabine gangway k  : krankenstation clinic s
+genroom  messe gangway m  : kombuese gangway k
+genroom  ringgang gangway g  : kabine gangway k  + waffenkammer gangway k
+gensection 5  sec.l13_bruecke lamp key 0.8
+genroom  bordwache gangway m
+genroom  bruecke bridge b
 gentheme      hold hold cargo gangway hold
-genarenatheme hold
+genarenatheme bridge
 genarena      guardian
 genguard      %$
 genpack       ETT     2.5
@@ -45,11 +77,10 @@ genpack       `T      1.2
 genpack       ""E     1.2
 genpack       ''T     1
 natives       spider
-genpack       111     2.0
-genpack       1$T     1.2
+genpack       111     2.0  hold cargo
+genpack       1$T     1.2  hold cargo
 gendensity    1.15
 genelite      0.35
-genfeature    _  0.35
 gennote       note.manifest13 note.ilka13 note.awake note.route13 note.collegium
 
 [lines]

@@ -34,3 +34,9 @@ w_start        = Das Wrackfeld. Die Konzession schlachtet hier aus, was die Ernt
 w_end          = Der Wächter liegt. Zurück zur Schleuse.
 note.wreck.title = Bergungsprotokoll
 note.wreck     = Wrack Nr. 4411: Rumpf verkauft nach Gewicht. Besatzung: nicht erfasst.
+
+sec.l13_fracht   = Frachträume
+sec.l13_verbindung = Verbindungsgang
+sec.l13_technik  = Technik
+sec.l13_ring     = Mannschaftsring
+sec.l13_bruecke  = Brücke

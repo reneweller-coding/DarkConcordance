@@ -71,6 +71,7 @@ struct RoleDef
     bool                                     m_corridor = false;        ///< for corridors (else for rooms)
     std::vector<std::pair<std::string, int>> m_sets;                    ///< a set and how often at most
     std::vector<std::string>                 m_fill;                    ///< in turn, as long as there is room
+    std::string                              m_family;                  ///< the file it is from
 };
 
 std::map<std::string, SetDef> g_sets;
@@ -86,7 +87,7 @@ float roll01( int r, int c, unsigned salt )
 
 }   // namespace
 
-void Level::loadSets( const std::string &text )
+void Level::loadSets( const std::string &text, const std::string &family )
 {
     // set <name> wall|corner|middle <width> <depth>
     //   piece <name> <x> <z> [turn] [variant] / decal <name> <x> <z> <size> [turn] / lamp <colour> <x> <y> <z> <strength>
@@ -118,6 +119,7 @@ void Level::loadSets( const std::string &text )
             RoleDef     def;
             std::string themes, one;
             in >> def.m_name >> themes >> def.m_min >> def.m_max;
+            def.m_family = family;
             def.m_corridor = (bool)( in >> one ) && one == "corridor";
             std::istringstream list( themes );
             while ( std::getline( list, one, ',' ) )
@@ -187,9 +189,36 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         std::vector<std::pair<int, int>> m_mouths;
         int                              m_theme = 0;
         bool                             m_corridor = false;
+        std::string                      m_role;   ///< what the plan says it is ("": the best fit)
     };
     std::map<int, RoomCells> rooms;
-    for ( int r = 1; r + 1 < m_rows; ++r )
+    // By the plan, where there is one; else as the walls and doors divide the place.
+    for ( size_t i = 0; i < m_roles.size(); ++i )
+    {
+        const RoleRect &a = m_roles[i];
+        RoomCells       room;
+        room.m_corridor = a.m_role == "-";
+        if ( !room.m_corridor ) room.m_role = a.m_role;
+        for ( int r = a.m_r0; r <= a.m_r1; ++r )
+            for ( int c = a.m_c0; c <= a.m_c1; ++c )
+            {
+                if ( !walkable( r, c ) || cell( r, c ).m_kind == CellE::DOOR ) continue;
+                room.m_cells.push_back( { r, c } );
+                room.m_theme = (int)theme( r, c );
+                for ( int d = 0; d < 4; ++d )
+                {
+                    int  nr = r + DR[d], nc = c + DC[d];
+                    bool out = nr < a.m_r0 || nr > a.m_r1 || nc < a.m_c0 || nc > a.m_c1;
+                    if ( cell( nr, nc ).m_kind == CellE::DOOR || ( out && walkable( nr, nc ) ) )
+                    {
+                        room.m_mouths.push_back( { r, c } );
+                        break;
+                    }
+                }
+            }
+        if ( !room.m_cells.empty() ) rooms[(int)i] = room;
+    }
+    for ( int r = 1; m_roles.empty() && r + 1 < m_rows; ++r )
         for ( int c = 1; c + 1 < m_cols; ++c )
         {
             int id = roomOf( r, c );
@@ -244,8 +273,13 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         float          bestScore = 1e9f;
         for ( const RoleDef &def : g_roles )
         {
+            if ( !room.m_role.empty() && def.m_name == room.m_role )
+            {
+                best = &def;
+                break;
+            }
             if ( !( ( def.m_themes >> room.m_theme ) & 1u ) || cells < def.m_min || cells > def.m_max ||
-                 def.m_corridor != room.m_corridor )
+                 def.m_corridor != room.m_corridor || ( !m_setFamily.empty() && def.m_family != m_setFamily ) )
                 continue;
             float score = used[def.m_name] + roll01( r0, c0, 700u + (unsigned)( &def - g_roles.data() ) ) * 0.9f;
             if ( score < bestScore ) bestScore = score, best = &def;
@@ -412,6 +446,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             missed = put( name, 40 + round ) ? 0 : missed + 1;
         }
     }
+    for ( const Bulkhead &b : m_bulkheads ) bulkhead( b, kit );
     // Whoever stood where a set stands now: to the nearest free cell of the room (a champion's mark goes along).
     std::set<int> stood;
     for ( const Marker &m : m_markers )
@@ -454,6 +489,8 @@ Vector3 Level::lampColour( const std::string &name ) const
         c = m_palette[3];
     else if ( name == "cold" )
         c = { 0.5f, 0.78f, 1.0f };
+    else if ( name == "soft" )   // where people live: warm, but not a lantern's yellow
+        c = { 1.0f, 0.84f, 0.64f };
     else if ( name == "fire" )
         c = { 1.0f, 0.36f, 0.08f };
     else if ( name == "green" )
@@ -462,6 +499,79 @@ Vector3 Level::lampColour( const std::string &name ) const
         c = { 1.0f, 0.12f, 0.05f };
     float y = fmaxf( 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z, 1e-3f );
     return Vector3Scale( c, 1.0f / y );
+}
+
+int Level::sectionAt( int r, int c ) const
+{
+    // (A cell of a wall or a door belongs to the room it bounds.)
+    for ( int grow : { 0, 1 } )
+        for ( const RoleRect &a : m_roles )
+            if ( r >= a.m_r0 - grow && r <= a.m_r1 + grow && c >= a.m_c0 - grow && c <= a.m_c1 + grow )
+                return a.m_section;
+    return 0;
+}
+
+void Level::bulkhead( const Bulkhead &b, DressKit &kit )
+{
+    // Each section's own colour, as docks have them, worn; the numbers as stencilled strokes.
+    static const Color         Coat[6] = { { 74, 104, 138, 255 },  { 72, 122, 92, 255 }, { 206, 160, 66, 255 },
+                                           { 186, 182, 170, 255 }, { 170, 74, 50, 255 }, { 120, 90, 114, 255 } };
+    static const unsigned char Strokes[10] = { 0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f };
+    const Vector3              U = { 0.0f, 1.0f, 0.0f };
+    const Vector3              mid = { ( b.m_col + 0.5f ) * CellSize, 0.0f, ( b.m_row + 0.5f ) * CellSize };
+    // A digit: strokes a to g; `x` its right, `y` its up, `n` towards the reader.
+    auto digit = [&]( Vector3 at, Vector3 x, Vector3 y, Vector3 n, float tall, int value, Color k )
+    {
+        const float w = tall * 0.28f, h = tall * 0.25f, thick = tall * 0.075f;
+        const float at7[7][3] = { { 0, 2 * h, 0 }, { w, h, 1 },  { w, -h, 1 }, { 0, -2 * h, 0 },
+                                  { -w, -h, 1 },   { -w, h, 1 }, { 0, 0, 0 } };
+        kit.m_cloth.m_color = k;
+        for ( int i = 0; i < 7; ++i )
+        {
+            if ( !( Strokes[value % 10] & ( 1 << i ) ) ) continue;
+            Vector3 p = Vector3Add( at, Vector3Add( Vector3Scale( x, at7[i][0] ), Vector3Scale( y, at7[i][1] ) ) );
+            bool    up = at7[i][2] > 0.5f;
+            kit.m_cloth.box( frame( x, y, n, p ),
+                             { up ? thick : w - thick * 1.4f, up ? h - thick * 1.4f : thick, 0.006f } );
+        }
+    };
+    for ( float s : { -1.0f, 1.0f } )
+    {
+        // The face towards the section before the door (s -1) and behind it; it names the one across.
+        const int     other = s < 0.0f ? b.m_to : b.m_from;
+        const Color   coat = Coat[( std::max( 1, other ) - 1 ) % 6];
+        const Vector3 F = { DC[b.m_dir] * s, 0.0f, DR[b.m_dir] * s }, X = { F.z, 0.0f, -F.x };
+        const Vector3 face = Vector3Add( mid, Vector3Scale( F, CellSize * 0.5f ) );
+        auto          at = [&]( float x, float y, float z )
+        {
+            return Vector3Add(
+                face, Vector3Add( Vector3Scale( X, x ), Vector3Add( Vector3Scale( U, y ), Vector3Scale( F, z ) ) ) );
+        };
+        // The frame: two posts and a beam that stand out of the wall, the beam in the section's coat.
+        for ( float x : { -1.12f, 1.12f } )
+        {
+            kit.m_metal.m_color = { 92, 97, 102, 255 };
+            kit.m_metal.box( frame( X, U, F, at( x, 1.4f, 0.1f ) ), { 0.15f, 1.4f, 0.2f } );
+            kit.m_hazard.m_color = WHITE;
+            kit.m_hazard.box( frame( X, U, F, at( x, 0.5f, 0.305f ) ), { 0.14f, 0.45f, 0.006f } );
+        }
+        kit.m_metal.m_color = { 92, 97, 102, 255 };
+        kit.m_metal.box( frame( X, U, F, at( 0.0f, 2.82f, 0.12f ) ), { 1.35f, 0.2f, 0.24f } );
+        kit.m_cloth.m_color = coat;
+        kit.m_cloth.box( frame( X, U, F, at( 0.0f, 2.82f, 0.365f ) ), { 1.3f, 0.13f, 0.006f } );
+        kit.m_cloth.box( frame( X, U, F, at( 0.0f, 3.025f, 0.12f ) ), { 1.3f, 0.006f, 0.2f } );
+        // Beside the door a plate with the number, large.
+        for ( float x : { -2.05f, 2.05f } )
+        {
+            kit.m_cloth.m_color = coat;
+            kit.m_cloth.box( frame( X, U, F, at( x, 1.75f, 0.09f ) ), { 0.62f, 0.62f, 0.02f } );
+            digit( at( x, 1.75f, 0.12f ), X, U, F, 0.85f, other, { 28, 29, 32, 255 } );
+        }
+        // On the floor a band across the way and the number, to be read from above (north is up).
+        kit.m_cloth.m_color = coat;
+        kit.m_cloth.box( frame( X, U, F, at( 0.0f, 0.014f, 0.75f ) ), { 0.95f, 0.004f, 0.1f } );
+        digit( at( 0.0f, 0.016f, 2.0f ), { 1, 0, 0 }, { 0, 0, -1 }, { 0, 1, 0 }, 1.5f, other, coat );
+    }
 }
 
 void Level::floorDecal( const std::vector<DecalDef> &defs, const std::string &name, Vector3 at, float size, float yaw )
@@ -933,21 +1043,24 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     }
     else if ( name == "longtable" )
     {
-        box( kit.m_crate, Wood, 0.0f, 0.74f, 0.0f, 1.35f, 0.04f, 0.42f );
+        // (A ship's, variant 1: pressed steel and pale plastic, bolted down.)
+        const Color  Top = v ? Color{ 214, 216, 210, 255 } : Wood, Leg = v ? Color{ 120, 128, 132, 255 } : Board;
+        MeshBuilder &stuff = v ? kit.m_cloth : kit.m_crate;
+        box( stuff, Top, 0.0f, 0.74f, 0.0f, 1.35f, 0.04f, 0.42f );
         for ( float x : { -1.1f, 1.1f } )
         {
-            box( kit.m_crate, Board, x, 0.36f, 0.0f, 0.05f, 0.36f, 0.32f );
-            box( kit.m_crate, Board, x, 0.04f, 0.0f, 0.07f, 0.04f, 0.4f );
+            box( stuff, Leg, x, 0.36f, 0.0f, 0.05f, 0.36f, 0.32f );
+            box( stuff, Leg, x, 0.04f, 0.0f, 0.07f, 0.04f, 0.4f );
         }
         for ( float s : { -1.0f, 1.0f } )
         {
-            box( kit.m_crate, Board, 0.0f, 0.43f, s * 0.82f, 1.25f, 0.035f, 0.15f );
+            box( stuff, v ? Color{ 176, 96, 62, 255 } : Board, 0.0f, 0.43f, s * 0.82f, 1.25f, 0.035f, 0.15f );
             for ( float x : { -1.0f, 1.0f } ) box( kit.m_metal, Iron, x, 0.2f, s * 0.82f, 0.03f, 0.2f, 0.12f );
         }
         goods( 4, -1.1f, 0.2f, 0.78f, -0.12f, 600 );
         goods( 5, 0.4f, 1.1f, 0.78f, 0.14f, 620 );
         glow( 0.3f, 0.86f, -0.05f, { 0.04f, 0.07f, 0.04f }, Bulb );
-        light( 0.3f, 1.3f, 0.0f, "accent", 1.6f, 3.0f );
+        light( 0.3f, 1.3f, 0.0f, v ? "soft" : "accent", 1.6f, 3.0f );
         block( -0.75f, 0.0f, 0.7f );
         block( 0.75f, 0.0f, 0.7f );
     }
@@ -1385,6 +1498,195 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         if ( v % 2 ) soft( kit.m_cloth, Paint[( h >> 4 ) % 6], 0.5f, 0.55f, 0.3f, 0.24f, 0.08f, 0.16f, 0.06f, 0.4f );
         block( -0.4f, 0.3f, 0.35f );
         block( 0.4f, 0.3f, 0.35f );
+    }
+    else if ( name == "can" )
+    {
+        // A freighter's cargo can: two metres through, lying in its cradle, ribs round it, a band in its owner's colour.
+        static const Color Can[4] = {
+            { 226, 230, 232, 255 }, { 176, 194, 200, 255 }, { 214, 206, 188, 255 }, { 160, 174, 184, 255 }
+        };
+        const Color k = Can[v % 4];
+        kit.m_box.m_color = k;
+        kit.m_box.cylinder( lieX( -1.6f, 1.12f, 1.1f ), 0.96f, 3.2f, 26 );
+        kit.m_metal.m_color = Dark;
+        for ( float x : { -1.52f, -0.55f, 0.55f, 1.4f } )
+            kit.m_metal.cylinder( lieX( x, 1.12f, 1.1f ), 1.0f, 0.12f, 26 );
+        for ( float x : { -1.68f, 1.6f } ) kit.m_metal.cylinder( lieX( x, 1.12f, 1.1f ), 0.72f, 0.08f, 20 );
+        kit.m_cloth.m_color = Paint[( h >> 4 ) % 6];
+        kit.m_cloth.cylinder( lieX( 0.8f, 1.12f, 1.1f ), 0.968f, 0.34f, 26 );
+        for ( float x : { -1.05f, 1.05f } )
+        {
+            box( kit.m_metal, Iron, x, 0.14f, 1.1f, 0.12f, 0.14f, 1.0f );
+            for ( float z : { 0.38f, 1.82f } ) box( kit.m_metal, Iron, x, 0.36f, z, 0.1f, 0.3f, 0.1f );
+        }
+        block( -0.85f, 1.1f, 0.95f );
+        block( 0.85f, 1.1f, 0.95f );
+    }
+    else if ( name == "corerack" )
+    {
+        // Cores in their rack: three shelves of cold boxes, each with a light that breathes for whoever is in it.
+        for ( float x : { -1.15f, 0.0f, 1.15f } )
+            for ( float z : { 0.06f, 0.6f } ) box( kit.m_metal, Iron, x, 1.12f, z, 0.035f, 1.12f, 0.035f );
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float y = 0.18f + i * 0.7f;
+            box( kit.m_metal, Dark, 0.0f, y - 0.04f, 0.33f, 1.18f, 0.03f, 0.3f );
+            for ( int k = 0; k < 6; ++k )
+            {
+                const float x = -0.95f + k * 0.38f, q = rnd( i * 7 + k );
+                if ( q > 0.93f ) continue;   // one that was sold
+                box( kit.m_metal, { 122, 134, 142, 255 }, x, y + 0.24f, 0.32f, 0.155f, 0.24f, 0.25f );
+                glow( x, y + 0.26f, 0.575f, { 0.03f, 0.14f, 0.008f },
+                      Vector4Scale( { 0.4f, 1.7f, 4.4f, 0.0f }, 0.45f + 0.6f * q ) );
+            }
+        }
+        box( kit.m_metal, Iron, 0.0f, 2.26f, 0.33f, 1.2f, 0.04f, 0.32f );
+        light( 0.0f, 1.3f, 1.1f, "cold", 1.1f, 2.8f );
+        block( -0.6f, 0.3f, 0.6f );
+        block( 0.6f, 0.3f, 0.6f );
+    }
+    else if ( name == "suits" )
+    {
+        // Pressure suits by the lock, hung from a rail by their shoulders, the helmets on the shelf over them.
+        pipe( kit.m_metal, Steel, { { -1.05f, 1.72f, 0.3f }, { 1.05f, 1.72f, 0.3f } }, 0.025f );
+        for ( float x : { -1.05f, 1.05f } ) box( kit.m_metal, Iron, x, 1.05f, 0.18f, 0.03f, 1.05f, 0.16f );
+        box( kit.m_metal, Iron, 0.0f, 2.0f, 0.22f, 1.08f, 0.02f, 0.2f );
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float x = -0.68f + i * 0.68f;
+            if ( rnd( 60 + i ) > 0.85f ) continue;   // someone is out
+            const Color k = i == 1 ? Color{ 196, 104, 50, 255 } : Color{ 196, 194, 184, 255 };
+            soft( kit.m_cloth, k, x, 1.36f, 0.32f, 0.23f, 0.31f, 0.14f, 0.09f );
+            for ( float s : { -1.0f, 1.0f } )
+            {
+                soft( kit.m_cloth, k, x + s * 0.3f, 1.25f, 0.33f, 0.07f, 0.36f, 0.08f, 0.06f );
+                soft( kit.m_cloth, k, x + s * 0.11f, 0.68f, 0.32f, 0.095f, 0.44f, 0.11f, 0.07f );
+                box( kit.m_metal, Dark, x + s * 0.11f, 0.16f, 0.36f, 0.08f, 0.07f, 0.15f );
+            }
+            box( kit.m_metal, Steel, x, 1.42f, 0.48f, 0.13f, 0.1f, 0.04f );
+            glow( x, 1.45f, 0.525f, { 0.05f, 0.015f, 0.005f }, Green );
+            kit.m_metal.m_color = { 206, 206, 200, 255 };
+            kit.m_metal.blob( M( x, 2.17f, 0.22f ), { 0.17f, 0.17f, 0.18f }, 0.0f, h + i, 10 );
+            kit.m_metal.m_color = Black;
+            kit.m_metal.blob( M( x, 2.18f, 0.28f ), { 0.13f, 0.1f, 0.14f }, 0.0f, h + i, 10 );
+        }
+        block( -0.5f, 0.25f, 0.5f );
+        block( 0.5f, 0.25f, 0.5f );
+    }
+    else if ( name == "handrail" )
+    {
+        // What one holds on to when the ship takes way: a padded rail along the wall.
+        pipe( kit.m_metal, { 206, 168, 84, 255 }, { { -0.98f, 1.05f, 0.14f }, { 0.98f, 1.05f, 0.14f } }, 0.032f );
+        for ( float x : { -0.8f, 0.0f, 0.8f } ) box( kit.m_metal, Iron, x, 1.05f, 0.07f, 0.03f, 0.05f, 0.07f );
+        box( kit.m_metal, Dark, 0.0f, 0.22f, 0.05f, 0.98f, 0.12f, 0.05f );
+    }
+    else if ( name == "console" )
+    {
+        // A watch-stander's place: a cabinet, a slanted panel with its screens, a chair bolted to the deck.
+        const float w = 0.95f;
+        soft( kit.m_metal, { 112, 122, 130, 255 }, 0.0f, 0.42f, 0.34f, w, 0.42f, 0.3f, 0.04f );
+        kit.m_metal.m_color = Dark;
+        kit.m_metal.box( MatrixMultiply( MatrixRotateX( 0.5f ), M( 0.0f, 0.93f, 0.42f ) ), { w, 0.03f, 0.3f } );
+        kit.m_metal.box( MatrixMultiply( MatrixRotateX( -0.18f ), M( 0.0f, 1.42f, 0.14f ) ), { w, 0.4f, 0.05f } );
+        for ( int i = 0; i < 3; ++i )
+            glow( -0.6f + i * 0.6f, 1.42f, 0.215f, { 0.25f, 0.26f, 0.02f },
+                  Vector4Scale( rnd( 70 + i ) > 0.8f ? Red : Vector4{ 0.35f, 1.5f, 2.0f, 0.0f },
+                                0.5f + 0.4f * rnd( 80 + i ) ) );
+        for ( int i = 0; i < 14; ++i )
+            glow( -0.8f + i * 0.123f, 1.0f - 0.05f * ( i % 2 ), 0.4f + 0.12f * ( i % 2 ), { 0.02f, 0.008f, 0.02f },
+                  i % 5 == 0 ? Red : ( i % 3 ? Bulb : Green ) );
+        cyl( kit.m_metal, Dark, 0.0f, 0.0f, 1.12f, 0.07f, 0.42f, 10 );
+        soft( kit.m_cloth, { 62, 68, 76, 255 }, 0.0f, 0.5f, 1.12f, 0.25f, 0.06f, 0.24f, 0.05f );
+        soft( kit.m_cloth, { 62, 68, 76, 255 }, 0.0f, 0.88f, 1.36f, 0.24f, 0.32f, 0.06f, 0.05f );
+        light( 0.0f, 1.4f, 0.8f, "cold", 1.0f, 2.6f );
+        block( -0.45f, 0.35f, 0.5f );
+        block( 0.45f, 0.35f, 0.5f );
+        block( 0.0f, 1.2f, 0.32f );
+    }
+    else if ( name == "helm" )
+    {
+        // The captain's place: a padded couch on a turntable, boards on both its arms, one on a swing before it.
+        cyl( kit.m_metal, Dark, 0.0f, 0.0f, 0.0f, 0.75f, 0.06f, 28 );
+        cyl( kit.m_metal, Iron, 0.0f, 0.06f, 0.0f, 0.16f, 0.4f, 14 );
+        soft( kit.m_cloth, { 74, 62, 56, 255 }, 0.0f, 0.55f, 0.05f, 0.32f, 0.09f, 0.34f, 0.07f );
+        kit.m_cloth.m_color = { 74, 62, 56, 255 };
+        kit.m_cloth.roundedBox( MatrixMultiply( MatrixRotateX( -0.25f ), M( 0.0f, 1.0f, -0.36f ) ),
+                                { 0.31f, 0.46f, 0.09f }, 0.07f, 3 );
+        for ( float s : { -1.0f, 1.0f } )
+        {
+            soft( kit.m_metal, { 112, 122, 130, 255 }, s * 0.46f, 0.76f, 0.08f, 0.09f, 0.05f, 0.34f, 0.03f );
+            glow( s * 0.46f, 0.818f, 0.2f, { 0.07f, 0.006f, 0.16f }, Vector4{ 0.35f, 1.5f, 2.0f, 0.0f } );
+        }
+        pipe( kit.m_metal, Iron, { { 0.62f, 0.06f, 0.3f }, { 0.66f, 0.95f, 0.6f }, { 0.3f, 1.05f, 0.75f } }, 0.03f );
+        kit.m_metal.m_color = Dark;
+        kit.m_metal.box( MatrixMultiply( MatrixRotateX( 0.5f ), M( 0.0f, 1.08f, 0.78f ) ), { 0.34f, 0.02f, 0.2f } );
+        glow( 0.0f, 1.115f, 0.76f, { 0.28f, 0.01f, 0.14f }, Vector4{ 0.35f, 1.5f, 2.0f, 0.0f } );
+        block( 0.0f, 0.1f, 0.72f );
+    }
+    else if ( name == "medbed" )
+    {
+        // A sickbay bed, its head at the wall: rails, a blanket turned back, a monitor on an arm, a drip.
+        const Color White = { 208, 212, 212, 255 };
+        for ( float x : { -0.4f, 0.4f } )
+            for ( float z : { 0.25f, 1.95f } ) cyl( kit.m_metal, Iron, x, 0.0f, z, 0.03f, 0.5f, 8 );
+        box( kit.m_metal, Steel, 0.0f, 0.52f, 1.1f, 0.46f, 0.04f, 0.98f );
+        soft( kit.m_cloth, White, 0.0f, 0.63f, 1.1f, 0.43f, 0.08f, 0.95f, 0.06f );
+        soft( kit.m_cloth, White, 0.0f, 0.76f, 0.36f, 0.27f, 0.06f, 0.17f, 0.05f );
+        soft( kit.m_cloth, v % 2 ? Color{ 96, 128, 134, 255 } : Color{ 120, 130, 112, 255 }, 0.02f, 0.68f, 1.42f, 0.46f,
+              0.07f, 0.64f, 0.05f );
+        for ( float x : { -0.48f, 0.48f } )
+            pipe( kit.m_metal, Steel,
+                  { { x, 0.55f, 0.6f }, { x, 0.88f, 0.6f }, { x, 0.88f, 1.2f }, { x, 0.55f, 1.2f } }, 0.016f );
+        pipe( kit.m_metal, Iron, { { 0.62f, 1.7f, 0.05f }, { 0.62f, 1.6f, 0.45f } }, 0.025f );
+        box( kit.m_metal, Dark, 0.62f, 1.55f, 0.5f, 0.24f, 0.17f, 0.03f );
+        glow( 0.62f, 1.55f, 0.535f, { 0.2f, 0.13f, 0.006f }, Vector4Scale( Screen, 0.7f ) );
+        cyl( kit.m_metal, Steel, -0.66f, 0.0f, 0.35f, 0.018f, 1.85f, 8 );
+        soft( kit.m_cloth, { 176, 196, 190, 255 }, -0.66f, 1.66f, 0.4f, 0.07f, 0.13f, 0.03f, 0.03f );
+        block( 0.0f, 0.6f, 0.5f );
+        block( 0.0f, 1.5f, 0.5f );
+    }
+    else if ( name == "galley" )
+    {
+        // The galley's line: a steel counter with a sink and a hob, cupboards over it, cups on their hooks.
+        box( kit.m_metal, { 134, 140, 144, 255 }, 0.0f, 0.43f, 0.32f, 1.25f, 0.43f, 0.3f );
+        box( kit.m_metal, Steel, 0.0f, 0.89f, 0.34f, 1.28f, 0.03f, 0.34f );
+        for ( float x : { -0.83f, 0.0f, 0.83f } ) box( kit.m_metal, Dark, x, 0.45f, 0.625f, 0.39f, 0.34f, 0.008f );
+        box( kit.m_metal, { 104, 112, 118, 255 }, 0.0f, 1.92f, 0.2f, 1.25f, 0.3f, 0.19f );
+        for ( float x : { -0.62f, 0.0f, 0.62f } ) box( kit.m_metal, Dark, x, 1.92f, 0.395f, 0.008f, 0.28f, 0.005f );
+        box( kit.m_metal, Dark, -0.75f, 0.925f, 0.36f, 0.27f, 0.006f, 0.2f );
+        pipe( kit.m_metal, Steel, { { -0.75f, 0.92f, 0.1f }, { -0.75f, 1.2f, 0.12f }, { -0.75f, 1.18f, 0.3f } },
+              0.018f );
+        for ( float x : { 0.55f, 0.95f } )
+        {
+            cyl( kit.m_metal, Black, x, 0.92f, 0.36f, 0.14f, 0.012f, 18 );
+            glow( x, 0.937f, 0.36f, { 0.075f, 0.004f, 0.075f }, { 2.6f, 0.5f, 0.12f, 0.0f } );
+        }
+        cyl( kit.m_metal, Iron, 0.55f, 0.94f, 0.36f, 0.15f, 0.22f, 18 );
+        cyl( kit.m_metal, { 150, 70, 52, 255 }, 0.05f, 0.92f, 0.3f, 0.1f, 0.24f, 14 );
+        for ( int i = 0; i < 5; ++i )
+            cyl( kit.m_cloth, Paint[( h + i * 5 ) % 6], -0.3f + i * 0.13f, 1.48f, 0.3f, 0.04f, 0.09f, 10 );
+        glow( 0.0f, 1.6f, 0.3f, { 1.0f, 0.012f, 0.03f }, Vector4Scale( Bulb, 0.8f ) );
+        light( 0.0f, 1.5f, 0.8f, "warm", 2.4f, 3.6f );
+        block( -0.65f, 0.35f, 0.62f );
+        block( 0.65f, 0.35f, 0.62f );
+    }
+    else if ( name == "scrubber" )
+    {
+        // Life support: filter drums side by side, a header pipe over them, a light on each that is green so far.
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float x = -0.82f + i * 0.82f;
+            cyl( kit.m_metal, { 146, 156, 158, 255 }, x, 0.08f, 0.45f, 0.35f, 1.7f, 22 );
+            cyl( kit.m_metal, Dark, x, 0.0f, 0.45f, 0.4f, 0.1f, 22 );
+            for ( int k = 0; k < 4; ++k ) cyl( kit.m_metal, Iron, x, 0.4f + k * 0.34f, 0.45f, 0.365f, 0.05f, 22 );
+            cyl( kit.m_metal, Dark, x, 1.78f, 0.45f, 0.22f, 0.1f, 16 );
+            pipe( kit.m_metal, Steel, { { x, 1.85f, 0.45f }, { x, 2.15f, 0.45f }, { x, 2.2f, 0.25f } }, 0.07f );
+            glow( x, 1.62f, 0.82f, { 0.04f, 0.04f, 0.01f }, rnd( 90 + i ) > 0.75f ? Red : Green );
+        }
+        pipe( kit.m_metal, { 128, 138, 142, 255 }, { { -1.2f, 2.22f, 0.22f }, { 1.2f, 2.22f, 0.22f } }, 0.12f );
+        light( 0.0f, 1.5f, 1.2f, "green", 0.7f, 2.6f );
+        block( -0.65f, 0.45f, 0.65f );
+        block( 0.65f, 0.45f, 0.65f );
     }
     else if ( name == "partslot" )
     {

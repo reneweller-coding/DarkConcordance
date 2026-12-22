@@ -429,7 +429,7 @@ void Game::loadLook( const std::string &assets, const std::string &level )
     for ( const std::string &name : names )
         if ( char *text = LoadFileText( name.c_str() ) )
         {
-            Level::loadSets( text );
+            Level::loadSets( text, GetFileNameWithoutExt( name.c_str() ) );
             UnloadFileText( text );
         }
     // The place's colours: <level> <ground> <second> <accent> <key light> <shadow>, as RRGGBB.
@@ -3979,6 +3979,7 @@ void Game::update( float dt, const GameInput &inRaw )
     m_markT = fmaxf( 0.0f, m_markT - dt );
     m_time += dt;
     m_titleTimer = fmaxf( 0.0f, m_titleTimer - dt );
+    updateSection( dt );
     // The camera turns about Corvin; the sticks and keys move him relative to it (the autopilot thinks in the world).
     m_camYaw += in.m_cameraTurn;
     if ( in.m_cameraReset ) m_camYaw = 0.0f;
@@ -4877,6 +4878,15 @@ void Game::drawHud( int w, int h )
         text( tr( m_level.m_name ), w * 0.5f, h * 0.30f + 36 * s, 64, { 240, 235, 230, (unsigned char)( 255 * a ) },
               true );
         drawAnomalies( w, h, h * 0.30f + 124 * s, (unsigned char)( 240 * a ) );
+    }
+    if ( m_sectionTimer > 0.0f && m_titleTimer <= 0.0f )
+    {
+        // The section one has come into: its number and its name, for a moment.
+        auto  sec = m_level.m_sections.find( m_section );
+        float a = Clamp( fminf( ( 4.0f - m_sectionTimer ) * 3.0f, m_sectionTimer ), 0.0f, 1.0f );
+        if ( sec != m_level.m_sections.end() )
+            text( TextFormat( "%s %d  ·  %s", tr( "ui.section" ), m_section, tr( sec->second.m_name ) ), w * 0.5f,
+                  h * 0.22f, 30, { 240, 235, 230, (unsigned char)( 235 * a ) }, true );
     }
     if ( m_line && !m_talk && !m_menu )
     {

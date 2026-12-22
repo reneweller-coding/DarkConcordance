@@ -44,6 +44,10 @@ set appraisal middle 2 2.4
   piece chair 0 0
   piece drain 0.95 0.9
   decal spill_2 0.7 0.7 1.2
+set hall_lamp middle 1.8 1.8
+  piece drain 0 0
+  decal spill_1 0.5 0.6 1.2
+  lamp key 0 3.0 0 5.0 9
 set scale middle 2 2
   piece scale 0 0
   piece rug 0 0.1 0 2
@@ -277,6 +281,7 @@ role wachstube service,works 26 120
   use lockers 1
   fill lockers bunks queue boards crates larder
 role taxatorhalle works 200 999
+  use hall_lamp 4
   use specimens 2
   use clerk 1
   use rail 2

@@ -34,3 +34,9 @@ w_start        = The wreck field. The Concession strips here what the Harvest le
 w_end          = The guardian is down. Back to the airlock.
 note.wreck.title = Salvage log
 note.wreck     = Wreck no. 4411: hull sold by weight. Crew: not recorded.
+
+sec.l13_fracht   = Cargo holds
+sec.l13_verbindung = Connecting passage
+sec.l13_technik  = Engineering
+sec.l13_ring     = Crew ring
+sec.l13_bruecke  = Bridge

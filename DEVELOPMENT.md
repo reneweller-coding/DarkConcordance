@@ -674,7 +674,7 @@ file, so the other places stay as they are):
 
 - `genmix 0.5 0.15` instead of `gensize`: half the rooms are small (12 to 16 m), few are large, the rest in between, so
   that walls are in the picture; the enemies go by the room's class, not by its area.
-- `sets 1`: the rooms are furnished by hand-written scenes ([assets/sets/market.txt](assets/sets/market.txt),
+- `sets market`: the rooms are furnished by hand-written scenes ([assets/sets/market.txt](assets/sets/market.txt),
   `src/LevelSets.cpp`). A `set` is a few pieces, decals and lamps that belong together (a stove with its bucket and
   scorch mark; an appraiser's chair over a drain), placed at a wall, in a corner or in the middle. A `role` says what a
   room is for (market alley, cookshop, appraisal room, backyard, farm annex, store, cold room, workshop, pump room,
@@ -688,6 +688,26 @@ file, so the other places stay as they are):
 
 `python tools/look_sheet.py OUT.png knochenmarkt:22 --rooms 12` puts pictures of its rooms on one sheet (three games at
 a time, muted).
+
+**Places built to a plan** (the Bone Market and the cold-chain transport, 22.12.2026): a recipe may name its rooms
+instead of leaving them to the dice, so that a ship is laid out as one would build it (after the merchanters of
+C. J. Cherryh's Alliance-Union books: holds aft, cold, dark and nearly weightless; a long passage behind locks; the
+engineering spaces; the ring that turns, with its office, quarters, sickbay, mess and galley; the bridge). The map
+differs with every game, the order and the neighbours do not.
+
+- `gensection <n> <name key> [gravity g] [lamp colour gain]` opens a section. The way from one to the next is longer
+  and ends at a bulkhead door: a frame in the coat of the section behind it, its number beside the door and on the
+  floor (`Level::bulkhead`). Coming in shows its name; a section may have a gravity of its own (`Game::updateSection`;
+  3 m/s^2 in the holds) and lamps of its own (`soft`: where people live).
+- `genroom <role> <theme> <class> [?chance] [@trigger] [=_] [=+]` is a room on the way, in the order of the lines.
+  Classes: k cabin, s, m, l, g a gangway (long, four cells wide), a an alley (long, six or seven wide), b the set
+  piece's hall. `=_` puts a window into its floor, `=+` rows of crates. After it the rooms that open off it: `+` behind
+  a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
+  way in, so what a line speaks of is there.
+- `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
+  its line says. `bare <themes>`: walls without pipes. `genpack 111 2.0 hold cargo`: that pack in rooms of these themes
+  only.
+- Without these lines the generator draws as before: every other place stays the same, seed for seed.
 
 **The Depths** ([assets/levels/tiefen.txt](assets/levels/tiefen.txt)): the maintenance levels under the drum, open
 from the hub's lift after level 1 and again and again, laid out anew on every visit, as strong as the hero, with a

@@ -235,3 +235,4 @@ fallen.title      = GEFALLEN
 fallen.line       = %s  ·  Stufe %d  ·  %s
 fallen.about      = Es gab nur dieses eine Leben. Der Spielstand ist geschlossen.
 coop.down         = am Boden
+ui.section       = Sektion
