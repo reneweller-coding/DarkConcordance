@@ -3,6 +3,12 @@
 l11.name       = Der Sternheber von Kael
 l11.intro      = Kael ist ein roter Zwerg, dem die Konzession Material abzieht: Ein Ring aus Lasern und Magnetspulen heizt eine Stelle seiner Oberfläche auf und lenkt das ausströmende Plasma in einen Sammelstrom – einen Fluss aus glühendem Sternenmaterial, der sich in einem Bogen Hunderttausende Kilometer ins All schwingt. | In der Station daneben werden geraubte Kerne in Maschinen eingebaut. Die Arbeiter sind Schuldknechte; ihre Strahlendosen werden auf ein Konto gebucht, das sie nie einsehen dürfen. | Hier hat Ione Sarrath gearbeitet. Hier hat sie sich verstrahlt.
 
+sec.l11_anleger    = Anleger
+sec.l11_schicht    = Unterkunft der Schicht
+sec.l11_spulen     = Der Spulenring
+sec.l11_laser      = Das Laserdeck
+sec.l11_strom      = Am Sammelstrom
+
 speaker.lance  = Plasmalanze (Funk)
 
 l11_start      = Kael. Der Himmel ist ein Fluss aus Feuer.

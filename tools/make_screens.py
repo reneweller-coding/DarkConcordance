@@ -2423,6 +2423,164 @@ def skin_signs():
     sign( "liegeplatz", hall )
 
 
+def kael_places():
+    """At Kael: the dose counter (the account one may not read), the portions, the ring of coils with one dead, the
+    spectrum of what flows."""
+    s = Screen( 384, 256, 0, ( 8, 22, 14 ) )
+    s.text( 192, 62, "4471", PALE, 62, True )
+    s.bars( 30, 110, 354, 190, 16, GREEN, RED )
+    s.box( 30, 204, 354, 232, fill=( 70, 16, 12 ), line=RED, width=3, r=4 )
+    for i in range( 6 ):
+        s.box( 46 + i * 50, 212, 78 + i * 50, 224, fill=( 160, 50, 36 ) )
+    s.box( 3, 3, 380, 252, line=( 34, 92, 70 ), width=3, r=6 )
+    s.save( "display_dose11" )
+
+    s = Screen( 320, 180, 0, ( 30, 22, 10 ) )
+    for i in range( 3 ):
+        y = 22 + i * 52
+        s.ring( 40, y + 18, 18, line=AMBER, width=3 )
+        s.text( 76, y, "%d" % ( 3 - i ), PALE, 34 )
+        s.bars( 130, y, 296, y + 36, 8, AMBER, RED )
+    s.save( "display_portion11" )
+
+    s = Screen( 768, 400, 32 )
+    s.ring( 384, 200, 170, 150, line=DIM, width=4 )
+    for i in range( 14 ):
+        a = i * 6.2832 / 14
+        x, y = 384 + 170 * math.cos( a ), 200 + 150 * math.sin( a )
+        k = RED if i == 4 else ( AMBER if i == 5 else CYAN )
+        s.ring( x, y, 22, line=k, width=6 )
+        if i != 4:
+            s.line( [( x, y ), ( 384 + 36 * math.cos( a ), 200 + 32 * math.sin( a ) )], ( 140, 70, 30 ), 2 )
+    s.ring( 384, 200, 32, fill=( 250, 110, 40 ) )
+    s.rows( 30, 30, 160, 130, 6, DIM )
+    s.bars( 620, 250, 740, 370, 6, CYAN, RED )
+    s.box( 3, 3, 764, 396, line=DIM, width=3, r=8 )
+    s.save( "display_coils11" )
+
+    s = Screen( 384, 232, 32 )
+    pts = []
+    for i in range( 120 ):
+        v = 0.18 + 0.05 * s.rng.random()
+        for c, h, w in ( ( 24, 0.8, 4 ), ( 56, 0.45, 3 ), ( 92, 0.62, 5 ) ):
+            v += h * math.exp( -( ( i - c ) / w ) ** 2 )
+        pts.append( ( 14 + i * 3, 214 - 190 * min( v, 1.0 ) ) )
+    s.line( pts, AMBER, 3 )
+    s.text( 262, 24, "T-1207", PALE, 28 )
+    s.box( 3, 3, 380, 228, line=DIM, width=3, r=6 )
+    s.save( "display_spek11" )
+
+
+def kael_signs():
+    """At the doors of the star lifter."""
+    def hall( d ):
+        d.line( ( 110, 402, 380, 132 ), fill=255, width=46 )
+        poly( d, [( 350, 100 ), ( 428, 84 ), ( 412, 162 )] )
+        for c in ( ( 170, 210 ), ( 302, 342 ) ):
+            d.ellipse( ( c[0] - 52, c[1] - 52, c[0] + 52, c[1] + 52 ), outline=255, width=26 )
+
+    def badgegate( d ):
+        d.rectangle( ( 92, 100, 132, 430 ), fill=255 )
+        d.rectangle( ( 380, 100, 420, 430 ), fill=255 )
+        d.rectangle( ( 92, 84, 420, 124 ), fill=255 )
+        d.rounded_rectangle( ( 190, 190, 322, 360 ), 14, outline=255, width=22 )
+        d.rectangle( ( 220, 270, 292, 330 ), fill=255 )
+
+    def shower( d ):
+        d.arc( ( 130, 90, 382, 300 ), 180, 360, fill=255, width=34 )
+        for i in range( 5 ):
+            for j in range( 3 ):
+                d.ellipse( ( 146 + i * 50, 240 + j * 64 + ( i % 2 ) * 20, 174 + i * 50, 278 + j * 64 + ( i % 2 ) * 20 ), fill=255 )
+
+    def slats( d ):
+        for y in ( 100, 164, 228 ):
+            d.rectangle( ( 100, y, 412, y + 40 ), fill=255 )
+        d.rounded_rectangle( ( 100, 310, 412, 420 ), 20, outline=255, width=24 )
+        d.ellipse( ( 130, 336, 190, 396 ), fill=255 )
+
+    def trayhatch( d ):
+        d.rectangle( ( 110, 100, 402, 270 ), outline=255, width=28 )
+        d.rectangle( ( 82, 300, 430, 340 ), fill=255 )
+        for x in ( 130, 226, 322 ):
+            d.rounded_rectangle( ( x, 366, x + 66, 410 ), 8, fill=255 )
+
+    def doseread( d ):
+        d.arc( ( 110, 80, 402, 372 ), 180, 360, fill=255, width=46 )
+        d.rounded_rectangle( ( 84, 290, 428, 340 ), 20, fill=255 )
+        d.rectangle( ( 130, 340, 166, 430 ), fill=255 )
+        d.rectangle( ( 346, 340, 382, 430 ), fill=255 )
+
+    def bigcoil( d ):
+        d.arc( ( 80, 110, 432, 462 ), 180, 360, fill=255, width=70 )
+        for i in range( 7 ):
+            a = math.pi * ( 1 + ( i + 0.5 ) / 7 )
+            d.line( ( 256 + 100 * math.cos( a ), 286 + 100 * math.sin( a ), 256 + 184 * math.cos( a ), 286 + 184 * math.sin( a ) ), fill=0, width=14 )
+        d.rectangle( ( 60, 310, 452, 350 ), fill=255 )
+
+    def cans( d ):
+        for x in ( 112, 222, 332 ):
+            d.rounded_rectangle( ( x, 150, x + 70, 420 ), 16, fill=255 )
+            d.rectangle( ( x + 26, 92, x + 44, 156 ), fill=255 )
+        d.rectangle( ( 138, 84, 376, 104 ), fill=255 )
+
+    def coilctl( d ):
+        d.ellipse( ( 96, 96, 416, 416 ), outline=255, width=20 )
+        for i in range( 8 ):
+            a = i * math.pi / 4
+            x, y = 256 + 160 * math.cos( a ), 256 + 160 * math.sin( a )
+            d.ellipse( ( x - 36, y - 36, x + 36, y + 36 ), fill=255 )
+        d.ellipse( ( 206, 206, 306, 306 ), fill=255 )
+
+    def beams( d ):
+        for x in ( 120, 226, 332 ):
+            d.rounded_rectangle( ( x, 270, x + 60, 430 ), 14, fill=255 )
+            d.line( ( x + 30, 270, x + 30, 80 ), fill=255, width=16 )
+
+    def hexmirror( d ):
+        poly( d, [( 256 + 170 * math.cos( i * math.pi / 3 ), 256 + 170 * math.sin( i * math.pi / 3 ) ) for i in range( 6 )] )
+        d.line( ( 170, 320, 300, 150 ), fill=0, width=34 )
+        d.line( ( 232, 350, 330, 220 ), fill=0, width=16 )
+
+    def fan( d ):
+        d.ellipse( ( 90, 90, 422, 422 ), outline=255, width=28 )
+        for i in range( 4 ):
+            d.pieslice( ( 134, 134, 378, 378 ), i * 90 + 10, i * 90 + 56, fill=255 )
+        d.ellipse( ( 226, 226, 286, 286 ), fill=255 )
+
+    def corebench( d ):
+        d.ellipse( ( 196, 110, 316, 230 ), fill=255 )
+        d.rectangle( ( 196, 220, 316, 280 ), fill=255 )
+        d.rectangle( ( 80, 300, 432, 340 ), fill=255 )
+        for x in ( 110, 376 ):
+            d.rectangle( ( x, 340, x + 30, 430 ), fill=255 )
+        d.line( ( 100, 280, 150, 130, 220, 100 ), fill=255, width=18, joint="curve" )
+
+    def funnelsign( d ):
+        poly( d, [( 84, 90 ), ( 300, 216 ), ( 300, 296 ), ( 84, 422 )] )
+        poly( d, [( 130, 160 ), ( 270, 240 ), ( 270, 272 ), ( 130, 352 )], 0 )
+        d.rectangle( ( 290, 232, 446, 280 ), fill=255 )
+        d.rectangle( ( 40, 240, 230, 272 ), fill=255 )
+
+    def prism( d ):
+        poly( d, [( 200, 130 ), ( 300, 320 ), ( 100, 320 )] )
+        d.line( ( 40, 270, 170, 230 ), fill=255, width=18 )
+        for y in ( 180, 250, 320, 390 ):
+            d.line( ( 260, 230, 452, y ), fill=255, width=18 )
+
+    def slabs( d ):
+        for x in ( 100, 180, 260, 340 ):
+            d.rounded_rectangle( ( x, 120, x + 58, 400 ), 8, fill=255 )
+        d.rectangle( ( 80, 404, 432, 436 ), fill=255 )
+
+    ivory, ochre, red, blue, green = ( 236, 232, 214 ), ( 240, 140, 52 ), ( 232, 104, 78 ), ( 140, 196, 236 ), ( 150, 206, 112 )
+    for role, draw, k in ( ( "dosisschleuse", badgegate, green ), ( "anzugwaesche", shower, blue ), ( "abschirmlager", slabs, ivory ),
+                           ( "bleikojen", slats, ivory ), ( "durchreiche", trayhatch, ivory ), ( "dosisrevier", doseread, green ),
+                           ( "spulenring", bigcoil, ochre ), ( "kondensatorbank", cans, blue ), ( "spulensteuerung", coilctl, blue ),
+                           ( "laserdeck", beams, red ), ( "spiegelwerkstatt", hexmirror, ivory ), ( "kuehlanlage", fan, blue ),
+                           ( "einbauwerk", corebench, ochre ), ( "sammeltrichter", funnelsign, red ), ( "spektrometer", prism, ivory ) ):
+        sign( role, draw, k )
+    sign( "lanzenhalle", hall )
+
 
 
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
@@ -2432,7 +2590,7 @@ GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
          "display_siegel12": 1.1, "display_liste12": 1.6,
          "display_flare3": 1.3, "display_list3": 0.3, "display_relay3": 1.4, "display_can3": 0.5, "display_berth3": 1.6,
-
+         "display_dose11": 1.4, "display_portion11": 1.2, "display_coils11": 1.6, "display_spek11": 1.6,
 }
 
 
@@ -2466,6 +2624,8 @@ def main():
     open_signs()
     skin_places()
     skin_signs()
+    kael_places()
+    kael_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

@@ -1,0 +1,185 @@
+# Kael's star lifter (level 11): the dose gate, the shift's quarters behind lead, the open magnet coil, the lifting
+# lasers over the edge and the funnel that catches the river of plasma. Pieces: src/LevelKael.cpp, by the edges
+# src/LevelOpen.cpp. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set kaelgate wall 6 2
+  piece kl_gate 0 0
+set kaelwash wall 6 2
+  piece kl_wash 0 0
+set kaelbunks wall 6 2
+  piece kl_bunks 0 0
+set kaelmess wall 6 2
+  piece kl_mess 0 0
+set kaelmed wall 6 2
+  piece kl_med 0 0
+set kaelcoil middle 8 2
+  piece kl_coil 0 0
+  decal scorch_1 1.0 1.4 2.0
+set kaelcaps middle 6 2
+  piece kl_caps 0 0
+set kaelctrl wall 6 2
+  piece kl_ctrl 0 0
+set kaellasers edge 8 2 6
+  piece kl_lasers 0 0
+set kaelmirror wall 4 2
+  piece kl_mirror 0 0
+set kaelcooling middle 6 4
+  piece kl_cooling 0 0
+set kaelbench wall 6 2
+  piece kl_bench 0 0
+set kaelfunnel middle 8 6
+  piece kl_funnel 0 3.8
+set kaelspectro wall 6 4
+  piece kl_spectro 0 0
+set kaelshield wall 4 2
+  piece kl_shield 0 0
+
+# What lies about: each in two rooms at most.
+set fkl_waste free 4 2
+  piece kl_f_waste 0 0
+set fkl_boots free 4 2
+  piece kl_f_boots 0 0
+set fkl_laundry free 4 2
+  piece kl_f_laundry 0 0
+set fkl_cards free 2 2
+  piece kl_f_cards 0 0
+set fkl_windings free 4 2
+  piece kl_f_windings 0 0
+set fkl_insulators free 4 2
+  piece kl_f_insulators 0 0
+set fkl_tubes free 4 2
+  piece kl_f_tubes 0 0
+set fkl_shells free 4 2
+  piece kl_f_shells 0 0
+set fkl_samples free 4 2
+  piece kl_f_samples 0 0
+set fkl_screens free 4 2
+  piece kl_f_screens 0 0
+
+role dosisschleuse gangway 26 200
+  light cold 0.9
+  use kaelgate 1 at 0.5 0
+  use fkl_boots 2
+  use s_lockers 2
+  fill s_lockers
+  centre fkl_boots
+role anzugwaesche service 26 200
+  light cold 1.0
+  use kaelwash 1 at 0.5 0
+  use fkl_waste 2
+  use fkl_boots 1
+  use s_suits 2
+  fill s_suits s_basin
+  centre fkl_waste
+role abschirmlager cargo 8 200
+  light amber 0.9
+  use kaelshield 1 at 0.5 0
+  use fkl_waste 1
+  use s_shelf 2
+  fill s_shelf
+  centre fkl_waste
+role bleikojen pods 26 200
+  light soft 0.8
+  use kaelbunks 1 at 0.5 0
+  use fkl_laundry 2
+  use s_bunk 2
+  fill s_bunk
+  centre fkl_laundry
+role durchreiche hall 26 200
+  light amber 0.8
+  use kaelmess 1 at 0.5 0
+  use longtables 2
+  use fkl_cards 2
+  fill s_bench
+  centre fkl_cards
+role dosisrevier clinic 26 200
+  camera 1.05
+  light cold 0.6
+  use kaelmed 1 at 0.5 0
+  use s_curtain 1
+  use s_med 2
+  use fkl_laundry 1
+  fill s_med s_bench
+  centre fkl_cards
+role spulenring station 40 500
+  camera 1.2
+  use kaelcoil 1 at 0.5 0.4
+  use fkl_windings 4
+  use fkl_insulators 1
+  use o_beacon 2
+  use o_rail 2
+  fill o_rail o_winch
+  centre fkl_windings
+role kondensatorbank station 40 500
+  camera 1.12
+  use kaelcaps 1 at 0.5 0.4
+  use fkl_insulators 3
+  use fkl_windings 1
+  use o_locker 2
+  use o_vent 2
+  fill o_locker o_pipes
+  centre fkl_insulators
+role spulensteuerung gangway 26 200
+  camera 1.08
+  light cold 0.8
+  use kaelctrl 1 at 0.5 0
+  use s_board 1
+  use s_cores 2
+  use s_desk 1
+  fill s_board s_cores
+  centre s_counter
+role laserdeck station 40 500
+  camera 1.25
+  use kaellasers 1 at 0.5 0
+  use fkl_tubes 3
+  use o_beacon 1
+  use o_bottles 2
+  use o_rail 2
+  fill o_bottles o_lash
+  centre fkl_tubes
+role spiegelwerkstatt works 26 200
+  light key 1.0
+  use kaelmirror 1 at 0.5 0
+  use fkl_tubes 1
+  use s_work 3
+  use s_lathe 2
+  fill s_work s_lathe
+  centre workisland
+role kuehlanlage works 26 500
+  camera 1.1
+  light cold 1.2
+  use kaelcooling 1 at 0.5 0.45
+  use s_pump 4
+  use s_tank 3
+  use s_scrub 2
+  fill s_pump s_scrub
+  centre manifold
+role einbauwerk works 26 200
+  light amber 0.7
+  use kaelbench 1 at 0.5 0
+  use fkl_shells 4
+  use s_cores 2
+  use s_corerow 1
+  fill s_corerow
+  centre fkl_shells
+role sammeltrichter station 40 500
+  camera 1.3
+  use kaelfunnel 1 at 0.5 0.35
+  use fkl_samples 2
+  use fkl_screens 2
+  use o_davit 1
+  use o_winch 2
+  fill o_davit o_lash
+  centre fkl_screens
+role spektrometer gangway 26 200
+  camera 1.08
+  light cold 0.6
+  use kaelspectro 1 at 0.5 0
+  use fkl_samples 2
+  use fkl_shells 1
+  use s_desk 1
+  fill s_scrub
+  centre fkl_screens
+role gang_kael gangway,works,hall,service,cargo,pods,clinic 6 80 corridor
+  fill s_rail s_board s_rail

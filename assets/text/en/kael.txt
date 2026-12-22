@@ -3,6 +3,12 @@
 l11.name       = The star lifter of Kael
 l11.intro      = Kael is a red dwarf from which the Concession draws material: a ring of lasers and magnetic coils heats one spot of its surface and guides the escaping plasma into a collecting stream – a river of glowing star matter that swings in an arc hundreds of thousands of kilometres into space. | In the station beside it, stolen cores are built into machines. The workers are debt bondsmen; their radiation doses are booked to an account they may never see. | Ione Sarrath worked here. Here she took her dose.
 
+sec.l11_anleger    = Landing
+sec.l11_schicht    = Shift Quarters
+sec.l11_spulen     = The Coil Ring
+sec.l11_laser      = The Laser Deck
+sec.l11_strom      = At the Collecting Stream
+
 speaker.lance  = Plasma Lance (radio)
 
 l11_start      = Kael. The sky is a river of fire.
