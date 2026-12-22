@@ -2959,12 +2959,126 @@ def shift_signs():
         sign( role, draw, k )
 
 
+def talgrund_places():
+    """Talgrund: the welcome sign as the note has it, the pump's plate, the child's counter, the number on the
+    container, the household form with its empty field, the record and the line written over."""
+    ink, wood = ( 52, 40, 30 ), ( 214, 190, 148 )
+    s = Screen( 624, 196, 0, wood )
+    s.text( 312, 48, "TALGRUND", ( 140, 52, 40 ), 72, True )
+    s.text( 312, 112, "412 Seelen, 3 Kühe, 1 Pumpe", ink, 36, True )
+    s.text( 312, 162, "Wer die Pumpe repariert, isst umsonst.", ( 60, 100, 60 ), 26, True )
+    s.save( "display_talgrund_schild", 3 )
+    s = Screen( 224, 64, 0, wood )
+    s.text( 112, 32, "PUMPE 1", ink, 34, True )
+    s.save( "display_talgrund_pumpe", 3 )
+    s = Screen( 360, 236, 0, ( 150, 70, 52 ) )
+    chalk, yellow = ( 240, 236, 220 ), ( 250, 210, 60 )
+    s.ring( 110, 96, 70, line=chalk, width=5 )
+    s.ring( 110, 96, 30, fill=yellow )
+    s.ring( 118, 92, 9, fill=ink )
+    for x in ( 215, 250, 285, 320 ):
+        for y in ( 40, 115 ):
+            s.ring( x, y, 9, line=chalk, width=3 )
+            s.line( [( x, y + 9 ), ( x, y + 36 )], chalk, 3 )
+            s.line( [( x - 10, y + 48 ), ( x, y + 36 ), ( x + 10, y + 48 )], chalk, 3 )
+            s.text( x, y - 20, str( ( x + y ) % 97 ), yellow, 16, True )
+    s.text( 180, 205, "DER ZÄHLER", chalk, 38, True )
+    s.save( "display_talgrund_zaehler", 4 )
+    s = Screen( 320, 80, 0, ( 30, 36, 40 ) )
+    s.text( 160, 40, "61 ERFASST", ( 236, 236, 224 ), 40, True )
+    s.save( "display_talgrund_61", 4 )
+    s = Screen( 490, 172, 0, ( 18, 28, 40 ) )
+    s.text( 18, 10, "ERFASSUNGSBOGEN  HAUSHALT 77", AMBER, 24 )
+    for i, ( k, v ) in enumerate( ( ( "Erwachsene", "2" ), ( "Kinder", "3" ), ( "Gesichert", "0" ) ) ):
+        s.text( 30, 46 + i * 28, k, PALE, 20 )
+        s.text( 260, 46 + i * 28, v, PALE, 20 )
+    s.text( 30, 134, "Eignung zur Umsiedlung", PALE, 20 )
+    s.box( 256, 128, 456, 160, line=( 232, 96, 70 ), width=3 )
+    s.save( "display_talgrund_bogen", 3 )
+    s = Screen( 132, 168, 0, ( 10, 18, 30 ) )
+    s.rows( 10, 14, 122, 154, 11, PALE )
+    s.save( "display_talgrund_protokoll", 6 )
+    s = Screen( 132, 168, 0, ( 20, 12, 20 ) )
+    s.text( 66, 24, "3.115", PALE, 30, True )
+    s.text( 66, 66, "nicht bewertbar", ( 150, 150, 160 ), 14, True )
+    s.line( [( 14, 66 ), ( 118, 66 )], ( 240, 70, 60 ), 4 )
+    s.text( 66, 100, "JA", ( 240, 244, 255 ), 40, True )
+    s.rows( 10, 126, 122, 158, 3, ( 130, 130, 150 ) )
+    s.save( "display_talgrund_korrektur", 2 )
+
+
+def talgrund_signs():
+    def line( d, *pts, w=24 ):
+        d.line( [c for q in pts for c in q], fill=255, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def post( d ):
+        box( d, 90, 150, 422, 270 )
+        for x in ( 140, 346 ):
+            box( d, x, 270, x + 30, 430 )
+
+    def pump( d ):
+        box( d, 190, 200, 300, 430 )
+        line( d, ( 245, 210 ), ( 245, 120 ), ( 360, 120 ), ( 360, 200 ), w=34 )
+
+    def cow( d ):
+        box( d, 110, 220, 360, 340, r=50 )
+        box( d, 330, 160, 420, 260, r=30 )
+        for x in ( 140, 310 ):
+            box( d, x, 330, x + 30, 420 )
+
+    def cup( d ):
+        box( d, 140, 220, 330, 380, r=50 )
+        ring( d, 340, 290, 50, 24 )
+        for x in ( 190, 260 ):
+            line( d, ( x, 180 ), ( x + 20, 130 ), ( x, 90 ), w=18 )
+
+    def barn( d ):
+        d.polygon( [( 90, 230 ), ( 256, 90 ), ( 422, 230 )], fill=255 )
+        box( d, 130, 230, 382, 420 )
+        ball( d, 256, 320, 50, 0 )
+        ball( d, 256, 320, 22 )
+
+    def sack( d ):
+        box( d, 130, 190, 382, 420, r=70 )
+        box( d, 200, 120, 312, 200 )
+
+    def form( d ):
+        box( d, 130, 90, 382, 430 )
+        for y in ( 150, 220, 290 ):
+            box( d, 170, y, 342, y + 24, r=4, fill=0 )
+
+    def crate( d ):
+        box( d, 80, 180, 432, 380 )
+        for x in ( 150, 226, 302, 378 ):
+            line( d, ( x - 20, 190 ), ( x - 20, 370 ), w=10 )
+
+    def lens( d ):
+        ring( d, 220, 220, 120, 34 )
+        line( d, ( 310, 310 ), ( 420, 420 ), w=50 )
+
+    amber, blue, ivory = ( 246, 188, 90 ), ( 170, 200, 236 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "willkommen", post, amber ), ( "pumpenplatz", pump, ( 240, 130, 90 ) ), ( "kuhstall", cow, ivory ),
+            ( "teetisch", cup, amber ), ( "scheune", barn, ( 240, 130, 90 ) ), ( "speicher", sack, ivory ),
+            ( "erfassung", form, blue ), ( "container61", crate, blue ), ( "pruefung", lens, ivory ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_shift_dienstplan": 0.9, "display_shift_etikett": 0.3, "display_shift_kapitel": 0.45, "display_shift_kserie": 0.6, "display_shift_leitung": 0.8, "display_shift_strahlung": 0.7, "display_shift_dosis": 0.6, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_talgrund_schild": 0.3, "display_talgrund_pumpe": 0.3, "display_talgrund_zaehler": 0.3, "display_talgrund_61": 0.7, "display_talgrund_bogen": 0.8, "display_talgrund_protokoll": 0.9, "display_talgrund_korrektur": 1.0, "display_shift_dienstplan": 0.9, "display_shift_etikett": 0.3, "display_shift_kapitel": 0.45, "display_shift_kserie": 0.6, "display_shift_leitung": 0.8, "display_shift_strahlung": 0.7, "display_shift_dosis": 0.6, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
 
 
 def lines():
@@ -3005,6 +3119,8 @@ def main():
     kalvar_signs()
     shift_places()
     shift_signs()
+    talgrund_places()
+    talgrund_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

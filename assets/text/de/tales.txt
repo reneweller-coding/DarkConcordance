@@ -182,3 +182,7 @@ sec.ti_schicht   = Nachtschicht
 sec.ti_werkdeck  = Die Werkdecks
 sec.ti_leitung   = Die Wartungsleitung
 sec.ti_zentrale  = Die Relaiszentrale
+sec.tu_talgrund  = Talgrund
+sec.tu_leute     = Die Leute
+sec.tu_erfassung = Die Erfassung
+sec.tu_korrektur = Eintrag 3.115
