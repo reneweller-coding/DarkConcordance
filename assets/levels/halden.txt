@@ -15,6 +15,13 @@ fog      0.003 0.009 0.5 0.85
 fogcolor 0.009 0.004 0.003
 ambient  0.12 0.07 0.06 0.04 0.025 0.03
 walls    3.2
+sets     halden
+camera   0.85
+walltex  cargo container
+walltex  works podwall
+floortex cargo treadplate
+floortex works rubbermat
+bare     cargo works
 sundir   0.9 -0.18 0.1
 suncolor 2.6 1.1 0.5
 meter    climate 110 0
@@ -33,6 +40,25 @@ npcafter okafor bossdead
 genrooms      15
 genside       6
 gensize       12 18 10 15
+# Der Ort ist nach Plan gebaut: Landefeld, Siedlung, Räumung, Lager, Nachtseite (assets/sets/halden.txt).
+gensection 1  sec.l8_landefeld
+genroom  landerampe dusk l
+genroom  frachtwaage cargo m
+gensection 2  sec.l8_siedlung
+genroom  windpumpe dusk l @b
+genroom  bauernhaus dusk l @c  : brunnen dusk m
+genroom  folientunnel dusk m
+gensection 3  sec.l8_raeumung
+genroom  hausrat dusk l @e
+genroom  brandruine dusk l  : aushang cargo s
+genroom  zwinger dusk l
+gensection 4  sec.l8_lager
+genroom  lagertor dusk l @d
+genroom  wohncontainer dusk l  : sanizelt dusk m
+genroom  appellhof dusk l
+gensection 5  sec.l8_nacht
+genroom  wassertanks dusk l  : sendemast dusk m
+genroom  flammerlager dusk l @g
 gentheme      dusk dusk street street cargo dusk
 genwild       dusk
 genoutdoor    dusk street

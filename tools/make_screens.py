@@ -2278,6 +2278,32 @@ def lines():
     return out
 
 
+def night_places():
+    """Halden's clearing order and the camp's count."""
+    s = Screen( 520, 328, 0, ( 190, 184, 168 ) )
+    ink = ( 40, 30, 44 )
+    s.box( 6, 6, 514, 322, line=ink, width=4, r=6 )
+    s.box( 22, 22, 498, 76, fill=( 168, 68, 40 ) )
+    s.text( 260, 50, "14", ( 240, 232, 214 ), 50, True )
+    for i in range( 7 ):
+        y, x = 98 + i * 25, 30
+        while x < 450 - ( i % 3 ) * 40:
+            w = s.rng.randint( 18, 52 )
+            s.box( x, y, x + w, y + 11, fill=ink )
+            x += w + 9
+    s.ring( 434, 272, 36, line=( 168, 68, 40 ), width=8 )
+    s.line( [( 410, 296 ), ( 458, 248 )], ( 168, 68, 40 ), 6 )
+    s.save( "display_hdboard" )
+
+    s = Screen( 320, 224, 32, ( 8, 22, 26 ) )
+    s.text( 160, 66, "214", CYAN, 90, True )
+    for i in range( 3 ):
+        s.box( 24, 130 + i * 28, 296, 146 + i * 28, line=DIM, width=2 )
+        s.box( 24, 130 + i * 28, 24 + ( 200, 140, 252 )[i], 146 + i * 28, fill=( DIM, AMBER, CYAN )[i] )
+    s.box( 3, 3, 316, 220, line=DIM, width=3, r=6 )
+    s.save( "display_hdcount" )
+
+
 def main():
     main_nav()
     main_ship()
@@ -2295,6 +2321,7 @@ def main():
     inner_signs()
     open_places()
     open_signs()
+    night_places()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

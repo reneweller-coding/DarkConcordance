@@ -1,3 +1,4 @@
 # The places' colours: ground (60 %), second (30 %), accent (10 %), key light, shadow. A place not listed keeps its own.
 knochenmarkt   4A5A4A 8A6A3C F2B04A F5CF94 101A18
 kuehltransport 2C4A58 A8B4B8 E5392F CFE8F2 0A161D
+halden         6B4A5C C98A5A 4FB0C6 FFB27A 2A2440

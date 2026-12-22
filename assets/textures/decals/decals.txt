@@ -183,6 +183,8 @@ decal display_dial floor 1.00 1.000 1.60 0.25 1.1 a 0.60 0.60 0.60
 decal display_evidence floor 1.00 0.644 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_fortieth floor 1.00 0.631 1.60 0.25 1.0 a 0.60 0.60 0.60
 decal display_grauweide floor 1.00 0.500 1.60 0.25 0.8 a 0.60 0.60 0.60
+decal display_hdboard floor 1.00 0.631 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_hdcount floor 1.00 0.700 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_helium3 floor 1.00 1.000 1.60 0.25 0.6 a 0.60 0.60 0.60
 decal display_holo floor 1.00 1.000 1.60 0.25 2.2 a 0.60 0.60 0.60
 decal display_liste12 floor 1.00 0.312 1.60 0.25 1.6 a 0.60 0.60 0.60

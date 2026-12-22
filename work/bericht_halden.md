@@ -1,0 +1,14 @@
+**Halden** ([assets/sets/halden.txt](assets/sets/halden.txt), [src/LevelHalden.cpp](src/LevelHalden.cpp)) is built to a
+plan in five sections (landing ground, Greywillow settlement, the clearance, transit quarters, night side), 16 rooms on
+the way and in side huts and Okafor's arena. Each is known by one thing: the lander with its ramp, the freight scale,
+the wind pump, the sealed farmhouse, the garden under foil, the well, the crawler trailer of confiscated goods, the
+burnt-out house, the notice board, the hound kennels, the camp gate with its counting desk, the numbered containers,
+the delousing tent, the roll-call mast, the frozen tanks, the transmitter and the flamethrowers' fuel.
+
+Measured: plancheck 200 seeds, 0 failed; leitstueck seeds 22-27, 0 rooms without landmark (102 rooms); furnished
+24-39 % (seeds 22-24); darkest median 43 (notice board hut), 52 (scale hut), open rooms 94-156; bots normal 7, 8 and
+hard 9 finish, 0 deaths.
+
+Open: the night side is last in order but the generator does not place it east; the heat/cold band (`climate`) still
+goes by map width. Some outdoor rooms stay at 24-26 % furnished. Container and kennel sets fall back to smaller ones
+in ragged rooms.
