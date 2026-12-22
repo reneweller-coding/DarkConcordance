@@ -42,9 +42,15 @@ def main():
         with torch.inference_mode():
             audio = pipe(t["prompt"], negative_prompt=t["negative"], num_inference_steps=STEPS,
                          audio_end_in_s=float(t["seconds"]), num_waveforms_per_prompt=len(seeds),
-                         generator=[torch.Generator("cuda").manual_seed(s) for s in seeds]).audios
+                         generator=[torch.Generator("cuda").manual_seed(s) for s in seeds], output_type="latent").audios
+            # Only the beginning is wanted: all 47 s of five takes fill 30 GB, and then every batch takes minutes.
+            step, rate = pipe.vae.hop_length, pipe.vae.sampling_rate
+            audio = pipe.vae.decode(audio[:, :, :int(t["seconds"] * rate / step) + 12]).sample
+            audio = audio[:, :, :int(t["seconds"] * rate)]
         for s, a in zip(seeds, audio):
             sf.write(os.path.join(t["out"], "%05d.wav" % s), a.float().cpu().numpy().T, pipe.vae.sampling_rate)
+        del audio
+        torch.cuda.empty_cache()
         done += len(seeds)
         print("%d/%d  %.0f s" % (done, count, time.time() - t0), flush=True)
 

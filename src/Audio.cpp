@@ -499,6 +499,7 @@ void Audio::init( bool on, const std::string &ambienceName, const std::string &a
         UnloadWave( w );
         for ( int v = 1; v < Voices; ++v ) m_sounds[s][v] = LoadSoundAlias( m_sounds[s][0] );
     }
+    int loaded = 0;
     for ( int v = 0; v < CryVoices; ++v )
         for ( int d = 0; d < 2; ++d )
             for ( int t = 0; t < CryTakes; ++t )
@@ -506,7 +507,9 @@ void Audio::init( bool on, const std::string &ambienceName, const std::string &a
                 std::string file =
                     assets + TextFormat( "/sound/cry_%c_%s_%d.ogg", 'a' + v, d ? "death" : "pain", t + 1 );
                 if ( FileExists( file.c_str() ) ) m_cries[v][d][t] = LoadSound( file.c_str() );
+                loaded += IsSoundValid( m_cries[v][d][t] ) ? 1 : 0;
             }
+    TraceLog( LOG_WARNING, "SOUND: %d cries loaded", loaded );
     // The recorded background, streamed in a loop; levelled by make_audio.py to sit where the synthesised one did.
     std::string bed = assets + "/sound/amb_" + ambienceName + ".ogg";
     if ( !assets.empty() && FileExists( bed.c_str() ) )
