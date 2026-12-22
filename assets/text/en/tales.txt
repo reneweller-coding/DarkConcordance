@@ -178,3 +178,7 @@ sec.td_stollen   = The galleries
 sec.td_barrikade = The barricade
 sec.td_kessel    = The valley floor
 sec.td_sieben    = Deep Seven
+sec.ti_schicht   = Night shift
+sec.ti_werkdeck  = The work decks
+sec.ti_leitung   = The maintenance line
+sec.ti_zentrale  = Relay centre

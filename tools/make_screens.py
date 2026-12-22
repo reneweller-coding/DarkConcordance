@@ -2853,12 +2853,118 @@ def kalvar_signs():
         sign( role, draw, k )
 
 
+def shift_places():
+    """Ione's night shift: the duty plan, the label on the crates, the K series plate, chapter nine, the dose board's
+    head, the radiation plate, the maintenance line's plate."""
+    s = Screen( 400, 148, 0, ( 16, 22, 34 ) )
+    s.text( 20, 10, "DIENSTPLAN DECK 3", AMBER, 24 )
+    for i, ( who, what ) in enumerate( ( ( "SARRATH", "WARTUNG" ), ( "OYELARAN", "KRANK" ), ( "BRASK", "BEREITSCHAFT" ) ) ):
+        s.text( 30, 48 + i * 28, who, PALE, 20 )
+        s.text( 210, 48 + i * 28, what, ( 224, 110, 90 ) if i == 1 else PALE, 20 )
+    s.text( 20, 132, "CHARGE 2281-2296 VOR SCHICHTBEGINN", ( 120, 190, 220 ), 12 )
+    s.save( "display_shift_dienstplan", 4 )
+    s = Screen( 320, 168, 0, ( 222, 214, 190 ) )
+    s.text( 160, 30, "STEUEREINHEIT 2284", ( 30, 30, 34 ), 28, True )
+    s.text( 160, 72, "KERNBANK VELM", ( 30, 30, 34 ), 24, True )
+    s.text( 160, 108, "NICHT STÜRZEN", ( 172, 50, 40 ), 24, True )
+    s.text( 160, 140, "NICHT ANSPRECHEN", ( 172, 50, 40 ), 24, True )
+    s.save( "display_shift_etikett", 4 )
+    for name, text, col, w, h in ( ( "kserie", "K-07", ( 250, 214, 140 ), 224, 68 ), ( "strahlung", "DOSIS", ( 170, 240, 190 ), 224, 80 ),
+                                   ( "leitung", "LEITUNG 3", ( 150, 220, 250 ), 270, 90 ) ):
+        s = Screen( w, h, 0, ( 20, 24, 32 ) )
+        s.box( 4, 4, w - 4, h - 4, line=col, width=3, r=8 )
+        s.text( w / 2, h / 2, text, col, int( h * 0.5 ), True )
+        s.save( "display_shift_" + name, 6 )
+    s = Screen( 420, 282, 0, ( 214, 210, 196 ) )
+    s.text( 24, 16, "HANDBUCH  KAPITEL 9", ( 40, 44, 56 ), 30 )
+    s.rows( 24, 70, 396, 150, 4, ( 110, 112, 120 ) )
+    s.text( 210, 186, "NICHT ANTWORTEN.", ( 172, 46, 38 ), 34, True )
+    s.text( 210, 230, "MELDEN UND ZURÜCKSETZEN.", ( 172, 46, 38 ), 22, True )
+    s.save( "display_shift_kapitel", 3 )
+    s = Screen( 360, 104, 0, ( 24, 40, 34 ) )
+    s.text( 180, 52, "DOSIMETERKARTEN", ( 180, 236, 200 ), 34, True )
+    s.save( "display_shift_dosis", 4 )
+
+
+def shift_signs():
+    def line( d, *pts, w=24 ):
+        d.line( [c for q in pts for c in q], fill=255, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def screens( d ):
+        for x in ( 90, 214, 338 ):
+            box( d, x, 170, x + 90, 270 )
+        box( d, 110, 320, 402, 360 )
+
+    def crate( d ):
+        box( d, 100, 190, 412, 400 )
+        line( d, ( 100, 190 ), ( 160, 110 ), ( 470, 110 ), w=20 )
+
+    def racks( d ):
+        for x in ( 90, 216, 342 ):
+            box( d, x, 100, x + 80, 420 )
+            for y in ( 150, 230, 310 ):
+                ball( d, x + 40, y, 14, 0 )
+
+    def cradle( d ):
+        line( d, ( 130, 420 ), ( 130, 140 ), ( 382, 140 ), ( 382, 420 ), w=30 )
+        box( d, 190, 250, 322, 380 )
+
+    def welder( d ):
+        line( d, ( 100, 120 ), ( 412, 120 ), w=40 )
+        line( d, ( 200, 130 ), ( 150, 250 ), ( 240, 350 ), w=26 )
+        ball( d, 260, 380, 30 )
+
+    def book( d ):
+        box( d, 100, 130, 250, 390 )
+        box( d, 262, 130, 412, 390 )
+
+    def dose( d ):
+        for a in ( 90, 210, 330 ):
+            d.pieslice( ( 100, 100, 412, 412 ), a - 30, a + 30, fill=255 )
+        ball( d, 256, 256, 52, 0 )
+        ball( d, 256, 256, 30 )
+
+    def bunk( d ):
+        for y in ( 200, 330 ):
+            box( d, 90, y, 422, y + 40 )
+        for x in ( 90, 398 ):
+            box( d, x, 130, x + 24, 420 )
+
+    def phone( d ):
+        line( d, ( 140, 160 ), ( 180, 130 ), ( 240, 210 ), ( 210, 240 ), ( 270, 310 ), ( 300, 280 ), ( 380, 340 ), ( 350, 380 ), w=34 )
+
+    def relay( d ):
+        ring( d, 256, 256, 150, 30 )
+        ball( d, 256, 256, 70 )
+
+    def core( d ):
+        box( d, 140, 160, 372, 380, r=50 )
+        ball( d, 256, 270, 44, 0 )
+
+    blue, amber, red, ivory = ( 170, 200, 236 ), ( 246, 188, 90 ), ( 240, 120, 90 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "nachtpult", screens, blue ), ( "kistenlager", crate, ivory ), ( "kernracks", racks, blue ),
+            ( "ladebuchten", cradle, amber ), ( "schweissbahn", welder, amber ), ( "handbuch", book, red ),
+            ( "dosisbrett", dose, ( 150, 230, 170 ) ), ( "pausenecke", bunk, ivory ), ( "wartungsleitung", phone, blue ),
+            ( "relaiszentrale", relay, red ), ( "ersatzkerne", core, red ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_shift_dienstplan": 0.9, "display_shift_etikett": 0.3, "display_shift_kapitel": 0.45, "display_shift_kserie": 0.6, "display_shift_leitung": 0.8, "display_shift_strahlung": 0.7, "display_shift_dosis": 0.6, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
 
 
 def lines():
@@ -2897,6 +3003,8 @@ def main():
     kessel_signs()
     kalvar_places()
     kalvar_signs()
+    shift_places()
+    shift_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

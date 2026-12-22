@@ -178,3 +178,7 @@ sec.td_stollen   = Die Stollen
 sec.td_barrikade = Die Barrikade
 sec.td_kessel    = Der Talkessel
 sec.td_sieben    = Tiefe Sieben
+sec.ti_schicht   = Nachtschicht
+sec.ti_werkdeck  = Die Werkdecks
+sec.ti_leitung   = Die Wartungsleitung
+sec.ti_zentrale  = Die Relaiszentrale
