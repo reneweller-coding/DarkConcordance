@@ -1,0 +1,174 @@
+# The object of Tesh: the salvage crew's dome, sample crates and cutting rig; the halls' forms, one to a hall, each
+# clearly for something: the pendulum between two mouths, the leaning ribs, the sphere in the sphere, the stair of
+# two-metre steps, the well of light upside down; the cut-open wall, the conveyor, the foreman's desk; the counting
+# wall, the cradle, the listening funnel. Pieces: src/LevelTesh.cpp. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set tsdome middle 8 4
+  piece tsdome 0 0
+set tscrates free 6 4
+  piece tscrates 0 -0.4
+set tsrig middle 6 4
+  piece tsrig 0 0
+set tspendulum free 8 4
+  piece tspendulum 0 0
+set tsribs free 8 4
+  piece tsribs 0 0
+set tssphere middle 4 4
+  piece tssphere 0 0
+set tsstair free 6 4
+  piece tsstair 0 0
+set tswell middle 6 6
+  piece tswell 0 0
+set tscut free 8 4
+  piece tscut 0 -0.6
+set tsconveyor free 8 2
+  piece tsconveyor 0 0
+set tsdesk free 6 2
+  piece tsdesk 0 -0.4
+set tscounting free 8 2
+  piece tscounting 0 -0.5
+set tscradle middle 6 4
+  piece tscradle 0 0
+set tsfunnel free 6 4
+  piece tsfunnel 0 0
+
+set tsshards middle 2 2
+  piece tsshards 0 0
+set tsshards_wall wall 2 2
+  piece tsshards 0 0.6
+set tsdiscs middle 2 2
+  piece tsdiscs 0 0
+set tsdiscs_wall wall 2 2
+  piece tsdiscs 0 0.8
+set tsarch middle 4 2
+  piece tsarch 0 0
+set tsarch_wall wall 4 2
+  piece tsarch 0 0.5
+set tsbeads middle 4 2
+  piece tsbeads 0 0
+set tsbeads_wall wall 4 2
+  piece tsbeads 0 0.6
+set tsnode middle 2 2
+  piece tsnode 0 0
+set tsnode_wall wall 2 2
+  piece tsnode 0 0.9
+set tscable middle 2 2
+  piece tscable 0 0
+set tscable_wall wall 2 2
+  piece tscable 0 0.6
+set tscase middle 2 2
+  piece tscase 0 0
+set tscase_wall wall 2 2
+  piece tscase 0 0.5
+set tsworklamp middle 2 2
+  piece tsworklamp 0 0
+set tsworklamp_wall wall 2 2
+  piece tsworklamp 0 0.6
+
+role bergungslager works,alien 40 500
+  light amber 0.7
+  camera 1.15
+  use tsdome 1 at 0.5 0.4
+  use tscase 3
+  use tscable 3
+  fill tscase_wall tscable_wall
+  centre tscase tscable
+role probenlager works 26 500
+  light cold 0.7
+  camera 1.1
+  use tscrates 1 at 0.5 0.4
+  use partspallet 1
+  use s_shelf 2
+  fill partspallet s_shelf
+  centre partspallet
+role schneidgeraet works 40 500
+  light amber 0.6
+  camera 1.1
+  use tsrig 1 at 0.5 0.4
+  use tscase 5
+  use barrels 2
+  fill tscase_wall barrels
+  centre tscase
+role pendelhalle alien 40 500
+  light accent 0.7
+  camera 1.25
+  use tspendulum 1 at 0.5 0.45
+  use tsnode 3
+  fill tsnode_wall
+  centre tsnode
+role rippenfeld alien 40 500
+  light accent 0.7
+  camera 1.2
+  use tsribs 1 at 0.5 0.45
+  use tsshards 5
+  fill tsshards_wall
+  centre tsshards
+role kugelhalle alien 40 500
+  light accent 0.7
+  camera 1.25
+  use tssphere 1 at 0.5 0.4
+  use tsdiscs 5
+  fill tsdiscs_wall
+  centre tsdiscs
+role stufenhalle alien 40 500
+  light accent 0.7
+  camera 1.3
+  use tsstair 1 at 0.5 0.3
+  use tsarch 5
+  fill tsarch_wall
+  centre tsarch
+role lichtschacht alien 40 500
+  light accent 0.7
+  camera 1.25
+  use tswell 1 at 0.5 0.45
+  use tsbeads 3
+  fill tsbeads_wall
+  centre tsbeads
+role anschnitt alien 40 500
+  light cold 0.6
+  camera 1.2
+  use tscut 1 at 0.5 0.25
+  use tsworklamp 3
+  use tscable 3
+  fill tsworklamp_wall tscable_wall
+  centre tsworklamp tscable
+role foerderband alien,works 40 500
+  light amber 0.6
+  camera 1.15
+  use tsconveyor 1 at 0.5 0.4
+  use tsworklamp 3
+  use partspallet 1
+  use barrels 1
+  fill tsworklamp_wall partspallet barrels
+  centre tsworklamp
+role meistertisch works 26 500
+  light amber 0.7
+  use tsdesk 1 at 0.5 0.35
+  use s_shelf 1
+  use barrels 1
+  fill s_shelf barrels
+  centre partspallet
+role zaehlwand alien 40 500
+  light accent 0.7
+  camera 1.2
+  use tscounting 1 at 0.5 0.3
+  use tsdiscs 5
+  fill tsdiscs_wall
+  centre tsdiscs
+role wiege alien 40 500
+  light accent 0.7
+  camera 1.2
+  use tscradle 1 at 0.5 0.45
+  use tsarch 5
+  fill tsarch_wall
+  centre tsarch
+role horchtrichter alien 40 500
+  light accent 0.7
+  camera 1.2
+  use tsfunnel 1 at 0.5 0.35
+  use tsbeads 5
+  fill tsbeads_wall
+  centre tsbeads
+role gang_tesh alien,works 6 80 corridor
+  fill s_rail

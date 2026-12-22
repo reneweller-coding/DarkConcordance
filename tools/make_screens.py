@@ -2376,6 +2376,15 @@ def night_places():
     s.box( 4, 4, 508, 316, line=ink, width=4, r=4 )
     s.save( "display_bnplan" )
 
+    s = Screen( 320, 204, 0, ( 24, 20, 10 ) )   # the salvage crew's weight tally: a section, twenty tonnes, its price
+    s.text( 160, 56, "20,0 t", AMBER, 68, True )
+    s.text( 24, 104, "41", PALE, 40 )
+    s.text( 188, 104, "140", PALE, 40 )
+    for i in range( 14 ):
+        s.box( 24 + i * 20, 162, 38 + i * 20, 184, fill=AMBER if i < 9 else None, line=AMBER, width=1.5 )
+    s.box( 3, 3, 316, 200, line=( 120, 92, 44 ), width=3, r=6 )
+    s.save( "display_tsweight" )
+
 
 def main():
     main_nav()

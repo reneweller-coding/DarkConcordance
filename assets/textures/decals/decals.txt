@@ -222,6 +222,7 @@ decal display_sturm7 floor 1.00 0.551 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_survey floor 1.00 1.000 1.60 0.25 1.0 a 0.60 0.60 0.60
 decal display_tally floor 1.00 0.460 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_tor16 floor 1.00 0.330 1.60 0.25 1.6 a 0.60 0.60 0.60
+decal display_tsweight floor 1.00 0.637 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_vertrag12 floor 1.00 0.479 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_voice floor 1.00 0.391 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_vote floor 1.00 0.631 1.60 0.25 1.4 a 0.60 0.60 0.60
