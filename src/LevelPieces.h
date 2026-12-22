@@ -106,6 +106,13 @@ public:
      * @return false if there is no such piece
      */
     bool moon( const std::string &name, unsigned v );
+    /**
+     * @brief What stands in the middle of a room that would else be bare (LevelCentre.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool centre( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
@@ -154,10 +161,14 @@ private:
         b.m_color = tone( b, k );
         b.box( m, { hx, hy, hz } );
     }
+    /** @brief A box with rounded edges: as many steps in them as one sees from the game's camera (a centimetre: none). */
     void soft( MeshBuilder &b, Color k, const Matrix &m, float hx, float hy, float hz, float round )
     {
         b.m_color = tone( b, k );
-        b.roundedBox( m, { hx, hy, hz }, round, 3 );
+        if ( round < 0.015f )
+            b.box( m, { hx, hy, hz } );
+        else
+            b.roundedBox( m, { hx, hy, hz }, round, round < 0.045f ? 1 : round < 0.08f ? 2 : 3 );
     }
     void cyl( MeshBuilder &b, Color k, float x, float y, float z, float radius, float height, int sides = 16 )
     {

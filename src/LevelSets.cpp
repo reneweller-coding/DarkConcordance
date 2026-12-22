@@ -83,6 +83,7 @@ struct RoleDef
     bool                     m_corridor = false;        ///< for corridors (else for rooms)
     std::vector<RoleUse>     m_sets;                    ///< its sets, the first ones first
     std::vector<std::string> m_fill;                    ///< in turn, as long as there is room
+    std::vector<std::string> m_centre;                  ///< in turn into the widest bare square, while it is too wide
     std::string              m_family;                  ///< the file it is from
     std::string              m_lamp;                    ///< its wall lamps' colour ("": its section's)
     float                    m_gain = 1.0f;             ///< ... this much stronger
@@ -109,6 +110,7 @@ void Level::loadSets( const std::string &text, const std::string &family )
     //   <reach>
     // role <name> <theme,theme> <least cells> <most cells> [corridor]
     //   use <set> <times> [at <x> <z>] (0 .. 1 of the room: west to east, north to south; else where there is room)
+    //   or <set> (after a use: where that finds no place) / centre <set> ... (in turn into too wide a bare square)
     //   fill <set> <set> ... (in turn, until no wall has room)
     //   light <colour> <gain> (its wall lamps') / camera <factor> (seen from so much farther off)
     SetDef            *set = nullptr;
@@ -168,6 +170,11 @@ void Level::loadSets( const std::string &text, const std::string &family )
         {
             std::string name;
             while ( in >> name ) role->m_fill.push_back( name );
+        }
+        else if ( word == "centre" && role )
+        {
+            std::string name;
+            while ( in >> name ) role->m_centre.push_back( name );
         }
         else if ( set )
         {
@@ -510,6 +517,44 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                 best->m_fill[( round + (int)( roll01( r0, c0, 757u ) * 7.0f ) ) % best->m_fill.size()];
             missed = put( name, 40 + round ) ? 0 : missed + 1;
         }
+        // The widest square of its floor without a set (in cells; its middle in cells from the map's corner). What lies
+        // or stands about alone does not count: a room with one crate in it still looks bare.
+        auto widest = [&]( float &x, float &z )
+        {
+            std::map<std::pair<int, int>, int> bare;
+            int                                most = 0;
+            for ( auto [r, c] : own )   // (north to south, west to east)
+            {
+                if ( ( at( r, c ) & 2 ) || cell( r, c ).m_kind != CellE::FLOOR ) continue;
+                int side = 1 + std::min( { bare[{ r - 1, c }], bare[{ r, c - 1 }], bare[{ r - 1, c - 1 }] } );
+                bare[{ r, c }] = side;
+                if ( side > most ) most = side, x = c + 1 - side * 0.5f, z = r + 1 - side * 0.5f;
+            }
+            return most;
+        };
+        // Too wide a one gets one of the role's pieces for the middle (a hall one fights a last fight in has none).
+        float bareX = 0.0f, bareZ = 0.0f;
+        int   bare = widest( bareX, bareZ );
+        int   centre = 0;
+        close = true;
+        for ( int n = 0; n < 3 && !best->m_centre.empty() && bare >= 3 && bare * bare > 0.2f * cells; ++n )
+        {
+            RoleUse there;
+            there.m_fixed = true;
+            there.m_x = ( bareX - left ) / ( right - left + 1 ), there.m_z = ( bareZ - top ) / ( bottom - top + 1 );
+            bool stands = false;
+            for ( size_t k = 0; k < best->m_centre.size() && !stands; ++k )
+                stands = put( best->m_centre[( n + k ) % best->m_centre.size()], 80 + n, &there );
+            if ( !stands ) break;
+            ++centre;
+            bare = widest( bareX, bareZ );
+        }
+        close = false;
+        int filled = 0;
+        for ( auto [r, c] : own ) filled += ( at( r, c ) & 2 ) != 0;
+        if ( !room.m_role.empty() )
+            TraceLog( LOG_WARNING, "FILL: %s cells %d furnished %d bare %d centre %d", best->m_name.c_str(), cells,
+                      filled, bare, centre );
     }
     for ( const Bulkhead &b : m_bulkheads ) bulkhead( b, kit );
     if ( s.m_decals ) roomSigns( *s.m_decals );
@@ -608,6 +653,82 @@ bool Level::roomLamp( int r, int c, std::string &colour, float &gain ) const
             return true;
         }
     return false;
+}
+
+void Level::ceilingLamps()
+{
+    constexpr float Height = 4.2f, Reach = 12.0f;
+    auto            falls = []( Vector3 from, float reach, float x, float y, float z )
+    {
+        const float dx = from.x - x, dy = from.y - y, dz = from.z - z, d = sqrtf( dx * dx + dy * dy + dz * dz ),
+                    q = d / reach;
+        if ( q >= 1.0f || dy <= 0.0f ) return 0.0f;
+        const float w = 1.0f - q * q * q * q;
+        return w * w / ( d * d + 1.0f ) * dy / fmaxf( d, 0.01f );
+    };
+    for ( const RoleRect &room : m_roles )
+    {
+        std::vector<Vector3> floor;   // each cell's middle
+        std::vector<float>   lit;
+        for ( int r = room.m_r0; r <= room.m_r1; ++r )
+            for ( int c = room.m_c0; c <= room.m_c1; ++c )
+                if ( cell( r, c ).m_kind == CellE::FLOOR )
+                    floor.push_back( { ( c + 0.5f ) * CellSize, cell( r, c ).m_height, ( r + 0.5f ) * CellSize } );
+        if ( floor.size() < 16 || room.m_role.rfind( "gang_", 0 ) == 0 || room.m_role.rfind( "s_gang", 0 ) == 0 )
+            continue;
+        lit.resize( floor.size(), 0.0f );
+        // (On pale floors a third of the light does: measured in pictures of four places' rooms.)
+        const ThemeE ground = theme( ( room.m_r0 + room.m_r1 ) / 2, ( room.m_c0 + room.m_c1 ) / 2 );
+        const bool   pale = ground == ThemeE::EXCHANGER || ground == ThemeE::COLDSTORE || ground == ThemeE::CLINIC ||
+                            ground == ThemeE::HALL || ground == ThemeE::CRYO || ground == ThemeE::VAULT ||
+                            ground == ThemeE::PODS || ground == ThemeE::NET;
+        const float  Seen = pale                ? 0.12f
+                            : floor.size() < 60 ? 0.6f
+                                                : 0.34f;   // (a side room: none comes from beside it)
+        for ( const LevelLight &l : m_lights )
+        {
+            const float col = l.m_pos.x / CellSize, row = l.m_pos.z / CellSize;
+            if ( col < room.m_c0 || col > room.m_c1 + 1 || row < room.m_r0 || row > room.m_r1 + 1 ) continue;
+            const float y = 0.2126f * l.m_color.x + 0.7152f * l.m_color.y + 0.0722f * l.m_color.z;
+            for ( size_t i = 0; i < floor.size(); ++i )
+                lit[i] += y * falls( l.m_pos, l.m_radius, floor[i].x, floor[i].y, floor[i].z );
+        }
+        auto half = [&]()
+        {
+            std::vector<float> q = lit;
+            std::nth_element( q.begin(), q.begin() + q.size() / 2, q.end() );
+            return q[q.size() / 2];
+        };
+        const float before = half();
+        std::string name = "white";
+        float       gain = 1.0f;
+        roomLamp( room.m_r0, room.m_c0, name, gain );
+        // (Pale, so that a red room's things keep their colours.)
+        Vector3 colour = Vector3Lerp( lampColour( name ), lampColour( "soft" ), 0.55f );
+        int     lamps = 0;
+        for ( ; lamps < 1 + (int)floor.size() / 50 && half() < Seen; ++lamps )
+        {
+            size_t best = 0;
+            float  most = -1.0f;
+            for ( size_t i = 0; i < floor.size(); ++i )
+            {
+                float need = 0.0f;
+                for ( size_t k = 0; k < floor.size(); ++k )
+                    need += fmaxf( Seen - lit[k], 0.0f ) * falls( { floor[i].x, floor[i].y + Height, floor[i].z },
+                                                                  Reach, floor[k].x, floor[k].y, floor[k].z );
+                if ( need > most ) most = need, best = i;
+            }
+            const Vector3 at = { floor[best].x, floor[best].y + Height, floor[best].z };
+            const float   strength =
+                Clamp( 1.5f * ( Seen - lit[best] ) / falls( at, Reach, floor[best].x, floor[best].y, floor[best].z ),
+                       2.0f, 16.0f );
+            m_lights.push_back( { at, Vector3Scale( colour, strength ), Reach, 0.0f } );
+            for ( size_t k = 0; k < floor.size(); ++k )
+                lit[k] += strength * falls( at, Reach, floor[k].x, floor[k].y, floor[k].z );
+        }
+        TraceLog( LOG_WARNING, "LIT: %s cells %d half %.3f now %.3f lamps %d", room.m_role.c_str(), (int)floor.size(),
+                  before, half(), lamps );
+    }
 }
 
 void Level::roomSigns( const std::vector<DecalDef> &defs )
@@ -1846,7 +1967,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         PieceFrame large( *this, h, at, yaw, kit );
         if ( !large.ship( name, v ) && !large.market( name, v ) && !large.ark( name, v ) && !large.bank( name, v ) &&
              !large.prison( name, v ) && !large.siege( name, v ) && !large.court( name, v ) && !large.core( name, v ) &&
-             !large.mill( name, v ) && !large.moon( name, v ) )
+             !large.mill( name, v ) && !large.moon( name, v ) && !large.centre( name, v ) )
             TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
     }
     for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_enamel, &kit.m_box, &kit.m_cloth, &kit.m_enamel,

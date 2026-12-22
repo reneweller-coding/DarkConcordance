@@ -152,10 +152,12 @@ role schleuse hold 24 200
   use s_suits 2
   use s_tally 1
   fill s_lockers s_rail s_suits s_rail
+  centre suitrail
 role ausruestung station 20 60
   use s_suits 3 at 0.5 0
   use s_work 1
   fill s_lockers s_shelf s_rail
+  centre suitrail
 role laderaum hold 24 400
   use s_canrow 2
   use s_can 3
@@ -199,6 +201,7 @@ role bordwerkstatt station 20 120
   use s_lathe 1
   use s_work 2
   fill s_shelf s_lockers s_work
+  centre workisland
 role frachtbuero gangway 20 100
   light soft 0.8
   use s_manifest 1 at 0.5 0
@@ -215,6 +218,7 @@ role kabine pods 16 60
   use s_desk 1
   use s_basin 1
   fill s_lockers s_bunk s_plant
+  centre cabintable
 role krankenstation clinic 20 100
   light white 0.7
   use s_operating 1 at 0.5 0.5
@@ -243,6 +247,7 @@ role waffenkammer gangway 20 80
   light accent 0.4
   use s_arms 2 at 0.5 0
   fill s_lockers s_arms s_shelf
+  centre armtable
 role bordwache gangway 24 200
   light white 0.6
   use s_cams 1 at 0.5 0
@@ -251,6 +256,7 @@ role bordwache gangway 24 200
   use s_arms 2
   use s_bunk 1
   fill s_lockers s_bench s_rail
+  centre dutytable
 role bruecke bridge 100 999
   light cold 0.6
   camera 1.35

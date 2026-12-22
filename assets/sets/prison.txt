@@ -43,6 +43,7 @@ role andockrampe station 26 300
   use s_tally 1
   use s_arms 1
   fill s_lockers s_rail s_board
+  centre suitrail
 role aussengalerie hull 40 400
   use sunsail 3
   fill s_rail
@@ -54,6 +55,7 @@ role aufnahme gangway 26 200
   use s_desk 1
   use s_basin 1
   fill s_lockers s_bench s_shelf s_board
+  centre waiting_mid
 role effekten cargo 20 120
   light soft 0.7
   use belongings 2 at 0.5 0
@@ -78,24 +80,28 @@ role wachturm gangway 26 200
   use s_cams 1 at 0.5 0
   use s_arms 2
   fill s_lockers s_rail s_bench
+  centre dutytable
 role essensausgabe service 20 200
   light soft 0.75
   use hatch 1 at 0.5 0
   use longtables 2
   use s_galley 1
   fill s_bench s_shelf s_cold
+  centre longtables
 role verhoer prison 26 200
   light cold 0.65
   use interrogation 1 at 0.5 0.55
   use s_cams 1 at 0.5 0
   use s_shelf 1
   fill s_rail s_lockers s_bench
+  centre dutytable
 role einzelhaft prison 26 200
   light white 0.6
   use scratchclock 1 at 0.5 0
   use solitary 2 at 0.5 0
   use solitary 2
   fill solitary s_rail
+  centre solitary_mid
 role hofgang hull 40 400
   use yardring 1 at 0.5 0.5
   use sunsail 2
@@ -107,6 +113,7 @@ role schildsteuerung server 26 200
   use s_power 1
   use s_desk 1
   fill s_console s_rail s_board
+  centre transformer
 role nullzelle prison 200 999
   light white 1.0
   camera 1.3

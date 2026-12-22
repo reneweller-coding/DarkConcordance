@@ -729,7 +729,8 @@ queue, the seats and their numbers, the emptied on their rail, the chair, the va
 drawers, the register, Mother Sevenfold's seven couches. The Dungeon ([src/LevelPrison.cpp](src/LevelPrison.cpp)): the
 cell blocks, the watch post, the intake, the belongings, the interrogation, the solitary cells, the yard's ring, the
 sails against the star, the shield's orrery, the cell of glass. Velm ([src/LevelSiege.cpp](src/LevelSiege.cpp)):
-barricades, gun nests, pressure shelters, camp beds, the resettlement desk, the bulkhead board. The Hearing ([src/LevelCourt.cpp](src/LevelCourt.cpp)): the archons' bench with the petitioner's
+barricades, gun nests, pressure shelters, camp beds, the resettlement desk, the bulkhead board. The Hearing
+([src/LevelCourt.cpp](src/LevelCourt.cpp)): the archons' bench with the petitioner's
 ring before it, the day's agenda, the scanner gates, the replay stage with its three figures, the interpreters' booths,
 the witnesses' capsules, the table of exhibits, the round table, the drones' rack, the thirty in the great hall (nine
 green, twenty-one amber). The Control Works ([src/LevelCore.cpp](src/LevelCore.cpp)): the cold lock, the round rack
@@ -748,6 +749,17 @@ captain on a step behind, the watch-standers on both sides.
   east and north to south); the anchor `free` is like `middle` without a way left all round; `light <colour> <gain>` gives
   the room's wall lamps (and its lit signs) a colour of their own, before the section's; `camera <factor>` moves the
   camera farther off while the hero is in it.
+- `centre <set> ...` in a role: what goes into the middle when its floor stays bare. After `use` and `fill` the widest
+  square without a set is measured; if it is three cells or more and over a fifth of the room, the next of these sets goes
+  there, up to three times ([src/LevelCentre.cpp](src/LevelCentre.cpp), [assets/sets/centre.txt](assets/sets/centre.txt):
+  suits on their rail, a work island, the armourer's bench, a cabin's table, spare menders, a conveyor, a heat manifold,
+  a transformer; all low or slender, one shoots past them). Halls with a last fight have no such line on purpose. The
+  log's `FILL` line says per room how much is furnished and how wide the bare square is.
+- `Level::ceilingLamps` gives a planned room lamps under its ceiling where half of its floor would lie too dark: reckoned
+  as the shader does, over all its other lamps, in the room's own colour paled (`LIT` in the log). Pale floors need a
+  third of what dark plates do, side rooms more than halls.
+- What a piece costs: `PieceFrame::soft` rounds edges in as many steps as one sees from the camera. A shelf of eighty
+  boxes with three steps each was 44,000 triangles.
 - Screens (`display_*`) and signs (`sign_<role>`) are drawn by [tools/make_screens.py](tools/make_screens.py), which also
   has their lines for `decals.txt`. `Level::roomSigns` lays a sign on the floor before each door: what lies behind it.
   Where there are such signs the scattered arrows and emblems are left out.

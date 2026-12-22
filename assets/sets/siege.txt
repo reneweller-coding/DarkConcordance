@@ -51,6 +51,7 @@ role geschuetzgasse deck,street 60 400
   use barricade 1
   use stall 2
   fill sacks stall scrap crates barrels
+  centre pallet
 role notlager cargo 40 400
   light soft 0.75
   camera 1.1
@@ -81,6 +82,7 @@ role schottzentrale server,gangway 26 200
   use power 1
   use dutytable 1 at 0.5 0.6
   fill lockers boards s_console
+  centre transformer dutytable
 role bresche works 26 200
   light fire 0.6
   use breach 1 at 0.5 0

@@ -1,0 +1,29 @@
+# What stands in the middle of a planned room that would else be bare: named by the roles' lines "centre" (LevelSets.cpp),
+# built in src/LevelCentre.cpp. Low or slender, so that one sees and shoots past. Format: LevelSets.cpp, loadSets.
+set suitrail middle 4 2
+  piece suitrail 0 0
+set workisland middle 4 2
+  piece workisland 0 0
+  decal oil_1 0.6 1.1 1.2
+set armtable middle 2 2
+  piece armtable 0 0
+set cabintable middle 2 2
+  piece cabintable 0 0
+set partspallet middle 4 2
+  piece partspallet 0 0
+set callring middle 4 4
+  piece callring 0 0
+set lampfield middle 6 4
+  piece lampfield 0 0
+set orebelt middle 6 2
+  piece orebelt 0 0
+  decal oil_1 1.4 1.2 1.4
+set manifold middle 4 2
+  piece manifold 0 0
+  decal coolant_1 1.2 1.0 1.2
+set transformer middle 4 2
+  piece transformer 0 0
+# Single cells back to back (prison.txt has the piece).
+set solitary_mid middle 4 2
+  piece solitary 0 0
+  piece solitary 0 0 180

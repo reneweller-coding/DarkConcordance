@@ -43,6 +43,7 @@ role schlackenrampe works 26 200
   use barrels 1
   use s_shelf 1
   fill barrels scrap s_rail
+  centre orebelt
 role geschuetzstand works 26 200
   light red 0.4
   use gunmount 1 at 0.5 0.5
@@ -57,6 +58,7 @@ role brecherei works 40 400
   use scrap 2
   use s_lathe 1
   fill scrap barrels s_rail s_power
+  centre orebelt
 role zentrifugen works 40 400
   light amber 0.65
   camera 1.1
@@ -64,6 +66,7 @@ role zentrifugen works 40 400
   use s_pump 1
   use s_power 1
   fill s_rail barrels s_pump
+  centre orebelt
 role giesshalle furnace 40 400
   light fire 0.45
   camera 1.1
@@ -71,6 +74,7 @@ role giesshalle furnace 40 400
   use s_suits 1
   use barrels 1
   fill s_rail scrap barrels
+  centre s_loading
 role kokillen furnace 26 200
   light fire 0.4
   use moulds 1 at 0.5 0.3
@@ -83,12 +87,14 @@ role kranbahn furnace 40 400
   use s_power 2 at 0.5 0
   use s_loading 1
   fill s_rail barrels scrap s_shelf
+  centre pallet
 role strafzeit server,gangway 26 200
   light red 0.45
   use penaltyboard 1 at 0.5 0
   use s_corerow 1 at 0.5 0.65
   use s_cores 2
   fill s_cores s_rail s_board
+  centre s_corerow
 role wohnblock hall 26 400
   light soft 1.0
   camera 1.08
@@ -97,11 +103,13 @@ role wohnblock hall 26 400
   use s_counter 1 at 0.3 0.6
   use longtables 1 at 0.7 0.6
   fill s_plant waiting s_board
+  centre longtables waiting_mid
 role sonnenblick gangway,hall 26 200
   light amber 0.4
   use sunport 1 at 0.5 0
   use s_bench 1
   fill s_rail s_board
+  centre tiers
 role walzwerk works 40 400
   light fire 0.45
   camera 1.1
@@ -110,6 +118,7 @@ role walzwerk works 40 400
   use s_power 1
   use s_loading 1
   fill s_rail scrap barrels s_power
+  centre orebelt
 role ofenhalle furnace 200 999
   light fire 0.5
   camera 1.3

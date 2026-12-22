@@ -39,6 +39,7 @@ role rippenkammer station 26 200
   use s_airlock 1
   use s_pump 2
   fill s_pump s_rail s_power
+  centre manifold
 role heliumwerk cryo 26 200
   light cold 0.7
   use dewars 1 at 0.5 0.5
@@ -46,6 +47,7 @@ role heliumwerk cryo 26 200
   use s_pump 2 at 0.5 0
   use s_scrub 1
   fill s_pump s_rail s_tank
+  centre manifold
 role spulenhalle cryo 40 400
   light cold 0.5
   camera 1.1
@@ -54,6 +56,7 @@ role spulenhalle cryo 40 400
   use s_power 2 at 0.5 0
   use s_pump 1
   fill s_rail s_power s_pump
+  centre transformer
 role rechenhalle server 40 400
   light cold 0.4
   camera 1.12
@@ -69,12 +72,16 @@ role stimme server 26 200
   use voicewall 1 at 0.5 0
   use voicewall 1 at 0 0.5
   use voicewall 1 at 1 0.5
+  use callring 1 at 0.5 0.58
   fill s_rail rackwall
+  centre callring
 role lichtfeld server 26 200
   light soft 0.45
   use fortieth 1 at 0.5 0
+  use lampfield 1 at 0.5 0.62
   use rackwall 2
   fill rackwall s_rail
+  centre lampfield
 role robodock station 40 400
   light white 0.6
   camera 1.1
@@ -84,24 +91,28 @@ role robodock station 40 400
   use s_scrubrow 1 at 0.5 0.65
   use s_power 1
   fill partswall s_power s_rail
+  centre partspallet
 role ersatzteile station 20 200
   light white 0.6
   use partswall 1 at 0.5 0
   use partswall 1
   use s_arm 1
   fill partswall s_power s_rail
+  centre partspallet
 role abwehr station,server 26 200
   light red 0.4
   use warden 1 at 0.5 0.5
   use rackwall 2
   use s_power 1
   fill rackwall s_rail s_power
+  centre transformer
 role archiv_saum server 26 200
   light teal 0.4
   use surveymap 1 at 0.5 0.52
   use rackwall 2 at 0.5 0
   use rackwall 1
   fill rackwall s_rail
+  centre datarow
 role codetresor server 26 200
   light cold 0.5
   use codevault 1 at 0.5 0
@@ -109,6 +120,7 @@ role codetresor server 26 200
   use datarow 1 at 0.5 0.65
   use rackwall 1
   fill rackwall s_rail
+  centre datarow
 role kernhalle cryo 200 999
   light cold 0.6
   camera 1.3

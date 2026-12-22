@@ -1756,6 +1756,7 @@ int runGame( const Options &o, Gfx &gfx )
         // first had and warmed up as long; one with @x,z has the hero put there (no autopilot). Each picture is
         // <shot>_<place>.png (_at.png when put), each run's report a RUN line with its place, each benched by --bench.
         // "a.txt@x,z:t,p,z%5": seen as --photo t,p,z does, of seed 5; its name then ends in the entry's number.
+        std::string loaded;   ///< the layout that stands
         for ( size_t at = 0, entries = 0; at < o.m_tour.size(); )
         {
             size_t end = o.m_tour.find( ';', at );
@@ -1778,16 +1779,25 @@ int runGame( const Options &o, Gfx &gfx )
             size_t mark = entry.find( '@' );
             bool   put = mark != std::string::npos && sscanf( entry.c_str() + mark + 1, "%f,%f", &x, &z ) == 2;
             if ( mark != std::string::npos ) place = entry.substr( 0, mark );
-            game->shutdown();
-            game = std::make_unique<Game>();
-            game->m_heroKind = hero;
-            Progress fresh = progress;
-            fresh.m_level = place;
-            game->m_progress = fresh;
-            game->m_genSeed = seed;
-            game->setDifficulty( settings.m_difficulty );
+            // (One picture after another of the same layout: loaded once, the hero put to the next spot.)
+            std::string layout = put && !view.empty() ? place + "%" + std::to_string( seed ) : "";
+            bool        again = !layout.empty() && layout == loaded;
+            loaded = layout;
+            if ( again )
+                game->endPhoto();
+            else
+            {
+                game->shutdown();
+                game = std::make_unique<Game>();
+                game->m_heroKind = hero;
+                Progress fresh = progress;
+                fresh.m_level = place;
+                game->m_progress = fresh;
+                game->m_genSeed = seed;
+                game->setDifficulty( settings.m_difficulty );
+            }
             TraceLog( LOG_WARNING, "TOUR: %d %s seed %u", (int)entries - 1, place.c_str(), seed );
-            if ( !game->load( gfx, assetsDir(), place, sound ) )
+            if ( !again && !game->load( gfx, assetsDir(), place, sound ) )
             {
                 TraceLog( LOG_ERROR, "TOUR: %s not found", place.c_str() );
                 break;

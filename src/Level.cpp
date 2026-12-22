@@ -3526,6 +3526,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             l.m_color = Vector3Scale( l.m_color, m_lampGain );
             l.m_radius *= m_lampReach;
         }
+    ceilingLamps();
 }
 
 }   // namespace spaceopera

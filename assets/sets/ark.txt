@@ -52,6 +52,7 @@ role kaeltezentrale coldstore,exchanger 26 200
   light cold 0.85
   camera 1.1
   use chiller 1 at 0.5 0.5
+  or s_tank
   use s_pump 2 at 0.5 0
   use s_scrubrow 1
   use s_tank 1
@@ -79,6 +80,7 @@ role wachquartier gangway 26 200
   use s_galley 1
   use s_plant 1
   fill s_lockers s_bench s_shelf
+  centre dutytable cabintable
 role geraetedeck cargo 40 400
   light white 0.75
   camera 1.15
@@ -110,6 +112,7 @@ role gedenkraum hall 26 200
   use s_bench 2
   use s_plant 2
   fill s_bench memorial s_plant
+  centre pews
 role enterdeck works 26 200
   light fire 0.55
   use breach 1 at 0.5 0
@@ -117,6 +120,7 @@ role enterdeck works 26 200
   use s_can 2
   use s_work 1
   fill s_rail s_can s_lockers
+  centre suitrail
 role wachhalle pods 200 999
   light white 0.75
   camera 1.3

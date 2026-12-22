@@ -74,8 +74,8 @@ natives       phantom glitch
 genpack       11T     1.5
 genpack       222     1.5
 genpack       12      1.0
-gendensity    1.05
-genelite      0.33
+gendensity    0.88
+genelite      0.26
 gennote       note.lullaby24 note.racks24 note.order24 note.ruul24 note.shift24
 
 [npcs]

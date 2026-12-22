@@ -54,18 +54,21 @@ role einlass hall,gangway 26 200
   use s_cams 1 at 0.5 0
   use s_lockers 2
   fill s_lockers waiting s_board
+  centre waiting_mid
 role nachspiel hall 26 200
   light violet 0.4
   use replaystage 1 at 0.5 0.55
   use s_console 2 at 0.5 0
   use s_lockers 1
   fill s_console s_board s_shelf
+  centre tiers
 role dolmetscher hall 26 200
   light cold 0.55
   use booths 1 at 0.5 0
   use tiers 1 at 0.5 0.65
   use s_console 1
   fill waiting s_board s_shelf
+  centre tiers
 role zeugenzimmer hall 26 200
   light soft 0.55
   use witnesspods 1 at 0.5 0
@@ -73,18 +76,21 @@ role zeugenzimmer hall 26 200
   use s_desk 1
   use waiting 1
   fill waiting s_plant s_board
+  centre waiting_mid
 role aktenkammer vault 20 200
   light white 0.6
   use exhibits 1 at 0.5 0.6
   use filewall 2 at 0.5 0
   use filewall 2
   fill filewall s_shelf
+  centre ledger
 role verhandlung hall 26 200
   light cold 0.6
   use ringtable 1 at 0.5 0.5
   use s_plant 2
   use s_console 1 at 0.5 0
   fill waiting s_board s_plant
+  centre waiting_mid
 role drohnendock gangway,station 26 200
   light amber 0.45
   use dronerack 1 at 0.5 0
@@ -93,6 +99,7 @@ role drohnendock gangway,station 26 200
   use s_work 1
   use s_power 1
   fill s_power s_rail s_lockers s_board
+  centre workisland
 role plenarsaal hall 200 999
   light soft 0.9
   camera 1.3

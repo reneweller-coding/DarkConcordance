@@ -625,6 +625,12 @@ public:
      * @return whether it has
      */
     bool roomLamp( int r, int c, std::string &colour, float &gain ) const;
+    /**
+     * @brief Lamps under the ceiling of a planned room where its floor lies too dark to see what one walks into: what
+     *        the lamps it has give each cell is reckoned as the shader does (Shaders.h, atten), the darkest stretch gets
+     *        one more in the room's own colour, until half of the floor has Seen. The last thing the lamps are given.
+     */
+    void ceilingLamps();
     bool m_sets = false;   ///< its rooms are furnished by sets ("sets 1"; LevelSets.cpp)
     /// The place's colours (assets/palettes.txt; linear): ground, second, accent, key light, shadow; none: as built.
     bool        m_hasPalette = false;

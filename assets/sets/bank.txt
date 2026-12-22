@@ -41,6 +41,7 @@ role schalterhalle hall 40 400
   use waiting 2
   use clerk 1
   fill waiting boards specimens
+  centre waiting_mid
 role wartezimmer hall 20 100
   light soft 0.75
   use waiting 2 at 0.5 0
@@ -53,6 +54,7 @@ role kernsaal vault 30 400
   use s_cores 2
   use tally 1
   fill s_cores s_cores boards
+  centre s_corerow
 role huellenkammer coldstore 26 200
   light cold 0.75
   use husks 1 at 0.5 0.35
@@ -75,6 +77,7 @@ role tresor service 26 200
   use s_cores 2
   use rack 1
   fill s_cores lockers boards
+  centre s_corerow
 role zaehlraum service 26 200
   light soft 0.95
   camera 1.1
@@ -89,17 +92,20 @@ role registratur hall 26 200
   use cardwall 1
   use clerk 1
   fill cardwall boards larder
+  centre ledger
 role altbestand vault 30 400
   light amber 0.4
   use s_corerow 1
   use s_cores 3
   fill s_cores coldshelf boards
+  centre s_corerow
 role ausschuss cargo 20 120
   light amber 0.6
   use scrapcage 1 at 0.5 0
   use scrap 1
   use handover 1
   fill scrap crates barrels
+  centre pallet
 role vorzimmer hall 26 200
   light soft 0.9
   use portraits 1 at 0.5 0
