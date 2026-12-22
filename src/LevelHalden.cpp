@@ -44,18 +44,19 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         box( enamel, White2, place( x, y - 0.02f, z + 0.014f, spin ), 0.07f, 0.05f, 0.003f );
     };
     // A light post: a pole, its hood, its lamp.
-    auto post = [&]( float x, float z, float high )
+    auto post = [&]( float x, float z, float high, Vector4 lamp = { 5.6f, 5.8f, 6.0f, 0.0f } )
     {
         cyl( metal, Dark, x, 0.0f, z, 0.22f, 0.1f, 12 );
         cyl( metal, Iron, x, 0.0f, z, 0.07f, high, 10 );
         soft( metal, Dark, place( x, high, z + 0.12f, 0.0f, 0.4f ), 0.26f, 0.08f, 0.2f, 0.04f );
-        glow( x, high - 0.08f, z + 0.24f, { 0.14f, 0.04f, 0.1f }, White );
+        glow( x, high - 0.08f, z + 0.24f, { 0.14f, 0.04f, 0.1f }, lamp );
     };
 
     if ( name == "hdlander" )
     {
         // The clearers' lander: a fat hull on struts with its ramp down, a light strip up each side, the Concession's
-        // stripes.
+        // stripes. (Built at a smaller size and grown: it has to fill its field.)
+        const Mark from = mark();
         for ( float x : { -2.6f, 2.6f } )
             for ( float z : { -1.1f, 0.9f } )
             {
@@ -93,6 +94,7 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         block( -1.6f, -0.3f, 1.1f );
         block( 0.0f, -0.5f, 1.1f );
         block( 1.6f, -0.3f, 1.1f );
+        grow( from, 1.4f );
     }
     else if ( name == "hdscale" )
     {
@@ -205,6 +207,39 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         light( 0.0f, 2.4f, 1.9f, "amber", 5.0f, 5.6f );
         light( -3.0f, 1.7f, 1.8f, "amber", 4.4f, 5.0f );
         light( 3.0f, 1.7f, 1.8f, "amber", 4.4f, 5.0f );
+        // The porch: a roof on posts before the door, its floor of planks, a bench on it.
+        soft( metal, Iron, place( 0.0f, 0.1f, 1.75f ), 3.1f, 0.1f, 0.85f, 0.03f );
+        soft( enamel, Plum, place( 0.0f, 2.55f, 1.75f, 0.0f, 0.2f ), 3.3f, 0.05f, 0.95f, 0.02f );
+        for ( float x : { -3.0f, -1.1f, 1.1f, 3.0f } )
+        {
+            cyl( metal, Steel, x, 0.2f, 2.45f, 0.07f, 2.2f, 10 );
+            block( x, 2.45f, 0.15f );
+        }
+        soft( enamel, Teal, place( -2.1f, 0.55f, 1.35f ), 0.75f, 0.07f, 0.25f, 0.02f );
+        for ( float x : { -2.7f, -1.5f } ) box( metal, Dark, place( x, 0.36f, 1.35f ), 0.05f, 0.16f, 0.2f );
+        // The yard: a low fence to both sides, the wood stack, a trough, washing on its line.
+        for ( float s : { -1.0f, 1.0f } )
+        {
+            for ( int i = 0; i < 6; ++i )
+            {
+                cyl( metal, Rusty, s * 5.1f, 0.0f, 0.4f + i * 0.62f, 0.055f, 0.8f, 8 );
+                block( s * 5.1f, 0.4f + i * 0.62f, 0.3f );
+            }
+            for ( float y : { 0.35f, 0.7f } ) box( metal, Sand, place( s * 5.1f, y, 1.95f ), 0.025f, 0.03f, 1.55f );
+        }
+        for ( int r = 0; r < 3; ++r )
+            for ( int i = 0; i < 6 - r; ++i )
+                drum( enamel, r % 2 ? Rusty : Color{ 120, 84, 64, 255 }, 3.5f + i * 0.27f + r * 0.135f,
+                      0.13f + r * 0.23f, 3.0f, 0.13f, 0.7f, 0.0f, 10 );
+        block( 4.2f, 3.0f, 0.75f );
+        soft( metal, Iron, place( -3.9f, 0.32f, 3.0f ), 0.8f, 0.24f, 0.35f, 0.08f );
+        glow( -3.9f, 0.57f, 3.0f, { 0.7f, 0.012f, 0.26f }, { 0.1f, 0.45f, 0.65f, 0.0f } );
+        block( -3.9f, 3.0f, 0.75f );
+        for ( float x : { 2.2f, 4.7f } ) cyl( metal, Steel, x, 0.0f, 1.2f, 0.045f, 1.9f, 8 );
+        rod( metal, Steel, 3.45f, 1.85f, 1.2f, 0.01f, 2.5f, 6 );
+        for ( int i = 0; i < 4; ++i )
+            box( cloth, i % 2 ? Cream : Teal, place( 2.6f + i * 0.55f, 1.45f, 1.2f ), 0.2f, 0.38f, 0.012f );
+        block( 3.45f, 1.2f, 0.4f );
         for ( int i = 0; i < 9; ++i ) block( -4.2f + i * 1.05f, 0.0f, 1.05f );
         block( -4.75f, 0.6f, 0.5f );
     }
@@ -284,6 +319,28 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         lathe( metal, Iron, 0.2f, 0.78f, 0.0f, { { 0.0f, 0.0f }, { 0.17f, 0.0f }, { 0.22f, 0.3f }, { 0.2f, 0.3f } },
                16 );
         for ( float x : { -1.8f, -2.2f } ) cyl( enamel, Teal, x, 0.0f, 0.9f - ( x + 2.0f ) * 0.8f, 0.24f, 0.4f, 16 );
+        // The trough it fills, and the hand cart with its cans.
+        soft( metal, Iron, place( -2.55f, 0.34f, -0.5f ), 0.42f, 0.26f, 1.1f, 0.08f );
+        glow( -2.55f, 0.61f, -0.5f, { 0.32f, 0.012f, 1.0f }, { 0.1f, 0.45f, 0.65f, 0.0f } );
+        pipe( metal, Steel, { { -1.0f, 0.95f, -0.2f }, { -1.9f, 0.9f, -0.45f }, { -2.35f, 0.7f, -0.5f } }, 0.05f );
+        block( -2.55f, -0.5f, 0.7f );
+        soft( enamel, Rusty, place( 2.7f, 0.62f, 0.8f ), 0.85f, 0.06f, 0.55f, 0.02f );
+        for ( float s : { -1.0f, 1.0f } )
+        {
+            box( enamel, Sand, place( 2.7f, 0.84f, 0.8f + s * 0.52f ), 0.85f, 0.18f, 0.03f );
+            std::vector<Vector3> rim;
+            for ( int i = 0; i <= 20; ++i )
+                rim.push_back( { 2.6f + 0.42f * cosf( i * PI / 10.0f ), 0.43f + 0.42f * sinf( i * PI / 10.0f ),
+                                 0.8f + s * 0.66f } );
+            pipe( metal, Dark, rim, 0.05f );
+            pipe( metal, Steel, { { 3.5f, 0.66f, 0.8f + s * 0.4f }, { 4.3f, 0.45f, 0.8f + s * 0.4f } }, 0.035f );
+        }
+        for ( int i = 0; i < 3; ++i )
+        {
+            cyl( enamel, i == 1 ? Cream : Teal, 2.25f + i * 0.45f, 0.68f, 0.8f, 0.19f, 0.5f, 14 );
+            cyl( metal, Steel, 2.25f + i * 0.45f, 1.18f, 0.8f, 0.07f, 0.07f, 8 );
+        }
+        block( 2.7f, 0.8f, 0.85f );
         post( 1.9f, -0.8f, 2.8f );
         light( 1.9f, 2.6f, 0.0f, "amber", 5.0f, 5.6f );
         light( -1.0f, 1.6f, 1.6f, "cold", 2.6f, 4.0f );
@@ -439,6 +496,30 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         }
         pipe( metal, Steel, { { -0.3f, 0.3f, 1.5f }, { -0.5f, 0.06f, 1.9f }, { -0.15f, 0.05f, 2.3f } }, 0.035f );
         hoop( metal, Signal, -0.15f, 0.16f, 2.3f, 0.14f, 0.0f, 2.0f * PI, 0.03f );
+        // The run before them: wire on posts to both sides and along the front, a gate left open, bones.
+        for ( float s : { -1.0f, 1.0f } )
+        {
+            for ( int i = 0; i < 5; ++i )
+            {
+                cyl( metal, Iron, s * 4.35f, 0.0f, 1.8f + i * 0.6f, 0.045f, 1.3f, 8 );
+                block( s * 4.35f, 1.8f + i * 0.6f, 0.3f );
+            }
+            for ( float y : { 0.4f, 0.75f, 1.1f } )
+                box( metal, Steel, place( s * 4.35f, y, 3.0f ), 0.012f, 0.012f, 1.2f );
+            for ( int i = 0; i < 4; ++i )
+            {
+                const float x = s * ( 4.35f - i * 0.75f );
+                cyl( metal, Iron, x, 0.0f, 4.2f, 0.045f, 1.0f, 8 );
+                block( x, 4.2f, 0.3f );
+            }
+            for ( float y : { 0.35f, 0.65f, 0.95f } ) rod( metal, Steel, s * 3.2f, y, 4.2f, 0.012f, 2.3f, 6 );
+        }
+        for ( int i = 0; i < 9; ++i )
+        {
+            const float x = -3.4f + 6.8f * rnd( i + 40 ), z = 2.3f + 1.6f * rnd( i + 60 );
+            pipe( enamel, Cream, { { x, 0.05f, z }, { x + 0.28f, 0.05f, z + 0.12f * ( i % 3 - 1 ) } }, 0.035f );
+            ball( enamel, Cream, x, 0.06f, z, { 0.06f, 0.05f, 0.06f }, 0.0f, 5 );
+        }
         post( -4.6f, 1.8f, 2.8f );
         post( 4.6f, 1.8f, 2.8f );
         light( -3.0f, 2.3f, 2.2f, "amber", 4.4f, 5.4f );
@@ -452,7 +533,7 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         for ( float s : { -1.0f, 1.0f } )
         {
             soft( metal, Dark, place( s * 2.1f, 1.7f, -0.6f ), 0.2f, 1.7f, 0.2f, 0.04f );
-            glow( s * 2.1f, 3.5f, -0.6f, { 0.14f, 0.08f, 0.14f }, Amber );
+            glow( s * 2.1f, 3.5f, -0.6f, { 0.14f, 0.08f, 0.14f }, White );
             for ( int i = 0; i < 5; ++i )
             {
                 const float x = s * ( 2.5f + i * 0.62f );
@@ -481,9 +562,9 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         for ( int i = 0; i < 4; ++i ) tag( 1.75f + i * 0.13f, 1.1f, 1.02f, 0.3f * i );
         for ( float x : { 0.85f, 2.25f } ) cyl( metal, Steel, x, 1.08f, 1.15f, 0.03f, 1.0f, 8 );
         soft( enamel, Plum, place( 1.55f, 2.15f, 0.8f, 0.0f, 0.18f ), 1.15f, 0.05f, 0.62f, 0.02f );
-        light( 1.4f, 1.9f, 1.3f, "cold", 4.0f, 4.6f );
-        light( -2.1f, 3.2f, 0.6f, "amber", 4.4f, 6.0f );
-        light( 2.1f, 3.2f, 0.6f, "amber", 4.4f, 6.0f );
+        light( 1.4f, 1.9f, 1.3f, "white", 4.0f, 4.6f );
+        light( -2.1f, 3.2f, 0.6f, "white", 4.4f, 6.0f );
+        light( 2.1f, 3.2f, 0.6f, "white", 4.4f, 6.0f );
         block( 1.55f, 0.9f, 0.9f );
         block( -1.85f, 0.1f, 0.3f );
     }
@@ -506,7 +587,7 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
             digit( 4 + i * 3, x - 0.4f, 1.6f, 1.93f, 0.3f, Char );
             box( metal, Steel, place( x - 0.2f, 1.05f, 1.93f ), 0.035f, 0.1f, 0.02f );
             box( metal, Dark, place( x + 0.65f, 1.55f, 1.9f ), 0.44f, 0.3f, 0.02f );
-            glow( x + 0.65f, 1.55f, 1.93f, { 0.36f, 0.22f, 0.008f }, rnd( i + v ) > 0.35f ? Warm : Cool );
+            glow( x + 0.65f, 1.55f, 1.93f, { 0.36f, 0.22f, 0.008f }, rnd( i + v ) > 0.35f ? White : Cool );
             for ( int b = 0; b < 3; ++b )
                 box( metal, Dark, place( x + 0.45f + b * 0.2f, 1.55f, 1.95f ), 0.016f, 0.3f, 0.008f );
             glow( x - 0.55f, 2.15f, 1.94f, { 0.12f, 0.04f, 0.04f }, White );
@@ -519,12 +600,32 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
                          0.006f );
             for ( int c = 0; c < 3; ++c ) block( x - 1.0f + c, 0.95f, 0.95f );
         }
-        light( 0.0f, 2.4f, 2.8f, "cold", 3.4f, 5.0f );
+        // The row behind, set up on stilts with its walkway: the same boxes, the same numbers going on.
+        for ( int i = 0; i < ( one ? 0 : 3 ); ++i )
+        {
+            const float x = -2.6f + i * 3.1f;
+            const Color k = i == 0 ? Sand : i == 1 ? Plum : Teal;
+            for ( float dx : { -1.25f, 1.25f } ) cyl( metal, Steel, x + dx, 0.0f, -2.2f, 0.08f, 1.5f, 8 );
+            soft( enamel, k, place( x, 2.5f, -2.3f ), 1.42f, 1.0f, 0.85f, 0.07f );
+            soft( metal, Dark, place( x - 0.55f, 2.3f, -1.43f ), 0.46f, 0.78f, 0.03f, 0.02f );
+            box( enamel, Cream, place( x - 0.55f, 2.8f, -1.39f ), 0.32f, 0.19f, 0.008f );
+            digit( 5 + i, x - 0.7f, 2.8f, -1.38f, 0.28f, Char );
+            digit( 1 + i * 3, x - 0.4f, 2.8f, -1.38f, 0.28f, Char );
+            glow( x + 0.65f, 2.7f, -1.43f, { 0.36f, 0.22f, 0.008f }, i == 1 ? Cool : White );
+            for ( int c = 0; c < 3; ++c ) block( x - 1.0f + c, -2.3f, 0.9f );
+        }
+        if ( !one )
+        {
+            box( metal, Iron, place( 0.5f, 1.46f, -1.15f ), 4.6f, 0.04f, 0.32f );
+            rod( metal, Steel, 0.5f, 2.3f, -0.86f, 0.02f, 9.2f, 6 );
+            for ( int i = 0; i < 7; ++i ) cyl( metal, Steel, -4.0f + i * 1.5f, 1.5f, -0.86f, 0.02f, 0.8f, 6 );
+        }
+        light( 0.0f, 2.4f, 2.8f, "white", 3.4f, 5.0f );
         if ( !one )
         {
             rod( metal, Steel, 1.55f, 2.3f, 2.0f, 0.012f, 4.6f, 6 );
-            light( -3.1f, 2.4f, 2.8f, "amber", 4.4f, 5.2f );
-            light( 3.1f, 2.4f, 2.8f, "amber", 4.4f, 5.2f );
+            light( -3.1f, 2.4f, 2.8f, "white", 4.4f, 5.2f );
+            light( 3.1f, 2.4f, 2.8f, "white", 4.4f, 5.2f );
         }
     }
     else if ( name == "hdtent" )
@@ -570,9 +671,9 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         for ( int i = 0; i < 3; ++i )
             soft( cloth, Cream, place( 3.0f, 0.2f + i * 0.2f, 1.0f, 0.2f * i ), 0.44f, 0.09f, 0.34f, 0.06f );
         post( 3.1f, -1.2f, 3.0f );
-        light( -2.7f, 1.6f, 0.4f, "cold", 4.0f, 4.6f );
-        light( 2.7f, 1.6f, 0.4f, "cold", 4.0f, 4.6f );
-        light( 0.0f, 3.0f, 2.0f, "cold", 3.4f, 5.4f );
+        light( -2.7f, 1.6f, 0.4f, "white", 4.0f, 4.6f );
+        light( 2.7f, 1.6f, 0.4f, "white", 4.0f, 4.6f );
+        light( 0.0f, 3.0f, 2.0f, "white", 3.4f, 5.4f );
         for ( int i = 0; i < 4; ++i ) block( -1.7f + i * 1.15f, 0.0f, 1.55f );
         block( -3.0f, 1.2f, 0.45f );
     }
@@ -599,9 +700,9 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
                 box( enamel, Cream, place( x, 0.02f, z + 0.14f ), 0.04f, 0.008f, 0.14f );
             }
         arc( enamel, Signal, 0.0f, 0.03f, 0.0f, 1.0f, 0.0f, 2.0f * PI, 0.025f );
-        light( 0.0f, 4.6f, 2.0f, "cold", 8.0f, 9.0f );
-        light( -2.2f, 3.0f, 0.4f, "cold", 3.4f, 5.0f );
-        light( 2.2f, 3.0f, 0.4f, "cold", 3.4f, 5.0f );
+        light( 0.0f, 4.6f, 2.0f, "white", 8.0f, 9.0f );
+        light( -2.2f, 3.0f, 0.4f, "white", 3.4f, 5.0f );
+        light( 2.2f, 3.0f, 0.4f, "white", 3.4f, 5.0f );
         block( 0.0f, 0.0f, 0.65f );
     }
     else if ( name == "hdtank" )
@@ -634,9 +735,9 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
         for ( int i = 0; i < 16; ++i )
             ball( enamel, Frost, -3.0f + 6.0f * rnd( i + 50 ), 0.06f, -1.4f + 3.0f * rnd( i + 80 ),
                   { 0.45f, 0.09f, 0.35f }, 0.5f, 8 );
-        light( 0.0f, 2.4f, 2.0f, "cold", 5.4f, 6.0f );
-        light( -3.2f, 1.2f, 0.6f, "cold", 3.0f, 4.0f );
-        light( 3.2f, 1.2f, 0.6f, "cold", 3.0f, 4.0f );
+        light( 0.0f, 2.4f, 2.0f, "cold", 3.0f, 5.0f );
+        light( -3.2f, 1.2f, 0.6f, "cold", 2.4f, 4.0f );
+        light( 3.2f, 1.2f, 0.6f, "cold", 2.4f, 4.0f );
     }
     else if ( name == "hdradio" )
     {
@@ -657,15 +758,15 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
                    { { 0.0f, 0.0f }, { 0.32f, 0.04f }, { 0.55f, 0.18f }, { 0.58f, 0.2f }, { 0.0f, 0.08f } }, 24 );
             pipe( metal, Iron, { { 0.0f, y, 0.0f }, { s * 0.55f, y, 0.2f } }, 0.04f );
         }
-        glow( 0.0f, 5.72f, 0.0f, { 0.09f, 0.11f, 0.09f }, Red );
+        glow( 0.0f, 5.72f, 0.0f, { 0.09f, 0.11f, 0.09f }, Cool );
         soft( enamel, Slate, place( 1.9f, 0.8f, -0.4f ), 0.75f, 0.8f, 0.42f, 0.05f );
         show( "cams", place( 1.9f, 1.12f, -0.4f ), 0.0f, 0.55f, 0.32f, 0.43f, false );
         for ( int i = 0; i < 8; ++i )
-            glow( 1.35f + i * 0.16f, 0.48f, 0.05f, { 0.04f, 0.04f, 0.012f }, i % 3 ? Green : Amber );
+            glow( 1.35f + i * 0.16f, 0.48f, 0.05f, { 0.04f, 0.04f, 0.012f }, i % 3 ? Cool : White );
         pipe( cloth, Black, { { 1.3f, 0.3f, -0.3f }, { 0.8f, 0.06f, 0.4f }, { 0.2f, 0.2f, 0.2f } }, 0.05f );
-        light( 1.8f, 1.6f, 1.2f, "green", 3.6f, 4.4f );
+        light( 1.8f, 1.6f, 1.2f, "cold", 3.6f, 4.4f );
         light( -1.6f, 2.6f, 1.4f, "cold", 4.4f, 5.6f );
-        light( 0.0f, 5.0f, 0.8f, "red", 3.0f, 5.0f );
+        light( 0.0f, 5.0f, 0.8f, "cold", 3.0f, 5.0f );
         block( 0.0f, 0.0f, 0.6f );
         block( 1.9f, -0.4f, 0.75f );
     }
@@ -704,12 +805,268 @@ bool Level::PieceFrame::halden( const std::string &name, unsigned v )
                   0.035f );
             glow( x + 0.19f, 1.66f, 1.51f, { 0.025f, 0.035f, 0.025f }, Cool );
         }
-        post( 3.2f, 1.6f, 2.8f );
-        light( 1.8f, 2.4f, 1.8f, "amber", 5.0f, 5.6f );
-        light( -2.0f, 2.2f, 1.6f, "red", 3.0f, 4.6f );
+        post( 3.2f, 1.6f, 2.8f, Cool );
+        light( 1.8f, 2.4f, 1.8f, "cold", 5.0f, 5.6f );
+        light( -2.0f, 2.2f, 1.6f, "cold", 3.0f, 4.6f );
         block( -1.0f, 1.35f, 0.7f );
         block( 0.2f, 1.35f, 0.5f );
         block( -2.2f, 1.35f, 0.5f );
+    }
+    else if ( name == "hdfuel" )
+    {
+        // A fuel bowser and its lines across the landing ground.
+        soft( metal, Dark, place( -0.4f, 0.22f, 0.0f ), 0.75f, 0.12f, 0.45f, 0.03f );
+        drum( enamel, v % 2 ? Olive : Signal, -0.4f, 0.72f, 0.0f, 0.42f, 1.3f, PI * 0.5f, 18 );
+        for ( float x : { -0.9f, 0.1f } )
+        {
+            hoop( metal, Steel, x, 0.72f, 0.0f, 0.001f, 0.0f, 0.1f, 0.001f );
+            drum( metal, Dark, x, 0.2f, 0.48f, 0.2f, 0.1f, 0.0f, 12 );
+        }
+        gauge( -0.4f, 0.8f, 0.44f, 0.14f, 0.3f, true );
+        for ( float z : { -0.25f, 0.3f } )
+            pipe( cloth, Black,
+                  { { 0.25f, 0.6f, z * 0.4f },
+                    { 0.65f, 0.08f, z },
+                    { 1.1f, 0.07f, z * 2.2f },
+                    { 1.6f, 0.07f, z * 1.2f } },
+                  0.07f );
+        cyl( metal, Iron, 1.65f, 0.0f, 0.3f, 0.14f, 0.28f, 10 );
+        glow( 1.65f, 0.32f, 0.3f, { 0.06f, 0.03f, 0.06f }, Cool );
+        block( -0.4f, 0.0f, 0.8f );
+    }
+    else if ( name == "hdreel" )
+    {
+        // A cable drum on its side cheeks, its end run out over the ground.
+        for ( float s : { -0.55f, 0.55f } )
+        {
+            drum( enamel, Sand, s, 0.72f, 0.0f, 0.72f, 0.09f, PI * 0.5f, 22 );
+            drum( metal, Dark, s * 1.12f, 0.72f, 0.0f, 0.16f, 0.05f, PI * 0.5f, 10 );
+        }
+        drum( cloth, Black, 0.0f, 0.72f, 0.0f, 0.46f, 1.0f, PI * 0.5f, 18 );
+        pipe( cloth, Black,
+              { { 0.2f, 0.3f, 0.3f }, { 0.4f, 0.06f, 0.9f }, { -0.5f, 0.05f, 1.2f }, { -1.3f, 0.05f, 0.9f } }, 0.06f );
+        soft( enamel, Signal, place( -1.35f, 0.14f, 0.9f, 0.5f ), 0.22f, 0.14f, 0.16f, 0.04f );
+        block( 0.0f, 0.0f, 0.7f );
+    }
+    else if ( name == "hdtie" )
+    {
+        // Tie-down blocks with their rings and chains.
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float x = -0.85f + i * 0.85f, z = 0.25f * ( ( i + (int)v ) % 2 ) - 0.1f;
+            soft( metal, Iron, place( x, 0.2f, z, 0.15f * i ), 0.3f, 0.2f, 0.3f, 0.06f );
+            box( m_kit.m_hazard, WHITE, place( x, 0.2f, z + 0.31f, 0.15f * i ), 0.27f, 0.08f, 0.01f );
+            hoop( metal, Steel, x, 0.52f, z, 0.13f, 0.0f, 2.0f * PI, 0.035f );
+        }
+        pipe( metal, Steel,
+              { { -0.85f, 0.45f, 0.1f }, { -0.4f, 0.04f, 0.6f }, { 0.4f, 0.04f, 0.5f }, { 0.85f, 0.45f, 0.1f } },
+              0.03f );
+        block( 0.0f, 0.0f, 0.8f );
+    }
+    else if ( name == "hdline" )
+    {
+        // A washing line between two leaning posts.
+        for ( float x : { -1.3f, 1.3f } )
+        {
+            pipe( metal, Rusty, { { x * 1.05f, 0.0f, 0.0f }, { x, 1.9f, 0.0f } }, 0.06f );
+            box( metal, Rusty, place( x, 1.85f, 0.0f ), 0.04f, 0.035f, 0.25f );
+            block( x, 0.0f, 0.2f );
+        }
+        rod( metal, Steel, 0.0f, 1.82f, 0.0f, 0.01f, 2.6f, 6 );
+        const Color c[4] = { Cream, Teal, Plum, White2 };
+        for ( int i = 0; i < 4; ++i )
+        {
+            const float h = 0.26f + 0.16f * rnd( i + (int)v * 5 );
+            box( cloth, c[( i + v ) % 4], place( -0.9f + i * 0.6f, 1.8f - h, 0.0f ), 0.22f, h, 0.015f );
+        }
+        cyl( enamel, Sand, 0.7f, 0.0f, 0.55f, 0.3f, 0.28f, 14 );
+    }
+    else if ( name == "hdtools" )
+    {
+        // A barrow of soil, a rack of spades and forks.
+        soft( enamel, Teal, place( 0.6f, 0.52f, 0.2f, 0.3f ), 0.55f, 0.2f, 0.38f, 0.1f );
+        ball( cloth, Rusty, 0.6f, 0.7f, 0.2f, { 0.45f, 0.16f, 0.3f }, 0.5f, 8 );
+        drum( metal, Dark, 1.15f, 0.22f, 0.36f, 0.22f, 0.1f, 0.3f, 14 );
+        for ( float z : { 0.0f, 0.45f } )
+            pipe( metal, Steel, { { 0.2f, 0.45f, z }, { -0.35f, 0.62f, z - 0.15f } }, 0.035f );
+        box( metal, Dark, place( -0.85f, 1.0f, -0.25f ), 0.65f, 0.04f, 0.05f );
+        for ( int i = 0; i < 4; ++i )
+        {
+            const float x = -1.35f + i * 0.33f;
+            pipe( enamel, Sand, { { x, 0.25f, 0.05f }, { x, 1.45f, -0.28f } }, 0.03f );
+            box( metal, i % 2 ? Steel : Iron, place( x, 0.17f, 0.08f ), i % 2 ? 0.11f : 0.14f, 0.16f, 0.025f );
+        }
+        block( 0.6f, 0.2f, 0.55f );
+        block( -0.85f, -0.1f, 0.55f );
+    }
+    else if ( name == "hdbench" )
+    {
+        // A home-made bench with a blanket, a lantern and a cup.
+        soft( enamel, Sand, place( 0.0f, 0.48f, 0.0f ), 1.05f, 0.06f, 0.32f, 0.02f );
+        soft( enamel, Sand, place( 0.0f, 0.95f, -0.32f, 0.0f, -0.15f ), 1.05f, 0.2f, 0.04f, 0.02f );
+        for ( float x : { -0.85f, 0.85f } ) box( metal, Rusty, place( x, 0.24f, 0.0f ), 0.06f, 0.24f, 0.28f );
+        soft( cloth, v % 2 ? Teal : Plum, place( -0.45f, 0.58f, 0.02f ), 0.42f, 0.06f, 0.34f, 0.05f );
+        cyl( metal, Dark, 0.6f, 0.54f, 0.0f, 0.1f, 0.05f, 10 );
+        glow( 0.6f, 0.7f, 0.0f, { 0.07f, 0.1f, 0.07f }, Warm );
+        cyl( enamel, White2, 0.25f, 0.54f, 0.1f, 0.06f, 0.12f, 10 );
+        light( 0.6f, 1.2f, 0.3f, "amber", 1.6f, 2.6f );
+        block( 0.0f, 0.0f, 0.75f );
+    }
+    else if ( name == "hdplanter" )
+    {
+        // Two planters of cut drums, something green in them.
+        for ( int i = 0; i < 2; ++i )
+        {
+            const float x = i ? 0.55f : -0.55f, h = i ? 0.55f : 0.4f;
+            cyl( enamel, i ? Plum : Teal, x, 0.0f, 0.0f, 0.42f, h, 16 );
+            cyl( metal, Steel, x, h, 0.0f, 0.45f, 0.05f, 16 );
+            for ( int k = 0; k < 7; ++k )
+                ball( cloth, k == 3 ? Sand : Leaf, x + 0.24f * cosf( k * 0.9f ),
+                      h + 0.14f + 0.12f * rnd( k + i + (int)v ), 0.24f * sinf( k * 0.9f ), { 0.17f, 0.17f, 0.17f },
+                      0.5f, 6 );
+        }
+        block( 0.0f, 0.0f, 0.85f );
+    }
+    else if ( name == "hdrubble" )
+    {
+        // What was thrown out of doors: a chair on its back, broken panels, a split chest.
+        soft( enamel, Cream, place( -0.6f, 0.18f, 0.1f, 0.6f ), 0.34f, 0.05f, 0.34f, 0.02f );
+        for ( float dx : { -0.25f, 0.25f } )
+            pipe( metal, Steel, { { -0.6f + dx, 0.2f, 0.1f }, { -0.6f + dx * 1.4f, 0.75f, 0.45f } }, 0.035f );
+        for ( int i = 0; i < 4; ++i )
+            box( enamel, i % 2 ? Slate : Rusty,
+                 place( 0.2f + 0.35f * i - 0.3f, 0.1f + 0.04f * i, -0.3f + 0.2f * ( i % 2 ), 0.9f * i + v, 0.12f ),
+                 0.45f, 0.025f, 0.22f );
+        soft( enamel, Teal, place( 0.8f, 0.24f, 0.35f, -0.4f ), 0.4f, 0.24f, 0.28f, 0.04f );
+        box( enamel, Teal, place( 0.85f, 0.55f, 0.1f, -0.4f, -0.9f ), 0.4f, 0.03f, 0.28f );
+        for ( int i = 0; i < 6; ++i )
+            ball( cloth, i % 2 ? Cream : Plum, -1.1f + 2.2f * rnd( i + (int)v ), 0.06f, -0.5f + rnd( i + 20 ),
+                  { 0.16f, 0.05f, 0.12f }, 0.6f, 6 );
+        block( 0.0f, 0.0f, 0.75f );
+    }
+    else if ( name == "hdheap" )
+    {
+        // Confiscated things in a heap under the clearers' tags: pots, a clock, bundles.
+        for ( int i = 0; i < 9; ++i )
+        {
+            const float a = i * 2.4f, r = 0.14f * i * 0.6f, x = r * cosf( a ), z = 0.7f * r * sinf( a ),
+                        y = 0.62f - 0.06f * i;
+            if ( i % 3 == 0 )
+                lathe( metal, Iron, x, y - 0.1f, z,
+                       { { 0.0f, 0.0f }, { 0.22f, 0.02f }, { 0.28f, 0.3f }, { 0.24f, 0.32f } }, 14 );
+            else
+                ball( cloth, i % 3 == 1 ? Sand : Olive, x, y * 0.6f, z, { 0.32f, 0.24f, 0.28f }, 0.4f, 8 );
+        }
+        drum( enamel, White2, 0.1f, 0.95f, 0.1f, 0.24f, 0.08f, 0.0f, 18 );
+        box( metal, Black, place( 0.1f, 1.02f, 0.15f ), 0.012f, 0.1f, 0.004f );
+        for ( int i = 0; i < 4; ++i ) tag( -0.6f + 0.4f * i, 0.5f + 0.1f * ( i % 2 ), 0.55f, 0.2f * i );
+        block( 0.0f, 0.0f, 0.8f );
+    }
+    else if ( name == "hdbenches" )
+    {
+        // Two benches in a row for those who wait, a number on each place.
+        for ( float z : { -0.45f, 0.55f } )
+        {
+            soft( metal, Steel, place( 0.0f, 0.46f, z ), 1.5f, 0.05f, 0.22f, 0.02f );
+            for ( float x : { -1.3f, 0.0f, 1.3f } ) box( metal, Dark, place( x, 0.23f, z ), 0.05f, 0.23f, 0.18f );
+            for ( int i = 0; i < 4; ++i )
+            {
+                box( enamel, White2, place( -1.1f + i * 0.73f, 0.52f, z ), 0.14f, 0.006f, 0.14f );
+                box( enamel, Slate, place( -1.1f + i * 0.73f, 0.528f, z ), 0.03f, 0.003f, 0.09f );
+            }
+        }
+        block( -0.75f, 0.05f, 0.75f );
+        block( 0.75f, 0.05f, 0.75f );
+    }
+    else if ( name == "hdbasins" )
+    {
+        // Wash basins on a steel frame, their pipe and taps, a bucket.
+        for ( float x : { -1.2f, 1.2f } ) box( metal, Steel, place( x, 0.45f, 0.0f ), 0.05f, 0.45f, 0.25f );
+        soft( metal, Iron, place( 0.0f, 0.88f, 0.0f ), 1.35f, 0.07f, 0.34f, 0.03f );
+        rod( metal, Steel, 0.0f, 1.35f, -0.26f, 0.04f, 2.6f, 8 );
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float x = -0.85f + i * 0.85f;
+            lathe( enamel, White2, x, 0.92f, 0.02f,
+                   { { 0.0f, 0.02f }, { 0.25f, 0.04f }, { 0.3f, 0.17f }, { 0.27f, 0.18f } }, 18 );
+            pipe( metal, Steel, { { x, 1.35f, -0.26f }, { x, 1.3f, -0.05f }, { x, 1.18f, -0.03f } }, 0.028f );
+            glow( x, 1.06f, 0.02f, { 0.12f, 0.004f, 0.12f }, { 0.05f, 0.16f, 0.22f, 0.0f } );
+        }
+        cyl( metal, Iron, 1.6f, 0.0f, 0.3f, 0.2f, 0.34f, 12 );
+        block( -0.7f, 0.0f, 0.65f );
+        block( 0.7f, 0.0f, 0.65f );
+    }
+    else if ( name == "hdblankets" )
+    {
+        // Folded blankets counted out on two pallets.
+        for ( float x : { -0.62f, 0.62f } )
+        {
+            box( enamel, Sand, place( x, 0.08f, 0.0f ), 0.55f, 0.08f, 0.55f );
+            const int n = 3 + (int)( ( v + (unsigned)( x > 0 ) * 3 ) % 4 );
+            for ( int i = 0; i < n; ++i )
+                soft( cloth, i % 2 ? Olive : Slate, place( x, 0.24f + i * 0.17f, 0.0f, 0.05f * ( i % 3 - 1 ) ), 0.46f,
+                      0.085f, 0.4f, 0.06f );
+            box( enamel, White2, place( x, 0.24f, 0.42f ), 0.12f, 0.08f, 0.008f );
+        }
+        block( 0.0f, 0.0f, 0.95f );
+    }
+    else if ( name == "hdnumbers" )
+    {
+        // Number posts: where each group stands.
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float x = -1.0f + i * 1.0f;
+            cyl( metal, Steel, x, 0.0f, 0.0f, 0.045f, 1.35f, 8 );
+            cyl( metal, Dark, x, 0.0f, 0.0f, 0.2f, 0.07f, 10 );
+            soft( enamel, Cream, place( x, 1.6f, 0.0f ), 0.3f, 0.28f, 0.04f, 0.02f );
+            digit( 1 + ( i + (int)v ) % 9, x, 1.6f, 0.05f, 0.4f, Char );
+            box( enamel, White2, place( x, 0.015f, 0.55f ), 0.28f, 0.008f, 0.04f );
+            block( x, 0.0f, 0.22f );
+        }
+    }
+    else if ( name == "hdfrost" )
+    {
+        // Drums rimed white on the side towards the night.
+        for ( int i = 0; i < 3; ++i )
+        {
+            const float x = -0.75f + i * 0.72f, z = i == 1 ? -0.35f : 0.15f;
+            cyl( metal, Iron, x, 0.0f, z, 0.34f, 0.95f, 18 );
+            for ( float y : { 0.25f, 0.7f } ) arc( metal, Dark, x, y, z, 0.35f, 0.0f, 2.0f * PI, 0.03f );
+            lathe( enamel, Frost, x, 0.95f, z, { { 0.35f, 0.0f }, { 0.22f, 0.1f }, { 0.0f, 0.13f } }, 18 );
+            for ( int k = 0; k < 6; ++k )
+                ball( enamel, Frost, x + 0.34f * cosf( 0.3f + k * 0.45f ), 0.15f + 0.13f * k,
+                      z + 0.34f * sinf( 0.3f + k * 0.45f ), { 0.11f, 0.09f, 0.11f }, 0.7f, 6 );
+        }
+        ball( enamel, Frost, 0.2f, 0.04f, 0.45f, { 1.1f, 0.08f, 0.5f }, 0.5f, 10 );
+        block( 0.0f, 0.0f, 1.0f );
+    }
+    else if ( name == "hdsnow" )
+    {
+        // A snow fence of slats, the drift banked against it.
+        for ( int i = 0; i < 12; ++i )
+        {
+            const float x = -1.65f + i * 0.3f, h = 0.6f + 0.08f * rnd( i + (int)v );
+            box( enamel, i % 2 ? Rusty : Slate, place( x, h, 0.0f, 0.0f, -0.12f ), 0.06f, h, 0.025f );
+            ball( enamel, Frost, x, 2.0f * h - 0.03f, -0.08f, { 0.09f, 0.07f, 0.07f }, 0.4f, 5 );
+        }
+        for ( float y : { 0.35f, 0.95f } ) box( metal, Steel, place( 0.0f, y, -0.06f ), 1.75f, 0.02f, 0.02f );
+        for ( int i = 0; i < 6; ++i )
+            ball( enamel, Frost, -1.5f + i * 0.6f, 0.05f, -0.45f - 0.1f * ( i % 2 ),
+                  { 0.5f, 0.22f + 0.1f * rnd( i + 7 ), 0.4f }, 0.4f, 9 );
+        for ( float x : { -1.1f, 0.0f, 1.1f } ) block( x, -0.2f, 0.6f );
+    }
+    else if ( name == "hdice" )
+    {
+        // Lumps of ice heaved up out of the ground, a cold gleam in them.
+        for ( int i = 0; i < 6; ++i )
+        {
+            const float a = i * 1.1f + v, x = 0.75f * cosf( a ) * ( i ? 1.0f : 0.0f ),
+                        z = 0.55f * sinf( a ) * ( i ? 1.0f : 0.0f ), h = i ? 0.25f + 0.35f * rnd( i + (int)v ) : 0.85f;
+            ball( enamel, i % 2 ? Frost : Color{ 160, 196, 224, 255 }, x, h * 0.6f, z, { 0.34f, h, 0.3f }, 0.75f, 5 );
+        }
+        glow( 0.0f, 0.04f, 0.0f, { 0.9f, 0.008f, 0.6f }, { 0.08f, 0.3f, 0.6f, 0.0f } );
+        light( 0.0f, 1.3f, 0.4f, "cold", 1.8f, 3.0f );
+        block( 0.0f, 0.0f, 0.95f );
     }
     else if ( name == "hdpost" )
     {

@@ -490,6 +490,9 @@ void Game::leanSurfaces()
     static const char *const second[] = { "woodboards", "carpet", "plaster", "rubbermat" };
     for ( const char *name : second )
         if ( m_ownSurfaces.count( name ) ) lean( m_ownSurfaces[name], 1, 0.5f );
+    // Inner rooms of a place in the open: their surfaces stay what they are.
+    for ( const std::string &name : m_level.m_neutral )
+        if ( m_ownSurfaces.count( name ) ) m_surfaces[m_ownSurfaces[name]].m_lean.w = 0.0f;
 }
 
 void Game::loadDecalDefs()
@@ -4293,6 +4296,18 @@ Lighting Game::lighting() const
         bool    own = Vector3Length( m_level.m_windDir ) > 0.1f;
         Vector3 wind = own ? Vector3Normalize( m_level.m_windDir ) : Vector3{ 0.8f, 0.0f, 0.6f };
         L.m_wind = { wind.x, wind.z, own ? fmaxf( m_level.m_windStrength, 2.2f ) : 2.2f, Clamp( m_gust, 0.0f, 1.0f ) };
+    }
+
+    // A section on the night side of a world: little of the sun and the sky, and what there is cold.
+    auto here = m_level.m_sections.find( m_section );
+    if ( here != m_level.m_sections.end() && here->second.m_sun < 1.0f )
+    {
+        const float   k = here->second.m_sun;
+        const Vector3 night = { 0.55f * k, 0.75f * k, 1.15f * k };
+        L.m_sunColor = Vector3Multiply( L.m_sunColor, { k * k, k * k, k * k } );
+        L.m_ambUp = Vector3Multiply( L.m_ambUp, night );
+        L.m_ambDown = Vector3Multiply( L.m_ambDown, night );
+        L.m_fogColor = Vector3Multiply( L.m_fogColor, night );
     }
 
     std::vector<PointLight> all;

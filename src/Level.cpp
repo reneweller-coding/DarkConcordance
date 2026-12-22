@@ -609,6 +609,8 @@ bool Level::loadText( const std::string &text )
                     kv >> sec.m_gravity;
                 else if ( what == "lamp" )
                     kv >> sec.m_lamp >> sec.m_gain;
+                else if ( what == "sun" )
+                    kv >> sec.m_sun;
         }
         else if ( key == "roomrole" )
         {
@@ -621,6 +623,11 @@ bool Level::loadText( const std::string &text )
             Bulkhead b;
             kv >> b.m_row >> b.m_col >> b.m_dir >> b.m_from >> b.m_to;
             m_bulkheads.push_back( b );
+        }
+        else if ( key == "neutral" )
+        {
+            std::string name;
+            while ( kv >> name ) m_neutral.push_back( name );
         }
         else if ( key == "bare" )
         {

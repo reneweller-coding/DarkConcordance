@@ -4,14 +4,18 @@
 # the flamethrowers. Pieces: src/LevelHalden.cpp. Format: LevelSets.cpp, loadSets.
 
 # What each room is known by from its door.
-set hdlander middle 8 6
+set hdlander free 10 6
+  piece hdlander 0 0
+set hdlander1 middle 8 6
   piece hdlander 0 0
 set hdscale middle 8 4
   piece hdscale 0 0
 set hdwind middle 6 4
   piece hdwind 0 0
-set hdfarm middle 12 2
-  piece hdfarm 0 0
+set hdfarm free 12 4
+  piece hdfarm 0 -1.4
+set hdfarm1 middle 12 2
+  piece hdfarm 0 -1
 set hdtunnel middle 8 4
   piece hdtunnel 0 0
 set hdwell middle 6 4
@@ -22,12 +26,12 @@ set hdburnt middle 8 4
   piece hdburnt 0 0
 set hdboard wall 4 2
   piece hdboard 0 0
-set hdkennel free 10 4
-  piece hdkennel 0 -1.1
+set hdkennel free 10 6
+  piece hdkennel 0 -1.8
 set hdgate free 10 4
   piece hdgate 0 0
-set hddwell free 10 4
-  piece hddwell 0 -1.4
+set hddwell free 10 6
+  piece hddwell 0 -0.4
 set hdtent middle 8 4
   piece hdtent 0 0
 set hdmast middle 6 6
@@ -38,6 +42,8 @@ set hdradio middle 6 4
   piece hdradio 0 0
 set hddepot middle 8 4
   piece hddepot 0 0
+set hddepot1 free 6 2
+  piece hddepot 0 0
 
 set hddwell1 free 4 2
   piece hddwell1 0 -1.4
@@ -46,10 +52,70 @@ set hdkennel1 free 6 4
 set hdgate1 free 6 4
   piece hdgate 0 0
 
-set hdpost middle 2 2
-  piece hdpost 0 0
-set hdpost_wall wall 2 1
-  piece hdpost 0 0.4
+set hdfuel middle 4 2
+  piece hdfuel 0 0
+set hdfuel_wall wall 4 2
+  piece hdfuel 0 1.0
+set hdreel middle 4 2
+  piece hdreel 0 0
+set hdreel_wall wall 4 2
+  piece hdreel 0 0.7
+set hdtie middle 2 2
+  piece hdtie 0 0
+set hdtie_wall wall 2 2
+  piece hdtie 0 0.6
+set hdline middle 4 2
+  piece hdline 0 0
+set hdline_wall wall 4 2
+  piece hdline 0 0.5
+set hdtools middle 4 2
+  piece hdtools 0 0
+set hdtools_wall wall 4 2
+  piece hdtools 0 0.6
+set hdbench middle 2 2
+  piece hdbench 0 0
+set hdbench_wall wall 2 2
+  piece hdbench 0 0.6
+set hdplanter middle 2 2
+  piece hdplanter 0 0
+set hdplanter_wall wall 2 2
+  piece hdplanter 0 0.6
+set hdrubble middle 2 2
+  piece hdrubble 0 0
+set hdrubble_wall wall 2 2
+  piece hdrubble 0 0.6
+set hdheap middle 2 2
+  piece hdheap 0 0
+set hdheap_wall wall 2 2
+  piece hdheap 0 0.6
+set hdbenches middle 4 2
+  piece hdbenches 0 0
+set hdbenches_wall wall 4 2
+  piece hdbenches 0 0.6
+set hdbasins middle 4 2
+  piece hdbasins 0 0
+set hdbasins_wall wall 4 2
+  piece hdbasins 0 0.6
+set hdblankets middle 2 2
+  piece hdblankets 0 0
+set hdblankets_wall wall 2 2
+  piece hdblankets 0 0.6
+set hdnumbers middle 4 2
+  piece hdnumbers 0 0
+set hdnumbers_wall wall 4 2
+  piece hdnumbers 0 0.4
+set hdfrost middle 2 2
+  piece hdfrost 0 0
+set hdfrost_wall wall 2 2
+  piece hdfrost 0 0.6
+set hdsnow middle 4 2
+  piece hdsnow 0 0
+set hdsnow_wall wall 4 2
+  piece hdsnow 0 0.6
+set hdice middle 2 2
+  piece hdice 0 0
+set hdice_wall wall 2 2
+  piece hdice 0 0.6
 set hdcrates middle 2 2
   piece hdcrates 0 0
 set hdcrates_wall wall 2 1.4
@@ -57,133 +123,138 @@ set hdcrates_wall wall 2 1.4
 set hdfence wall 4 1
   piece hdfence 0 0
 
-role landerampe dusk 40 500
-  camera 1.15
-  use hdlander 1 at 0.5 0.35
-  use hdcrates 2
-  use hdpost 2
-  fill hdfence hdcrates_wall
-  centre hdcrates hdpost
+role landerampe dusk 26 500
+  camera 1.2
+  use hdlander 1 at 0.5 0.55
+  or hdlander1
+  use hdfuel 2
+  use hdreel 2
+  fill hdfuel_wall hdreel_wall
+  centre hdfuel hdreel
 role frachtwaage cargo,works 26 200
   light amber 0.6
   use hdscale 1 at 0.5 0.45
-  use hdcrates_wall 2
-  use s_board 1
-  fill hdcrates_wall s_shelf s_rail
-  centre hdcrates
-role windpumpe dusk 40 500
+  use hdtie 2
+  use hdfuel 2
+  fill hdtie_wall hdfuel_wall
+  centre hdtie hdfuel
+role windpumpe dusk 26 500
   camera 1.15
   use hdwind 1 at 0.5 0.45
-  use hdpost 1
-  use hdcrates_wall 2
-  use hdcrates 3
-  fill hdcrates_wall hdfence
-  centre hdcrates
-role bauernhaus dusk 40 500
-  camera 1.15
-  use hdfarm 1 at 0.5 0.2
-  use hdcrates 2
-  use hdpost 2
-  use hdcrates 3
-  fill hdfence hdpost_wall
-  centre hdcrates
+  use hdtools 2
+  use hdplanter 2
+  fill hdtools_wall hdplanter_wall
+  centre hdtools hdplanter
+role bauernhaus dusk 26 500
+  camera 1.25
+  use hdfarm 1 at 0.5 0.35
+  or hdfarm1
+  use hdline 2
+  use hdbench 2
+  fill hdline_wall hdbench_wall
+  centre hdline hdbench
 role folientunnel dusk 26 500
   camera 1.1
   use hdtunnel 1 at 0.5 0.45
-  use hdpost 1
-  use hdcrates_wall 2
-  fill hdfence hdcrates_wall
-  centre hdcrates
+  use hdtools 2
+  use hdline 2
+  fill hdtools_wall hdline_wall
+  centre hdtools hdline
 role brunnen dusk 26 500
   camera 1.05
   use hdwell 1 at 0.5 0.45
-  use hdcrates_wall 2
-  use hdpost 1
-  fill hdfence hdpost_wall
-  centre hdpost
-role hausrat dusk 40 500
-  camera 1.15
+  use hdbench 2
+  use hdplanter 2
+  fill hdbench_wall hdplanter_wall
+  centre hdbench hdplanter
+role hausrat dusk 26 500
+  camera 1.1
   use hdtrailer 1 at 0.5 0.45
   use hdcrates 3
-  use hdpost 1
-  fill hdcrates_wall hdfence
-  centre hdcrates
-role brandruine dusk 40 500
+  use hdheap 2
+  fill hdcrates_wall hdheap_wall
+  centre hdcrates hdheap
+role brandruine dusk 26 500
   camera 1.12
   use hdburnt 1 at 0.5 0.45
-  use hdcrates_wall 1
-  use hdpost 1
-  use hdcrates 3
-  fill hdfence barrels
-  centre hdpost
+  use hdrubble 2
+  use hdfence 2
+  fill hdrubble_wall hdfence
+  centre hdrubble
 role aushang cargo,gangway 8 200
   light cold 0.6
   use hdboard 1 at 0.5 0
+  use hdheap 1
+  use hdfence 0
   use s_bench 1
-  use hdcrates_wall 1
-  fill s_shelf s_bench s_rail
-  centre hdcrates
-role zwinger dusk 40 500
-  camera 1.12
-  use hdkennel 1 at 0.5 0.3
+  fill hdheap_wall hdfence
+  centre hdheap
+role zwinger dusk 26 500
+  camera 1.2
+  use hdkennel 1 at 0.5 0.4
   or hdkennel1
-  use hdpost 2
-  use hdcrates_wall 1
-  fill hdfence barrels
-  centre hdpost
-role lagertor dusk 40 500
+  use hdrubble 2
+  use hdcrates 2
+  fill hdrubble_wall hdcrates_wall
+  centre hdrubble hdcrates
+role lagertor dusk 26 500
+  light white 0.9
   camera 1.15
   use hdgate 1 at 0.5 0.35
   or hdgate1
-  use hdcrates 2
-  use hdpost 2
-  fill hdfence hdcrates_wall
-  centre hdpost
-role wohncontainer dusk 40 500
-  camera 1.15
-  use hddwell 1 at 0.5 0.3
+  use hdnumbers 2
+  use hdbenches 2
+  fill hdnumbers_wall hdbenches_wall
+  centre hdnumbers hdbenches
+role wohncontainer dusk 26 500
+  light white 0.9
+  camera 1.25
+  use hddwell 1 at 0.5 0.4
   or hddwell1
-  use hdcrates 2
-  use hdpost 1
-  fill hdfence hdcrates_wall
-  centre hdcrates hdpost
+  use hdblankets 2
+  use hdbasins 2
+  fill hdblankets_wall hdbasins_wall
+  centre hdblankets hdbasins
 role sanizelt dusk 26 500
+  light white 0.9
   camera 1.1
   use hdtent 1 at 0.5 0.45
-  use hdcrates_wall 2
-  use hdpost 1
-  fill hdfence barrels
-  centre hdcrates
-role appellhof dusk 40 500
+  use hdbasins 2
+  use hdblankets 2
+  fill hdbasins_wall hdblankets_wall
+  centre hdbasins hdblankets
+role appellhof dusk 26 500
+  light white 1.1
   camera 1.2
-  use hdmast 1 at 0.5 0.35
-  use hdpost 3
-  use hdcrates_wall 1
-  use hdcrates 3
-  fill hdfence
-  centre hdpost
-role wassertanks dusk 40 500
+  use hdmast 1 at 0.5 0.45
+  use hdnumbers 3
+  use hdbenches 3
+  fill hdnumbers_wall hdbenches_wall
+  centre hdnumbers hdbenches
+role wassertanks dusk 26 500
+  light cold 0.5
   camera 1.12
   use hdtank 1 at 0.5 0.45
-  use hdpost 1
-  use hdcrates_wall 2
-  use hdcrates 3
-  fill hdfence barrels
-  centre hdpost
+  use hdfrost 3
+  use hdsnow 2
+  fill hdfrost_wall hdsnow_wall
+  centre hdfrost hdsnow
 role sendemast dusk 26 500
+  light cold 0.5
   camera 1.12
   use hdradio 1 at 0.5 0.45
-  use hdcrates_wall 1
-  use hdpost 1
-  fill hdfence hdcrates_wall
-  centre hdpost
-role flammerlager dusk 40 500
+  use hdsnow 2
+  use hdice 2
+  fill hdsnow_wall hdice_wall
+  centre hdsnow hdice
+role flammerlager dusk 26 500
+  light cold 0.5
   camera 1.12
   use hddepot 1 at 0.5 0.45
-  use barrels 2
-  use hdpost 1
-  use hdcrates 3
-  fill barrels hdfence
-  centre hdcrates
+  or hddepot1
+  use hdice 2
+  use hdfrost 2
+  fill hdice_wall hdfrost_wall
+  centre hdice hdfrost
 role gang_halden dusk,street,cargo,works,gangway 6 80 corridor
-  fill hdfence s_rail hdfence
+  fill s_rail

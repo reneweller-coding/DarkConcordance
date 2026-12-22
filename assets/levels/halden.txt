@@ -45,20 +45,20 @@ gensection 1  sec.l8_landefeld
 genroom  landerampe dusk l
 genroom  frachtwaage cargo m
 gensection 2  sec.l8_siedlung
-genroom  windpumpe dusk l @b
+genroom  windpumpe dusk m @b
 genroom  bauernhaus dusk l @c  : brunnen dusk m
 genroom  folientunnel dusk m
 gensection 3  sec.l8_raeumung
-genroom  hausrat dusk l @e
+genroom  hausrat dusk m @e
 genroom  brandruine dusk l  : aushang cargo s
 genroom  zwinger dusk l
-gensection 4  sec.l8_lager
+gensection 4  sec.l8_lager lamp white 1.1
 genroom  lagertor dusk l @d
 genroom  wohncontainer dusk l  : sanizelt dusk m
 genroom  appellhof dusk l
-gensection 5  sec.l8_nacht
-genroom  wassertanks dusk l  : sendemast dusk m
-genroom  flammerlager dusk l @g
+gensection 5  sec.l8_nacht lamp cold 0.55 sun 0.25
+genroom  wassertanks dusk m  : sendemast dusk m
+genroom  flammerlager dusk m @g
 gentheme      dusk dusk street street cargo dusk
 genwild       dusk
 genoutdoor    dusk street

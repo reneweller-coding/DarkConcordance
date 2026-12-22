@@ -12,3 +12,13 @@ hard 9 finish, 0 deaths.
 Open: the night side is last in order but the generator does not place it east; the heat/cold band (`climate`) still
 goes by map width. Some outdoor rooms stay at 24-26 % furnished. Container and kennel sets fall back to smaller ones
 in ragged rooms.
+
+## Second pass (review of the first places)
+Fillers are now the section's own and each kind stands in two rooms at most (landing: fuel bowser, cable drum, tie-downs;
+settlement: washing line, tools, bench, planters; clearance: crate sled, rubble, confiscated heap, fence; camp: benches,
+basins, blankets, number posts; night side: rimed drums, snow fence, ice). The lander is 1.4 times larger (new
+MeshBuilder::grow / PieceFrame::grow), the farmhouse has porch and yard, the containers a second row on stilts, the
+kennels a run, the well a trough and a hand cart. Camp floods are white. New section attribute `sun <share>`
+(Game::lighting): the night side takes a quarter of it, the ambient light and haze turn blue.
+Open: on the night side the ground still shows its red hue under the lamps; in one seed the notice board's room shows the
+board badly from the hero's place in the middle.
