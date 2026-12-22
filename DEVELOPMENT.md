@@ -701,7 +701,8 @@ differs with every game, the order and the neighbours do not.
   3 m/s^2 in the holds) and lamps of its own (`soft`: where people live).
 - `genroom <role> <theme> <class> [?chance] [@trigger] [=_] [=+]` is a room on the way, in the order of the lines.
   Classes: k cabin, s, m, l, g a gangway (long, four cells wide), a an alley (long, six or seven wide), b the set
-  piece's hall, c a bridge (always 14 by 12 cells, entered from the south, no crates in it: its sets have their places). `=_` puts a window into its floor, `=+` rows of crates. After it the rooms that open off it: `+` behind
+  piece's hall, c a bridge (always 14 by 12 cells, never entered from the north, no crates in it: its sets have their places), t
+  the Taxator's hall (18 by 14, so too, four pillars for cover). `=_` puts a window into its floor, `=+` rows of crates. After it the rooms that open off it: `+` behind
   a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
   way in, so what a line speaks of is there.
 - `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
@@ -709,11 +710,16 @@ differs with every game, the order and the neighbours do not.
   only.
 - Without these lines the generator draws as before: every other place stays the same, seed for seed.
 
-**What a room is for** has to show from its door: every role of the ship has one large thing of its own
-([src/LevelShip.cpp](src/LevelShip.cpp), `Level::shipPiece`): the reactor in its rail, the algae columns, the crane with a
-can on its hooks, the round outer lock, the mess tables, the stove, the operating table, the cell and the camera wall. The
-bridge looks one way: the screens over its north wall (the way ahead, the ship, the long scan), the pilots' curved desk,
-the plotting table with the world over it, the captain on a step behind, the watch-standers on both sides.
+**What a room is for** has to show from its door: every role has one large thing of its own. On the ship
+([src/LevelShip.cpp](src/LevelShip.cpp)): the reactor in its rail, the algae columns, the crane with a can on its hooks,
+the round outer lock, the mess tables, the stove, the operating table, the cell and the camera wall. The Bone Market
+likewise ([src/LevelMarket.cpp](src/LevelMarket.cpp)): the grain wagon under its jib, the fork lift, the price post in
+the lane, the round cookhouse, the bird cage and the washing in the yard, the pump basin, the forge, the beds under
+violet lamps, the cold drawers, the measuring stand, the guards' shields and their cell, and in the last hall the scales
+over the Taxator's desk. Both files build with `Level::PieceFrame` ([src/LevelPieces.h](src/LevelPieces.h)): a frame at
+the piece's place and in it boxes, pipes, lamps and screens. The ship's bridge looks one way: the screens over its north
+wall (the way ahead, the ship, the long scan), the pilots' curved desk, the plotting table with the world over it, the
+captain on a step behind, the watch-standers on both sides.
 
 - In a set file: `use <set> <times> at <x> <z>` puts a set as near as it goes to a place in the room (0 to 1, west to
   east and north to south); the anchor `free` is like `middle` without a way left all round; `light <colour> <gain>` gives
@@ -725,7 +731,7 @@ the plotting table with the world over it, the captain on a step behind, the wat
 - `room.<role>` in the texts is a room's name: shown on coming in (`Game::updateSection`) and on the large map, in the
   rooms one has seen (`Game::drawMap`).
 - `kit.m_enamel` is smooth paint, plain white tinted by each thing: the consoles, tables and the sickbay (steel and cloth
-  were all grey under the ship's cold lamps).
+  were all grey under the ship's cold lamps). In the market's pieces its colours are meant as seen (`PieceFrame::tone`).
 
 **The Depths** ([assets/levels/tiefen.txt](assets/levels/tiefen.txt)): the maintenance levels under the drum, open
 from the hub's lift after level 1 and again and again, laid out anew on every visit, as strong as the hero, with a

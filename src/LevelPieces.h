@@ -1,0 +1,183 @@
+/**
+ * @file LevelPieces.h
+ * @brief   What the large pieces of planned rooms are built with (LevelShip.cpp, LevelMarket.cpp): a frame at the piece's
+ *          place, x along the wall and z out into the room, and in it boxes, pipes, lamps, screens.
+ * @author  Rene Weller
+ */
+#pragma once
+
+#include "Level.h"
+#include "Rig.h"
+
+#include <raymath.h>
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <vector>
+
+namespace spaceopera
+{
+
+/** @brief One piece while it is built: its place, its turn, the builders it adds to. */
+class Level::PieceFrame
+{
+public:
+    /**
+     * @param[in]     level  the level the lamps, blocks and screens go to
+     * @param[in]     seed   a hash: what differs from one of its kind to the next
+     * @param[in]     at     its place
+     * @param[in]     yaw    its turn (radians)
+     * @param[in,out] kit    the builders
+     */
+    PieceFrame( Level &level, unsigned seed, Vector3 at, float yaw, DressKit &kit )
+        : m_level( level ), m_kit( kit ), m_seed( seed ), m_at( at ), m_yaw( yaw ), F{ sinf( yaw ), 0.0f, cosf( yaw ) },
+          R{ F.z, 0.0f, -F.x }
+    {
+    }
+
+    /**
+     * @brief The larger things of a ship's rooms (LevelShip.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool ship( const std::string &name, unsigned v );
+    /**
+     * @brief The larger things of the market's rooms (LevelMarket.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool market( const std::string &name, unsigned v );
+
+private:
+    static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
+    static constexpr Color   Steel = { 150, 154, 158, 255 }, Dark = { 50, 54, 60, 255 }, Iron = { 98, 102, 106, 255 };
+    static constexpr Color   Hull = { 122, 132, 140, 255 }, Black = { 24, 25, 28, 255 }, Cushion = { 46, 52, 62, 255 };
+    static constexpr Color   Orange = { 206, 104, 44, 255 }, Yellow = { 214, 166, 58, 255 };
+    static constexpr Vector4 Red = { 5.0f, 0.4f, 0.2f, 0.0f }, Green = { 0.4f, 4.0f, 0.6f, 0.0f },
+                             Amber = { 4.6f, 2.5f, 0.8f, 0.0f }, Cold = { 0.7f, 2.4f, 3.4f, 0.0f };
+
+    /** @brief A point of the frame, in the world. */
+    Vector3 spot( float x, float y, float z ) const
+    {
+        return Vector3Add(
+            m_at, Vector3Add( Vector3Scale( R, x ), Vector3Add( Vector3Scale( U, y ), Vector3Scale( F, z ) ) ) );
+    }
+    /** @brief A frame at a point, turned by `spin`, leaning by `lean` (positive: its top towards +z). */
+    Matrix place( float x, float y, float z, float spin = 0.0f, float lean = 0.0f ) const
+    {
+        const Vector3 f = { sinf( m_yaw + spin ), 0.0f, cosf( m_yaw + spin ) };
+        const Matrix  m = frame( { f.z, 0.0f, -f.x }, U, f, spot( x, y, z ) );
+        return lean == 0.0f ? m : MatrixMultiply( MatrixRotateX( lean ), m );
+    }
+    /** @brief A frame whose up is the piece's z (a cylinder in it lies). */
+    Matrix lieZ( float x, float y, float z ) const { return frame( R, F, Vector3Negate( U ), spot( x, y, z ) ); }
+    /** @brief A frame whose up is the piece's x. */
+    Matrix lieX( float x, float y, float z ) const { return frame( Vector3Negate( U ), R, F, spot( x, y, z ) ); }
+    /** @brief The i-th of this piece's chances, 0 to 1. */
+    float rnd( unsigned i ) const
+    {
+        unsigned q = ( m_seed + 1u ) * 374761393u + i * 668265263u;
+        q = ( q ^ ( q >> 13 ) ) * 1274126177u;
+        return ( ( q ^ ( q >> 16 ) ) & 0xffffu ) / 65535.0f;
+    }
+    /**
+     * @brief A colour as a builder takes it. A mesh's colour multiplies the light as it is; smooth paint has no picture
+     *        that would darken it, so (m_painted) its colours are meant as seen on a screen.
+     */
+    Color tone( const MeshBuilder &b, Color k ) const
+    {
+        if ( !m_painted || &b != &m_kit.m_enamel ) return k;
+        auto dark = []( unsigned char c ) { return (unsigned char)( 255.0f * powf( c / 255.0f, 2.0f ) ); };
+        return { dark( k.r ), dark( k.g ), dark( k.b ), k.a };
+    }
+    void box( MeshBuilder &b, Color k, const Matrix &m, float hx, float hy, float hz )
+    {
+        b.m_color = tone( b, k );
+        b.box( m, { hx, hy, hz } );
+    }
+    void soft( MeshBuilder &b, Color k, const Matrix &m, float hx, float hy, float hz, float round )
+    {
+        b.m_color = tone( b, k );
+        b.roundedBox( m, { hx, hy, hz }, round, 3 );
+    }
+    void cyl( MeshBuilder &b, Color k, float x, float y, float z, float radius, float height, int sides = 16 )
+    {
+        b.m_color = tone( b, k );
+        b.cylinder( place( x, y, z ), radius, height, sides );
+    }
+    /** @brief A ball or an egg. */
+    void ball( MeshBuilder &b, Color k, float x, float y, float z, Vector3 r, float rough = 0.0f, int detail = 8 )
+    {
+        b.m_color = tone( b, k );
+        b.blob( place( x, y, z ), r, rough, m_seed + (unsigned)( ( x + z ) * 37.0f + 400.0f ), detail );
+    }
+    void pipe( MeshBuilder &b, Color k, const std::vector<Vector3> &path, float radius )
+    {
+        std::vector<Vector3> world;
+        for ( const Vector3 &q : path ) world.push_back( spot( q.x, q.y, q.z ) );
+        b.m_color = tone( b, k );
+        b.tube( world, std::vector<float>( path.size(), radius ), 8 );
+    }
+    /** @brief A piece of a level ring, from angle a0 to a1 (0: +x, a quarter turn: +z). */
+    void arc( MeshBuilder &b, Color k, float x, float y, float z, float r, float a0, float a1, float thick )
+    {
+        std::vector<Vector3> path;
+        const int            n = std::max( 3, (int)( fabsf( a1 - a0 ) * 5.0f ) );
+        for ( int i = 0; i <= n; ++i )
+        {
+            const float a = a0 + ( a1 - a0 ) * i / n;
+            path.push_back( { x + r * cosf( a ), y, z + r * sinf( a ) } );
+        }
+        pipe( b, k, path, thick );
+    }
+    void glow( float x, float y, float z, Vector3 half, Vector4 colour )
+    {
+        const Vector3 world = { fabsf( R.x ) * half.x + fabsf( F.x ) * half.z, half.y,
+                                fabsf( R.z ) * half.x + fabsf( F.z ) * half.z };
+        m_kit.m_glows.push_back( { spot( x, y, z ), world, colour } );
+    }
+    /** @brief A round column of light: boxes set through one another. */
+    void column( float x, float y, float z, float r, float half, Vector4 colour )
+    {
+        for ( Vector2 q :
+              { Vector2{ 0.96f, 0.36f }, Vector2{ 0.8f, 0.62f }, Vector2{ 0.62f, 0.8f }, Vector2{ 0.36f, 0.96f } } )
+            glow( x, y, z, { r * q.x, half, r * q.y }, colour );
+    }
+    void light( float x, float y, float z, const char *colour, float strength, float reach, float flicker = 0.0f )
+    {
+        m_level.m_lights.push_back(
+            { spot( x, y, z ), Vector3Scale( m_level.lampColour( colour ), strength ), reach, flicker } );
+    }
+    void block( float x, float z, float radius ) { m_level.m_props.push_back( { spot( x, 0.0f, z ), radius } ); }
+    /** @brief A picture on a frame's face: standing (its front is +z) or lying (its top, the upper edge away from +z). */
+    void show( const std::string &what, const Matrix &m, float x, float hw, float hh, float lift, bool lies )
+    {
+        const float s[4][2] = { { -1, 1 }, { 1, 1 }, { 1, -1 }, { -1, -1 } };
+        Vector3     corner[4];
+        for ( int i = 0; i < 4; ++i )
+        {
+            const Vector3 q = lies ? Vector3{ x + s[i][0] * hw, lift, -s[i][1] * hh }
+                                   : Vector3{ x + s[i][0] * hw, s[i][1] * hh, lift };
+            corner[i] = Vector3Transform( q, m );
+        }
+        m_level.display( what, corner );
+    }
+    static std::string board( unsigned n ) { return "b" + std::to_string( 1 + n % 5 ); }
+    /** @brief A couch one is strapped into, looking towards -z (LevelShip.cpp). */
+    void seat( float x, float y, float z, float spin, float k );
+    /** @brief A desk's stretch: its cabinet, its sloped top with one or two pictures (LevelShip.cpp). */
+    void desk( float x, float z, float spin, float hw, unsigned first, int pictures );
+
+    Level    &m_level;
+    DressKit &m_kit;
+    unsigned  m_seed;
+    Vector3   m_at;
+    float     m_yaw;
+    bool      m_painted = false;   ///< smooth paint in the colours one names (tone)
+    Vector3   F, R;                ///< out into the room, along the wall
+};
+
+}   // namespace spaceopera

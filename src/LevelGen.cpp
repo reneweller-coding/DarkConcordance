@@ -658,6 +658,8 @@ private:
                 w = m_rng.range( 20, 24 ), h = m_rng.range( 15, 18 );
             else if ( kind == 'c' )
                 w = 14, h = 12;   // a bridge: always the same, its sets have their places in it
+            else if ( kind == 't' )
+                w = 18, h = 14;   // the Taxator's hall: so too
             else if ( kind == 'g' || kind == 'a' )
             {
                 // Long the way one goes on: rooms open off its sides.
@@ -694,7 +696,8 @@ private:
                 {
                     int dir = m_rng.chance( 0.4f ) ? prev : m_rng.range( 0, 3 );
                     if ( dir == ( prev + 2 ) % 4 || ( arena && dir == 0 ) ) continue;
-                    if ( p.m_size == 'c' && dir == 2 ) continue;   // (its screens take the whole north wall)
+                    // (A bridge's screens and the Taxator's scales have the north wall for themselves.)
+                    if ( ( p.m_size == 'c' || p.m_size == 't' ) && dir == 2 ) continue;
                     size( p.m_size, dir, w, h );
                     int len = ahead || arena ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
                     // Out of a long room by its far end: one walks its whole length.
@@ -883,15 +886,21 @@ private:
                 for ( int c = mid - 2; c <= mid + 2; ++c ) m_reserved.insert( key( r, c ) );
         }
         const Room &last = m_rooms[std::max( 0, m_rc.m_rooms - 1 )];
+        auto        hold = [&]( int r0, int c0, int r1, int c1 )
+        {
+            for ( int r = r0; r <= r1; ++r )
+                for ( int c = c0; c <= c1; ++c ) m_reserved.insert( key( last.m_r.m_r0 + r, last.m_r.m_c0 + c ) );
+        };
+        if ( last.m_size == 't' )
+        {
+            // The Taxator's hall (role taxatorhalle, assets/sets/market.txt): his steps with the scales, the benches.
+            hold( 0, 5, 2, 12 );
+            for ( int c : { 3, 12 } ) hold( 6, c, 8, c + 2 );
+        }
         if ( last.m_size == 'c' )
         {
             // A bridge's own places (role bruecke, assets/sets/ship.txt): nothing else is put where its screens, desks
             // and the captain's step go.
-            auto hold = [&]( int r0, int c0, int r1, int c1 )
-            {
-                for ( int r = r0; r <= r1; ++r )
-                    for ( int c = c0; c <= c1; ++c ) m_reserved.insert( key( last.m_r.m_r0 + r, last.m_r.m_c0 + c ) );
-            };
             hold( 0, 1, 1, 12 );
             hold( 2, 5, 3, 8 );
             hold( 5, 6, 8, 7 );
@@ -1166,6 +1175,13 @@ private:
             return;
         }
         if ( room.m_kind == ARENA && room.m_size == 'c' ) return;
+        if ( room.m_kind == ARENA && room.m_size == 't' )
+        {
+            // Four pillars to take cover behind.
+            for ( int y : { r.m_r0 + 4, r.m_r1 - 3 } )
+                for ( int x : { r.m_c0 + 4, r.m_c1 - 4 } ) block( r, { y, x, y, x }, '#' );
+            return;
+        }
         if ( room.m_kind == ARENA )
         {
             // A vault's hall: racks of cores along the long walls (the fight goes on among them).

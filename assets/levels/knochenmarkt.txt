@@ -6,7 +6,7 @@
 #   gensize b0 b1 h0 h1   Breite und Höhe der Räume in Zellen
 #   gensection n name ...  ein Abschnitt des Ortes: Nummer, Textschlüssel [gravity g] [lamp farbe stärke]
 #   genroom ...           ein Raum auf dem Weg, in der Reihenfolge der Zeilen: Rolle (assets/sets) Thema Größe (k Kammer, s m l,
-#                         g Gang, a Gasse, b Halle) [?Wahrscheinlichkeit] [@Auslöser]; danach die Räume, die nur von ihm
+#                         g Gang, a Gasse, b Halle, t Halle des Taxators) [?Wahrscheinlichkeit] [@Auslöser]; danach die Räume, die nur von ihm
 #                         abgehen: + hinter einer Tür mit Champion und Spinden, : einfach nebenan
 #   genmix k g            Anteil kleiner (12-16 m) und großer Räume (24-32 m), der Rest mittel; statt gensize
 #   gentheme ...          Themen der Räume (street, works, service, cargo, coldstore, exchanger, shaft, gangway)
@@ -31,6 +31,13 @@ ambient  0.085 0.076 0.064 0.05 0.044 0.038
 walls    3.2
 walltex  service plaster
 walltex  works brick
+walltex  gangway heavyplate
+walltex  vault darkstone
+floortex works foundryplate
+floortex service strawfloor
+floortex gangway treadplate
+floortex vault marble_v1
+bare     clinic vault
 area     3
 sets     market
 camera   0.85
@@ -58,13 +65,13 @@ genroom  werkstatt works m  + lager cargo s
 genroom  anbau service m ?0.7
 gensection 4  sec.l2_schaetzung
 genroom  kuehlraum coldstore m @c
-genroom  schaetzstube service m  : schaetzstube service s
+genroom  schaetzstube clinic m  : schaetzstube clinic s
 genroom  kuehlraum coldstore l  + kuehlraum coldstore s
 gensection 5  sec.l2_taxator
-genroom  wachstube service m
-genroom  taxatorhalle works b
+genroom  wachstube gangway m
+genroom  taxatorhalle vault t
 gentheme      street street cargo coldstore works service
-genarenatheme works
+genarenatheme vault
 genarena      taxator
 genpack       $$T     3
 genpack       ETT     3

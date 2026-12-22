@@ -962,11 +962,8 @@ private:
      * @param[in] corner  top left, top right, bottom right, bottom left
      */
     void display( const std::string &name, const Vector3 ( &corner )[4] );
-    /**
-     * @brief The larger things of a ship's rooms, by which one knows what each is for (LevelShip.cpp).
-     * @return false if there is no such piece
-     */
-    bool shipPiece( const std::string &name, unsigned v, unsigned h, Vector3 at, float yaw, DressKit &kit );
+    /** @brief The larger things of planned rooms, by which one knows what each is for (LevelPieces.h). */
+    class PieceFrame;
     /** @brief Before every corridor of a planned place the sign of the room at its other end, on the floor. */
     void roomSigns( const std::vector<DecalDef> &defs );
     /**

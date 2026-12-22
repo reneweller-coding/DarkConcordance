@@ -193,8 +193,46 @@ set g_shelf wall 2 0.8
 set g_tarp wall 2.2 1.4
   piece tarp 0 -0.05
 
-# What the rooms are for: theme(s), least and most cells.
+# What each room is known by from its door (src/LevelMarket.cpp).
+set wagon middle 6 4
+  piece wagon 0 0
+set forklift middle 2 4
+  piece forklift 0 0
+set pricepost middle 2 2
+  piece pricepost 0 0
+set cookhouse middle 4 4
+  piece cookhouse 0 0
+set aviary middle 2 2
+  piece aviary 0 0
+set laundry middle 4 2
+  piece laundry 0 0
+set waterworks middle 6 4
+  piece waterworks 0 0
+  decal coolant_1 0.6 2.4 1.6
+set forge wall 4 2
+  piece forge 0 0
+  decal scorch_2 0.2 1.9 1.5
+set growbeds middle 6 4
+  piece growbeds 0 0
+set drawers wall 4 2
+  piece drawers 0 0
+set assay middle 4 4
+  piece assay 0 0
+set shields wall 4 1
+  piece shields 0 0
+set cell wall 4 4
+  piece brig 0 0
+set dutytable middle 4 2
+  piece dutytable 0 0
+set greatscale wall 12 6
+  piece greatscale 0 0
+set pews free 4 2
+  piece pews 0 0
+
+# What the rooms are for: theme(s), least and most cells; first what one knows them by, in its place.
 role marktgasse street 60 400
+  light key 0.7
+  use pricepost 1 at 0.5 0.5
   use stallrow 2
   use stallpair 3
   use eating 2
@@ -205,91 +243,105 @@ role marktgasse street 60 400
   use boards 1
   fill stall sacks queue crates barrels stall_open
 role garkueche street,service 26 130
-  use hearth 1
-  use eating_long 1
+  light fire 0.35
+  use cookhouse 1 at 0.5 0.55
+  use hearth 1 at 0.5 0
   use eating 3
   use larder 1
   use lights 1
-  use boards 1
-  fill queue barrels sacks larder crates basin
-role schaetzstube street,service,works 26 140
-  use appraisal 2
-  use scale 1
-  use specimens 1
-  use clerk 1
-  use curtain 2
   use basin 1
-  fill specimens queue larder lockers delivery boards
+  fill queue barrels sacks larder crates
+role schaetzstube clinic 26 140
+  light white 0.55
+  use assay 1 at 0.5 0.5
+  use specimens 2 at 0.5 0
+  use appraisal 1
+  use clerk 1
+  use curtain 1
+  use basin 1
+  fill specimens larder lockers specimens boards
 role hinterhof street 26 60
-  use stall 1
+  light soft 0.7
+  use aviary 1 at 0.7 0.5
+  use laundry 1 at 0.3 0.5
   use lights 1
   use tarp 1
   use trays 1
-  use cart 1
-  use eating 1
+  use stall 1
   fill sacks barrels crates tarp queue scrap
-role anbau cargo,service,street 26 140
-  use growrow 2
-  use hopper 1
-  use trays 1
+role anbau service 26 140
+  light violet 0.28
+  camera 1.08
+  use growbeds 1 at 0.5 0.45
+  use growrow 1
   use tank 1
-  use sorting 1
+  use trays 2 at 0.5 0
+  use hopper 1
   fill trays sacks trays barrels bench_work
 role lager cargo 26 400
+  light key 0.7
+  use forklift 1 at 0.5 0.6
   use rackrow 2
   use pallet 2
   use delivery 1
-  use handover 1
   use crates_corner 2
   fill crates larder barrels sacks tarp delivery boards
 role umschlag cargo 60 400
+  light white 0.6
+  camera 1.1
+  use wagon 1 at 0.5 0.5
+  use tally 1
   use sorting 1
   use hopper 1
-  use pallet 3
-  use handover 1
-  use tally 1
-  use rackrow 1
+  use pallet 2
   fill crates delivery sacks barrels crates_corner larder
 role kuehlraum coldstore 24 400
-  use railrow 2
+  light cold 0.6
+  use drawers 2 at 0.5 0
+  use railrow 1 at 0.5 0.6
   use rail 1
   use freezer 2
-  use appraisal 1
   use basin 1
-  fill coldshelf freezer rail specimens crates
+  fill coldshelf freezer rail specimens
 role werkstatt works,service 26 199
-  use machinerow 2
-  use benchrow 2
-  use bench_work 1
-  use lathe 2
-  use hoist 1
+  light amber 0.85
+  use forge 1 at 0.5 0
+  use hoist 1 at 0.5 0.55
+  use machinerow 1
+  use benchrow 1
+  use lathe 1
   use power 1
-  use barrelrow 1
   fill bench_work scrap barrels larder lockers crates
 role pumpenraum works,service 26 140
-  use pumps 2
-  use tank 2
+  light teal 0.4
+  camera 1.08
+  use waterworks 1 at 0.5 0.5
+  use pumps 2 at 0.5 0
+  use tank 1
   use power 1
-  use barrelrow 1
   fill pumps barrels lockers scrap larder power
-role wachstube service,works 26 120
+role wachstube gangway 26 120
+  light white 0.85
+  use shields 1 at 0.5 0
+  use dutytable 1 at 0.5 0.5
+  use cell 1
   use rack 1
-  use post 1
-  use bunks 2
-  use eating 2
-  use eating_long 1
-  use lockers 1
-  fill lockers bunks queue boards crates larder
-role taxatorhalle works 200 999
-  use hall_lamp 4
-  use specimens 2
+  use bunks 1
+  fill lockers bunks queue boards lockers
+role taxatorhalle vault 200 999
+  light soft 1.2
+  camera 1.3
+  use greatscale 1 at 0.5 0
+  use pews 1 at 0.222 0.464
+  use pews 1 at 0.778 0.464
+  use pews 1 at 0.222 0.607
+  use pews 1 at 0.778 0.607
+  use specimens 2 at 0 0.3
+  use specimens 2 at 1 0.3
   use clerk 1
   use rail 2
-  use scale 2
-  use appraisal 2
-  use tally 2
-  fill lights specimens crates larder delivery rail barrels boards
-role gang_markt street,cargo,service,works 8 80 corridor
+  fill specimens delivery lights
+role gang_markt street,cargo,service,works,clinic,gangway,vault 8 80 corridor
   fill g_barrels g_board g_sacks g_crates g_bench g_tarp
 role gang_kalt coldstore 8 80 corridor
   fill g_shelf g_board g_locker g_crates g_bench

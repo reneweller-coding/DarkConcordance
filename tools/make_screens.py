@@ -1,8 +1,8 @@
-"""The ship's screens and the pictograms at its doors, drawn (Pillow, no picture model).
+"""The ship's and the market's screens and the pictograms at their doors, drawn (Pillow, no picture model).
 
 Screens:  assets/textures/decals/display_<what>.png, glowing by their own picture: the bridge's main screens, the watch
           stations' boards, the plotting table and the picture that hangs over it, the cargo office's manifest, the
-          guards' cameras, the sickbay's monitor. No words in them, only figures and marks: they are the same in
+          guards' cameras, the sickbay's monitor; the market's prices, the Taxator's lots, the measuring stand. No words in them, only figures and marks: they are the same in
           every language.
 Signs:    assets/textures/decals/sign_<role>.png, stencilled on the floor before a door: what lies behind it
           (Level::roomSigns).
@@ -302,6 +302,99 @@ def medic():
     s.save( "display_med", 6 )
 
 
+def body( s, x, y, h, k ):
+    """A figure from the front, standing: its height h, its feet at y."""
+    u = h / 100
+    s.ring( x, y - 91 * u, 7.5 * u, 9 * u, fill=k )
+    s.box( x - 13 * u, y - 79 * u, x + 13 * u, y - 44 * u, fill=k, r=6 * u )
+    for e in ( -1, 1 ):
+        s.line( [( x + e * 12 * u, y - 76 * u ), ( x + e * 19 * u, y - 58 * u ), ( x + e * 21 * u, y - 40 * u )], k, 6 * u )
+        s.line( [( x + e * 6.5 * u, y - 46 * u ), ( x + e * 7.5 * u, y - 24 * u ), ( x + e * 8 * u, y - 1 * u )], k, 8 * u )
+
+
+def market():
+    """The Bone Market's boards: the prices of the day, the lot under the scales, the measuring stand and its dial."""
+    warm, lines, low = ( 30, 17, 7 ), ( 74, 46, 20 ), ( 150, 98, 44 )
+    bright = ( 255, 226, 168 )
+    s = Screen( 640, 400, 0, warm )
+    prices = ( ( "hand", 120, 1 ), ( "eye", 85, -1 ), ( "heart", 340, 1 ), ( "tooth", 6, 0 ), ( "bone", 45, -1 ) )
+    for i, ( what, price, way ) in enumerate( prices ):
+        y = 44 + i * 78
+        s.line( [( 20, y + 39 ), ( 620, y + 39 )], lines, 2 )
+        x = 66
+        if what == "hand":
+            s.box( x - 17, y - 6, x + 17, y + 28, fill=AMBER, r=7 )
+            for k in range( 4 ):
+                s.box( x - 17 + k * 9, y - 28 + ( k in ( 0, 3 ) ) * 6, x - 11 + k * 9, y + 4, fill=AMBER, r=3 )
+            s.line( [( x + 15, y + 14 ), ( x + 28, y - 4 )], AMBER, 7 )
+        elif what == "eye":
+            s.ring( x, y, 32, 18, fill=PALE )
+            s.ring( x, y, 14, fill=( 40, 96, 120 ) )
+            s.ring( x, y, 6, fill=( 8, 12, 16 ) )
+        elif what == "heart":
+            s.ring( x - 12, y - 8, 14, fill=RED )
+            s.ring( x + 12, y - 8, 14, fill=RED )
+            s.d.polygon( [( ( x - 25 ) * 2, ( y - 2 ) * 2 ), ( ( x + 25 ) * 2, ( y - 2 ) * 2 ), ( x * 2, ( y + 28 ) * 2 )], fill=RED )
+        elif what == "tooth":
+            s.box( x - 17, y - 24, x + 17, y + 8, fill=PALE, r=10 )
+            for e in ( -1, 1 ):
+                s.d.polygon( [( ( x + e * 16 ) * 2, ( y + 2 ) * 2 ), ( ( x + e * 2 ) * 2, ( y + 2 ) * 2 ), ( ( x + e * 11 ) * 2, ( y + 28 ) * 2 )], fill=PALE )
+        else:
+            s.line( [( x - 20, y + 14 ), ( x + 20, y - 14 )], bright, 9 )
+            for e in ( -1, 1 ):
+                s.ring( x + e * 24, y - e * 10, 8, fill=bright )
+                s.ring( x + e * 18, y - e * 20, 8, fill=bright )
+        s.bars( 150, y - 24, 330, y + 26, 12, low, AMBER )
+        s.text( 372, y - 27, str( price ), bright, 56 )
+        k = GREEN if way > 0 else ( RED if way < 0 else low )
+        if way:
+            s.d.polygon( [( 560 * 2, ( y + way * 16 ) * 2 ), ( 604 * 2, ( y + way * 16 ) * 2 ), ( 582 * 2, ( y - way * 22 ) * 2 )], fill=k )
+        else:
+            s.box( 562, y - 5, 602, y + 5, fill=k )
+    s.box( 3, 3, 636, 396, line=low, width=3, r=8 )
+    s.save( "display_prices" )
+
+    s = Screen( 640, 420, 40, warm )
+    s.box( 24, 24, 236, 396, fill=( 44, 26, 11 ), line=low, width=2, r=6 )
+    body( s, 130, 374, 320, AMBER )
+    for y, x in ( ( 70, 200 ), ( 150, 206 ), ( 250, 200 ), ( 330, 196 ) ):
+        s.line( [( 130, y ), ( x, y - 12 ), ( 270, y - 12 )], bright, 1.5 )
+        s.rows( 276, y - 22, 420, y + 4, 2, low )
+    s.text( 440, 40, "7-311", bright, 52 )
+    s.text( 440, 120, "120", RED, 104 )
+    s.bars( 440, 262, 612, 340, 9, low, AMBER )
+    for i in range( 6 ):
+        s.ring( 452 + i * 30, 372, 9, fill=AMBER if i < 4 else lines )
+    s.box( 3, 3, 636, 416, line=low, width=3, r=8 )
+    s.save( "display_lots" )
+
+    s = Screen( 384, 560, 32, ( 8, 24, 24 ) )
+    k, dim = ( 126, 232, 206 ), ( 40, 110, 100 )
+    body( s, 168, 512, 440, dim )
+    for i in range( 23 ):
+        s.line( [( 20, 72 + i * 20 ), ( 20 + ( 26 if i % 5 == 0 else 14 ), 72 + i * 20 )], k, 2 )
+    for y, x, value in ( ( 112, 196, "98" ), ( 206, 222, "91" ), ( 330, 248, "74" ), ( 440, 200, "88" ) ):
+        s.ring( x - 26, y, 7, line=PALE, width=2.5 )
+        s.line( [( x - 18, y ), ( 288, y )], PALE, 1.5 )
+        s.text( 294, y - 20, value, AMBER if int( value ) < 80 else k, 38 )
+    s.box( 20, 18, 250, 40, fill=dim, r=4 )
+    s.box( 20, 18, 196, 40, fill=k, r=4 )
+    s.box( 2, 2, 381, 557, line=dim, width=3, r=6 )
+    s.save( "display_assay", 6 )
+
+    s = Screen( 512, 512, 0, ( 8, 26, 26 ) )
+    for r in ( 120, 186, 246 ):
+        s.ring( 256, 256, r, line=k if r == 246 else dim, width=4 if r == 246 else 2 )
+    for i in range( 72 ):
+        c, q = math.cos( i * math.pi / 36 ), math.sin( i * math.pi / 36 )
+        r = 206 if i % 6 == 0 else ( 222 if i % 3 == 0 else 232 )
+        s.line( [( 256 + r * c, 256 + r * q ), ( 256 + 244 * c, 256 + 244 * q )], k, 3 if i % 6 == 0 else 1.5 )
+    for e in ( -1, 1 ):   # where the feet go
+        s.ring( 256 + e * 42, 236, 25, 44, fill=PALE )
+        s.ring( 256 + e * 40, 304, 19, 24, fill=PALE )
+    s.save( "display_dial", round_=True )
+
+
 # --- the signs -------------------------------------------------------------------------------------------------------
 
 def sign( role, draw, k=( 236, 232, 214 ) ):
@@ -310,8 +403,9 @@ def sign( role, draw, k=( 236, 232, 214 ) ):
     d = ImageDraw.Draw( im )
     d.rounded_rectangle( ( 14, 14, 498, 498 ), 70, outline=255, width=24 )
     draw( d )
-    worn = Image.effect_noise( ( 128, 128 ), 120 ).resize( ( 512, 512 ), Image.BICUBIC )
-    rng = random.Random( role )
+    rng = random.Random( role )   # (by its name: drawn again it is the same)
+    grain = bytes( max( 0, min( 255, int( rng.gauss( 128, 60 ) ) ) ) for _ in range( 128 * 128 ) )
+    worn = Image.frombytes( "L", ( 128, 128 ), grain ).resize( ( 512, 512 ), Image.BICUBIC )
     scratch = Image.new( "L", ( 512, 512 ), 255 )
     sd = ImageDraw.Draw( scratch )
     for _ in range( 26 ):
@@ -459,6 +553,110 @@ def signs():
         d.ellipse( ( 128, 128, 384, 384 ), outline=255, width=32 )
         d.ellipse( ( 208, 208, 304, 304 ), fill=255 )
 
+    def wagon( d ):
+        poly( d, [( 84, 150 ), ( 428, 150 ), ( 396, 316 ), ( 116, 316 )] )
+        for x in ( 176, 336 ):
+            d.ellipse( ( x - 48, 300, x + 48, 396 ), fill=255 )
+            d.ellipse( ( x - 18, 330, x + 18, 366 ), fill=0 )
+        d.rectangle( ( 76, 404, 436, 426 ), fill=255 )
+
+    def shelves( d ):
+        for x in ( 98, 388 ):
+            d.rectangle( ( x, 88, x + 26, 428 ), fill=255 )
+        for y in ( 188, 298, 404 ):
+            d.rectangle( ( 98, y, 414, y + 22 ), fill=255 )
+        for x, y, w, h in ( ( 142, 118, 84, 70 ), ( 256, 134, 112, 54 ), ( 142, 234, 128, 64 ), ( 296, 220, 74, 78 ), ( 142, 334, 72, 70 ), ( 236, 322, 134, 82 ) ):
+            d.rectangle( ( x, y, x + w, y + h - 8 ), fill=255 )
+
+    def awning( d ):
+        poly( d, [( 130, 96 ), ( 382, 96 ), ( 436, 212 ), ( 76, 212 )] )
+        for i in range( 5 ):
+            d.ellipse( ( 76 + i * 72, 176, 148 + i * 72, 248 ), fill=255 )
+            if i % 2:
+                poly( d, [( 130 + i * 50, 108 ), ( 180 + i * 50, 108 ), ( 148 + i * 72, 208 ), ( 76 + i * 72, 208 )], 0 )
+        for x in ( 100, 388 ):
+            d.rectangle( ( x, 240, x + 24, 430 ), fill=255 )
+        d.rectangle( ( 100, 322, 412, 360 ), fill=255 )
+
+    def bowl( d ):
+        d.chord( ( 92, 124, 420, 420 ), 0, 180, fill=255 )
+        d.rectangle( ( 196, 404, 316, 432 ), fill=255 )
+        d.line( ( 236, 244, 400, 82 ), fill=255, width=20 )
+        d.line( ( 290, 244, 436, 118 ), fill=255, width=20 )
+        for x in ( 142, 196 ):
+            d.arc( ( x - 20, 92, x + 20, 156 ), 90, 270, fill=255, width=15 )
+            d.arc( ( x - 20, 148, x + 20, 216 ), -90, 90, fill=255, width=15 )
+
+    def bird( d ):
+        d.ellipse( ( 148, 180, 356, 340 ), fill=255 )
+        d.ellipse( ( 296, 108, 398, 210 ), fill=255 )
+        poly( d, [( 384, 140 ), ( 446, 166 ), ( 386, 182 )] )
+        poly( d, [( 190, 220 ), ( 66, 166 ), ( 96, 290 ), ( 200, 300 )] )
+        d.ellipse( ( 338, 142, 358, 162 ), fill=0 )
+        for x in ( 232, 282 ):
+            d.rectangle( ( x, 330, x + 15, 402 ), fill=255 )
+        d.rectangle( ( 110, 398, 402, 422 ), fill=255 )
+
+    def drop( d ):
+        d.ellipse( ( 148, 214, 364, 430 ), fill=255 )
+        poly( d, [( 256, 76 ), ( 356, 276 ), ( 156, 276 )] )
+        d.arc( ( 184, 250, 328, 394 ), 95, 175, fill=0, width=20 )
+
+    def hammer( d ):
+        d.line( ( 180, 420, 300, 196 ), fill=255, width=44 )
+        poly( d, [( 176, 124 ), ( 356, 106 ), ( 430, 178 ), ( 404, 222 ), ( 336, 196 ), ( 188, 216 )] )
+        d.rectangle( ( 88, 418, 300, 442 ), fill=255 )
+
+    def sprout( d ):
+        d.arc( ( 200, 210, 400, 480 ), 180, 250, fill=255, width=24 )
+        d.rectangle( ( 190, 330, 214, 400 ), fill=255 )
+        d.chord( ( 210, 100, 420, 270 ), 150, 330, fill=255 )
+        d.chord( ( 84, 170, 250, 330 ), 210, 30, fill=255 )
+        d.chord( ( 100, 376, 412, 500 ), 180, 360, fill=255 )
+        d.rectangle( ( 84, 438, 428, 472 ), fill=0 )
+
+    def snow( d ):
+        for i in range( 6 ):
+            a = i * math.pi / 3 + math.pi / 6
+            c, s = math.cos( a ), math.sin( a )
+            d.line( ( 256, 256, 256 + 176 * c, 256 + 176 * s ), fill=255, width=26 )
+            for r, w in ( ( 86, 52 ), ( 132, 40 ) ):
+                for e in ( -0.9, 0.9 ):
+                    d.line( ( 256 + r * c, 256 + r * s, 256 + r * c + w * math.cos( a + e ), 256 + r * s + w * math.sin( a + e ) ), fill=255, width=20 )
+
+    def measure( d ):
+        d.ellipse( ( 214, 88, 282, 160 ), fill=255 )
+        d.rounded_rectangle( ( 196, 172, 300, 300 ), 24, fill=255 )
+        for x in ( 200, 254 ):
+            d.rounded_rectangle( ( x, 280, x + 42, 422 ), 14, fill=255 )
+        d.rectangle( ( 366, 84, 388, 428 ), fill=255 )
+        for i in range( 8 ):
+            d.rectangle( ( 366 - ( 40 if i % 2 == 0 else 22 ), 84 + i * 47, 368, 98 + i * 47 ), fill=255 )
+        d.rectangle( ( 118, 84, 340, 100 ), fill=255 )
+
+    def guard( d ):
+        poly( d, [( 256, 78 ), ( 404, 128 ), ( 396, 296 ), ( 256, 438 ), ( 116, 296 ), ( 108, 128 )] )
+        d.rectangle( ( 176, 164, 336, 214 ), fill=0 )
+        for i in range( 3 ):
+            poly( d, [( 176 + i * 58, 312 ), ( 208 + i * 58, 312 ), ( 240 + i * 58, 262 ), ( 208 + i * 58, 262 )], 0 )
+
+    def scales( d ):
+        d.rectangle( ( 244, 96, 268, 410 ), fill=255 )
+        d.rectangle( ( 172, 404, 340, 434 ), fill=255 )
+        d.line( ( 104, 176, 408, 128 ), fill=255, width=24 )
+        d.ellipse( ( 232, 78, 280, 126 ), fill=255 )
+        for x, y in ( ( 112, 176 ), ( 400, 130 ) ):
+            d.line( ( x, y, x - 50, y + 124 ), fill=255, width=10 )
+            d.line( ( x, y, x + 50, y + 124 ), fill=255, width=10 )
+            d.chord( ( x - 66, y + 70, x + 66, y + 178 ), 0, 180, fill=255 )
+
+    cream, ochre = ( 236, 218, 176 ), ( 240, 176, 72 )
+    for role, draw, k in ( ( "umschlag", wagon, cream ), ( "lager", shelves, cream ), ( "marktgasse", awning, ochre ),
+                           ( "garkueche", bowl, ( 236, 128, 72 ) ), ( "hinterhof", bird, cream ), ( "pumpenraum", drop, ( 112, 206, 196 ) ),
+                           ( "werkstatt", hammer, ochre ), ( "anbau", sprout, ( 150, 206, 112 ) ), ( "kuehlraum", snow, ( 158, 208, 236 ) ),
+                           ( "schaetzstube", measure, cream ), ( "wachstube", guard, ( 232, 104, 78 ) ), ( "taxatorhalle", scales, ochre ) ):
+        sign( role, draw, k )
+
     for role, draw, k in ( ( "schleuse", lock, None ), ( "ausruestung", suit, None ), ( "laderaum", crate, None ),
                            ( "kernlager", cores, None ), ( "umschlagraum", hook, None ), ( "verbindung", link, None ),
                            ( "lebenserhaltung", leaf, ( 128, 214, 132 ) ), ( "maschinenraum", engine, ( 240, 186, 78 ) ),
@@ -469,7 +667,7 @@ def signs():
         sign( role, draw, *( ( k, ) if k else () ) )
 
 
-GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6 }
+GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1 }
 
 
 def lines():
@@ -492,6 +690,7 @@ def main():
     manifest()
     cameras()
     medic()
+    market()
     signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:

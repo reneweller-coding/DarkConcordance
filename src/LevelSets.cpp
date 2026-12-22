@@ -8,6 +8,7 @@
  * @author  Rene Weller
  */
 #include "Level.h"
+#include "LevelPieces.h"
 #include "Rig.h"
 
 #include <raymath.h>
@@ -532,6 +533,10 @@ Vector3 Level::lampColour( const std::string &name ) const
         c = { 1.0f, 0.36f, 0.08f };
     else if ( name == "white" )   // a sickbay's
         c = { 0.86f, 0.95f, 1.0f };
+    else if ( name == "violet" )      // a grow lamp's
+        c = { 0.92f, 0.60f, 1.0f };   // (some green in it, or its leaves are brown)
+    else if ( name == "teal" )        // water lit from below
+        c = { 0.25f, 1.0f, 0.86f };
     else if ( name == "green" )
         c = { 0.35f, 1.0f, 0.45f };
     else if ( name == "red" )
@@ -1790,8 +1795,12 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     }
     else if ( name.rfind( "clutter", 0 ) == 0 )
         clutter( std::max( 0, atoi( name.c_str() + 7 ) ), v << 4, at, yaw, kit );   // one of the old scatter's things
-    else if ( !shipPiece( name, v, h, at, yaw, kit ) )
-        TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
+    else
+    {
+        PieceFrame large( *this, h, at, yaw, kit );
+        if ( !large.ship( name, v ) && !large.market( name, v ) )
+            TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
+    }
     for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_crate, &kit.m_box, &kit.m_cloth, &kit.m_enamel,
                              &kit.m_rock, &kit.m_grate, &kit.m_hazard } )
         b->m_color = WHITE;
