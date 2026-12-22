@@ -50,6 +50,34 @@ public:
      * @return false if there is no such piece
      */
     bool market( const std::string &name, unsigned v );
+    /**
+     * @brief What the ark's rooms are known by (LevelArk.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool ark( const std::string &name, unsigned v );
+    /**
+     * @brief What the core bank's rooms are known by (LevelBank.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool bank( const std::string &name, unsigned v );
+    /**
+     * @brief What the Dungeon's rooms are known by (LevelPrison.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool prison( const std::string &name, unsigned v );
+    /**
+     * @brief What is left of Velm's lanes in its last week (LevelSiege.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool siege( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
@@ -121,6 +149,24 @@ private:
         b.m_color = tone( b, k );
         b.tube( world, std::vector<float>( path.size(), radius ), 8 );
     }
+    /** @brief A disc or a drum lying on its side, its round face towards the frame's front, turned by `spin`. */
+    void drum( MeshBuilder &b, Color k, float x, float y, float z, float radius, float height, float spin = 0.0f,
+               int sides = 24 )
+    {
+        b.m_color = tone( b, k );
+        b.cylinder( MatrixMultiply( MatrixRotateX( PI * 0.5f ), place( x, y, z, spin ) ), radius, height, sides );
+    }
+    /**
+     * @brief Someone standing (or, by `sit`, sitting): a head, a trunk, arms that hang, legs. Too small on screen for more.
+     * @param[in,out] b     the builder of the clothes
+     * @param[in]     k     their colour
+     * @param[in]     skin  the head's and the hands'
+     * @param[in]     x,z   where
+     * @param[in]     y     the ground (sitting: the seat)
+     * @param[in]     spin  which way they look (0: the frame's front)
+     * @param[in]     sit   sitting
+     */
+    void someone( MeshBuilder &b, Color k, Color skin, float x, float y, float z, float spin = 0.0f, bool sit = false );
     /** @brief A piece of a level ring, from angle a0 to a1 (0: +x, a quarter turn: +z). */
     void arc( MeshBuilder &b, Color k, float x, float y, float z, float r, float a0, float a1, float thick )
     {

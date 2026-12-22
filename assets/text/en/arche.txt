@@ -50,3 +50,9 @@ note.pod.title      = Pod 12-0417, label
 note.pod            = Hanne Velde, teacher. Below it in marker, seven hundred years old: WAKE ME WHEN IT'S GREEN.
 note.relay9.title   = Order to the boarding parties
 note.relay9         = Cores from the ark: to Kael, installation. Priority: young sleepers. Batch T-1207 already installed there – request comparison data.
+
+sec.l9_rand    = Airlock Deck
+sec.l9_schlaf  = Sleepers' Deck
+sec.l9_wache   = Quarters of the Watch
+sec.l9_welt    = Stores for a New World
+sec.l9_alt     = The Old Sleepers' Deck

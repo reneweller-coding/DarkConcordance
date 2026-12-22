@@ -1,0 +1,120 @@
+# The Core Bank's rooms (Act I): a bank like any other from the counter to the strongroom, but for what lies in it.
+# Format: LevelSets.cpp, loadSets; the shelves, desks and the guards' things are the market's (market.txt).
+
+# What each room is known by from its door (src/LevelBank.cpp).
+set tellers wall 6 2
+  piece tellers 0 0
+set ropes middle 4 4
+  piece ropes 0 0
+set waiting wall 4 1
+  piece waiting 0 0
+set husks middle 6 2
+  piece husks 0 0
+set extractor middle 4 4
+  piece extractor 0 0
+  decal spill_2 0.9 1.2 1.3
+set vaultdoor wall 4 2
+  piece vaultdoor 0 0
+set coresorter middle 6 4
+  piece coresorter 0 0
+set cardwall wall 4 2
+  piece cardwall 0 0
+set ledger middle 2 2
+  piece ledger 0 0
+set portraits wall 6 1
+  piece portraits 0 0
+set sevenseats wall 12 4
+  piece sevenseats 0 0
+set knot free 4 4
+  piece knot 0 0
+set scrapcage wall 4 2
+  piece scrapcage 0 0
+set waiting_mid middle 4 4
+  piece waiting 0 0.05
+  piece waiting 0 -0.05 180
+
+role schalterhalle hall 40 400
+  light soft 0.9
+  camera 1.1
+  use tellers 1 at 0.5 0
+  use ropes 1 at 0.5 0.62
+  use waiting 2
+  use clerk 1
+  fill waiting boards specimens
+role wartezimmer hall 20 100
+  light soft 0.75
+  use waiting 2 at 0.5 0
+  use waiting_mid 1
+  use boards 1
+  fill waiting boards larder
+role kernsaal vault 30 400
+  light cold 0.38
+  use s_corerow 1
+  use s_cores 2
+  use tally 1
+  fill s_cores s_cores boards
+role huellenkammer coldstore 26 200
+  light cold 0.75
+  use husks 1 at 0.5 0.35
+  use husks 1 at 0.5 0.75
+  use drawers 1 at 0.5 0
+  use basin 1
+  fill lockers coldshelf specimens
+role auslese clinic 26 200
+  light white 0.75
+  use extractor 1 at 0.5 0.5
+  use specimens 2 at 0.5 0
+  use s_cores 1
+  use curtain 1
+  use basin 1
+  fill specimens lockers coldshelf
+role tresor service 26 200
+  light soft 0.6
+  use vaultdoor 1 at 0.5 0
+  use s_corerow 1 at 0.5 0.6
+  use s_cores 2
+  use rack 1
+  fill s_cores lockers boards
+role zaehlraum service 26 200
+  light soft 0.95
+  camera 1.1
+  use coresorter 1 at 0.5 0.5
+  use tally 2 at 0.5 0
+  use s_cores 1
+  fill larder lockers boards crates
+role registratur hall 26 200
+  light green 0.35
+  use cardwall 2 at 0.5 0
+  use ledger 1 at 0.5 0.55
+  use cardwall 1
+  use clerk 1
+  fill cardwall boards larder
+role altbestand vault 30 400
+  light amber 0.4
+  use s_corerow 1
+  use s_cores 3
+  fill s_cores coldshelf boards
+role ausschuss cargo 20 120
+  light amber 0.6
+  use scrapcage 1 at 0.5 0
+  use scrap 1
+  use handover 1
+  fill scrap crates barrels
+role vorzimmer hall 26 200
+  light soft 0.9
+  use portraits 1 at 0.5 0
+  use waiting_mid 1 at 0.5 0.6
+  use waiting 1
+  use clerk 1
+  fill waiting rack boards
+role siebenhalle vault 200 999
+  light soft 0.85
+  camera 1.3
+  use sevenseats 1 at 0.5 0
+  use knot 1 at 0.5 0.533
+  use portraits 1 at 0 0.5
+  use portraits 1 at 1 0.5
+  use s_cores 2
+  fill s_cores rack
+role gang_bank vault,hall,service,coldstore,clinic,cargo,gangway 6 80 corridor
+  fill g_board g_bench g_locker g_shelf

@@ -29,14 +29,20 @@ fog      0.004 0.016 0.6 1.0
 fogcolor 0.0045 0.0032 0.0018
 ambient  0.085 0.076 0.064 0.05 0.044 0.038
 walls    3.2
-walltex  service plaster
-walltex  works brick
+walltex  deck container
+walltex  service hullplate
+walltex  works heavyplate
 walltex  gangway heavyplate
-walltex  vault darkstone
+walltex  vault heavyplate
+walltex  clinic podwall
+floortex deck deckrust
 floortex works foundryplate
-floortex service strawfloor
+floortex service catwalk
 floortex gangway treadplate
-floortex vault marble_v1
+floortex vault kerbsteel
+floortex clinic composite
+floortex cargo treadplate
+floortex coldstore frostplate
 bare     clinic vault
 area     3
 sets     market
@@ -55,10 +61,10 @@ gensection 1  sec.l2_dock
 genroom  umschlag cargo m
 genroom  lager cargo m  + lager cargo s
 gensection 2  sec.l2_markt
-genroom  marktgasse street a  : garkueche street s  : hinterhof street s ?0.7
-genroom  garkueche street m  : lager cargo s
-genroom  marktgasse street a @e  : garkueche street s  + hinterhof street s
-genroom  marktgasse street l ?0.6
+genroom  marktgasse deck a  : garkueche deck s  : hinterhof deck s ?0.7
+genroom  garkueche deck m  : lager cargo s
+genroom  marktgasse deck a @e  : garkueche deck s  + hinterhof deck s
+genroom  marktgasse deck l ?0.6
 gensection 3  sec.l2_versorgung
 genroom  pumpenraum works m @d
 genroom  werkstatt works m  + lager cargo s
@@ -70,7 +76,7 @@ genroom  kuehlraum coldstore l  + kuehlraum coldstore s
 gensection 5  sec.l2_taxator
 genroom  wachstube gangway m
 genroom  taxatorhalle vault t
-gentheme      street street cargo coldstore works service
+gentheme      deck deck cargo coldstore works service
 genarenatheme vault
 genarena      taxator
 genpack       $$T     3

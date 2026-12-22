@@ -473,7 +473,14 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         };
         for ( const RoleUse &use : best->m_sets )
             for ( int n = 0; n < use.m_times; ++n )
-                if ( !put( use.m_name, n, &use ) ) break;
+                if ( !put( use.m_name, n, &use ) )
+                {
+                    // (The first one a planned room names is what one knows it by: worth a line in the log.)
+                    if ( n == 0 && &use == best->m_sets.data() && !room.m_role.empty() )
+                        TraceLog( LOG_WARNING, "SETS: %s stands without its %s", best->m_name.c_str(),
+                                  use.m_name.c_str() );
+                    break;
+                }
         // Then what fills the walls that are still bare: in turn, until two rounds find no place.
         for ( int round = 0, missed = 0; !best->m_fill.empty() && round < 24 && missed < 2 * (int)best->m_fill.size();
               ++round )
@@ -781,8 +788,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         b.tube( world, std::vector<float>( path.size(), radius ), 8 );
     };
     const Color   Steel = { 150, 154, 158, 255 }, Dark = { 62, 66, 70, 255 }, Iron = { 98, 102, 106, 255 };
-    const Color   Wood = { 142, 112, 78, 255 }, Board = { 112, 86, 60, 255 }, Linen = { 196, 182, 150, 255 };
-    const Color   Jute = { 158, 136, 98, 255 }, Black = { 26, 27, 30, 255 }, Rubber = { 40, 41, 44, 255 };
+    const Color   Shell = { 66, 74, 70, 255 }, Frame = { 26, 31, 35, 255 }, Linen = { 196, 182, 150, 255 };
+    const Color   Strap = { 150, 138, 108, 255 }, Black = { 26, 27, 30, 255 }, Rubber = { 40, 41, 44, 255 };
     const Color   Paint[6] = { { 168, 62, 44, 255 },  { 64, 116, 88, 255 },   { 206, 158, 62, 255 },
                                { 74, 100, 132, 255 }, { 188, 184, 172, 255 }, { 112, 82, 104, 255 } };
     const Vector4 Bulb = { 7.0f, 4.6f, 2.0f, 0.0f }, Cold = { 1.2f, 3.0f, 4.6f, 0.0f },
@@ -843,22 +850,30 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         cyl( kit.m_metal, Dark, x, 0.0f, z, 0.17f, 0.03f, 12 );
         cyl( kit.m_cloth, Paint[(int)( rnd( 11 ) * 5.9f )], x, 0.42f, z, 0.19f, 0.07f, 14 );
     };
+    // Smooth paint has no picture that would darken it: a colour as it is meant to be seen.
+    auto seen = []( Color k )
+    {
+        return Color{ (unsigned char)( k.r * k.r / 255 ), (unsigned char)( k.g * k.g / 255 ),
+                      (unsigned char)( k.b * k.b / 255 ), 255 };
+    };
     auto crateOf = [&]( float x, float y, float z, float half, Color k, float spin )
     {
-        // Boards on a frame: the edges stand out, so it reads as a crate from above, too.
-        box( kit.m_crate, k, x, y + half, z, half * 0.96f, half * 0.96f, half * 0.96f, spin );
+        if ( k.r != Shell.r && k.r != Frame.r ) k = seen( k );
+        // A pressed box in its frame: the edges stand out, so it reads as a crate from above, too. (Nothing aboard is of
+        // wood: a station has none.)
+        box( kit.m_enamel, k, x, y + half, z, half * 0.96f, half * 0.96f, half * 0.96f, spin );
         Matrix m = M( x, y + half, z, spin );
-        kit.m_crate.m_color = { (unsigned char)( k.r * 0.6f ), (unsigned char)( k.g * 0.6f ),
-                                (unsigned char)( k.b * 0.6f ), 255 };
+        kit.m_enamel.m_color = { (unsigned char)( k.r * 0.6f ), (unsigned char)( k.g * 0.6f ),
+                                 (unsigned char)( k.b * 0.6f ), 255 };
         for ( float a : { -0.92f, 0.92f } )
             for ( float b : { -0.92f, 0.92f } )
             {
-                kit.m_crate.box( MatrixMultiply( MatrixTranslate( a * half, 0.0f, b * half ), m ),
-                                 { half * 0.1f, half, half * 0.1f } );
-                kit.m_crate.box( MatrixMultiply( MatrixTranslate( a * half, b * half, 0.0f ), m ),
-                                 { half * 0.1f, half * 0.1f, half } );
-                kit.m_crate.box( MatrixMultiply( MatrixTranslate( 0.0f, a * half, b * half ), m ),
-                                 { half, half * 0.1f, half * 0.1f } );
+                kit.m_enamel.box( MatrixMultiply( MatrixTranslate( a * half, 0.0f, b * half ), m ),
+                                  { half * 0.1f, half, half * 0.1f } );
+                kit.m_enamel.box( MatrixMultiply( MatrixTranslate( a * half, b * half, 0.0f ), m ),
+                                  { half * 0.1f, half * 0.1f, half } );
+                kit.m_enamel.box( MatrixMultiply( MatrixTranslate( 0.0f, a * half, b * half ), m ),
+                                  { half, half * 0.1f, half * 0.1f } );
             }
     };
     auto sack = [&]( float x, float y, float z, float spin, Color k )
@@ -873,9 +888,9 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     if ( name == "stall" )
     {
         // A trader's stall: a counter with trays, a striped awning over its back half, a bulb under it.
-        box( kit.m_crate, Board, 0.0f, 0.42f, 0.95f, 1.15f, 0.42f, 0.36f );
-        box( kit.m_crate, Wood, 0.0f, 0.88f, 0.98f, 1.22f, 0.035f, 0.44f );
-        for ( float x : { -0.76f, 0.0f, 0.76f } ) box( kit.m_crate, Dark, x, 0.42f, 1.32f, 0.025f, 0.4f, 0.012f );
+        box( kit.m_enamel, Frame, 0.0f, 0.42f, 0.95f, 1.15f, 0.42f, 0.36f );
+        box( kit.m_enamel, Shell, 0.0f, 0.88f, 0.98f, 1.22f, 0.035f, 0.44f );
+        for ( float x : { -0.76f, 0.0f, 0.76f } ) box( kit.m_enamel, Dark, x, 0.42f, 1.32f, 0.025f, 0.4f, 0.012f );
         for ( int i = 0; i < 3; ++i )
         {
             float x = -0.8f + i * 0.8f;
@@ -898,8 +913,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
             kit.m_cloth.quad( P( a, 2.12f - sag, 0.86f ), P( b, 2.12f - sag, 0.86f ), P( b, 1.96f - sag, 0.88f ),
                               P( a, 1.96f - sag, 0.88f ) );
         }
-        crateOf( -0.7f, 0.0f, 0.3f, 0.26f, Wood, 0.15f );
-        sack( 0.65f, 0.0f, 0.3f, 0.3f, Jute );
+        crateOf( -0.7f, 0.0f, 0.3f, 0.26f, Shell, 0.15f );
+        sack( 0.65f, 0.0f, 0.3f, 0.3f, Strap );
         glow( 0.0f, 1.86f, 0.9f, { 0.06f, 0.07f, 0.06f }, Bulb );
         light( 0.0f, 1.7f, 1.2f, "accent", 3.2f, 4.2f );
         block( -0.6f, 0.85f, 0.62f );
@@ -943,7 +958,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         kit.m_cloth.roundedBox( MatrixMultiply( MatrixRotateX( 0.4f ), M( 0.0f, 0.48f, 0.78f ) ),
                                 { 0.3f, 0.07f, 0.38f }, 0.06f, 3 );
         soft( kit.m_cloth, Linen, 0.0f, 1.17f, -1.0f, 0.2f, 0.06f, 0.12f, 0.05f );
-        for ( float z : { -0.2f, 0.25f } ) box( kit.m_cloth, Jute, 0.0f, 0.705f, z, 0.35f, 0.012f, 0.045f );
+        for ( float z : { -0.2f, 0.25f } ) box( kit.m_cloth, Strap, 0.0f, 0.705f, z, 0.35f, 0.012f, 0.045f );
         for ( float x : { -0.42f, 0.42f } ) soft( kit.m_metal, Iron, x, 0.78f, -0.12f, 0.05f, 0.03f, 0.3f, 0.02f );
         pipe( kit.m_metal, Steel, { { 0.62f, 0.0f, -0.5f }, { 0.62f, 1.75f, -0.5f }, { 0.2f, 2.0f, -0.1f } }, 0.03f );
         cyl( kit.m_metal, Dark, 0.62f, 0.0f, -0.5f, 0.2f, 0.04f, 14 );
@@ -968,8 +983,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
                     float q = rnd( 20 + i * 4 + k );
                     if ( q < 0.12f ) continue;
                     float hy = 0.1f + 0.13f * rnd( 50 + i * 4 + k );
-                    box( kit.m_crate, q < 0.55f ? Wood : Paint[(int)( q * 5.9f )], -0.68f + k * 0.45f, y + 0.02f + hy,
-                         0.34f, 0.17f + 0.03f * q, hy, 0.18f, ( q - 0.5f ) * 0.25f );
+                    box( kit.m_enamel, q < 0.55f ? Shell : seen( Paint[(int)( q * 5.9f )] ), -0.68f + k * 0.45f,
+                         y + 0.02f + hy, 0.34f, 0.17f + 0.03f * q, hy, 0.18f, ( q - 0.5f ) * 0.25f );
                 }
             else
                 goods( v % 2 ? 1 : 5, -0.85f, 0.85f, y + 0.02f, 0.34f, 80 );
@@ -1029,7 +1044,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
             soft( kit.m_cloth, q < 0.55f ? Color{ 206, 204, 192, 255 } : Color{ 168, 176, 178, 255 }, x, 1.22f, 0.5f,
                   0.17f, 0.82f, 0.15f, 0.12f, ( q - 0.5f ) * 0.8f );
             for ( float y : { 0.72f, 1.25f, 1.74f } )
-                soft( kit.m_cloth, Jute, x, y, 0.5f, 0.178f, 0.025f, 0.158f, 0.02f, ( q - 0.5f ) * 0.8f );
+                soft( kit.m_cloth, Strap, x, y, 0.5f, 0.178f, 0.025f, 0.158f, 0.02f, ( q - 0.5f ) * 0.8f );
         }
         block( -1.0f, 0.5f, 0.42f );
         block( 0.0f, 0.5f, 0.42f );
@@ -1037,10 +1052,10 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     }
     else if ( name == "crates" )
     {
-        crateOf( -0.45f, 0.0f, 0.5f, 0.44f, Wood, 0.06f );
-        crateOf( 0.48f, 0.0f, 0.46f, 0.38f, v % 2 ? Paint[1] : Board, -0.12f );
-        crateOf( -0.36f, 0.88f, 0.48f, 0.3f, v % 3 ? Board : Paint[3], 0.4f );
-        if ( v % 2 ) crateOf( 0.2f, 0.0f, 1.12f, 0.27f, Wood, 0.65f );
+        crateOf( -0.45f, 0.0f, 0.5f, 0.44f, Shell, 0.06f );
+        crateOf( 0.48f, 0.0f, 0.46f, 0.38f, v % 2 ? Paint[1] : Frame, -0.12f );
+        crateOf( -0.36f, 0.88f, 0.48f, 0.3f, v % 3 ? Frame : Paint[3], 0.4f );
+        if ( v % 2 ) crateOf( 0.2f, 0.0f, 1.12f, 0.27f, Shell, 0.65f );
         block( -0.45f, 0.5f, 0.55f );
         block( 0.48f, 0.46f, 0.5f );
     }
@@ -1049,23 +1064,23 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         // A crate just opened: its lid against it, straw and what came in it.
         for ( float s : { -1.0f, 1.0f } )
         {
-            box( kit.m_crate, Wood, 0.0f, 0.3f, 0.45f + s * 0.4f, 0.62f, 0.3f, 0.03f );
-            box( kit.m_crate, Wood, s * 0.6f, 0.3f, 0.45f, 0.03f, 0.3f, 0.4f );
+            box( kit.m_enamel, Shell, 0.0f, 0.3f, 0.45f + s * 0.4f, 0.62f, 0.3f, 0.03f );
+            box( kit.m_enamel, Shell, s * 0.6f, 0.3f, 0.45f, 0.03f, 0.3f, 0.4f );
         }
-        box( kit.m_cloth, { 206, 178, 108, 255 }, 0.0f, 0.42f, 0.45f, 0.57f, 0.03f, 0.37f );
+        box( kit.m_cloth, { 188, 194, 190, 255 }, 0.0f, 0.42f, 0.45f, 0.57f, 0.03f, 0.37f );
         goods( v, -0.5f, 0.5f, 0.45f, 0.34f, 500 );
         goods( v, -0.45f, 0.45f, 0.45f, 0.6f, 520 );
-        kit.m_crate.m_color = Board;
-        kit.m_crate.box( MatrixMultiply( MatrixRotateX( 1.15f ), M( 0.15f, 0.36f, 1.05f, 0.1f ) ),
-                         { 0.6f, 0.025f, 0.4f } );
+        kit.m_enamel.m_color = Frame;
+        kit.m_enamel.box( MatrixMultiply( MatrixRotateX( 1.15f ), M( 0.15f, 0.36f, 1.05f, 0.1f ) ),
+                          { 0.6f, 0.025f, 0.4f } );
         for ( int i = 0; i < 6; ++i )
-            box( kit.m_cloth, { 198, 168, 98, 255 }, -0.9f + rnd( i ) * 1.8f, 0.012f, 0.9f + rnd( 8 + i ) * 0.6f, 0.1f,
+            box( kit.m_cloth, { 188, 194, 190, 255 }, -0.9f + rnd( i ) * 1.8f, 0.012f, 0.9f + rnd( 8 + i ) * 0.6f, 0.1f,
                  0.008f, 0.02f, rnd( 16 + i ) * 6.0f );
         block( 0.0f, 0.45f, 0.62f );
     }
     else if ( name == "sacks" )
     {
-        const Color tone[3] = { Jute, { 176, 152, 110, 255 }, { 140, 126, 98, 255 } };
+        const Color tone[3] = { Strap, { 176, 152, 110, 255 }, { 140, 126, 98, 255 } };
         for ( int i = 0; i < 3; ++i )
             for ( int k = 0; k < 2; ++k )
                 sack( -0.66f + i * 0.66f, 0.0f, 0.32f + k * 0.44f, ( rnd( i * 2 + k ) - 0.5f ) * 0.35f,
@@ -1096,15 +1111,15 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     }
     else if ( name == "pallet" )
     {
-        for ( int i = 0; i < 5; ++i ) box( kit.m_crate, Board, -0.6f + i * 0.3f, 0.14f, 0.0f, 0.12f, 0.02f, 0.6f );
-        for ( float z : { -0.5f, 0.0f, 0.5f } ) box( kit.m_crate, Dark, 0.0f, 0.06f, z, 0.72f, 0.06f, 0.06f );
+        for ( int i = 0; i < 5; ++i ) box( kit.m_enamel, Frame, -0.6f + i * 0.3f, 0.14f, 0.0f, 0.12f, 0.02f, 0.6f );
+        for ( float z : { -0.5f, 0.0f, 0.5f } ) box( kit.m_enamel, Dark, 0.0f, 0.06f, z, 0.72f, 0.06f, 0.06f );
         for ( int i = 0; i < 4; ++i )
-            crateOf( i % 2 ? 0.34f : -0.34f, 0.16f, i / 2 ? 0.28f : -0.28f, 0.29f, i % 3 ? Wood : Paint[( v + i ) % 6],
+            crateOf( i % 2 ? 0.34f : -0.34f, 0.16f, i / 2 ? 0.28f : -0.28f, 0.29f, i % 3 ? Shell : Paint[( v + i ) % 6],
                      0.02f * i );
-        crateOf( 0.02f, 0.74f, 0.05f, 0.27f, Board, 0.3f );
+        crateOf( 0.02f, 0.74f, 0.05f, 0.27f, Frame, 0.3f );
         // The net over it.
         for ( float x : { -0.66f, -0.22f, 0.22f, 0.66f } )
-            pipe( kit.m_cloth, Jute,
+            pipe( kit.m_cloth, Strap,
                   { { x, 0.16f, -0.62f },
                     { x * 0.95f, 0.78f, -0.6f },
                     { x * 0.7f, 1.3f, 0.0f },
@@ -1120,7 +1135,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         kit.m_cloth.blob( M( 0.0f, 0.15f, 0.62f ), { 1.0f, 0.85f, 0.56f }, 0.22f, h, 9 );
         kit.m_cloth.blob( M( 0.7f, 0.05f, 0.7f ), { 0.45f, 0.45f, 0.42f }, 0.25f, h + 7, 7 );
         for ( float x : { -0.55f, 0.1f, 0.6f } )
-            pipe( kit.m_cloth, Jute,
+            pipe( kit.m_cloth, Strap,
                   { { x, 0.02f, 1.24f }, { x, 0.72f, 1.05f }, { x, 1.0f, 0.62f }, { x, 0.7f, 0.12f } }, 0.018f );
         block( -0.4f, 0.62f, 0.6f );
         block( 0.55f, 0.65f, 0.55f );
@@ -1145,9 +1160,9 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         }
         pipe( kit.m_metal, Steel, { { -0.8f, 1.2f, 0.6f }, { -0.68f, 1.5f, 0.72f } }, 0.014f );
         pipe( kit.m_rust, { 86, 80, 76, 255 }, { { -0.55f, 0.88f, 0.16f }, { -0.55f, 3.0f, 0.16f } }, 0.11f );
-        box( kit.m_crate, Board, 0.75f, 0.42f, 0.48f, 0.52f, 0.42f, 0.36f );
-        box( kit.m_crate, Wood, 0.75f, 0.87f, 0.48f, 0.58f, 0.035f, 0.42f );
-        box( kit.m_crate, { 176, 146, 104, 255 }, 0.6f, 0.92f, 0.55f, 0.2f, 0.015f, 0.14f, 0.2f );
+        box( kit.m_enamel, Frame, 0.75f, 0.42f, 0.48f, 0.52f, 0.42f, 0.36f );
+        box( kit.m_enamel, Shell, 0.75f, 0.87f, 0.48f, 0.58f, 0.035f, 0.42f );
+        box( kit.m_enamel, { 176, 146, 104, 255 }, 0.6f, 0.92f, 0.55f, 0.2f, 0.015f, 0.14f, 0.2f );
         for ( int i = 0; i < 4; ++i )
             cyl( kit.m_cloth, i % 2 ? Color{ 188, 92, 48, 255 } : Color{ 122, 142, 74, 255 }, 0.5f + i * 0.08f, 0.93f,
                  0.5f + ( i % 2 ) * 0.08f, 0.035f, 0.035f, 8 );
@@ -1164,8 +1179,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         // A round table, stools, what was left on it.
         cyl( kit.m_metal, Dark, 0.0f, 0.0f, 0.0f, 0.26f, 0.04f, 16 );
         cyl( kit.m_metal, Iron, 0.0f, 0.0f, 0.0f, 0.05f, 0.72f, 10 );
-        cyl( kit.m_crate, Wood, 0.0f, 0.72f, 0.0f, 0.58f, 0.05f, 24 );
-        cyl( kit.m_crate, Board, 0.0f, 0.715f, 0.0f, 0.6f, 0.035f, 24 );
+        cyl( kit.m_enamel, Shell, 0.0f, 0.72f, 0.0f, 0.58f, 0.05f, 24 );
+        cyl( kit.m_enamel, Frame, 0.0f, 0.715f, 0.0f, 0.6f, 0.035f, 24 );
         for ( int i = 0; i < 3; ++i )
         {
             float a = 0.7f + i * 2.09f + rnd( i ) * 0.5f;
@@ -1179,8 +1194,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     else if ( name == "longtable" )
     {
         // (A ship's, variant 1: pressed steel and pale plastic, bolted down.)
-        const Color  Top = v ? Color{ 214, 216, 210, 255 } : Wood, Leg = v ? Color{ 120, 128, 132, 255 } : Board;
-        MeshBuilder &stuff = v ? kit.m_enamel : kit.m_crate;
+        const Color  Top = v ? Color{ 214, 216, 210, 255 } : Shell, Leg = v ? Color{ 120, 128, 132, 255 } : Frame;
+        MeshBuilder &stuff = v ? kit.m_enamel : kit.m_enamel;
         box( stuff, Top, 0.0f, 0.74f, 0.0f, 1.35f, 0.04f, 0.42f );
         for ( float x : { -1.1f, 1.1f } )
         {
@@ -1189,7 +1204,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         }
         for ( float s : { -1.0f, 1.0f } )
         {
-            box( stuff, v ? Color{ 176, 96, 62, 255 } : Board, 0.0f, 0.43f, s * 0.82f, 1.25f, 0.035f, 0.15f );
+            box( stuff, v ? Color{ 62, 116, 122, 255 } : Frame, 0.0f, 0.43f, s * 0.82f, 1.25f, 0.035f, 0.15f );
             for ( float x : { -1.0f, 1.0f } ) box( kit.m_metal, Iron, x, 0.2f, s * 0.82f, 0.03f, 0.2f, 0.12f );
         }
         goods( 4, -1.1f, 0.2f, 0.78f, -0.12f, 600 );
@@ -1212,7 +1227,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         }
         box( kit.m_metal, { 112, 124, 124, 255 }, 0.98f, 0.96f, 0.7f, 0.015f, 0.9f, 0.21f );   // one door open
         soft( kit.m_cloth, Paint[3], -0.4f, 1.99f, 0.28f, 0.24f, 0.06f, 0.16f, 0.05f, 0.2f );
-        crateOf( 0.45f, 1.94f, 0.27f, 0.16f, Wood, 0.3f );
+        crateOf( 0.45f, 1.94f, 0.27f, 0.16f, Shell, 0.3f );
         block( -0.45f, 0.3f, 0.45f );
         block( 0.5f, 0.3f, 0.45f );
     }
@@ -1277,7 +1292,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
             else
             {
                 box( kit.m_metal, Black, x, 0.72f, 0.24f, 0.022f, 0.52f, 0.04f );
-                box( kit.m_crate, Board, x, 0.36f, 0.25f, 0.028f, 0.16f, 0.055f );
+                box( kit.m_enamel, Frame, x, 0.36f, 0.25f, 0.028f, 0.16f, 0.055f );
                 box( kit.m_metal, Dark, x, 0.72f, 0.31f, 0.018f, 0.1f, 0.05f );
             }
         }
@@ -1294,8 +1309,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     else if ( name == "board" )
     {
         // On the wall: the price list and the papers pinned round it, a lamp over them.
-        box( kit.m_crate, Board, 0.0f, 1.55f, 0.06f, 0.95f, 0.55f, 0.03f );
-        box( kit.m_crate, { 74, 58, 44, 255 }, 0.0f, 1.55f, 0.09f, 0.88f, 0.48f, 0.01f );
+        box( kit.m_enamel, Frame, 0.0f, 1.55f, 0.06f, 0.95f, 0.55f, 0.03f );
+        box( kit.m_enamel, { 38, 46, 50, 255 }, 0.0f, 1.55f, 0.09f, 0.88f, 0.48f, 0.01f );
         for ( int i = 0; i < 8; ++i )
             box( kit.m_cloth, i % 3 ? Color{ 222, 214, 192, 255 } : Color{ 212, 180, 110, 255 },
                  -0.7f + ( i % 4 ) * 0.46f + rnd( i ) * 0.06f, 1.76f - ( i / 4 ) * 0.42f + rnd( i + 9 ) * 0.05f, 0.105f,
@@ -1334,7 +1349,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
             box( kit.m_cloth, Linen, 0.0f, 0.0165f, s * 0.7f, 1.1f, 0.003f, 0.035f );
             box( kit.m_cloth, Linen, s * 1.07f, 0.0165f, 0.0f, 0.035f, 0.003f, 0.7f );
             for ( int i = 0; i < 9; ++i )
-                box( kit.m_cloth, Jute, s * 1.3f, 0.006f, -0.72f + i * 0.18f, 0.06f, 0.004f, 0.015f );
+                box( kit.m_cloth, Strap, s * 1.3f, 0.006f, -0.72f + i * 0.18f, 0.06f, 0.004f, 0.015f );
         }
         for ( int i = 0; i < 3; ++i )
             box( kit.m_cloth, i % 2 ? Linen : Paint[( v + 2 ) % 6], -0.6f + i * 0.6f, 0.0165f, 0.0f, 0.18f, 0.003f,
@@ -1345,19 +1360,19 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         // A handcart with its load.
         for ( float s : { -1.0f, 1.0f } )
         {
-            kit.m_crate.m_color = Dark;
-            kit.m_crate.cylinder( lieZ( -0.1f, 0.34f, s * 0.5f - 0.03f ), 0.34f, 0.06f, 20 );
+            kit.m_enamel.m_color = Dark;
+            kit.m_enamel.cylinder( lieZ( -0.1f, 0.34f, s * 0.5f - 0.03f ), 0.34f, 0.06f, 20 );
             kit.m_metal.m_color = Iron;
             kit.m_metal.cylinder( lieZ( -0.1f, 0.34f, s * 0.5f - 0.045f ), 0.09f, 0.09f, 10 );
-            box( kit.m_crate, Board, 0.9f, 0.5f, s * 0.3f, 0.5f, 0.03f, 0.03f );
-            box( kit.m_crate, Wood, 0.0f, 0.62f, s * 0.38f, 0.72f, 0.12f, 0.025f );
+            box( kit.m_enamel, Frame, 0.9f, 0.5f, s * 0.3f, 0.5f, 0.03f, 0.03f );
+            box( kit.m_enamel, Shell, 0.0f, 0.62f, s * 0.38f, 0.72f, 0.12f, 0.025f );
         }
-        box( kit.m_crate, Wood, 0.0f, 0.5f, 0.0f, 0.74f, 0.03f, 0.4f );
+        box( kit.m_enamel, Shell, 0.0f, 0.5f, 0.0f, 0.74f, 0.03f, 0.4f );
         box( kit.m_metal, Iron, 1.38f, 0.5f, 0.0f, 0.03f, 0.025f, 0.34f );
-        box( kit.m_crate, Dark, 0.55f, 0.24f, 0.0f, 0.03f, 0.24f, 0.05f );
+        box( kit.m_enamel, Dark, 0.55f, 0.24f, 0.0f, 0.03f, 0.24f, 0.05f );
         for ( int i = 0; i < 3; ++i )
             sack( -0.42f + i * 0.42f, 0.53f, ( rnd( i ) - 0.5f ) * 0.2f, 1.4f + rnd( i + 4 ) * 0.4f,
-                  i % 2 ? Jute : Linen );
+                  i % 2 ? Strap : Linen );
         block( 0.0f, 0.0f, 0.7f );
         block( 0.9f, 0.0f, 0.35f );
     }
@@ -1402,7 +1417,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
             kit.m_metal.cylinder( lieZ( x, 0.77f, -0.34f ), 0.07f, 0.68f, 12 );
         }
         soft( kit.m_metal, Paint[1], 1.35f, 0.42f, 0.0f, 0.2f, 0.16f, 0.24f, 0.05f );
-        crateOf( -0.9f, 0.8f, 0.02f, 0.2f, Wood, 0.15f );
+        crateOf( -0.9f, 0.8f, 0.02f, 0.2f, Shell, 0.15f );
         goods( v, -0.45f, 0.5f, 0.8f, 0.0f, 700 );
         crateOf( 0.85f, 0.8f, -0.05f, 0.17f, Paint[0], 0.5f );
         for ( float x : { -1.1f, 0.0f, 1.1f } ) block( x, 0.0f, 0.55f );
@@ -1441,7 +1456,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     else if ( name == "workbench" )
     {
         // A bench with a vice, tools on the board above it, a lamp over the work.
-        box( kit.m_crate, Wood, 0.0f, 0.86f, 0.45f, 1.05f, 0.05f, 0.4f );
+        box( kit.m_enamel, Shell, 0.0f, 0.86f, 0.45f, 1.05f, 0.05f, 0.4f );
         for ( float x : { -0.95f, 0.95f } )
             for ( float z : { 0.14f, 0.76f } ) box( kit.m_metal, Iron, x, 0.4f, z, 0.04f, 0.42f, 0.04f );
         box( kit.m_metal, Dark, 0.0f, 0.24f, 0.45f, 0.95f, 0.02f, 0.34f );
@@ -1450,7 +1465,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         box( kit.m_metal, Steel, 0.72f, 1.02f, 0.86f, 0.09f, 0.06f, 0.04f );
         goods( 2, -0.9f, 0.4f, 0.91f, 0.42f, 800 );
         goods( 0, -0.5f, 0.3f, 0.91f, 0.62f, 820 );
-        box( kit.m_crate, { 82, 88, 84, 255 }, 0.0f, 1.58f, 0.05f, 1.0f, 0.42f, 0.02f );
+        box( kit.m_enamel, { 82, 88, 84, 255 }, 0.0f, 1.58f, 0.05f, 1.0f, 0.42f, 0.02f );
         for ( int i = 0; i < 7; ++i )
             box( kit.m_metal, i % 2 ? Steel : Paint[i % 6], -0.82f + i * 0.27f, 1.58f + 0.08f * ( i % 3 - 1 ), 0.09f,
                  0.025f + 0.02f * rnd( i ), 0.14f + 0.08f * rnd( i + 9 ), 0.015f );
@@ -1624,11 +1639,11 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     {
         cyl( kit.m_metal, Iron, 0.0f, 0.0f, 0.0f, 0.16f, 0.28f, 14 );
         cyl( kit.m_metal, { 58, 88, 92, 255 }, 0.0f, 0.22f, 0.0f, 0.14f, 0.03f, 14 );
-        pipe( kit.m_crate, Wood, { { 0.1f, 0.05f, 0.1f }, { 0.5f, 1.3f, -0.35f } }, 0.018f );
+        pipe( kit.m_enamel, Shell, { { 0.1f, 0.05f, 0.1f }, { 0.5f, 1.3f, -0.35f } }, 0.018f );
     }
     else if ( name == "bench" )
     {
-        box( kit.m_crate, Wood, 0.0f, 0.44f, 0.3f, 0.95f, 0.035f, 0.2f );
+        box( kit.m_enamel, Shell, 0.0f, 0.44f, 0.3f, 0.95f, 0.035f, 0.2f );
         for ( float x : { -0.75f, 0.75f } ) box( kit.m_metal, Iron, x, 0.2f, 0.3f, 0.04f, 0.2f, 0.16f );
         if ( v % 2 ) soft( kit.m_cloth, Paint[( h >> 4 ) % 6], 0.5f, 0.55f, 0.3f, 0.24f, 0.08f, 0.16f, 0.06f, 0.4f );
         block( -0.4f, 0.3f, 0.35f );
@@ -1798,10 +1813,11 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     else
     {
         PieceFrame large( *this, h, at, yaw, kit );
-        if ( !large.ship( name, v ) && !large.market( name, v ) )
+        if ( !large.ship( name, v ) && !large.market( name, v ) && !large.ark( name, v ) && !large.bank( name, v ) &&
+             !large.prison( name, v ) && !large.siege( name, v ) )
             TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
     }
-    for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_crate, &kit.m_box, &kit.m_cloth, &kit.m_enamel,
+    for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_enamel, &kit.m_box, &kit.m_cloth, &kit.m_enamel,
                              &kit.m_rock, &kit.m_grate, &kit.m_hazard } )
         b->m_color = WHITE;
 }

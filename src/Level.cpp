@@ -3426,8 +3426,28 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             out.push_back( d );
         }
     };
+    if ( m_sets && m_space && !m_outdoorThemes.empty() )
+    {
+        // A planned station by a star: over its rooms lies a roof nobody sees, but the star does not shine through it.
+        MeshBuilder roof;
+        for ( int r = 0; r < m_rows; ++r )
+            for ( int c = 0; c < m_cols; ++c )
+                if ( !outdoor( r, c ) && cell( r, c ).m_kind != CellE::VOID && cell( r, c ).m_kind != CellE::GRATE )
+                    roof.box( MatrixTranslate( ( c + 0.5f ) * CellSize, m_wallHeight + 0.1f, ( r + 0.5f ) * CellSize ),
+                              { CellSize * 0.5f, 0.05f, CellSize * 0.5f } );
+        for ( Mesh mesh : roof.build( 8.0f * CellSize ) )
+        {
+            Drawable d;
+            d.m_mesh = mesh;
+            d.m_surface = s.m_metal;
+            d.m_transform = MatrixIdentity();
+            d.m_visible = d.m_spotShadow = false;
+            out.push_back( d );
+        }
+    }
     add( rock, s.m_rock, true );
     add( floor, s.m_floor, false );
+
     add( ground, s.m_rock, false );
     add( plate, s.m_hull, false );
     for ( auto &tb : themed ) add( tb.second, tb.first / 2, tb.first % 2 == 1 );

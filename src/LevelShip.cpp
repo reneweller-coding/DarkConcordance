@@ -44,6 +44,33 @@ void Level::PieceFrame::desk( float x, float z, float spin, float hw, unsigned f
         show( board( first + i ), top, -hw + 0.05f + each * ( 2 * i + 1 ), each - 0.03f, 0.36f, 0.046f, true );
 }
 
+void Level::PieceFrame::someone( MeshBuilder &b, Color k, Color skin, float x, float y, float z, float spin, bool sit )
+{
+    const float  hip = sit ? 0.06f : 0.86f, size = 0.94f + 0.1f * rnd( (unsigned)( ( x + 9.0f ) * 7.0f + z * 13.0f ) );
+    const Matrix base = place( x, y, z, spin );
+    auto         in = [&]( float px, float py, float pz, float lean = 0.0f )
+    { return MatrixMultiply( MatrixMultiply( MatrixRotateX( lean ), MatrixTranslate( px, py * size, pz ) ), base ); };
+    soft( b, k, in( 0.0f, hip + 0.32f, 0.0f, 0.05f ), 0.19f, 0.32f * size, 0.115f, 0.09f );
+    soft( b, k, in( 0.0f, hip + 0.54f, 0.0f ), 0.23f, 0.09f, 0.11f, 0.08f );
+    b.m_color = tone( b, skin );
+    b.blob( in( 0.0f, hip + 0.8f, 0.02f ), { 0.1f, 0.13f, 0.115f }, 0.0f, m_seed, 8 );
+    for ( float s : { -1.0f, 1.0f } )
+    {
+        soft( b, k, in( s * 0.25f, hip + 0.32f, sit ? 0.08f : 0.0f, sit ? -0.5f : 0.0f ), 0.055f, 0.27f * size, 0.06f,
+              0.05f );
+        b.m_color = tone( b, skin );
+        b.blob( in( s * 0.25f, hip + ( sit ? 0.12f : 0.0f ), sit ? 0.26f : 0.02f ), { 0.05f, 0.07f, 0.05f }, 0.0f,
+                m_seed, 5 );
+        if ( sit )
+        {
+            soft( b, k, in( s * 0.11f, hip + 0.02f, 0.24f ), 0.08f, 0.08f, 0.26f, 0.07f );
+            soft( b, k, in( s * 0.11f, hip - 0.24f, 0.46f ), 0.07f, 0.24f, 0.07f, 0.06f );
+        }
+        else
+            soft( b, k, in( s * 0.1f, 0.43f, 0.0f ), 0.085f, 0.43f * size, 0.09f, 0.07f );
+    }
+}
+
 bool Level::PieceFrame::ship( const std::string &name, unsigned v )
 {
     if ( name == "mainscreen" )

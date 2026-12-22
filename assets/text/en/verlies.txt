@@ -46,3 +46,9 @@ note.letter19.title = A prisoner's letter, never sent
 note.letter19       = If you've forgotten me, that's all right. I've almost forgotten you too.
 note.sorge19.title  = Principle of the Collegium
 note.sorge19        = A scandal that does not happen needs no solution.
+
+sec.l19_rampe  = Docking Ramp
+sec.l19_aufnahme = Intake and Cells
+sec.l19_einzel = Interrogation and Solitary
+sec.l19_schild = The Shield
+sec.l19_null   = Cell Nought

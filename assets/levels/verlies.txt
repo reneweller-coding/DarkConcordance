@@ -15,6 +15,25 @@ fog      0.002 0.007 0.45 0.8
 fogcolor 0.004 0.0025 0.0012
 ambient  0.07 0.055 0.045 0.03 0.022 0.018
 walls    3.2
+walltex  prison heavyplate
+walltex  station heavyplate
+walltex  gangway podwall
+walltex  service hullplate
+walltex  clinic podwall
+walltex  cargo hullplate
+floortex prison kerbsteel
+floortex station treadplate
+floortex gangway composite
+floortex service rubbermat
+floortex clinic composite
+floortex server rubbermat
+floortex cargo treadplate
+floortex coldstore frostplate
+floortex pods rubbermat
+bare     prison gangway server service clinic
+sets     prison
+lampgain 1.2 0.9
+camera   0.9
 sky      nebula
 space    1
 star     -2800 -1800 -7000 3800
@@ -41,6 +60,25 @@ npcafter ysolde ruul.found
 genrooms      19
 genside       7
 gensize       12 18 10 14
+gensection 1  sec.l19_rampe
+genroom  andockrampe station m
+genroom  aussengalerie hull l
+gensection 2  sec.l19_aufnahme
+genroom  aufnahme gangway m  + effekten cargo s
+genroom  zellenblock prison l @c
+genroom  wachturm gangway m  + waffenkammer gangway k
+genroom  essensausgabe service m  : zellenblock prison s ?0.6
+gensection 3  sec.l19_einzel
+genroom  verhoer prison m  : krankenstation clinic s
+genroom  einzelhaft prison m @d
+genroom  hofgang hull l
+gensection 4  sec.l19_schild
+genroom  schildsteuerung server m  + kaeltezentrale coldstore s
+genroom  zellenblock prison l  + effekten cargo s
+genroom  bordwache gangway m  : kabine pods k
+genroom  aussengalerie hull l
+gensection 5  sec.l19_null
+genroom  nullzelle prison z
 gentheme      prison station hull prison
 genoutdoor    hull
 genstarttheme station

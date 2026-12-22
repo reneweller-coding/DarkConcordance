@@ -14,6 +14,24 @@ fog      0.003 0.01 0.55 0.9
 fogcolor 0.0016 0.0012 0.0010
 ambient  0.06 0.05 0.045 0.03 0.025 0.022
 walls    3.2
+walltex  deck container
+walltex  works heavyplate
+walltex  gangway heavyplate
+walltex  hall podwall
+walltex  clinic podwall
+walltex  cargo hullplate
+floortex deck foundryplate
+floortex works kerbsteel
+floortex gangway treadplate
+floortex hall composite
+floortex clinic composite
+floortex server rubbermat
+floortex cargo treadplate
+floortex coldstore frostplate
+bare     hall clinic server
+sets     siege
+lampgain 1.4 0.85
+camera   0.9
 sky      nebula
 view     planet
 planet   mill 0.9
@@ -31,8 +49,27 @@ bossmusic boss2
 genrooms      19
 genside       7
 gensize       12 18 10 15
-gentheme      street street works coldstore street
-genstarttheme street
+gensection 1  sec.l20_gasse1
+genroom  barrikade deck a  : hinterhof deck s ?0.6
+genroom  aussicht deck m =_
+gensection 2  sec.l20_gasse4
+genroom  geschuetzgasse deck a @c  + lager cargo s
+genroom  garkueche deck m
+genroom  notlager cargo l  : lazarett clinic s
+gensection 3  sec.l20_umsiedlung
+genroom  umsiedlung hall m @d
+genroom  schottzentrale server m  + wachstube gangway s
+gensection 4  sec.l20_versorgung
+genroom  pumpenraum works m  + lager cargo s
+genroom  werkstatt works m
+genroom  marktgasse deck a ?0.7
+genroom  kuehlraum coldstore m  + lager cargo s
+gensection 5  sec.l20_wand
+genroom  barrikade deck m
+genroom  bresche works m
+genroom  schnittstelle works b
+gentheme      deck deck works coldstore deck
+genstarttheme deck
 genarenatheme works
 genarena      platform
 genthing      ally 0.6 main

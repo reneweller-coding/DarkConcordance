@@ -1,0 +1,120 @@
+# The Dungeon's rooms (the end of Act III): the way a prisoner goes, from the ramp to the cell of glass; between them the
+# galleries out in the star's heat. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door (src/LevelPrison.cpp).
+set cellrow wall 6 2
+  piece cellrow 0 0
+set cellblock middle 6 2
+  piece cellrow 0 -0.95
+set watchtower middle 4 4
+  piece watchtower 0 0
+set intake wall 4 2
+  piece intake 0 0
+set belongings wall 4 2
+  piece belongings 0 0
+set interrogation middle 4 4
+  piece interrogation 0 0
+  decal spill_1 0.8 1.3 0.9
+set solitary wall 4 2
+  piece solitary 0 0
+set scratchclock wall 2 1
+  piece scratchclock 0 0
+set hatch wall 4 2
+  piece hatch 0 0
+set orrery middle 4 4
+  piece orrery 0 0
+set yardring middle 4 4
+  piece yardring 0 0
+set sunsail middle 4 2
+  piece sunsail 0 0
+  decal scorch_2 0 -0.9 1.8
+set chainrail middle 6 2
+  piece chainrail 0 0
+set glasscell wall 10 4
+  piece glasscell 0 0
+set longtables middle 4 2
+  piece longtable 0 0
+  lamp white 0 2.4 0 2.6 4.6
+
+role andockrampe station 26 300
+  light white 0.8
+  use chainrail 1 at 0.5 0.55
+  use s_airlock 1 at 0.5 0
+  use s_tally 1
+  use s_arms 1
+  fill s_lockers s_rail s_board
+role aussengalerie hull 40 400
+  use sunsail 3
+  fill s_rail
+role aufnahme gangway 26 200
+  light white 0.9
+  use intake 1 at 0.3 0
+  use intake 1 at 0.8 0
+  use s_counter 1 at 0.5 0.55
+  use s_desk 1
+  use s_basin 1
+  fill s_lockers s_bench s_shelf s_board
+role effekten cargo 20 120
+  light soft 0.7
+  use belongings 2 at 0.5 0
+  use belongings 1
+  use s_counter 1 at 0.5 0.6
+  fill belongings s_shelf s_lockers
+role zellenblock prison 40 400
+  light white 0.95
+  camera 1.12
+  use cellrow 1 at 0.5 0
+  use cellblock 1 at 0.27 0.36
+  use cellblock 1 at 0.73 0.36
+  use cellblock 1 at 0.27 0.75
+  use cellblock 1 at 0.73 0.75
+  use cellrow 1 at 0 0.5
+  use cellrow 1 at 1 0.5
+  use s_counter 1
+  fill s_rail s_bench s_rail
+role wachturm gangway 26 200
+  light cold 0.7
+  use watchtower 1 at 0.5 0.55
+  use s_cams 1 at 0.5 0
+  use s_arms 2
+  fill s_lockers s_rail s_bench
+role essensausgabe service 20 200
+  light soft 0.75
+  use hatch 1 at 0.5 0
+  use longtables 2
+  use s_galley 1
+  fill s_bench s_shelf s_cold
+role verhoer prison 26 200
+  light cold 0.65
+  use interrogation 1 at 0.5 0.55
+  use s_cams 1 at 0.5 0
+  use s_shelf 1
+  fill s_rail s_lockers s_bench
+role einzelhaft prison 26 200
+  light white 0.6
+  use scratchclock 1 at 0.5 0
+  use solitary 2 at 0.5 0
+  use solitary 2
+  fill solitary s_rail
+role hofgang hull 40 400
+  use yardring 1 at 0.5 0.5
+  use sunsail 2
+  fill s_rail
+role schildsteuerung server 26 200
+  light amber 0.55
+  use orrery 1 at 0.5 0.55
+  use s_console 3 at 0.5 0
+  use s_power 1
+  use s_desk 1
+  fill s_console s_rail s_board
+role nullzelle prison 200 999
+  light white 1.0
+  camera 1.3
+  use glasscell 1 at 0.5 0
+  use s_console 1 at 0 0.35
+  use s_console 1 at 1 0.35
+  use s_cams 1 at 0 0.65
+  use s_cams 1 at 1 0.65
+  fill s_rail s_arms
+role gang_haft prison,station,gangway,cargo,service,server 6 80 corridor
+  fill s_rail s_board s_rail

@@ -47,3 +47,9 @@ note.shell.title    = Wartungsanweisung Hüllen
 note.shell          = Hüllen nicht ansprechen. Sie antworten, aber nicht sie. | Kerne der Hüllen alle 200 Stunden tauschen. Alte Kerne in Gestell 0 (Ausschuss).
 
 dest.kernbank       = Die Kernbank · Gewölbe
+
+sec.l5_schalter = Schalterhalle
+sec.l5_einlage = Die Gewölbe
+sec.l5_zaehlwerk = Zählwerk
+sec.l5_register = Das Register
+sec.l5_mutter  = Mutter Siebenfach

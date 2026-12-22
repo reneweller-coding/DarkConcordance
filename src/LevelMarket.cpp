@@ -13,9 +13,9 @@ namespace spaceopera
 
 bool Level::PieceFrame::market( const std::string &name, unsigned v )
 {
-    const Color   Wood = { 126, 84, 50, 255 }, Umber = { 74, 48, 32, 255 }, Brick = { 142, 78, 54, 255 };
+    const Color   Panel = { 132, 134, 126, 255 }, Slate = { 60, 66, 72, 255 }, Refractory = { 122, 112, 104, 255 };
     const Color   Brass = { 198, 150, 62, 255 }, Linen = { 214, 206, 186, 255 }, Teal = { 52, 116, 112, 255 };
-    const Color   White = { 214, 218, 216, 255 }, Crimson = { 132, 28, 24, 255 }, Stone = { 138, 134, 124, 255 };
+    const Color   White = { 214, 218, 216, 255 }, Crimson = { 132, 28, 24, 255 }, Cast = { 112, 118, 122, 255 };
     const Vector4 Coal = { 5.0f, 1.2f, 0.2f, 0.0f }, Violet = { 4.2f, 0.9f, 4.8f, 0.0f },
                   Bright = { 6.0f, 6.4f, 6.6f, 0.0f };
     MeshBuilder  &metal = m_kit.m_metal, &enamel = m_kit.m_enamel, &cloth = m_kit.m_cloth, &rock = m_kit.m_rock;
@@ -25,7 +25,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     {
         // A grain wagon on its rails, as they still run in from the drum's rim; behind it the jib that empties it.
         for ( float z : { -0.72f, 0.72f } ) box( metal, Steel, place( 0.0f, 0.05f, z ), 2.9f, 0.05f, 0.04f );
-        for ( int i = -5; i <= 5; ++i ) box( enamel, Umber, place( i * 0.55f, 0.015f, 0.0f ), 0.1f, 0.02f, 1.05f );
+        for ( int i = -5; i <= 5; ++i ) box( enamel, Slate, place( i * 0.55f, 0.015f, 0.0f ), 0.1f, 0.02f, 1.05f );
         box( metal, Dark, place( 0.0f, 0.62f, 0.0f ), 2.3f, 0.08f, 0.72f );
         for ( float x : { -1.5f, 1.5f } )
             for ( float z : { -0.77f, 0.67f } )
@@ -54,7 +54,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         for ( int i = 0; i < 5; ++i )
             ball( cloth, Linen, -1.8f + i * 0.85f, 1.12f + 0.08f * rnd( i + 9 ), 0.5f, { 0.36f, 0.2f, 0.24f }, 0.12f );
         // The jib.
-        cyl( rock, Stone, 1.9f, 0.0f, -1.55f, 0.32f, 0.2f, 12 );
+        cyl( rock, Cast, 1.9f, 0.0f, -1.55f, 0.32f, 0.2f, 12 );
         cyl( enamel, Yellow, 1.9f, 0.2f, -1.55f, 0.12f, 2.85f, 14 );
         pipe( enamel, Yellow, { { 1.9f, 2.95f, -1.55f }, { -0.5f, 3.05f, -0.3f } }, 0.075f );
         pipe( enamel, Yellow, { { 1.9f, 2.0f, -1.55f }, { 0.55f, 2.95f, -0.85f } }, 0.05f );
@@ -63,7 +63,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         for ( int i = 0; i < 6; ++i )
         {
             const float a = i * PI / 3.0f;
-            pipe( metal, Umber,
+            pipe( metal, Slate,
                   { { -0.45f, 2.46f, -0.32f },
                     { -0.45f + 0.38f * cosf( a ), 2.2f, -0.32f + 0.38f * sinf( a ) },
                     { -0.45f + 0.3f * cosf( a ), 1.84f, -0.32f + 0.3f * sinf( a ) } },
@@ -107,7 +107,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         cyl( metal, Steel, 0.0f, 0.4f, 0.54f, 0.04f, 1.9f, 10 );
         box( metal, Dark, place( 0.0f, 0.62f, 0.66f ), 0.44f, 0.22f, 0.04f );
         for ( int i = 0; i < 5; ++i )
-            box( enamel, Wood, place( -0.44f + i * 0.22f, 0.51f, 1.24f ), 0.09f, 0.025f, 0.52f );
+            box( enamel, Panel, place( -0.44f + i * 0.22f, 0.51f, 1.24f ), 0.09f, 0.025f, 0.52f );
         soft( m_kit.m_crate, WHITE, place( -0.04f, 0.83f, 1.24f, 0.06f ), 0.44f, 0.29f, 0.42f, 0.03f );
         soft( enamel, Teal, place( 0.1f, 1.28f, 1.18f, -0.2f ), 0.28f, 0.16f, 0.26f, 0.03f );
         glow( 0.0f, 2.15f, -0.32f, { 0.06f, 0.055f, 0.06f }, { 6.0f, 2.8f, 0.5f, 0.0f } );
@@ -120,14 +120,14 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     else if ( name == "pricepost" )
     {
         // The post in the middle of the lane, with what a hand fetches today, an eye, a heart.
-        cyl( rock, Stone, 0.0f, 0.0f, 0.0f, 0.88f, 0.16f, 8 );
-        cyl( enamel, Crimson, 0.0f, 0.16f, 0.0f, 0.5f, 0.36f, 8 );
+        cyl( rock, Cast, 0.0f, 0.0f, 0.0f, 0.88f, 0.16f, 8 );
+        cyl( enamel, Slate, 0.0f, 0.16f, 0.0f, 0.5f, 0.36f, 8 );
         cyl( metal, Iron, 0.0f, 0.0f, 0.0f, 0.09f, 2.95f, 12 );
         for ( int i = 0; i < 3; ++i )
         {
             const float  a = ( i - 1 ) * 2.0f * PI / 3.0f;
             const Matrix m = place( sinf( a ) * 0.46f, 1.75f, cosf( a ) * 0.46f, a, -0.36f );
-            box( enamel, Umber, m, 0.94f, 0.61f, 0.05f );
+            box( enamel, Slate, m, 0.94f, 0.61f, 0.05f );
             show( "prices", m, 0.0f, 0.86f, 0.54f, 0.057f, false );
         }
         for ( int i = 0; i < 4; ++i )
@@ -137,7 +137,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
                   { { 0.0f, 2.62f, 0.0f }, { 0.55f * c, 2.86f, 0.55f * s }, { 0.98f * c, 2.72f, 0.98f * s } }, 0.028f );
             glow( 0.98f * c, 2.5f, 0.98f * s, { 0.1f, 0.13f, 0.1f },
                   i % 2 ? Amber : Vector4{ 4.6f, 1.1f, 0.4f, 0.0f } );
-            box( enamel, Umber, place( 0.98f * c, 2.66f, 0.98f * s ), 0.13f, 0.02f, 0.13f );
+            box( enamel, Slate, place( 0.98f * c, 2.66f, 0.98f * s ), 0.13f, 0.02f, 0.13f );
         }
         cyl( enamel, Brass, 0.0f, 2.82f, 0.0f, 0.17f, 0.2f, 18 );
         ball( enamel, Brass, 0.0f, 3.05f, 0.0f, { 0.15f, 0.1f, 0.15f } );
@@ -147,7 +147,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     else if ( name == "cookhouse" )
     {
         // The kitchen in the middle of the room: the kettle over its fire, the counter round it, stools, paper lanterns.
-        cyl( rock, Brick, 0.0f, 0.0f, 0.0f, 0.74f, 0.74f, 26 );
+        cyl( rock, Refractory, 0.0f, 0.0f, 0.0f, 0.74f, 0.74f, 26 );
         for ( int i = 0; i < 8; ++i )
         {
             const float a = i * PI * 0.25f + 0.2f;
@@ -172,7 +172,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
             const float a = -0.75f + ( PI + 1.5f ) * i / ( n - 1.0f ), c = cosf( a ), s = sinf( a ), t = PI * 0.5f - a;
             soft( enamel, i % 2 ? Crimson : Color{ 150, 42, 32, 255 }, place( 1.42f * c, 0.45f, 1.42f * s, t ), 0.25f,
                   0.45f, 0.15f, 0.03f );
-            box( enamel, Wood, place( 1.44f * c, 0.93f, 1.44f * s, t ), 0.27f, 0.03f, 0.26f );
+            box( enamel, Panel, place( 1.44f * c, 0.93f, 1.44f * s, t ), 0.27f, 0.03f, 0.26f );
             if ( i % 2 == 0 )
             {
                 cyl( enamel, i % 4 ? White : Color{ 74, 116, 140, 255 }, 1.46f * c, 0.96f, 1.46f * s, 0.11f, 0.07f,
@@ -190,9 +190,9 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         for ( int i = 0; i < 4; ++i )
         {
             const float a = PI * 0.25f + i * PI * 0.5f;
-            cyl( enamel, Umber, 1.42f * cosf( a ), 0.0f, 1.42f * sinf( a ), 0.045f, 2.55f, 10 );
+            cyl( enamel, Slate, 1.42f * cosf( a ), 0.0f, 1.42f * sinf( a ), 0.045f, 2.55f, 10 );
         }
-        arc( enamel, Umber, 0.0f, 2.54f, 0.0f, 1.42f, 0.0f, 2.0f * PI, 0.04f );
+        arc( enamel, Slate, 0.0f, 2.54f, 0.0f, 1.42f, 0.0f, 2.0f * PI, 0.04f );
         for ( int i = 0; i < 12; ++i )
         {
             const float a = i * PI / 6.0f;
@@ -205,25 +205,25 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     }
     else if ( name == "aviary" )
     {
-        // The yard's birds in their cage: the only ones in the drum that somebody feeds.
-        cyl( enamel, Umber, 0.0f, 0.0f, 0.0f, 1.0f, 0.16f, 24 );
+        // The yard's birds in their pen of deck mesh under a warm lamp: the only ones in the drum that somebody feeds.
+        cyl( enamel, Slate, 0.0f, 0.0f, 0.0f, 1.0f, 0.16f, 24 );
         cyl( cloth, { 190, 158, 84, 255 }, 0.0f, 0.16f, 0.0f, 0.88f, 0.02f, 24 );
         for ( int i = 0; i < 20; ++i )
         {
             const float c = cosf( i * PI / 10.0f ), s = sinf( i * PI / 10.0f );
-            pipe( enamel, Brass,
-                  { { 0.93f * c, 0.16f, 0.93f * s },
-                    { 0.93f * c, 1.75f, 0.93f * s },
-                    { 0.6f * c, 2.3f, 0.6f * s },
-                    { 0.04f * c, 2.62f, 0.04f * s } },
-                  0.016f );
+            pipe( metal, Steel,
+                  { { 0.93f * c, 0.16f, 0.93f * s }, { 0.93f * c, 2.0f, 0.93f * s }, { 0.2f * c, 2.06f, 0.2f * s } },
+                  0.012f );
         }
-        for ( float y : { 0.62f, 1.18f, 1.75f } ) arc( enamel, Brass, 0.0f, y, 0.0f, 0.93f, 0.0f, 2.0f * PI, 0.026f );
-        ball( enamel, Brass, 0.0f, 2.7f, 0.0f, { 0.1f, 0.12f, 0.1f } );
-        pipe( enamel, Wood, { { 0.0f, 0.16f, 0.0f }, { 0.05f, 0.9f, 0.05f }, { -0.1f, 1.7f, 0.0f } }, 0.05f );
-        pipe( enamel, Wood, { { 0.04f, 0.8f, 0.04f }, { 0.65f, 1.15f, 0.2f } }, 0.03f );
-        pipe( enamel, Wood, { { 0.02f, 1.1f, 0.03f }, { -0.62f, 1.4f, 0.25f } }, 0.03f );
-        pipe( enamel, Wood, { { -0.05f, 1.4f, 0.0f }, { 0.5f, 1.72f, -0.15f } }, 0.025f );
+        for ( float y : { 0.4f, 0.64f, 0.88f, 1.12f, 1.36f, 1.6f, 1.84f } )
+            arc( metal, Steel, 0.0f, y, 0.0f, 0.93f, 0.0f, 2.0f * PI, 0.011f );
+        arc( enamel, Yellow, 0.0f, 2.0f, 0.0f, 0.93f, 0.0f, 2.0f * PI, 0.035f );
+        cyl( metal, Dark, 0.0f, 1.98f, 0.0f, 0.22f, 0.16f, 20 );
+        glow( 0.0f, 1.97f, 0.0f, { 0.15f, 0.012f, 0.15f }, Amber );
+        pipe( metal, Iron, { { 0.0f, 0.16f, 0.0f }, { 0.05f, 0.9f, 0.05f }, { -0.1f, 1.7f, 0.0f } }, 0.05f );
+        pipe( metal, Iron, { { 0.04f, 0.8f, 0.04f }, { 0.65f, 1.15f, 0.2f } }, 0.03f );
+        pipe( metal, Iron, { { 0.02f, 1.1f, 0.03f }, { -0.62f, 1.4f, 0.25f } }, 0.03f );
+        pipe( metal, Iron, { { -0.05f, 1.4f, 0.0f }, { 0.5f, 1.72f, -0.15f } }, 0.025f );
         const Vector3 sits[9] = { { 0.4f, 1.1f, 0.13f },    { 0.62f, 1.24f, 0.2f },  { -0.35f, 1.35f, 0.15f },
                                   { -0.58f, 1.48f, 0.24f }, { 0.4f, 1.76f, -0.12f }, { -0.1f, 1.8f, 0.0f },
                                   { 0.35f, 0.26f, 0.5f },   { -0.3f, 0.26f, 0.45f }, { -0.55f, 0.26f, -0.1f } };
@@ -251,8 +251,8 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         };
         for ( float s : { -1.0f, 1.0f } )
         {
-            cyl( enamel, Umber, s * 1.88f, 0.0f, 0.0f, 0.055f, 2.3f, 10 );
-            box( enamel, Umber, place( s * 1.88f, 2.22f, 0.0f ), 0.035f, 0.035f, 0.55f );
+            cyl( enamel, Slate, s * 1.88f, 0.0f, 0.0f, 0.055f, 2.3f, 10 );
+            box( enamel, Slate, place( s * 1.88f, 2.22f, 0.0f ), 0.035f, 0.035f, 0.55f );
             pipe( metal, Linen,
                   { { -1.88f, 2.24f, s * 0.48f }, { 0.0f, 2.13f, s * 0.48f }, { 1.88f, 2.24f, s * 0.48f } }, 0.012f );
             for ( int i = 0; i < 4; ++i )
@@ -263,11 +263,11 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
                      place( -1.35f + i * 0.9f, 2.13f - hh, s * 0.48f, 0.0f, 0.12f * rnd( q + 3 ) - 0.06f ), hw, hh,
                      0.014f );
                 for ( float e : { -1.0f, 1.0f } )
-                    box( enamel, Wood, place( -1.35f + i * 0.9f + e * hw * 0.8f, 2.14f, s * 0.48f ), 0.012f, 0.05f,
+                    box( enamel, Panel, place( -1.35f + i * 0.9f + e * hw * 0.8f, 2.14f, s * 0.48f ), 0.012f, 0.05f,
                          0.03f );
             }
         }
-        cyl( enamel, Wood, 1.35f, 0.0f, 0.1f, 0.3f, 0.3f, 18 );
+        cyl( enamel, Panel, 1.35f, 0.0f, 0.1f, 0.3f, 0.3f, 18 );
         ball( cloth, Linen, 1.35f, 0.32f, 0.1f, { 0.26f, 0.14f, 0.26f }, 0.3f );
         for ( float x : { -1.6f, -0.8f, 0.0f, 0.8f, 1.6f } ) block( x, 0.0f, 0.55f );
     }
@@ -276,8 +276,8 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         // The basin the drum's water comes up into, two pumps on the bridge over it.
         for ( float s : { -1.0f, 1.0f } )
         {
-            box( rock, Stone, place( 0.0f, 0.28f, s * 1.38f ), 2.75f, 0.28f, 0.17f );
-            box( rock, Stone, place( s * 2.58f, 0.28f, 0.0f ), 0.17f, 0.28f, 1.38f );
+            box( rock, Cast, place( 0.0f, 0.28f, s * 1.38f ), 2.75f, 0.28f, 0.17f );
+            box( rock, Cast, place( s * 2.58f, 0.28f, 0.0f ), 0.17f, 0.28f, 1.38f );
             box( m_kit.m_hazard, WHITE, place( 0.0f, 0.566f, s * 1.38f ), 2.75f, 0.008f, 0.09f );
             box( m_kit.m_hazard, WHITE, place( s * 2.58f, 0.566f, 0.0f ), 0.09f, 0.008f, 1.3f );
         }
@@ -329,36 +329,36 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     else if ( name == "forge" )
     {
         // The smith's fire under its hood, the bellows, the anvil with a piece still glowing on it, the tub.
-        box( rock, Brick, place( -0.5f, 0.42f, 0.62f ), 0.98f, 0.42f, 0.58f );
+        box( rock, Refractory, place( -0.5f, 0.42f, 0.62f ), 0.98f, 0.42f, 0.58f );
         for ( float s : { -1.0f, 1.0f } )
         {
-            box( rock, Brick, place( -0.5f + s * 0.9f, 0.9f, 0.62f ), 0.09f, 0.07f, 0.58f );
-            box( rock, Brick, place( -0.5f + s * 0.86f, 1.2f, 0.2f ), 0.12f, 0.4f, 0.16f );
+            box( rock, Refractory, place( -0.5f + s * 0.9f, 0.9f, 0.62f ), 0.09f, 0.07f, 0.58f );
+            box( rock, Refractory, place( -0.5f + s * 0.86f, 1.2f, 0.2f ), 0.12f, 0.4f, 0.16f );
         }
-        box( rock, Brick, place( -0.5f, 0.9f, 1.13f ), 0.98f, 0.06f, 0.08f );
+        box( rock, Refractory, place( -0.5f, 0.9f, 1.13f ), 0.98f, 0.06f, 0.08f );
         glow( -0.5f, 0.88f, 0.64f, { 0.78f, 0.03f, 0.42f }, Coal );
         for ( int i = 0; i < 24; ++i )
             ball( rock, Black, -1.2f + 1.4f * rnd( i ), 0.92f, 0.28f + 0.74f * rnd( i + 30 ), { 0.075f, 0.055f, 0.07f },
                   0.4f, 5 );
-        box( rock, Brick, place( -0.5f, 1.78f, 0.36f ), 0.98f, 0.18f, 0.36f );
-        box( rock, Brick, place( -0.5f, 2.16f, 0.32f ), 0.72f, 0.22f, 0.3f );
-        box( rock, Brick, place( -0.5f, 2.78f, 0.28f ), 0.36f, 0.42f, 0.24f );
+        box( rock, Refractory, place( -0.5f, 1.78f, 0.36f ), 0.98f, 0.18f, 0.36f );
+        box( rock, Refractory, place( -0.5f, 2.16f, 0.32f ), 0.72f, 0.22f, 0.3f );
+        box( rock, Refractory, place( -0.5f, 2.78f, 0.28f ), 0.36f, 0.42f, 0.24f );
         // The bellows.
         soft( cloth, { 104, 62, 40, 255 }, place( -1.78f, 0.72f, 0.66f, 0.2f ), 0.24f, 0.24f, 0.36f, 0.1f );
-        for ( float y : { 0.5f, 0.94f } ) box( enamel, Wood, place( -1.78f, y, 0.66f, 0.2f ), 0.27f, 0.025f, 0.42f );
+        for ( float y : { 0.5f, 0.94f } ) box( enamel, Panel, place( -1.78f, y, 0.66f, 0.2f ), 0.27f, 0.025f, 0.42f );
         pipe( metal, Iron, { { -1.62f, 0.72f, 0.5f }, { -1.36f, 0.76f, 0.55f } }, 0.05f );
         // The anvil.
-        cyl( enamel, Umber, 0.95f, 0.0f, 1.3f, 0.26f, 0.5f, 14 );
+        cyl( enamel, Slate, 0.95f, 0.0f, 1.3f, 0.26f, 0.5f, 14 );
         soft( metal, Iron, place( 0.95f, 0.56f, 1.3f ), 0.16f, 0.07f, 0.11f, 0.02f );
         soft( metal, Steel, place( 0.95f, 0.69f, 1.3f ), 0.32f, 0.07f, 0.13f, 0.02f );
         for ( int i = 0; i < 4; ++i )
             ball( metal, Steel, 1.3f + i * 0.07f, 0.71f, 1.3f, { 0.07f, 0.055f - i * 0.011f, 0.1f - i * 0.022f }, 0.0f,
                   7 );
         glow( 0.95f, 0.785f, 1.3f, { 0.24f, 0.022f, 0.035f }, { 6.5f, 2.2f, 0.4f, 0.0f } );
-        pipe( enamel, Wood, { { 0.7f, 0.82f, 1.55f }, { 1.0f, 0.84f, 1.36f } }, 0.02f );
+        pipe( enamel, Panel, { { 0.7f, 0.82f, 1.55f }, { 1.0f, 0.84f, 1.36f } }, 0.02f );
         box( metal, Iron, place( 1.02f, 0.87f, 1.35f, 0.9f ), 0.09f, 0.05f, 0.05f );
         // Tongs on the wall, the tub under them.
-        box( enamel, Umber, place( 1.05f, 1.7f, 0.06f ), 0.72f, 0.05f, 0.05f );
+        box( enamel, Slate, place( 1.05f, 1.7f, 0.06f ), 0.72f, 0.05f, 0.05f );
         for ( int i = 0; i < 6; ++i )
         {
             const float x = 0.5f + i * 0.22f;
@@ -367,7 +367,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
             pipe( metal, Steel, { { x + 0.03f, 1.7f, 0.12f }, { x - 0.02f, 1.35f, 0.13f }, { x + 0.03f, 1.1f, 0.12f } },
                   0.014f );
         }
-        cyl( enamel, Wood, 1.7f, 0.0f, 0.6f, 0.32f, 0.55f, 20 );
+        cyl( enamel, Panel, 1.7f, 0.0f, 0.6f, 0.32f, 0.55f, 20 );
         for ( float y : { 0.12f, 0.44f } ) arc( metal, Iron, 1.7f, y, 0.6f, 0.325f, 0.0f, 2.0f * PI, 0.018f );
         cyl( metal, { 36, 66, 78, 255 }, 1.7f, 0.55f, 0.6f, 0.28f, 0.01f, 20 );
         light( -0.45f, 1.35f, 1.5f, "fire", 4.6f, 7.0f, 0.45f );
@@ -517,15 +517,15 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     else if ( name == "dutytable" )
     {
         // The watch's table: the plan of the lanes on it, cups, two chairs pushed back.
-        box( enamel, Umber, place( 0.0f, 0.76f, 0.0f ), 1.2f, 0.035f, 0.7f );
+        box( enamel, Slate, place( 0.0f, 0.76f, 0.0f ), 1.2f, 0.035f, 0.7f );
         for ( float x : { -1.05f, 1.05f } )
-            for ( float z : { -0.55f, 0.55f } ) box( enamel, Umber, place( x, 0.37f, z ), 0.05f, 0.37f, 0.05f );
+            for ( float z : { -0.55f, 0.55f } ) box( enamel, Slate, place( x, 0.37f, z ), 0.05f, 0.37f, 0.05f );
         show( "b5", place( 0.0f, 0.796f, 0.0f, 0.04f ), 0.0f, 0.86f, 0.54f, 0.004f, true );
         for ( int i = 0; i < 3; ++i )
         {
             const float x = -1.02f + i * 1.0f;
             cyl( enamel, i % 2 ? White : Orange, x, 0.795f, 0.6f - 0.1f * i, 0.05f, 0.1f, 14 );
-            cyl( cloth, Umber, x, 0.885f, 0.6f - 0.1f * i, 0.042f, 0.012f, 12 );
+            cyl( cloth, Slate, x, 0.885f, 0.6f - 0.1f * i, 0.042f, 0.012f, 12 );
         }
         for ( float s : { -1.0f, 1.0f } ) seat( s * 1.5f, 0.0f, 0.15f, s * -1.35f, 0.9f );
         light( 0.0f, 1.9f, 0.3f, "white", 2.6f, 4.6f );
@@ -535,36 +535,36 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
     }
     else if ( name == "greatscale" )
     {
-        // The Taxator's place: on two steps his desk and his chair, over them the scales in which people are weighed
-        // against cores; the lot of the day on the boards. A red runner leads up to it.
+        // The Taxator's place: on two steps his console and his couch, over them the dock's old load balance, in which
+        // people are weighed against cores; the lot of the day on the boards. A lit lane in the deck leads up to it.
         const Color Night = { 44, 40, 44, 255 };
         const float Z = 1.25f;
         box( enamel, Night, place( 0.0f, 0.075f, 2.4f ), 5.6f, 0.075f, 2.34f );
         box( enamel, { 58, 52, 54, 255 }, place( 0.0f, 0.225f, 2.05f ), 4.9f, 0.075f, 1.95f );
-        box( enamel, Brass, place( 0.0f, 0.152f, 4.68f ), 5.6f, 0.008f, 0.07f );
-        box( enamel, Brass, place( 0.0f, 0.302f, 3.94f ), 4.9f, 0.008f, 0.07f );
+        box( m_kit.m_hazard, WHITE, place( 0.0f, 0.152f, 4.68f ), 5.6f, 0.008f, 0.07f );
+        box( m_kit.m_hazard, WHITE, place( 0.0f, 0.302f, 3.94f ), 4.9f, 0.008f, 0.07f );
         glow( 0.0f, 0.07f, 4.75f, { 5.5f, 0.014f, 0.01f }, Amber );
         glow( 0.0f, 0.22f, 4.01f, { 4.8f, 0.014f, 0.01f }, Amber );
-        // The scales.
-        cyl( enamel, Brass, 0.0f, 0.3f, Z, 0.46f, 0.12f, 30 );
-        cyl( enamel, Brass, 0.0f, 0.42f, Z, 0.3f, 0.14f, 26 );
-        cyl( enamel, Brass, 0.0f, 0.56f, Z, 0.13f, 2.3f, 20 );
-        ball( enamel, Brass, 0.0f, 2.95f, Z, { 0.22f, 0.22f, 0.22f }, 0.0f, 12 );
-        pipe( enamel, Brass,
+        // The balance: a crane's mast and beam, two load plates of steel on their chains.
+        cyl( enamel, Yellow, 0.0f, 0.3f, Z, 0.46f, 0.12f, 30 );
+        cyl( enamel, Yellow, 0.0f, 0.42f, Z, 0.3f, 0.14f, 26 );
+        cyl( enamel, Yellow, 0.0f, 0.56f, Z, 0.13f, 2.3f, 20 );
+        ball( enamel, Yellow, 0.0f, 2.95f, Z, { 0.22f, 0.22f, 0.22f }, 0.0f, 12 );
+        pipe( enamel, Yellow,
               { { -2.7f, 2.6f, Z }, { -1.3f, 2.8f, Z }, { 0.0f, 2.86f, Z }, { 1.3f, 2.98f, Z }, { 2.7f, 3.0f, Z } },
               0.085f );
         for ( float s : { -1.0f, 1.0f } )
         {
             const float x = s * 2.7f, top = s < 0.0f ? 2.6f : 3.0f, pan = s < 0.0f ? 1.0f : 1.46f;
-            ball( enamel, Brass, x, top, Z, { 0.12f, 0.12f, 0.12f } );
+            ball( enamel, Yellow, x, top, Z, { 0.12f, 0.12f, 0.12f } );
             for ( int i = 0; i < 4; ++i )
             {
                 const float a = PI * 0.25f + i * PI * 0.5f;
-                pipe( enamel, Brass, { { x, top, Z }, { x + 0.92f * cosf( a ), pan + 0.06f, Z + 0.92f * sinf( a ) } },
+                pipe( metal, Iron, { { x, top, Z }, { x + 0.92f * cosf( a ), pan + 0.06f, Z + 0.92f * sinf( a ) } },
                       0.02f );
             }
-            cyl( enamel, Brass, x, pan - 0.03f, Z, 0.95f, 0.05f, 40 );
-            arc( enamel, Brass, x, pan + 0.04f, Z, 0.95f, 0.0f, 2.0f * PI, 0.045f );
+            cyl( metal, Steel, x, pan - 0.03f, Z, 0.95f, 0.05f, 40 );
+            arc( enamel, Yellow, x, pan + 0.03f, Z, 0.95f, 0.0f, 2.0f * PI, 0.03f );
         }
         soft( cloth, Linen, place( -2.7f, 1.15f, Z, 0.25f ), 0.56f, 0.13f, 0.23f, 0.12f );
         ball( cloth, Linen, -2.05f, 1.17f, Z - 0.16f, { 0.16f, 0.14f, 0.14f }, 0.05f );
@@ -578,38 +578,42 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
             glow( x, 1.66f, z, { 0.135f, 0.05f, 0.05f }, Cold );
             glow( x, 1.66f, z, { 0.05f, 0.05f, 0.135f }, Cold );
         }
-        // His desk, his chair, the ledger and the green lamp.
-        soft( enamel, { 92, 46, 32, 255 }, place( 0.0f, 0.74f, 3.05f ), 1.2f, 0.44f, 0.38f, 0.04f );
-        box( enamel, { 52, 28, 22, 255 }, place( 0.0f, 1.2f, 3.05f ), 1.32f, 0.03f, 0.48f );
-        enamel.m_color = tone( enamel, Brass );
-        enamel.cylinder( lieZ( 0.0f, 0.76f, 3.42f ), 0.3f, 0.03f, 28 );
-        enamel.m_color = tone( enamel, Color{ 52, 28, 22, 255 } );
-        enamel.cylinder( lieZ( 0.0f, 0.76f, 3.44f ), 0.2f, 0.03f, 24 );
-        enamel.m_color = tone( enamel, Brass );
-        enamel.cylinder( lieZ( 0.0f, 0.76f, 3.46f ), 0.08f, 0.03f, 18 );
-        for ( float s : { -1.0f, 1.0f } )
-            box( cloth, Linen, place( s * 0.17f, 1.245f, 3.1f, 0.0f, s * 0.0f ), 0.16f, 0.012f, 0.22f );
-        cyl( enamel, Brass, 0.95f, 1.23f, 2.95f, 0.1f, 0.03f, 16 );
-        pipe( enamel, Brass, { { 0.95f, 1.24f, 2.95f }, { 0.95f, 1.58f, 2.95f } }, 0.018f );
-        glow( 0.95f, 1.62f, 2.98f, { 0.2f, 0.05f, 0.09f }, { 0.5f, 3.2f, 1.0f, 0.0f } );
-        soft( enamel, Brass, place( 0.0f, 1.25f, 2.02f, 0.0f, -0.08f ), 0.5f, 0.98f, 0.06f, 0.06f );
-        soft( cloth, Crimson, place( 0.0f, 1.25f, 2.08f, 0.0f, -0.08f ), 0.42f, 0.88f, 0.07f, 0.07f );
-        soft( cloth, Crimson, place( 0.0f, 0.78f, 2.38f ), 0.42f, 0.1f, 0.32f, 0.08f );
-        // The boards on both sides, the hangings on the wall.
+        // His console, his couch, the green lamp.
+        soft( enamel, Slate, place( 0.0f, 0.72f, 3.05f ), 1.2f, 0.42f, 0.36f, 0.05f );
+        for ( float e : { -1.0f, 1.0f } ) box( metal, Steel, place( e * 1.16f, 0.72f, 3.05f ), 0.05f, 0.44f, 0.39f );
+        for ( int i = 0; i < 5; ++i )
+            box( metal, Dark, place( -0.72f + i * 0.36f, 0.7f, 3.412f ), 0.14f, 0.26f, 0.008f );
+        glow( 0.0f, 1.08f, 3.42f, { 1.05f, 0.012f, 0.006f }, Amber );
+        soft( metal, Dark, place( 0.0f, 1.2f, 3.05f, 0.0f, -1.15f ), 1.24f, 0.44f, 0.04f, 0.03f );
+        for ( float e : { -1.0f, 0.0f, 1.0f } )
+            glow( e * 0.76f, 1.225f, 3.0f, { 0.32f, 0.03f, 0.2f },
+                  e == 0.0f ? Cold : Vector4{ 1.6f, 0.9f, 0.25f, 0.0f } );
+        pipe( metal, Steel, { { 1.1f, 1.2f, 2.85f }, { 1.1f, 1.62f, 2.8f }, { 0.95f, 1.68f, 2.98f } }, 0.014f );
+        glow( 0.95f, 1.66f, 2.98f, { 0.16f, 0.012f, 0.05f }, { 0.5f, 3.2f, 1.0f, 0.0f } );
+        cyl( metal, Iron, 0.0f, 0.3f, 2.15f, 0.12f, 0.4f, 14 );
+        soft( enamel, White, place( 0.0f, 1.25f, 2.0f, 0.0f, -0.08f ), 0.46f, 0.92f, 0.08f, 0.08f );
+        soft( cloth, Dark, place( 0.0f, 1.25f, 2.08f, 0.0f, -0.08f ), 0.37f, 0.82f, 0.07f, 0.06f );
+        soft( cloth, Dark, place( 0.0f, 0.78f, 2.38f ), 0.4f, 0.1f, 0.32f, 0.08f );
+        for ( float e : { -0.17f, 0.17f } )
+            box( cloth, Crimson, place( e, 1.27f, 2.152f, 0.0f, -0.08f ), 0.028f, 0.72f, 0.006f );
+        // The boards on both sides, the light columns on the wall.
         for ( float s : { -1.0f, 1.0f } )
         {
             const Matrix m = place( s * 4.45f, 1.7f, 0.95f, -s * 0.4f, -0.34f );
-            box( enamel, Umber, m, 1.24f, 0.84f, 0.06f );
+            box( enamel, Slate, m, 1.24f, 0.84f, 0.06f );
             show( "lots", m, 0.0f, 1.15f, 0.755f, 0.067f, false );
-            box( enamel, Brass, place( s * 4.45f, 0.55f, 1.05f, -s * 0.4f ), 0.08f, 0.35f, 0.08f );
-            box( m_kit.m_drape, Crimson, place( s * 1.5f, 1.72f, 0.05f ), 0.42f, 1.3f, 0.016f );
-            box( m_kit.m_drape, Brass, place( s * 1.5f, 0.5f, 0.055f ), 0.42f, 0.05f, 0.016f );
+            box( metal, Iron, place( s * 4.45f, 0.55f, 1.05f, -s * 0.4f ), 0.08f, 0.35f, 0.08f );
+            soft( metal, Dark, place( s * 1.5f, 1.7f, 0.08f ), 0.36f, 1.25f, 0.06f, 0.04f );
+            for ( float e : { -0.22f, 0.22f } ) glow( s * 1.5f + e, 1.7f, 0.15f, { 0.02f, 1.1f, 0.006f }, Amber );
             light( s * 2.7f, 2.0f, 2.5f, "key", 3.6f, 6.0f );
             light( s * 4.0f, 1.6f, 3.2f, "amber", 2.2f, 5.0f );
         }
         light( 0.0f, 2.5f, 4.2f, "soft", 4.2f, 7.5f );
-        box( cloth, Crimson, place( 0.0f, 0.007f, 9.6f ), 1.15f, 0.007f, 4.8f );
-        for ( float s : { -1.0f, 1.0f } ) box( cloth, Brass, place( s * 1.02f, 0.009f, 9.6f ), 0.04f, 0.007f, 4.8f );
+        box( metal, Iron, place( 0.0f, 0.007f, 9.6f ), 1.15f, 0.007f, 4.8f );
+        for ( int i = 0; i < 5; ++i )
+            for ( float e : { -1.0f, 1.0f } )
+                box( enamel, Yellow, place( e * 0.21f, 0.018f, 5.9f + i * 1.85f, e * 0.75f ), 0.06f, 0.004f, 0.3f );
+        for ( float s : { -1.0f, 1.0f } ) glow( s * 1.08f, 0.012f, 9.6f, { 0.025f, 0.008f, 4.8f }, Amber );
         for ( float x : { -4.2f, -2.1f, 0.0f, 2.1f, 4.2f } ) block( x, 2.4f, 2.25f );
     }
     else if ( name == "pews" )
@@ -617,12 +621,12 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
         // Benches for those who bid, their numbers on them.
         for ( float z : { -0.62f, 0.55f } )
         {
-            box( enamel, Wood, place( 0.0f, 0.45f, z ), 1.85f, 0.035f, 0.22f );
-            box( enamel, Wood, place( 0.0f, 0.82f, z + 0.24f, 0.0f, 0.1f ), 1.85f, 0.14f, 0.025f );
+            box( enamel, Panel, place( 0.0f, 0.45f, z ), 1.85f, 0.035f, 0.22f );
+            box( enamel, Panel, place( 0.0f, 0.82f, z + 0.24f, 0.0f, 0.1f ), 1.85f, 0.14f, 0.025f );
             for ( float x : { -1.7f, 0.0f, 1.7f } )
             {
-                box( enamel, Umber, place( x, 0.22f, z ), 0.04f, 0.22f, 0.2f );
-                box( enamel, Umber, place( x, 0.68f, z + 0.24f, 0.0f, 0.1f ), 0.04f, 0.28f, 0.03f );
+                box( enamel, Slate, place( x, 0.22f, z ), 0.04f, 0.22f, 0.2f );
+                box( enamel, Slate, place( x, 0.68f, z + 0.24f, 0.0f, 0.1f ), 0.04f, 0.28f, 0.03f );
             }
             for ( int i = 0; i < 4; ++i )
             {
@@ -630,7 +634,7 @@ bool Level::PieceFrame::market( const std::string &name, unsigned v )
                 if ( rnd( n ) < 0.35f ) continue;
                 const float x = -1.4f + i * 0.92f + 0.2f * rnd( n + 5 );
                 cyl( enamel, i % 2 ? White : Brass, x, 0.485f, z, 0.12f, 0.016f, 18 );
-                box( enamel, Umber, place( x + 0.17f, 0.493f, z + 0.06f, 0.3f ), 0.1f, 0.008f, 0.016f );
+                box( enamel, Slate, place( x + 0.17f, 0.493f, z + 0.06f, 0.3f ), 0.1f, 0.008f, 0.016f );
             }
         }
         for ( float x : { -1.5f, -0.5f, 0.5f, 1.5f } )

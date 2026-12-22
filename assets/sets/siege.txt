@@ -1,0 +1,99 @@
+# Velm in its last week (Act IV): the lanes, shops and stores of the market (market.txt), now fought over; what people have
+# put up in them, and what the Concession has. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door (src/LevelSiege.cpp).
+set barricade middle 6 2
+  piece barricade 0 0
+set gunnest middle 4 4
+  piece gunnest 0 0
+set tent middle 4 4
+  piece tent 0 0
+set tent_b middle 4 4
+  piece tent 0 0 0 1
+set tent_c middle 4 4
+  piece tent 0 0 0 2
+set cots wall 4 2
+  piece cots 0 0
+set posters wall 4 1
+  piece posters 0 0
+set offerdesk middle 4 2
+  piece offerdesk 0 0
+set bulkheads wall 4 2
+  piece bulkheads 0 0
+set burntstall middle 4 2
+  piece burntstall 0 0
+  decal scorch_1 0 0.5 1.8
+set luggage wall 2 1
+  piece luggage 0 0
+set stove_mid middle 2 2
+  piece table 0 0
+  lamp fire 0 1.8 0 2.4 4.2
+
+role barrikade deck,street 40 400
+  light amber 0.55
+  use barricade 1 at 0.5 0.4
+  use burntstall 2
+  use luggage 1
+  use lights 1
+  use stall 1
+  fill scrap sacks crates luggage stall
+role aussicht deck,street 40 400
+  light cold 0.6
+  use luggage 2
+  use queue 2
+  use lights 1
+  fill queue luggage boards sacks
+role geschuetzgasse deck,street 60 400
+  light green 0.35
+  use gunnest 1 at 0.5 0.35
+  use gunnest 1 at 0.5 0.72
+  use burntstall 1
+  use barricade 1
+  use stall 2
+  fill sacks stall scrap crates barrels
+role notlager cargo 40 400
+  light soft 0.75
+  camera 1.1
+  use tent 1 at 0.28 0.5
+  use tent_b 1 at 0.72 0.5
+  use tent_c 1
+  use luggage 2
+  use stove_mid 1
+  fill luggage sacks queue bunks
+role lazarett clinic,service 26 200
+  light white 0.8
+  use cots 2 at 0.5 0
+  use cots 2
+  use curtain 1
+  use basin 1
+  fill specimens larder luggage
+role umsiedlung hall,gangway 26 200
+  light white 1.0
+  use posters 1 at 0.5 0
+  use offerdesk 1 at 0.5 0.5
+  use queue 2
+  use luggage 2
+  fill posters queue luggage
+role schottzentrale server,gangway 26 200
+  light green 0.45
+  use bulkheads 1 at 0.5 0
+  use s_console 2
+  use power 1
+  use dutytable 1 at 0.5 0.6
+  fill lockers boards s_console
+role bresche works 26 200
+  light fire 0.6
+  use breach 1 at 0.5 0
+  use barricade 1 at 0.5 0.7
+  use scrap 2
+  use burntstall 1
+  fill scrap barrels crates
+role schnittstelle works 200 999
+  light fire 0.5
+  use breach 1
+  use barricade 2
+  use scrap 2
+  use power 1
+  fill scrap barrels crates pumps
+role gang_velm deck,street,cargo,service,works,coldstore,clinic,hall,server,gangway 8 80 corridor
+  fill g_barrels luggage g_sacks g_crates g_bench g_tarp

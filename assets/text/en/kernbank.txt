@@ -47,3 +47,9 @@ note.shell.title    = Maintenance instructions, shells
 note.shell          = Do not address the shells. They answer, but it isn't them. | Swap the shells' cores every 200 hours. Old cores into rack 0 (rejects).
 
 dest.kernbank       = The Core Bank · vaults
+
+sec.l5_schalter = Counter Hall
+sec.l5_einlage = The Vaults
+sec.l5_zaehlwerk = The Counting House
+sec.l5_register = The Register
+sec.l5_mutter  = Mother Sevenfold

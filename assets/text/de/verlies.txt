@@ -46,3 +46,9 @@ note.letter19.title = Brief einer Gefangenen, nie abgeschickt
 note.letter19       = Wenn ihr mich vergessen habt, ist das in Ordnung. Ich habe euch auch fast vergessen.
 note.sorge19.title  = Grundsatz des Kollegiums
 note.sorge19        = Ein Skandal, der nicht stattfindet, braucht keine Lösung.
+
+sec.l19_rampe  = Andockrampe
+sec.l19_aufnahme = Aufnahme und Zellen
+sec.l19_einzel = Verhör und Einzelhaft
+sec.l19_schild = Der Schild
+sec.l19_null   = Zelle Null

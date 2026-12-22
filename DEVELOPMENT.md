@@ -689,7 +689,8 @@ file, so the other places stay as they are):
 `python tools/look_sheet.py OUT.png knochenmarkt:22 --rooms 12` puts pictures of its rooms on one sheet (three games at
 a time, muted).
 
-**Places built to a plan** (the Bone Market and the cold-chain transport, 22.12.2026): a recipe may name its rooms
+**Places built to a plan** (the Bone Market, the cold-chain transport, the Ark, the Core Bank, the Dungeon and Velm in
+its last week, 22.12.2026): a recipe may name its rooms
 instead of leaving them to the dice, so that a ship is laid out as one would build it (after the merchanters of
 C. J. Cherryh's Alliance-Union books: holds aft, cold, dark and nearly weightless; a long passage behind locks; the
 engineering spaces; the ring that turns, with its office, quarters, sickbay, mess and galley; the bridge). The map
@@ -714,9 +715,16 @@ differs with every game, the order and the neighbours do not.
 ([src/LevelShip.cpp](src/LevelShip.cpp)): the reactor in its rail, the algae columns, the crane with a can on its hooks,
 the round outer lock, the mess tables, the stove, the operating table, the cell and the camera wall. The Bone Market
 likewise ([src/LevelMarket.cpp](src/LevelMarket.cpp)): the grain wagon under its jib, the fork lift, the price post in
-the lane, the round cookhouse, the bird cage and the washing in the yard, the pump basin, the forge, the beds under
-violet lamps, the cold drawers, the measuring stand, the guards' shields and their cell, and in the last hall the scales
-over the Taxator's desk. Both files build with `Level::PieceFrame` ([src/LevelPieces.h](src/LevelPieces.h)): a frame at
+the lane, the round cookhouse, the birds' pen and the washing in the yard, the pump basin, the forge, the beds under
+violet lamps, the cold drawers, the measuring stand, the guards' shields and their cell, and in the last hall the dock's
+load balance over the Taxator's console. The Ark ([src/LevelArk.cpp](src/LevelArk.cpp)): the rows of sleepers, the
+chillers, the thawing couch, the children's round, the settlers' crawlers, the seed bank, the school's desks, the wall of
+names, the breach and the gate of the bridge. The Core Bank ([src/LevelBank.cpp](src/LevelBank.cpp)): the tellers, the
+queue, the seats and their numbers, the emptied on their rail, the chair, the vault door, the sorting belt, the index
+drawers, the register, Mother Sevenfold's seven couches. The Dungeon ([src/LevelPrison.cpp](src/LevelPrison.cpp)): the
+cell blocks, the watch post, the intake, the belongings, the interrogation, the solitary cells, the yard's ring, the
+sails against the star, the shield's orrery, the cell of glass. Velm ([src/LevelSiege.cpp](src/LevelSiege.cpp)):
+barricades, gun nests, pressure shelters, camp beds, the resettlement desk, the bulkhead board. All files build with `Level::PieceFrame` ([src/LevelPieces.h](src/LevelPieces.h)): a frame at
 the piece's place and in it boxes, pipes, lamps and screens. The ship's bridge looks one way: the screens over its north
 wall (the way ahead, the ship, the long scan), the pilots' curved desk, the plotting table with the world over it, the
 captain on a step behind, the watch-standers on both sides.
@@ -732,6 +740,19 @@ captain on a step behind, the watch-standers on both sides.
   rooms one has seen (`Game::drawMap`).
 - `kit.m_enamel` is smooth paint, plain white tinted by each thing: the consoles, tables and the sickbay (steel and cloth
   were all grey under the ship's cold lamps). In the market's pieces its colours are meant as seen (`PieceFrame::tone`).
+- The first set a role names is its landmark. Where it finds no place the log says so (`SETS: ... stands without its
+  ...`; in 60 loads of the six places 9 of about a thousand rooms). The rescue capsules of a plan stand by a side wall or
+  the south one, so that the middle and the north wall are free for it; a window `=_` is laid over the ways in as well.
+
+**What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
+corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
+belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,
+sandbags, gold frames or candles in any of the six planned places. So these set `walltex`, `floortex` and `bare` for each
+of their themes (without them a theme's own floors come back: `street` its plaster fronts, `wetfloor` boards in the side
+rooms, `hall` marble), use the theme `deck` for their lanes, not `street`, and the shared furniture of `LevelSets.cpp` is
+polymer. `composite`, the panelled deck, is toned to grey in a planned place (Game.cpp). A planned place by a star
+(`space 1` with themes out in the open) has a roof over its rooms that nobody sees and the star does not shine through
+(`Drawable::m_visible = false`, end of `Level::build`).
 
 **The Depths** ([assets/levels/tiefen.txt](assets/levels/tiefen.txt)): the maintenance levels under the drum, open
 from the hub's lift after level 1 and again and again, laid out anew on every visit, as strong as the hero, with a

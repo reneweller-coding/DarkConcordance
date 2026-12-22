@@ -208,7 +208,6 @@ role ringgang gangway 24 200
 role kabine pods 16 60
   light soft 1.1
   use s_bunk 2 at 0.5 0
-  use s_rug 1 at 0.5 0.6
   use s_desk 1
   use s_basin 1
   fill s_lockers s_bunk s_plant

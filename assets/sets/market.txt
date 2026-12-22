@@ -6,7 +6,7 @@ set stall wall 2.6 1.6
   decal litter_1 0.5 1.9 1.3 20
 set stall_open wall 2.6 1.6
   piece stall 0 0.1 0 1
-  piece rug 0 1.75
+  decal scuff_2 0 1.75 1.4
 set trader_floor middle 3.6 1.8
   piece partslot 0 0
   piece bucket 1.75 0.6
@@ -22,7 +22,7 @@ set cart middle 2 2
   piece cart 0 0 35
 set hopper corner 2 2
   piece hopper 0 1.05
-  decal sanddrift_3 0 1.5 1.7
+  decal scuff_2 0 1.5 1.7
 set sacks wall 2 1.4
   piece sacks 0 0.15
 
@@ -50,7 +50,6 @@ set hall_lamp middle 1.8 1.8
   lamp key 0 3.0 0 5.0 9
 set scale middle 2 2
   piece scale 0 0
-  piece rug 0 0.1 0 2
   lamp key 0 2.4 0.4 2.6 4.0
 set specimens wall 2 1
   piece jars 0 0.12
@@ -230,7 +229,7 @@ set pews free 4 2
   piece pews 0 0
 
 # What the rooms are for: theme(s), least and most cells; first what one knows them by, in its place.
-role marktgasse street 60 400
+role marktgasse deck,street 60 400
   light key 0.7
   use pricepost 1 at 0.5 0.5
   use stallrow 2
@@ -242,7 +241,7 @@ role marktgasse street 60 400
   use trader_floor 1
   use boards 1
   fill stall sacks queue crates barrels stall_open
-role garkueche street,service 26 130
+role garkueche deck,street,service 26 130
   light fire 0.35
   use cookhouse 1 at 0.5 0.55
   use hearth 1 at 0.5 0
@@ -260,7 +259,7 @@ role schaetzstube clinic 26 140
   use curtain 1
   use basin 1
   fill specimens larder lockers specimens boards
-role hinterhof street 26 60
+role hinterhof deck,street 26 60
   light soft 0.7
   use aviary 1 at 0.7 0.5
   use laundry 1 at 0.3 0.5
@@ -341,7 +340,7 @@ role taxatorhalle vault 200 999
   use clerk 1
   use rail 2
   fill specimens delivery lights
-role gang_markt street,cargo,service,works,clinic,gangway,vault 8 80 corridor
+role gang_markt deck,street,cargo,service,works,clinic,gangway,vault 8 80 corridor
   fill g_barrels g_board g_sacks g_crates g_bench g_tarp
 role gang_kalt coldstore 8 80 corridor
   fill g_shelf g_board g_locker g_crates g_bench

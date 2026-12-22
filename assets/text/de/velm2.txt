@@ -29,3 +29,9 @@ note.family20.title = Zettel an einer Tür
 note.family20       = Mama ist mit Ivo auf das Schiff. Ich bleibe bei Opa. Wir sehen uns.
 note.cut20.title    = Schnittplan Velm
 note.cut20          = Trommel 2, Sektor C. Freigabe: sofort. Bewohnerstatus: wird nicht berücksichtigt.
+
+sec.l20_gasse1 = Gasse 1
+sec.l20_gasse4 = Gasse 4
+sec.l20_umsiedlung = Umsiedlungsstelle
+sec.l20_versorgung = Versorgung
+sec.l20_wand   = An der Trommelwand

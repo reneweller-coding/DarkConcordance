@@ -1,0 +1,130 @@
+# The ark's rooms (Act II): a colony ship seven hundred years on its way. Its way in, the decks of the sleepers and what
+# keeps them cold, the watch's quarters, what they took along for their world; at the end the raiders at the bridge's
+# gate. Format: LevelSets.cpp, loadSets; the airlock, the cabins and the lockers are the ship's (ship.txt).
+
+# What each room is known by from its door (src/LevelArk.cpp).
+set sleepers wall 4 2
+  piece sleepers 0 0
+set sleeprow middle 4 4
+  piece sleeprow 0 0
+set chiller free 6 4
+  piece chiller 0 0
+  decal coolant_2 1.2 1.6 1.6
+set thaw middle 4 4
+  piece thaw 0 0
+set kinder middle 4 4
+  piece kinder 0 0
+set crawler middle 4 6
+  piece crawler 0 0
+  decal scuff_2 0 2.2 1.8
+set settlergear wall 4 1
+  piece settlergear 0 0
+set seedbank middle 4 4
+  piece seedbank 0 0
+set classroom middle 6 4
+  piece desks 0 0
+set teachboard wall 4 2
+  piece teachboard 0 0
+set memorial wall 6 2
+  piece memorial 0 0
+set vigil wall 4 2
+  piece vigil 0 0
+set breach wall 4 2
+  piece breach 0 0
+  decal scorch_2 0 1.9 1.8
+set bridgegate wall 12 4
+  piece bridgegate 0 0
+  decal scorch_1 1.2 2.0 1.8
+set ark_plaque wall 2 1
+  piece s_board 0 0
+
+role schlafhalle pods 30 400
+  light cold 0.42
+  camera 1.08
+  use sleepers 4 at 0.5 0
+  use sleeprow 1 at 0.25 0.55
+  use sleeprow 1 at 0.75 0.55
+  use sleeprow 1 at 0.5 0.8
+  use sleeprow 2
+  use s_tally 1
+  fill sleepers sleepers s_rail s_board
+role kaeltezentrale coldstore,exchanger 26 200
+  light cold 0.85
+  camera 1.1
+  use chiller 1 at 0.5 0.5
+  use s_pump 2 at 0.5 0
+  use s_scrubrow 1
+  use s_tank 1
+  use s_tally 1
+  fill s_pump s_rail s_power s_cold
+role weckraum clinic 26 200
+  light fire 0.55
+  use thaw 1 at 0.5 0.5
+  use s_med 2
+  use s_basin 1
+  use s_curtain 1
+  use s_suits 1
+  fill s_shelf s_bench s_lockers s_plant
+role kinderdeck pods 20 120
+  light soft 0.9
+  use kinder 1 at 0.5 0.5
+  use s_shelf 1
+  use s_bunk 1
+  fill s_bench s_shelf s_plant
+role wachquartier gangway 26 200
+  light soft 0.8
+  use vigil 1 at 0.5 0
+  use s_bunk 2
+  use s_mess 1 at 0.5 0.6
+  use s_galley 1
+  use s_plant 1
+  fill s_lockers s_bench s_shelf
+role geraetedeck cargo 40 400
+  light white 0.75
+  camera 1.15
+  use crawler 1 at 0.3 0.55
+  use crawler 1 at 0.72 0.55
+  use settlergear 2 at 0.5 0
+  use s_can 2
+  use s_tally 1
+  fill settlergear s_can s_rail s_work
+role saatkammer service 26 200
+  light green 0.42
+  use seedbank 1 at 0.5 0.5
+  use s_green 2 at 0.5 0
+  use s_greenrow 1 at 0.15 0.6
+  use s_greenrow 1 at 0.85 0.6
+  use s_shelf 2
+  use s_scrub 1
+  fill s_green s_shelf s_rail s_tank
+role schule station 26 200
+  light soft 1.05
+  use teachboard 1 at 0.5 0
+  use classroom 1 at 0.5 0.55
+  use s_shelf 1
+  use s_plant 1
+  fill s_bench s_shelf s_plant s_board
+role gedenkraum hall 26 200
+  light soft 0.9
+  use memorial 1 at 0.5 0
+  use s_bench 2
+  use s_plant 2
+  fill s_bench memorial s_plant
+role enterdeck works 26 200
+  light fire 0.55
+  use breach 1 at 0.5 0
+  use s_loading 1
+  use s_can 2
+  use s_work 1
+  fill s_rail s_can s_lockers
+role wachhalle pods 200 999
+  light white 0.75
+  camera 1.3
+  use bridgegate 1 at 0.5 0
+  use sleepers 1 at 0 0.35
+  use sleepers 1 at 1 0.35
+  use sleepers 1 at 0 0.75
+  use sleepers 1 at 1 0.75
+  fill s_rail s_board sleepers
+role gang_arche pods,gangway,coldstore,clinic,cargo,service,station,hall,works 6 80 corridor
+  fill s_rail s_board s_rail s_plant

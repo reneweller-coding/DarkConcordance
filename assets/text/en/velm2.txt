@@ -29,3 +29,9 @@ note.family20.title = Note on a door
 note.family20       = Mum has gone to the ship with Ivo. I'm staying with Grandpa. See you.
 note.cut20.title    = Cutting plan, Velm
 note.cut20          = Drum 2, sector C. Release: immediate. Resident status: not taken into account.
+
+sec.l20_gasse1 = Lane 1
+sec.l20_gasse4 = Lane 4
+sec.l20_umsiedlung = Resettlement Office
+sec.l20_versorgung = Supply
+sec.l20_wand   = At the Drum's Wall

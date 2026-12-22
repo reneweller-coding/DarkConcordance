@@ -86,7 +86,7 @@ struct Hall
 /**
  * @brief A room the recipe asks for ("genroom"): what it is for, its theme, its class.
  * @details The classes: k a cabin, s small, m middling, l large, g a gangway (long, four cells wide), a an alley (long, six or
- *          seven cells wide), b the set piece's hall.
+ *          seven cells wide), b the set piece's hall, or one of the halls with a plan of their own (hallPlan).
  */
 struct PlanRoom
 {
@@ -108,6 +108,75 @@ struct Pack
     float                 m_weight;    ///< how often
     std::set<std::string> m_where;     ///< in rooms of these themes only (none: everywhere)
 };
+
+/**
+ * @brief A set piece's hall whose furniture has its places (its role in assets/sets): always the same size, those cells kept
+ *        free of people and finds, its cover standing where it does not hide them. Rows and columns from its north-west.
+ */
+struct HallPlan
+{
+    char                               m_size;     ///< its class in a plan
+    int                                m_w, m_h;   ///< its size (cells)
+    std::vector<Rect>                  m_holds;    ///< kept free for its sets
+    std::vector<std::pair<Rect, char>> m_cover;    ///< blocks to take cover behind, and of what
+};
+
+/** @return the plan of a hall of this class, or null if it is an ordinary room's */
+const HallPlan *hallPlan( char size )
+{
+    static const std::vector<HallPlan> halls = {
+        // A bridge: its screens over the north wall, the desks, the captain's step.
+        { 'c',
+          14,
+          12,
+          { { 0, 1, 1, 12 },
+            { 2, 5, 3, 8 },
+            { 5, 6, 8, 7 },
+            { 2, 2, 3, 3 },
+            { 2, 10, 3, 11 },
+            { 5, 2, 6, 3 },
+            { 5, 10, 6, 11 } },
+          {} },
+        // The Taxator's hall: his steps with the scales, the benches; four pillars.
+        { 't',
+          18,
+          14,
+          { { 0, 5, 2, 12 }, { 6, 3, 8, 5 }, { 6, 12, 8, 14 } },
+          { { { 4, 4, 4, 4 }, '#' },
+            { { 4, 13, 4, 13 }, '#' },
+            { { 10, 4, 10, 4 }, '#' },
+            { { 10, 13, 10, 13 }, '#' } } },
+        // The ark's hall before its bridge: the shut gate in the north, rows of sleepers.
+        { 'w',
+          18,
+          14,
+          { { 0, 5, 1, 12 } },
+          { { { 4, 2, 4, 5 }, '+' }, { { 4, 12, 4, 15 }, '+' }, { { 9, 2, 9, 5 }, '+' }, { { 9, 12, 9, 15 }, '+' } } },
+        // Mother Sevenfold's hall: her seven seats in the north, the knot in the middle, racks of cores.
+        { 'n',
+          20,
+          15,
+          { { 0, 6, 1, 13 }, { 7, 9, 8, 10 } },
+          { { { 3, 1, 3, 3 }, '|' },
+            { { 3, 16, 3, 18 }, '|' },
+            { { 7, 1, 7, 3 }, '|' },
+            { { 7, 16, 7, 18 }, '|' },
+            { { 11, 2, 11, 5 }, '|' },
+            { { 11, 14, 11, 17 }, '|' } } },
+        // The Dungeon's hall: the glass cell in the north, four pillars.
+        { 'z',
+          20,
+          15,
+          { { 0, 7, 1, 12 } },
+          { { { 4, 4, 4, 4 }, '#' },
+            { { 4, 15, 4, 15 }, '#' },
+            { { 10, 4, 10, 4 }, '#' },
+            { { 10, 15, 10, 15 }, '#' } } },
+    };
+    for ( const HallPlan &h : halls )
+        if ( h.m_size == size ) return &h;
+    return nullptr;
+}
 
 /** @brief What the gen... lines ask for. */
 struct Recipe
@@ -535,6 +604,28 @@ private:
         return true;
     }
 
+    /**
+     * @brief The berth of a machine the set piece is fought against: in the open beside the hall, on the side away from
+     *        the way in (never the exit's south).
+     * @param[in] a    the hall
+     * @param[in] dir  the way one comes in
+     * @param[in] in   the corridor one comes in by
+     * @return false if something lies there
+     */
+    bool berth( const Rect &a, int dir, const Rect &in )
+    {
+        const int  side = dir == 2 || dir == 0 ? 1 : dir;
+        const Rect open = side == 1 ? Rect{ a.m_r0 + 1, a.m_c1 + 1, a.m_r1 - 1, a.m_c1 + 12 }
+                                    : Rect{ a.m_r0 + 1, a.m_c0 - 12, a.m_r1 - 1, a.m_c0 - 1 };
+        for ( const Room &o : m_rooms )
+            if ( open.hits( o.m_r, 1 ) ) return false;
+        for ( const Hall &o : m_halls )
+            if ( open.hits( o.m_r, 1 ) ) return false;
+        if ( open.hits( in, 1 ) ) return false;
+        m_tug = open, m_tugSide = side;
+        return true;
+    }
+
     bool layout()
     {
         m_rooms.clear();
@@ -587,19 +678,7 @@ private:
                     for ( const Room &o : m_rooms ) clash = clash || exit.hits( o.m_r, 2 );
                     for ( const Hall &o : m_halls ) clash = clash || exit.hits( o.m_r, 1 );
                     clash = clash || exit.hits( hall.m_r, 1 );
-                    if ( m_rc.machine() )
-                    {
-                        // The tug lies in the open beside the hall, on the side away from the way in (never the
-                        // exit's south).
-                        int         side = dir == 2 ? 1 : dir;
-                        const Rect &a = room.m_r;
-                        Rect        berth = side == 1 ? Rect{ a.m_r0 + 1, a.m_c1 + 1, a.m_r1 - 1, a.m_c1 + 12 }
-                                                      : Rect{ a.m_r0 + 1, a.m_c0 - 12, a.m_r1 - 1, a.m_c0 - 1 };
-                        for ( const Room &o : m_rooms ) clash = clash || berth.hits( o.m_r, 1 );
-                        for ( const Hall &o : m_halls ) clash = clash || berth.hits( o.m_r, 1 );
-                        clash = clash || berth.hits( hall.m_r, 1 );
-                        if ( !clash ) m_tug = berth, m_tugSide = side;
-                    }
+                    if ( m_rc.machine() ) clash = clash || !berth( room.m_r, dir, hall.m_r );
                     if ( clash ) continue;
                 }
                 room.m_kind = arena ? ARENA : MAIN;
@@ -656,10 +735,8 @@ private:
                 w = m_rng.range( 12, 15 ), h = m_rng.range( 9, 12 );
             else if ( kind == 'b' )
                 w = m_rng.range( 20, 24 ), h = m_rng.range( 15, 18 );
-            else if ( kind == 'c' )
-                w = 14, h = 12;   // a bridge: always the same, its sets have their places in it
-            else if ( kind == 't' )
-                w = 18, h = 14;   // the Taxator's hall: so too
+            else if ( const HallPlan *own = hallPlan( kind ) )
+                w = own->m_w, h = own->m_h;
             else if ( kind == 'g' || kind == 'a' )
             {
                 // Long the way one goes on: rooms open off its sides.
@@ -696,10 +773,10 @@ private:
                 {
                     int dir = m_rng.chance( 0.4f ) ? prev : m_rng.range( 0, 3 );
                     if ( dir == ( prev + 2 ) % 4 || ( arena && dir == 0 ) ) continue;
-                    // (A bridge's screens and the Taxator's scales have the north wall for themselves.)
-                    if ( ( p.m_size == 'c' || p.m_size == 't' ) && dir == 2 ) continue;
+                    // (In a hall with a plan the north wall is taken: a bridge's screens, the Taxator's scales.)
+                    if ( hallPlan( p.m_size ) && dir == 2 ) continue;
                     size( p.m_size, dir, w, h );
-                    int len = ahead || arena ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
+                    int len = ahead || arena || m_rc.m_power ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
                     // Out of a long room by its far end: one walks its whole length.
                     float along0 = 0.0f, along1 = 1.0f;
                     if ( plan[i - 1].long_() && i > 1 )
@@ -725,15 +802,19 @@ private:
                         bool clash = exit.hits( hall.m_r, 1 );
                         for ( const Room &o : m_rooms ) clash = clash || exit.hits( o.m_r, 2 );
                         for ( const Hall &o : m_halls ) clash = clash || exit.hits( o.m_r, 1 );
+                        if ( m_rc.machine() && !berth( room.m_r, dir, hall.m_r ) ) clash = true;
                         if ( clash ) continue;
-                        m_exit = exit, m_hasExit = true;
+                        m_exit = exit, m_hasExit = true, m_hasTug = m_rc.machine();
                     }
                     room.m_kind = arena ? ARENA : MAIN;
                     named( room, p );
                     room.m_in = (int)m_halls.size();
                     // A door between sections, before the set piece, and from a gangway into a room or back.
                     hall.m_bulkhead = ahead;
-                    hall.m_door = ahead || arena || ( ( p.m_size == 'g' ) != ( plan[i - 1].m_size == 'g' ) );
+                    // (the ark: everywhere; out in the open there is no wall to hold one)
+                    hall.m_door = ( ahead || arena || m_rc.m_power ||
+                                    ( ( p.m_size == 'g' ) != ( plan[i - 1].m_size == 'g' ) ) ) &&
+                                  !outdoor( p.m_theme );
                     hall.m_trigger = p.m_trigger;
                     hall.m_to = (int)m_rooms.size();
                     way.push_back( hall.m_to );
@@ -855,6 +936,20 @@ private:
         {
             for ( int y = h.m_r.m_r0; y <= h.m_r.m_r1; ++y )
                 for ( int x = h.m_r.m_c0; x <= h.m_r.m_c1; ++x ) m_g[y][x] = m_g[y][x] == '~' ? '=' : '.';
+            if ( !m_rc.m_plan.empty() && m_rc.m_void && !outdoor( m_rooms[h.m_from].m_theme ) &&
+                 !outdoor( m_rooms[h.m_to].m_theme ) )
+            {
+                // From room to room of a planned station: a closed gangway, not a grating across the open.
+                const Rect &c = h.m_r;
+                const Rect  hull = h.m_dir % 2 ? Rect{ c.m_r0 - 1, c.m_c0, c.m_r1 + 1, c.m_c1 }
+                                               : Rect{ c.m_r0, c.m_c0 - 1, c.m_r1, c.m_c1 + 1 };
+                for ( int y = hull.m_r0; y <= hull.m_r1; ++y )
+                    for ( int x = hull.m_c0; x <= hull.m_c1; ++x )
+                        if ( m_g[y][x] == '~' )
+                            m_g[y][x] = '#';
+                        else if ( m_g[y][x] == '=' )
+                            m_g[y][x] = '.';
+            }
             if ( !h.m_door ) continue;
             // The door sits in the wall of the room it leads into, walls on both sides of it.
             const Rect &c = h.m_r;
@@ -885,27 +980,13 @@ private:
             for ( int r = a.m_r1 - 2; r <= a.m_r1 + 4; ++r )
                 for ( int c = mid - 2; c <= mid + 2; ++c ) m_reserved.insert( key( r, c ) );
         }
+        // What a hall's furniture needs: nothing else is put there.
         const Room &last = m_rooms[std::max( 0, m_rc.m_rooms - 1 )];
-        auto        hold = [&]( int r0, int c0, int r1, int c1 )
-        {
-            for ( int r = r0; r <= r1; ++r )
-                for ( int c = c0; c <= c1; ++c ) m_reserved.insert( key( last.m_r.m_r0 + r, last.m_r.m_c0 + c ) );
-        };
-        if ( last.m_size == 't' )
-        {
-            // The Taxator's hall (role taxatorhalle, assets/sets/market.txt): his steps with the scales, the benches.
-            hold( 0, 5, 2, 12 );
-            for ( int c : { 3, 12 } ) hold( 6, c, 8, c + 2 );
-        }
-        if ( last.m_size == 'c' )
-        {
-            // A bridge's own places (role bruecke, assets/sets/ship.txt): nothing else is put where its screens, desks
-            // and the captain's step go.
-            hold( 0, 1, 1, 12 );
-            hold( 2, 5, 3, 8 );
-            hold( 5, 6, 8, 7 );
-            for ( int r : { 2, 5 } ) hold( r, 2, r + 1, 3 ), hold( r, 10, r + 1, 11 );
-        }
+        if ( const HallPlan *own = hallPlan( last.m_size ) )
+            for ( const Rect &f : own->m_holds )
+                for ( int r = f.m_r0; r <= f.m_r1; ++r )
+                    for ( int c = f.m_c0; c <= f.m_c1; ++c )
+                        m_reserved.insert( key( last.m_r.m_r0 + r, last.m_r.m_c0 + c ) );
         wilden();
         for ( const Hall &h : m_halls )
             for ( bool atTo : { false, true } )
@@ -1154,32 +1235,33 @@ private:
         bool               big = r.width() >= 12 && r.height() >= 10;
         if ( room.m_kind == START ) return;
         // A plan's rooms are furnished by their sets; only a hold has its rows of crates.
-        if ( !m_rc.m_plan.empty() && room.m_kind != ARENA )
+        if ( !m_rc.m_plan.empty() && room.m_kind != ARENA && !outdoor( t ) )
         {
             const bool tall = t == "cargo" || t == "works" || t == "hold";
             if ( room.m_window )
             {
                 int cr = ( r.m_r0 + r.m_r1 ) / 2, cc = ( r.m_c0 + r.m_c1 ) / 2;
-                block( r, { cr - 1, cc - 2, cr + 1, cc + 1 }, '_' );
+                // One walks on it, so it need not leave the ways in free.
+                for ( int y = cr - 1; y <= cr + 1; ++y )
+                    for ( int x = cc - 2; x <= cc + 1; ++x )
+                        if ( m_g[y][x] == '.' ) m_g[y][x] = '_';
             }
             if ( room.m_rows )
                 for ( int y = r.m_r0 + 2; y <= r.m_r1 - 2; y += 3 )
                     for ( int x = r.m_c0 + 2; x <= r.m_c1 - 3; )
                     {
                         int len = m_rng.range( 2, 5 );
-                        block( r, { y, x, y, std::min( x + len - 1, r.m_c1 - 2 ) }, '+' );
+                        block( r, { y, x, y, std::min( x + len - 1, r.m_c1 - 2 ) }, t == "vault" ? '|' : '+' );
                         x += len + 2;
                     }
             else if ( tall && big && m_rng.chance( 0.4f ) )
                 ledge( r );
             return;
         }
-        if ( room.m_kind == ARENA && room.m_size == 'c' ) return;
-        if ( room.m_kind == ARENA && room.m_size == 't' )
+        if ( const HallPlan *own = room.m_kind == ARENA ? hallPlan( room.m_size ) : nullptr )
         {
-            // Four pillars to take cover behind.
-            for ( int y : { r.m_r0 + 4, r.m_r1 - 3 } )
-                for ( int x : { r.m_c0 + 4, r.m_c1 - 4 } ) block( r, { y, x, y, x }, '#' );
+            for ( const auto &[f, ch] : own->m_cover )
+                block( r, { r.m_r0 + f.m_r0, r.m_c0 + f.m_c0, r.m_r0 + f.m_r1, r.m_c0 + f.m_c1 }, ch );
             return;
         }
         if ( room.m_kind == ARENA )
@@ -1628,13 +1710,16 @@ private:
             for ( int dc = -1; dc <= 1; ++dc )
                 if ( m_g[pr + dr][pc + dc] == '.' ) m_g[pr + dr][pc + dc] = 'a';
 
-        // Rescue capsules along the way; the last one just before the set piece.
+        // Rescue capsules along the way; the last one just before the set piece. In a plan's room by a side wall or the
+        // south one: its middle and its north wall are for the piece it is known by.
+        auto aside = [&]( const Rect &r, int y, int x )
+        { return m_rc.m_plan.empty() || x == r.m_c0 || x == r.m_c1 || y == r.m_r1; };
         for ( int at : { n / 3, 2 * n / 3 } )
         {
             const Rect m = mouth( m_halls[m_rooms[at].m_in], true, 1 );
             int        r = 0, c = 0;
             if ( nearest( m_rooms[at].m_r, ( m.m_r0 + m.m_r1 ) * 0.5f, ( m.m_c0 + m.m_c1 ) * 0.5f, r, c,
-                          []( int, int ) { return true; } ) )
+                          [&]( int y, int x ) { return aside( m_rooms[at].m_r, y, x ); } ) )
                 m_g[r][c] = 'C';
         }
         {
@@ -1642,7 +1727,7 @@ private:
             const Rect  m = mouth( last, false, 1 );
             int         r = 0, c = 0;
             if ( nearest( m_rooms[last.m_from].m_r, ( m.m_r0 + m.m_r1 ) * 0.5f, ( m.m_c0 + m.m_c1 ) * 0.5f, r, c,
-                          []( int, int ) { return true; } ) )
+                          [&]( int y, int x ) { return aside( m_rooms[last.m_from].m_r, y, x ); } ) )
                 m_g[r][c] = 'C';
         }
 

@@ -120,6 +120,9 @@ void Game::themeSurfaces( LevelSurfaces &ls )
         if ( m_ownSurfaces.count( name ) ) m_surfaces[m_ownSurfaces[name]].m_tint = { k, k, k, 255 };
     for ( const auto &wt : m_level.m_wallTex ) set( wt.first, wt.second.c_str(), nullptr );
     for ( const auto &ft : m_level.m_floorTex ) set( ft.first, nullptr, ft.second.c_str() );
+    // A planned station's panelled decks: grey polymer, not white (they outshone what stands on them).
+    if ( m_level.m_sets && m_ownSurfaces.count( "composite" ) )
+        m_surfaces[m_ownSurfaces["composite"]].m_tint = { 96, 98, 102, 255 };
     // The floors per kind of room (Level::planRooms): a hall's, a corridor's and a side room's (nullptr: the place's
     // own, or the common one), the band along a hall's walls and the plates in its doorways and where floors change.
     // Not where a level chose the place's floor itself (the drowned quarter's wet floors, a tale's cobbles).

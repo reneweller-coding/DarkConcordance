@@ -25,11 +25,12 @@ walltex  bridge podwall
 floortex gangway composite
 walltex  server podwall
 walltex  vault podwall
-floortex bridge serverfloor
+floortex bridge rubbermat
 floortex station foundryplate
 floortex server hulldeck
-floortex vault vaultfloor
-floortex pods carpet
+floortex vault composite
+floortex pods rubbermat
+floortex clinic composite
 bare     gangway bridge clinic server vault pods
 lampgain 1.2 0.9
 sets     ship

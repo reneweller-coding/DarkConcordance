@@ -50,3 +50,9 @@ note.pod.title      = Kapsel 12-0417, Aufschrift
 note.pod            = Hanne Velde, Lehrerin. Darunter mit Filzstift, siebenhundert Jahre alt: WECKT MICH, WENN ES GRÜN IST.
 note.relay9.title   = Befehl an die Enterkommandos
 note.relay9         = Kerne aus der Arche: nach Kael, Einbau. Priorität: junge Schläfer. Charge T-1207 dort bereits eingebaut – Vergleichsdaten anfordern.
+
+sec.l9_rand    = Schleusendeck
+sec.l9_schlaf  = Schlafdeck
+sec.l9_wache   = Quartier der Wache
+sec.l9_welt    = Vorräte für eine neue Welt
+sec.l9_alt     = Das alte Schlafdeck
