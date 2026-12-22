@@ -61,16 +61,17 @@ enum RoomKind
 
 struct Room
 {
-    Rect        m_r;                ///< the floor inside the walls
-    int         m_kind;             ///< START, MAIN, SIDE, ARENA
-    std::string m_theme;            ///< its theme's name
-    int         m_in = -1;          ///< the corridor one comes in by
-    std::string m_role;             ///< what it is for (a plan's room: LevelSets.cpp), else ""
-    int         m_section = 0;      ///< the section it lies in (a plan's), else 0
-    char        m_size = 0;         ///< its class in the plan (PlanRoom), else 0
-    bool        m_plain = false;    ///< a side room without a champion's hoard
-    bool        m_window = false;   ///< a window in its floor
-    bool        m_rows = false;     ///< rows of crates in it
+    Rect        m_r;                 ///< the floor inside the walls
+    int         m_kind;              ///< START, MAIN, SIDE, ARENA
+    std::string m_theme;             ///< its theme's name
+    int         m_in = -1;           ///< the corridor one comes in by
+    std::string m_role;              ///< what it is for (a plan's room: LevelSets.cpp), else ""
+    int         m_section = 0;       ///< the section it lies in (a plan's), else 0
+    char        m_size = 0;          ///< its class in the plan (PlanRoom), else 0
+    bool        m_plain = false;     ///< a side room without a champion's hoard
+    bool        m_window = false;    ///< a window in its floor
+    bool        m_rows = false;      ///< rows of crates in it
+    bool        m_channel = false;   ///< a channel across it (planned rooms, "=~")
 };
 
 struct Hall
@@ -91,14 +92,15 @@ struct Hall
 struct PlanRoom
 {
     std::string           m_role, m_theme;
-    char                  m_size = 'm';       ///< its class
-    float                 m_chance = 1.0f;    ///< how likely it is there at all
-    char                  m_trigger = 0;      ///< a trigger in the corridor into it
-    bool                  m_window = false;   ///< a window in its floor
-    bool                  m_rows = false;     ///< rows of crates (or what its theme has for them)
-    bool                  m_shut = false;     ///< a side room: behind a door, with lockers and a champion
-    int                   m_section = 0;      ///< its section
-    std::vector<PlanRoom> m_sides;            ///< the rooms that open off it
+    char                  m_size = 'm';        ///< its class
+    float                 m_chance = 1.0f;     ///< how likely it is there at all
+    char                  m_trigger = 0;       ///< a trigger in the corridor into it
+    bool                  m_window = false;    ///< a window in its floor
+    bool                  m_rows = false;      ///< rows of crates (or what its theme has for them)
+    bool                  m_channel = false;   ///< a channel across it (planned rooms, "=~")
+    bool                  m_shut = false;      ///< a side room: behind a door, with lockers and a champion
+    int                   m_section = 0;       ///< its section
+    std::vector<PlanRoom> m_sides;             ///< the rooms that open off it
     bool long_() const { return m_size == 'g' || m_size == 'a'; }
 };
 
@@ -172,6 +174,54 @@ const HallPlan *hallPlan( char size )
             { { 4, 15, 4, 15 }, '#' },
             { { 10, 4, 10, 4 }, '#' },
             { { 10, 15, 10, 15 }, '#' } } },
+        // The great hearing hall: the archons' tiers in the north, the benches in rows, an aisle between them.
+        { 'h',
+          20,
+          15,
+          { { 0, 5, 1, 14 } },
+          { { { 5, 2, 5, 6 }, '+' },
+            { { 5, 13, 5, 17 }, '+' },
+            { { 8, 2, 8, 6 }, '+' },
+            { { 8, 13, 8, 17 }, '+' },
+            { { 11, 2, 11, 6 }, '+' },
+            { { 11, 13, 11, 17 }, '+' } } },
+        // The hall of the Mill's core: the core in the north, racks along the sides, its middle open.
+        { 'q',
+          20,
+          15,
+          { { 0, 7, 1, 12 } },
+          { { { 4, 2, 4, 4 }, '+' },
+            { { 4, 15, 4, 17 }, '+' },
+            { { 7, 2, 7, 5 }, '+' },
+            { { 7, 14, 7, 17 }, '+' },
+            { { 11, 3, 11, 6 }, '+' },
+            { { 11, 13, 11, 16 }, '+' } } },
+        // The foreman's hall: the furnace in the north, a channel down either side with a gap to cross it, crucibles.
+        { 'o',
+          20,
+          15,
+          { { 0, 7, 1, 12 } },
+          { { { 3, 4, 5, 4 }, '~' },
+            { { 8, 4, 10, 4 }, '~' },
+            { { 3, 15, 5, 15 }, '~' },
+            { { 8, 15, 10, 15 }, '~' },
+            { { 5, 1, 6, 2 }, 'F' },
+            { { 5, 17, 6, 18 }, 'F' },
+            { { 11, 7, 12, 7 }, 'F' },
+            { { 11, 12, 12, 12 }, 'F' } } },
+        // The archon's hall: what it thinks with in the north, four pillars, blocks between them.
+        { 'r',
+          20,
+          15,
+          { { 0, 7, 1, 12 } },
+          { { { 4, 4, 5, 4 }, '#' },
+            { { 4, 15, 5, 15 }, '#' },
+            { { 9, 4, 10, 4 }, '#' },
+            { { 9, 15, 10, 15 }, '#' },
+            { { 7, 1, 7, 2 }, '+' },
+            { { 7, 17, 7, 18 }, '+' },
+            { { 11, 7, 11, 8 }, '+' },
+            { { 11, 11, 11, 12 }, '+' } } },
     };
     for ( const HallPlan &h : halls )
         if ( h.m_size == size ) return &h;
@@ -181,24 +231,30 @@ const HallPlan *hallPlan( char size )
 /** @brief What the gen... lines ask for. */
 struct Recipe
 {
-    int                                 m_rooms = 8;   ///< rooms on the way, both ends included
-    int                                 m_side = 3;    ///< side rooms
-    int                                 m_wMin = 10, m_wMax = 16, m_hMin = 8, m_hMax = 13;   ///< a room's size (cells)
-    std::vector<std::string>            m_themes;                                            ///< themes to choose from
-    std::string                         m_arenaTheme;                                        ///< the set piece's theme
-    std::vector<Pack>                   m_packs;                                             ///< enemy packs
-    float                               m_density = 1.0f;       ///< packs per 100 floor cells
-    float                               m_elite = 0.2f;         ///< share of packs led by a champion
-    std::string                         m_arena = "guardian";   ///< the set piece: taxator, guardian
-    std::string                         m_guard = "%";          ///< the guardian's kinds (letters)
-    std::vector<std::string>            m_notes;                ///< terminal texts to scatter
-    bool                                m_void = false;         ///< open space around the rooms instead of rock
-    std::set<std::string>               m_outdoor;              ///< themes out in the open: no walls, no air
-    std::set<std::string>               m_wild;         ///< themes laid out as in the wild: ragged rooms, winding ways
-    std::string                         m_startTheme;   ///< the start's theme (an airlock, say)
-    float                               m_oxygen = 0.0f;   ///< chance of an oxygen canister in a room out in the open
-    float                               m_water = 0.0f;    ///< chance of a ball of water floating in a room
-    std::vector<std::pair<char, float>> m_features;        ///< things per room: bore holes, geysers, coils, power cells
+    int                      m_rooms = 8;   ///< rooms on the way, both ends included
+    int                      m_side = 3;    ///< side rooms
+    int                      m_wMin = 10, m_wMax = 16, m_hMin = 8, m_hMax = 13;   ///< a room's size (cells)
+    std::vector<std::string> m_themes;                                            ///< themes to choose from
+    std::string              m_arenaTheme;                                        ///< the set piece's theme
+    std::vector<Pack>        m_packs;                                             ///< enemy packs
+    float                    m_density = 1.0f;                                    ///< packs per 100 floor cells
+    float                    m_elite = 0.2f;                                      ///< share of packs led by a champion
+    std::string              m_arena = "guardian";                                ///< the set piece: taxator, guardian
+    std::string              m_guard = "%";                                       ///< the guardian's kinds (letters)
+    std::vector<std::string> m_notes;                                             ///< terminal texts to scatter
+    bool                     m_void = false;    ///< open space around the rooms instead of rock
+    std::set<std::string>    m_outdoor;         ///< themes out in the open: no walls, no air
+    std::set<std::string>    m_wild;            ///< themes laid out as in the wild: ragged rooms, winding ways
+    std::string              m_startTheme;      ///< the start's theme (an airlock, say)
+    float                    m_oxygen = 0.0f;   ///< chance of an oxygen canister in a room out in the open
+    float                    m_water = 0.0f;    ///< chance of a ball of water floating in a room
+    struct Feature
+    {
+        char        m_what;    ///< its sign in the map
+        float       m_rate;    ///< how many per room
+        std::string m_where;   ///< only in a planned room of this role ("": in all)
+    };
+    std::vector<Feature> m_features;   ///< things per room: bore holes, geysers, coils, power cells
     struct ThingRate
     {
         std::string m_name, m_where;   ///< what, where: main, side, arena, all
@@ -250,7 +306,8 @@ std::string trim( const std::string &s )
  * @brief One "genroom" line: a room on the way and the rooms that open off it.
  * @details `genroom <role> <theme> <class> [?chance] [@trigger]`, then for each side room `+` (behind a door, with a
  *          champion and lockers) or `:` (open or with a plain door) and the same again. `a|b` as a role: one of them;
- *          `=_` a window in its floor, `=+` rows of crates in it.
+ *          `=_` a window in its floor, `=+` rows of crates in it, `=~` a channel
+ *          across it with two bridges.
  * @param[in] in       the line after its key
  * @param[in] section  the section it lies in
  * @param[in,out] plan the rooms so far
@@ -280,6 +337,8 @@ void planRoom( std::istream &in, int section, std::vector<PlanRoom> &plan )
             at->m_window = true;
         else if ( word == "=+" )
             at->m_rows = true;
+        else if ( word == "=~" )
+            at->m_channel = true;
         else if ( field == 0 )
             at->m_role = word, ++field;
         else if ( field == 1 )
@@ -410,8 +469,8 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
         {
             std::string sym;
             float       rate = 0.0f;
-            kv >> sym >> rate;
-            if ( !sym.empty() ) r.m_features.push_back( { sym[0], rate } );
+            kv >> sym >> rate >> s;
+            if ( !sym.empty() ) r.m_features.push_back( { sym[0], rate, s } );
         }
         else if ( key == "genthing" )
         {
@@ -751,7 +810,7 @@ private:
         {
             room.m_theme = p.m_theme, room.m_role = p.m_role;
             room.m_section = p.m_section, room.m_size = p.m_size;
-            room.m_window = p.m_window, room.m_rows = p.m_rows;
+            room.m_window = p.m_window, room.m_rows = p.m_rows, room.m_channel = p.m_channel;
         };
         int              prev = m_rng.range( 0, 3 ), cur = 0;
         std::vector<int> way = { 0 };   // the rooms on the way, by their place in m_rooms
@@ -1226,6 +1285,24 @@ private:
         return { r, c, r + h - 1, c + w - 1 };
     }
 
+    /**
+     * @brief A channel right across a planned room, wall to wall, south of its middle (its landmark stands north of it);
+     *        two bridges of grating over it, the ways in stay clear.
+     * @param[in] r  the room
+     */
+    void channel( const Rect &r )
+    {
+        std::vector<std::string> saved = m_g;
+        const int                y = r.m_r0 + (int)( r.height() * 0.64f );
+        const int                west = r.m_c0 + r.width() / 4 - 1, east = r.m_c0 + r.width() * 3 / 4 - 1;
+        for ( int x = r.m_c0; x <= r.m_c1; ++x )
+        {
+            const bool bridge = x == west || x == west + 1 || x == east || x == east + 1;
+            if ( free( y, x ) ) m_g[y][x] = bridge ? '=' : '~';
+        }
+        if ( !connected( r ) ) m_g = saved;
+    }
+
     /** @brief Cover, pits, stalls, shelves, stacks: what the room's theme puts in it. */
     void dress( int i )
     {
@@ -1246,6 +1323,7 @@ private:
                     for ( int x = cc - 2; x <= cc + 1; ++x )
                         if ( m_g[y][x] == '.' ) m_g[y][x] = '_';
             }
+            if ( room.m_channel ) channel( r );
             if ( room.m_rows )
                 for ( int y = r.m_r0 + 2; y <= r.m_r1 - 2; y += 3 )
                     for ( int x = r.m_c0 + 2; x <= r.m_c1 - 3; )
@@ -1885,9 +1963,25 @@ private:
                 bool here =
                     th.m_where == "all" || ( th.m_where == "side" && room.m_kind == SIDE ) ||
                     ( th.m_where == "arena" && room.m_kind == ARENA ) ||
-                    ( th.m_where == "main" && room.m_kind != SIDE && room.m_kind != ARENA && room.m_kind != START );
+                    ( th.m_where == "main" && room.m_kind != SIDE && room.m_kind != ARENA && room.m_kind != START ) ||
+                    ( !room.m_role.empty() && th.m_where == room.m_role );
                 if ( !here ) continue;
                 int count = (int)th.m_rate + ( m_rng.chance( th.m_rate - (int)th.m_rate ) ? 1 : 0 );
+                if ( th.m_where == room.m_role )
+                {
+                    // What a planned room is for: in a row across it, not strewn.
+                    for ( int k = 0; k < count; ++k )
+                    {
+                        int y = 0, x = 0;
+                        if ( !nearest( r.grown( -1 ), r.m_r0 + ( k % 2 ? 0.66f : 0.4f ) * r.height(),
+                                       r.m_c0 + ( k + 0.5f ) / count * r.width(), y, x, [&]( int yy, int xx )
+                                       { return m_g[yy - 1][xx] != '\\' && m_g[yy][xx - 1] != '\\'; } ) )
+                            continue;
+                        m_g[y][x] = '\\';
+                        m_extra.push_back( "thing " + cellText( y, x ) + " " + th.m_name );
+                    }
+                    continue;
+                }
                 for ( int k = 0; k < count; ++k )
                     for ( int t = 0; t < 40; ++t )
                     {
@@ -1901,9 +1995,10 @@ private:
             // The place's own things: bore holes in the ice, geysers, coils, power cells (in the side rooms).
             for ( const auto &f : m_rc.m_features )
             {
-                if ( f.first == '0' && room.m_kind != SIDE ) continue;
-                int count = (int)f.second + ( m_rng.chance( f.second - (int)f.second ) ? 1 : 0 );
-                for ( int k = 0; k < count; ++k ) put( r, f.first );
+                if ( ( f.m_what == '0' && room.m_kind != SIDE ) || ( !f.m_where.empty() && f.m_where != room.m_role ) )
+                    continue;
+                int count = (int)f.m_rate + ( m_rng.chance( f.m_rate - (int)f.m_rate ) ? 1 : 0 );
+                for ( int k = 0; k < count; ++k ) put( r, f.m_what );
             }
             // Guards hanging under balloons over the abyss beside the room.
             if ( m_rc.m_hover && room.m_kind != SIDE )

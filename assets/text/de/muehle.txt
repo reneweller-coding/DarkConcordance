@@ -39,3 +39,10 @@ note.sun23.title      = Schmelzofen im Zentrum
 note.sun23            = Temperatur: 41 Millionen Kelvin. Durchsatz: ein Mond in elf Wochen.
 note.fore23.title     = Beförderung
 note.fore23           = Steuerkern 7.788 zum Vorarbeiter Halle 3. Prämie: Ruhezeit 20 Minuten im Jahr. Bedingung: die Quote.
+
+sec.l23_rampe    = Schlackendeck
+sec.l23_brecher  = Brecherei
+sec.l23_guss     = Gießerei
+sec.l23_block    = Aufseherblock
+sec.l23_sonne    = Zentrum
+sec.l23_halle3   = Halle 3

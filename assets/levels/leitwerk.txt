@@ -11,6 +11,20 @@ fog      0.002 0.008 0.5 0.9
 fogcolor 0.0008 0.0012 0.002
 ambient  0.045 0.05 0.06 0.02 0.025 0.03
 walls    3.2
+walltex  server serverwall
+walltex  cryo podwall
+walltex  works heavyplate
+walltex  gangway podwall
+walltex  station toolwall
+floortex server kerbsteel
+floortex cryo frostplate
+floortex works foundryplate
+floortex gangway treadplate
+floortex station rubbermat
+bare     server gangway
+sets     core
+lampgain 1.2 0.95
+camera   0.9
 sky      nebula
 faction  collegium
 bossvariant 8
@@ -28,6 +42,25 @@ autotalk ysolde
 genrooms      17
 genside       6
 gensize       12 18 10 14
+gensection 1  sec.l24_schleuse
+genroom  kaelteschleuse server m  : ausruestung station s
+gensection 2  sec.l24_gestelle
+genroom  gestellhalle server l  + kernlager server s
+genroom  kaeltezentrale cryo m
+genroom  taktraum server m
+gensection 3  sec.l24_gestell41
+genroom  gestellhalle server l @c  + ersatzteile station s
+genroom  kernwerkstatt server m  + kernlager server s
+gensection 4  sec.l24_schicht
+genroom  verbindung gangway g  : ausruestung station s ?0.6
+genroom  stromverteilung works m  + bordwerkstatt station s
+genroom  schichtleitung server m
+gensection 5  sec.l24_einwahl
+genroom  wiegenkammer server m
+genroom  einwahl server m  : kaeltezentrale cryo s ?0.6
+genroom  vorposten server m  + waffenkammer gangway k
+gensection 6  sec.l24_kern
+genroom  leitkern server q
 gentheme      server server cryo server
 genstarttheme server
 genarenatheme server

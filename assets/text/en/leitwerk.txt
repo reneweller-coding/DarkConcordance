@@ -78,3 +78,10 @@ note.clock25.title   = Shift clock
 note.clock25         = Passed outside: 3 years 1 month. Passed here: 30 years. Breaks: none.
 note.names25.title   = List of the night shift, hall 1
 note.names25         = 2,000 names. At the very top, by hand: We are not forgotten. We are counting.
+
+sec.l24_schleuse = Lock to the Core
+sec.l24_gestelle = Racks 1 to 40
+sec.l24_gestell41 = Racks 41 to 80
+sec.l24_schicht  = Shift Operations
+sec.l24_einwahl  = Dial-In
+sec.l24_kern     = The Core

@@ -460,7 +460,7 @@ whose sight line past the walls alone was clear: the camera rises only for walls
 lamps six tenths. Seen: the hero in the Gute Hoffnung's corridor in sight, the Corvin tale's blot much smaller (the
 helmet lamp it was), Velm's front by the clinic a little less bright, the other places' pools as before F5b. The white
 patch in the Gute Hoffnung's corridor (the first place every player sees) was found by leaving one thing out at a time
-(`--tour "a.txt#mask"`: the place's picture without the bits of `Gfx::OffE` in its mask, `_off<mask>` in its name; 2 the
+(`--tour "a.txt@x,z:t,p,z%5"` sees a place as `--photo t,p,z` does, laid out by seed 5; `--tour "a.txt#mask"`: the place's picture without the bits of `Gfx::OffE` in its mask, `_off<mask>` in its name; 2 the
 cones, 8 the fog pass, 16 what glows, 32 the decals, 64 the particles, 128 what lies behind the scene;
 `work/gfxF5/elim.png`): with the particles out it went. It was the smoke of a dead enemy's power cell, ten clouds
 growing to some two metres, drawn as steam (added, lit, six times as bright), upright behind the corridor's walls, which
@@ -689,8 +689,8 @@ file, so the other places stay as they are):
 `python tools/look_sheet.py OUT.png knochenmarkt:22 --rooms 12` puts pictures of its rooms on one sheet (three games at
 a time, muted).
 
-**Places built to a plan** (the Bone Market, the cold-chain transport, the Ark, the Core Bank, the Dungeon and Velm in
-its last week, 22.12.2026): a recipe may name its rooms
+**Places built to a plan** (the Bone Market, the cold-chain transport, the Ark, the Core Bank, the Dungeon, Velm in its
+last week, the Hearing, the Control Works, the Mill and the Computing Moon, 22.12.2026): a recipe may name its rooms
 instead of leaving them to the dice, so that a ship is laid out as one would build it (after the merchanters of
 C. J. Cherryh's Alliance-Union books: holds aft, cold, dark and nearly weightless; a long passage behind locks; the
 engineering spaces; the ring that turns, with its office, quarters, sickbay, mess and galley; the bridge). The map
@@ -703,12 +703,17 @@ differs with every game, the order and the neighbours do not.
 - `genroom <role> <theme> <class> [?chance] [@trigger] [=_] [=+]` is a room on the way, in the order of the lines.
   Classes: k cabin, s, m, l, g a gangway (long, four cells wide), a an alley (long, six or seven wide), b the set
   piece's hall, c a bridge (always 14 by 12 cells, never entered from the north, no crates in it: its sets have their places), t
-  the Taxator's hall (18 by 14, so too, four pillars for cover). `=_` puts a window into its floor, `=+` rows of crates. After it the rooms that open off it: `+` behind
+  the Taxator's hall (18 by 14, so too, four pillars for cover), and four more last halls of 20 by 15: h the hearing's
+  (rows of benches), q the core's (racks), o the furnace's (channels of metal on both sides, crucibles), r the moon's
+  (pillars and blocks); their north wall and the way to it stay free for the set piece. `=_` puts a window into its floor,
+  `=+` rows of crates, `=~` a channel of molten metal across it with two gratings over it (with `lava 1`). After it the rooms that open off it: `+` behind
   a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
   way in, so what a line speaks of is there.
 - `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
   its line says. `bare <themes>`: walls without pipes. `genpack 111 2.0 hold cargo`: that pack in rooms of these themes
   only.
+- `genthing spin 4 zentrifugen` stands four of a thing in a row in the rooms of that role, `genfeature [ 3 spulenhalle`
+  puts a feature into them only (without a role: into every room, as before).
 - Without these lines the generator draws as before: every other place stays the same, seed for seed.
 
 **What a room is for** has to show from its door: every role has one large thing of its own. On the ship
@@ -724,8 +729,18 @@ queue, the seats and their numbers, the emptied on their rail, the chair, the va
 drawers, the register, Mother Sevenfold's seven couches. The Dungeon ([src/LevelPrison.cpp](src/LevelPrison.cpp)): the
 cell blocks, the watch post, the intake, the belongings, the interrogation, the solitary cells, the yard's ring, the
 sails against the star, the shield's orrery, the cell of glass. Velm ([src/LevelSiege.cpp](src/LevelSiege.cpp)):
-barricades, gun nests, pressure shelters, camp beds, the resettlement desk, the bulkhead board. All files build with `Level::PieceFrame` ([src/LevelPieces.h](src/LevelPieces.h)): a frame at
-the piece's place and in it boxes, pipes, lamps and screens. The ship's bridge looks one way: the screens over its north
+barricades, gun nests, pressure shelters, camp beds, the resettlement desk, the bulkhead board. The Hearing ([src/LevelCourt.cpp](src/LevelCourt.cpp)): the archons' bench with the petitioner's
+ring before it, the day's agenda, the scanner gates, the replay stage with its three figures, the interpreters' booths,
+the witnesses' capsules, the table of exhibits, the round table, the drones' rack, the thirty in the great hall (nine
+green, twenty-one amber). The Control Works ([src/LevelCore.cpp](src/LevelCore.cpp)): the cold lock, the round rack
+towers, the two clocks (thirty to one), the bench where cores are opened, the shifts, the breakers, the Lullaby, the
+couches into the net, the Collegium's post, the core. The Mill ([src/LevelMill.cpp](src/LevelMill.cpp)): the slag cars,
+the gun that misses, the jaws, the tap, the moulds, the ladle on its crane, the penalty board, the overseers' lit
+windows, the port on the small sun, the rolls, the furnace of hall 3. The Computing Moon
+([src/LevelMoon.cpp](src/LevelMoon.cpp); nobody lives there: no seat, no cup): the roots of the cooling ribs, the helium
+dewars, the ring magnets, the black blocks, the voice's wall, the lights with every fortieth out, the menders' bays, the
+warden, the survey of the Rim, the code vault, the archon's core. All files build with `Level::PieceFrame`
+([src/LevelPieces.h](src/LevelPieces.h)): a frame at the piece's place and in it boxes, pipes, lamps and screens. The ship's bridge looks one way: the screens over its north
 wall (the way ahead, the ship, the long scan), the pilots' curved desk, the plotting table with the world over it, the
 captain on a step behind, the watch-standers on both sides.
 
@@ -740,14 +755,17 @@ captain on a step behind, the watch-standers on both sides.
   rooms one has seen (`Game::drawMap`).
 - `kit.m_enamel` is smooth paint, plain white tinted by each thing: the consoles, tables and the sickbay (steel and cloth
   were all grey under the ship's cold lamps). In the market's pieces its colours are meant as seen (`PieceFrame::tone`).
-- The first set a role names is its landmark. Where it finds no place the log says so (`SETS: ... stands without its
-  ...`; in 60 loads of the six places 9 of about a thousand rooms). The rescue capsules of a plan stand by a side wall or
-  the south one, so that the middle and the north wall are free for it; a window `=_` is laid over the ways in as well.
+- The first set a role names is its landmark. Where it finds no place it is tried once more right beside whatever stands
+  in the room (else a cell round people and finds stays free), then the set of its line `or <set>` (a smaller one, or one
+  without a way all round); if that fails too the log says so (`SETS: ... stands without its ...`; in 28 loads of the ten places 1 of 617 rooms).
+  In a planned room the theme's own wall furniture is left out and creatures asleep make way, as enemies do. The rescue
+  capsules of a plan stand by a side wall or the south one, so that the middle and the north wall are free for it; a
+  window `=_` is laid over the ways in as well.
 
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,
-sandbags, gold frames or candles in any of the six planned places. So these set `walltex`, `floortex` and `bare` for each
+sandbags, gold frames or candles in any of the ten planned places. So these set `walltex`, `floortex` and `bare` for each
 of their themes (without them a theme's own floors come back: `street` its plaster fronts, `wetfloor` boards in the side
 rooms, `hall` marble), use the theme `deck` for their lanes, not `street`, and the shared furniture of `LevelSets.cpp` is
 polymer. `composite`, the panelled deck, is toned to grey in a planned place (Game.cpp). A planned place by a star

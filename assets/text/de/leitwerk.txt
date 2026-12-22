@@ -78,3 +78,10 @@ note.clock25.title   = Schichtuhr
 note.clock25         = Draußen vergangen: 3 Jahre 1 Monat. Hier vergangen: 30 Jahre. Pausen: keine.
 note.names25.title   = Liste der Nachtschicht, Halle 1
 note.names25         = 2.000 Namen. Ganz oben, von Hand: Wir sind nicht vergessen. Wir zählen.
+
+sec.l24_schleuse = Schleuse zum Kern
+sec.l24_gestelle = Gestelle 1 bis 40
+sec.l24_gestell41 = Gestelle 41 bis 80
+sec.l24_schicht  = Schichtbetrieb
+sec.l24_einwahl  = Einwahl
+sec.l24_kern     = Der Kern

@@ -39,3 +39,10 @@ note.sun23.title      = Smelting furnace, centre
 note.sun23            = Temperature: 41 million kelvin. Throughput: one moon in eleven weeks.
 note.fore23.title     = Promotion
 note.fore23           = Control core 7,788 to foreman of hall 3. Bonus: rest time 20 minutes a year. Condition: the quota.
+
+sec.l23_rampe    = Slag Deck
+sec.l23_brecher  = The Crushers
+sec.l23_guss     = The Foundry
+sec.l23_block    = Overseers' Block
+sec.l23_sonne    = The Centre
+sec.l23_halle3   = Hall 3

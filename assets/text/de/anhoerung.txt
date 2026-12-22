@@ -38,3 +38,10 @@ note.drone17.title   = Wartungsauftrag
 note.drone17         = Saalsicherung Anhörung 4.411. Auftraggeber: geheim. Priorität: hoch. Kollateralschäden: werden wiederverkörpert.
 note.public17.title  = Kommentar aus dem Saal (Aufzeichnung)
 note.public17        = Ich verstehe nicht, warum die so aufgeregt sind. Es wird doch untersucht.
+
+sec.l17_saal     = Saal 4
+sec.l17_besucher = Besucherring
+sec.l17_medien   = Übertragung
+sec.l17_zeugen   = Zeugen und Akten
+sec.l17_technik  = Saaltechnik
+sec.l17_plenum   = Der große Saal

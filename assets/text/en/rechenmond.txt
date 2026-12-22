@@ -41,3 +41,10 @@ note.codes18.title    = Mill override
 note.codes18          = Access to the control room. Release: majority. Custody: "With All Due Regret".
 note.children18.title = Note in a memory block
 note.children18       = One child in forty. I recalculated it. Four thousand times.
+
+sec.l18_rippen   = Night Side
+sec.l18_kaelte   = Cooling Loop 4
+sec.l18_rechen   = Computing Halls
+sec.l18_wartung  = Maintenance and Defence
+sec.l18_archiv   = The Archive
+sec.l18_kern     = The Core

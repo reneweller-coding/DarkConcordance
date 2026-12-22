@@ -1,0 +1,120 @@
+# The computing moon's halls (Act III): the body of an archon. The roots of its cooling ribs, loop 4 with its helium, the
+# coils; the black blocks that think, its voice, the lights it counts children with; the menders' dock, the warden; the
+# survey of the Rim, its codes; what it is. Nobody lives here: no seat, no locker, no lamp to read by.
+# Format: LevelSets.cpp, loadSets; pumps, scrubbers and generators are the ship's (ship.txt), racks the core's (core.txt).
+
+# What each room is known by from its door (src/LevelMoon.cpp).
+set ribroot wall 6 2
+  piece ribroot 0 0
+  decal coolant_1 0.8 1.4 1.4
+set dewars middle 6 4
+  piece dewars 0 0
+  decal coolant_2 1.2 1.6 1.6
+set dewars_close free 6 4
+  piece dewars 0 0
+set ringmagnet middle 4 4
+  piece ringmagnet 0 0
+set monolith middle 4 4
+  piece monolith 0 0
+set voicewall wall 6 2
+  piece voicewall 0 0
+set fortieth wall 8 2
+  piece fortieth 0 0
+set menderbay wall 6 2
+  piece menderbay 0 0
+set partswall wall 4 1
+  piece partswall 0 0
+set warden middle 4 4
+  piece warden 0 0
+set surveymap middle 4 4
+  piece surveymap 0 0
+set codevault wall 4 2
+  piece codevault 0 0
+set archoncore wall 12 4
+  piece archoncore 0 0
+
+role rippenkammer station 26 200
+  light red 0.45
+  use ribroot 1 at 0.5 0
+  use s_airlock 1
+  use s_pump 2
+  fill s_pump s_rail s_power
+role heliumwerk cryo 26 200
+  light cold 0.7
+  use dewars 1 at 0.5 0.5
+  or dewars_close
+  use s_pump 2 at 0.5 0
+  use s_scrub 1
+  fill s_pump s_rail s_tank
+role spulenhalle cryo 40 400
+  light cold 0.5
+  camera 1.1
+  use ringmagnet 1 at 0.27 0.5
+  use ringmagnet 1 at 0.73 0.5
+  use s_power 2 at 0.5 0
+  use s_pump 1
+  fill s_rail s_power s_pump
+role rechenhalle server 40 400
+  light cold 0.4
+  camera 1.12
+  use monolith 1 at 0.24 0.3
+  use monolith 1 at 0.76 0.3
+  use monolith 1 at 0.24 0.8
+  use monolith 1 at 0.76 0.8
+  use rackwall 2 at 0.5 0
+  use rackwall 2
+  fill rackwall s_rail
+role stimme server 26 200
+  light cold 0.45
+  use voicewall 1 at 0.5 0
+  use voicewall 1 at 0 0.5
+  use voicewall 1 at 1 0.5
+  fill s_rail rackwall
+role lichtfeld server 26 200
+  light soft 0.45
+  use fortieth 1 at 0.5 0
+  use rackwall 2
+  fill rackwall s_rail
+role robodock station 40 400
+  light white 0.6
+  camera 1.1
+  use menderbay 1 at 0.5 0
+  use s_arm 1
+  use partswall 2
+  use s_scrubrow 1 at 0.5 0.65
+  use s_power 1
+  fill partswall s_power s_rail
+role ersatzteile station 20 200
+  light white 0.6
+  use partswall 1 at 0.5 0
+  use partswall 1
+  use s_arm 1
+  fill partswall s_power s_rail
+role abwehr station,server 26 200
+  light red 0.4
+  use warden 1 at 0.5 0.5
+  use rackwall 2
+  use s_power 1
+  fill rackwall s_rail s_power
+role archiv_saum server 26 200
+  light teal 0.4
+  use surveymap 1 at 0.5 0.52
+  use rackwall 2 at 0.5 0
+  use rackwall 1
+  fill rackwall s_rail
+role codetresor server 26 200
+  light cold 0.5
+  use codevault 1 at 0.5 0
+  use codevault 1 at 0 0.5
+  use datarow 1 at 0.5 0.65
+  use rackwall 1
+  fill rackwall s_rail
+role kernhalle cryo 200 999
+  light cold 0.6
+  camera 1.3
+  use archoncore 1 at 0.5 0
+  use s_pump 2
+  use rackwall 2
+  fill s_pump rackwall s_rail
+role gang_rechenmond cryo,server,station 6 80 corridor
+  fill s_rail s_rail s_pump

@@ -78,6 +78,34 @@ public:
      * @return false if there is no such piece
      */
     bool siege( const std::string &name, unsigned v );
+    /**
+     * @brief What the hearing's rooms are known by (LevelCourt.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool court( const std::string &name, unsigned v );
+    /**
+     * @brief What the rooms round the Mill's core are known by (LevelCore.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool core( const std::string &name, unsigned v );
+    /**
+     * @brief What the Mill's halls are known by (LevelMill.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool mill( const std::string &name, unsigned v );
+    /**
+     * @brief What the computing moon's halls are known by (LevelMoon.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool moon( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
@@ -178,6 +206,31 @@ private:
             path.push_back( { x + r * cosf( a ), y, z + r * sinf( a ) } );
         }
         pipe( b, k, path, thick );
+    }
+    /** @brief A piece of a ring standing up, its face to the front, from angle a0 to a1 (0: +x, a quarter turn: up). */
+    void hoop( MeshBuilder &b, Color k, float x, float y, float z, float r, float a0, float a1, float thick )
+    {
+        std::vector<Vector3> path;
+        const int            n = std::max( 3, (int)( fabsf( a1 - a0 ) * 5.0f ) );
+        for ( int i = 0; i <= n; ++i )
+        {
+            const float a = a0 + ( a1 - a0 ) * i / n;
+            path.push_back( { x + r * cosf( a ), y + r * sinf( a ), z } );
+        }
+        pipe( b, k, path, thick );
+    }
+    /** @brief A body turned on a lathe: its outline from below as (radius, height). */
+    void lathe( MeshBuilder &b, Color k, float x, float y, float z, const std::vector<Vector2> &outline,
+                int sides = 28 )
+    {
+        b.m_color = tone( b, k );
+        b.lathe( place( x, y, z ), outline, sides );
+    }
+    /** @brief The frame `m` moved by x, y, z of its own, then turned by `roll` about its front. */
+    static Matrix by( const Matrix &m, float x, float y, float z, float roll = 0.0f )
+    {
+        const Matrix at = MatrixTranslate( x, y, z );
+        return MatrixMultiply( roll == 0.0f ? at : MatrixMultiply( MatrixRotateZ( roll ), at ), m );
     }
     void glow( float x, float y, float z, Vector3 half, Vector4 colour )
     {

@@ -1,0 +1,100 @@
+# The rooms round the Mill's core (Act IV): out of the heat into the cold, racks with a thousand people each, whoever
+# keeps their time, their frames, their shifts and their current; the Lullaby, the couches one goes into the net from,
+# the Collegium's forward post; the core. Nobody works here. Format: LevelSets.cpp, loadSets; pumps, scrubbers and
+# consoles are the ship's (ship.txt).
+
+# What each room is known by from its door (src/LevelCore.cpp).
+set coldlock wall 6 2
+  piece coldlock 0 0
+set racksilo middle 4 4
+  piece racksilo 0 0
+set rackwall wall 4 1
+  piece rackwall 0 0
+set datarow middle 4 2
+  piece datarow 0 0
+set clocks wall 6 2
+  piece clocks 0 0
+set corebench middle 4 4
+  piece corebench 0 0
+set shiftdesk wall 6 2
+  piece shiftdesk 0 0
+set breakers wall 6 2
+  piece breakers 0 0
+set lullaby middle 4 4
+  piece lullaby 0 0
+set dialcouch middle 6 4
+  piece dialcouch 0 0
+set forwardpost middle 4 4
+  piece forwardpost 0 0
+set corestack wall 12 4
+  piece corestack 0 0
+
+role kaelteschleuse server,gangway 26 200
+  light amber 0.4
+  use coldlock 1 at 0.5 0
+  use s_scrubrow 1 at 0.3 0.65
+  use s_suits 2
+  use s_bench 1
+  fill s_lockers s_rail s_board
+role gestellhalle server 40 400
+  light cold 0.4
+  camera 1.1
+  use racksilo 1 at 0.27 0.5
+  use racksilo 1 at 0.73 0.5
+  use rackwall 3 at 0.5 0
+  use datarow 1
+  use rackwall 3
+  fill rackwall rackwall s_rail
+role taktraum server 26 200
+  light red 0.4
+  use clocks 1 at 0.5 0
+  use datarow 1 at 0.5 0.7
+  use rackwall 1
+  fill rackwall s_console s_rail
+role kernwerkstatt server,station 26 200
+  light white 0.7
+  use corebench 1 at 0.35 0.55
+  use s_corerow 1 at 0.75 0.6
+  use s_cores 1 at 0.5 0
+  use s_arm 1
+  use s_work 1
+  fill s_cores s_shelf s_power
+role stromverteilung works,server 26 200
+  light amber 0.5
+  use breakers 1 at 0.5 0
+  use datarow 1 at 0.3 0.6
+  use datarow 1 at 0.7 0.6
+  use s_power 2
+  use s_console 1
+  fill s_power s_rail s_board
+role schichtleitung server,gangway 26 200
+  light cold 0.5
+  use shiftdesk 1 at 0.5 0
+  use s_plot 1 at 0.5 0.65
+  use s_board 1
+  fill s_board s_console s_lockers
+role wiegenkammer server 26 200
+  light violet 0.35
+  use lullaby 1 at 0.5 0.52
+  use rackwall 1 at 0.5 0
+  fill rackwall s_rail
+role einwahl server 26 200
+  light violet 0.4
+  use dialcouch 1 at 0.5 0.45
+  use s_console 2
+  use rackwall 1
+  fill rackwall s_console s_rail
+role vorposten server,gangway 26 200
+  light violet 0.45
+  use forwardpost 1 at 0.5 0.5
+  use s_arms 1 at 0.5 0
+  use rackwall 1
+  fill rackwall s_can s_lockers
+role leitkern server 200 999
+  light cold 0.6
+  camera 1.3
+  use corestack 1 at 0.5 0
+  use rackwall 4
+  fill rackwall rackwall s_rail
+role gang_leitwerk server,cryo,works,gangway,station 6 80 corridor
+  fill s_rail g_board s_rail g_locker

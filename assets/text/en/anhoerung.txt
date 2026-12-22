@@ -38,3 +38,10 @@ note.drone17.title   = Maintenance order
 note.drone17         = Hall security, hearing 4,411. Client: classified. Priority: high. Collateral damage: will be reembodied.
 note.public17.title  = Comment from the hall (recording)
 note.public17        = I don't understand why they're so worked up. It's being looked into.
+
+sec.l17_saal     = Hall 4
+sec.l17_besucher = Visitors' Ring
+sec.l17_medien   = Broadcast Deck
+sec.l17_zeugen   = Witnesses and Files
+sec.l17_technik  = Hall Services
+sec.l17_plenum   = The Great Hall

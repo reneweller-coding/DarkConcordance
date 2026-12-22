@@ -1755,7 +1755,8 @@ int runGame( const Options &o, Gfx &gfx )
         // Tests: more places in the same window (--tour "a.txt;b.txt@x,z"), each loaded anew with the progress the
         // first had and warmed up as long; one with @x,z has the hero put there (no autopilot). Each picture is
         // <shot>_<place>.png (_at.png when put), each run's report a RUN line with its place, each benched by --bench.
-        for ( size_t at = 0; at < o.m_tour.size(); )
+        // "a.txt@x,z:t,p,z%5": seen as --photo t,p,z does, of seed 5; its name then ends in the entry's number.
+        for ( size_t at = 0, entries = 0; at < o.m_tour.size(); )
         {
             size_t end = o.m_tour.find( ';', at );
             if ( end == std::string::npos ) end = o.m_tour.size();
@@ -1766,6 +1767,13 @@ int runGame( const Options &o, Gfx &gfx )
             size_t hash = entry.find( '#' );
             if ( hash != std::string::npos )
                 off = atoi( entry.c_str() + hash + 1 ), entry = place = entry.substr( 0, hash );
+            unsigned seed = o.m_seed;
+            size_t   percent = entry.find( '%' ), colon = entry.find( ':' );
+            if ( percent != std::string::npos ) seed = (unsigned)strtoul( entry.c_str() + percent + 1, nullptr, 10 );
+            std::string view = colon != std::string::npos ? entry.substr( colon + 1, percent - colon - 1 ) : "";
+            std::string number = view.empty() && percent == std::string::npos ? "" : TextFormat( "_%d", (int)entries );
+            entry = place = entry.substr( 0, std::min( percent, colon ) );
+            ++entries;
             float  x = 0.0f, z = 0.0f;
             size_t mark = entry.find( '@' );
             bool   put = mark != std::string::npos && sscanf( entry.c_str() + mark + 1, "%f,%f", &x, &z ) == 2;
@@ -1776,8 +1784,9 @@ int runGame( const Options &o, Gfx &gfx )
             Progress fresh = progress;
             fresh.m_level = place;
             game->m_progress = fresh;
-            game->m_genSeed = o.m_seed;
+            game->m_genSeed = seed;
             game->setDifficulty( settings.m_difficulty );
+            TraceLog( LOG_WARNING, "TOUR: %d %s seed %u", (int)entries - 1, place.c_str(), seed );
             if ( !game->load( gfx, assetsDir(), place, sound ) )
             {
                 TraceLog( LOG_ERROR, "TOUR: %s not found", place.c_str() );
@@ -1804,11 +1813,18 @@ int runGame( const Options &o, Gfx &gfx )
                 TraceLog( LOG_WARNING, "TOUR: bench %s", place.c_str() );
                 bench( gfx, o.m_bench, o, draw );
             }
+            if ( !view.empty() )
+            {
+                Game::PhotoInput pin;
+                sscanf( view.c_str(), "%f,%f,%f", &pin.m_turn, &pin.m_tilt, &pin.m_zoom );
+                game->startPhoto();
+                game->photo( 0.0f, pin );
+            }
             std::string base = o.m_shot.substr( 0, o.m_shot.rfind( '.' ) );
             gfx.m_off = off;
             savePicture( gfx,
                          base + "_" + place.substr( 0, place.rfind( '.' ) ) + ( put ? "_at" : "" ) +
-                             ( off ? "_off" + std::to_string( off ) : "" ) + ".png",
+                             ( off ? "_off" + std::to_string( off ) : "" ) + number + ".png",
                          draw );
             gfx.m_off = 0;
         }

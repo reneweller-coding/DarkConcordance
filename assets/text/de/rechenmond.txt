@@ -41,3 +41,10 @@ note.codes18.title    = Übersteuerung Mühle
 note.codes18          = Zugang Leitwerk. Freigabe: Mehrheit. Verwahrung: »Mit Allem Gebotenen Bedauern«.
 note.children18.title = Notiz in einem Speicherblock
 note.children18       = Jedes vierzigste Kind. Ich habe es nachgerechnet. Viertausendmal.
+
+sec.l18_rippen   = Nachtseite
+sec.l18_kaelte   = Kühlkreislauf 4
+sec.l18_rechen   = Rechenhallen
+sec.l18_wartung  = Wartung und Abwehr
+sec.l18_archiv   = Archiv
+sec.l18_kern     = Der Kern

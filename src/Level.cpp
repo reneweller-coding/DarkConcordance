@@ -2545,9 +2545,9 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 }
             }
 
-            // Props by the walls, as the theme has them.
+            // Props by the walls, as the theme has them. (Not in a room built to a plan: its role says what stands there.)
             if ( k.m_kind != CellE::FLOOR || k.m_height != 0.0f || k.m_trigger || nearVoid( r, c ) ||
-                 nearMarker( r, c ) )
+                 nearMarker( r, c ) || ( m_sets && !m_roles.empty() && roomKind( r, c ) != ROOM_CORRIDOR ) )
                 continue;
             int wall = -1, walk = 0;
             for ( int d = 0; d < 4; ++d )

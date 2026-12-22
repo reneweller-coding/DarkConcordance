@@ -1,4 +1,4 @@
-# Level 17: Die Anhörung (Akt III). Ein ausgehöhlter Asteroid: Säle aus poliertem Stein, Bänke, Menschen, die stehen
+# Level 17: Die Anhörung (Akt III). Ein ausgehöhlter Asteroid: ein Ratsdeck, graue Paneele, Sitzreihen, Menschen, die stehen
 # bleiben (sie kommen ja wieder), Archonten als Avatare. Erst das Gespräch mit »Mit Allem Gebotenen Bedauern« (am Start),
 # dann der Anschlag: Drohnentrupps des Kollegiums, bis zum Schwarm im großen Saal.
 #   crowd n                n Leute in den Sälen (HALL), die nicht weglaufen
@@ -14,6 +14,24 @@ fog      0.0015 0.005 0.4 0.75
 fogcolor 0.002 0.002 0.003
 ambient  0.08 0.08 0.09 0.04 0.04 0.045
 walls    3.2
+walltex  hall podwall
+walltex  vault hullplate
+walltex  gangway podwall
+walltex  server podwall
+walltex  service podwall
+walltex  clinic podwall
+walltex  station toolwall
+floortex hall composite
+floortex vault rubbermat
+floortex gangway kerbsteel
+floortex server rubbermat
+floortex service catwalk
+floortex clinic composite
+floortex station rubbermat
+bare     hall vault gangway clinic server service
+sets     court
+lampgain 1.3 0.9
+camera   0.9
 sky      nebula
 faction  collegium
 squad    drones
@@ -31,6 +49,26 @@ autotalk bedauern
 genrooms      17
 genside       6
 gensize       12 18 10 15
+gensection 1  sec.l17_saal
+genroom  anhoerungssaal hall l
+gensection 2  sec.l17_besucher
+genroom  wandelhalle hall l  : messe hall s
+genroom  einlass hall m  + wachstube gangway s
+gensection 3  sec.l17_medien
+genroom  nachspiel hall m @c
+genroom  dolmetscher hall m  : kabine gangway k
+genroom  messe hall m  : kombuese service s
+gensection 4  sec.l17_zeugen
+genroom  zeugenzimmer hall m  : krankenstation clinic s
+genroom  aktenkammer vault m @d  + aktenkammer vault s
+genroom  verhandlung hall m
+gensection 5  sec.l17_technik
+genroom  verbindung gangway g  + ausruestung station s
+genroom  drohnendock gangway m  + waffenkammer gangway k
+genroom  lebenserhaltung server m ?0.7
+gensection 6  sec.l17_plenum
+genroom  wandelhalle hall m  + wachstube gangway s
+genroom  plenarsaal hall h
 gentheme      hall hall vault hall gangway
 genstarttheme hall
 genarenatheme hall

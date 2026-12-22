@@ -3,7 +3,8 @@
 # Zentrifugen ("thing spin"), die nach außen schleudern; Steuerkerne in Maschinen, manche schießen absichtlich daneben.
 # Am Ende der Vorarbeiter im Kranläufer; danach redet er.
 #   lava 1                 die Schächte sind Rinnen aus flüssigem Metall
-#   genthing spin r wo     je Raum r Zentrifugen
+#   genthing spin n raumart   n Zentrifugen in den Räumen dieser Art (LevelGen.cpp)
+#   genroom ... =~            quer durch den Raum eine Rinne mit zwei Stegen
 #   bossvariant 7          der Vorarbeiter im Kranläufer
 #   hallfloor works foundryplate   die Hallen der Werke aus rostigen, verrußten Platten (nicht Beton)
 
@@ -15,6 +16,24 @@ fog      0.003 0.01 0.5 0.9
 fogcolor 0.006 0.0025 0.0008
 ambient  0.07 0.045 0.03 0.04 0.02 0.01
 walls    3.2
+walltex  works heavyplate
+walltex  furnace deckrust
+walltex  server serverwall
+walltex  hall podwall
+walltex  gangway heavyplate
+walltex  station toolwall
+walltex  cargo container
+floortex works foundryplate
+floortex furnace heavyplate
+floortex server kerbsteel
+floortex hall composite
+floortex gangway treadplate
+floortex station rubbermat
+floortex cargo treadplate
+bare     hall server gangway
+sets     mill
+lampgain 1.2 0.9
+camera   0.9
 hallfloor works foundryplate
 sky      nebula
 lava     1
@@ -31,23 +50,43 @@ autotalk vorarbeiter
 genrooms      19
 genside       7
 gensize       12 18 10 15
+gensection 1  sec.l23_rampe
+genroom  schlackenrampe works m  : ausruestung station s
+genroom  geschuetzstand works m  + waffenkammer gangway k
+gensection 2  sec.l23_brecher
+genroom  brecherei works l  + lager cargo s
+genroom  zentrifugen works l
+gensection 3  sec.l23_guss
+genroom  giesshalle furnace l =~  : bordwerkstatt station s
+genroom  kokillen furnace m
+genroom  pumpenraum works m  + lager cargo s
+gensection 4  sec.l23_block
+genroom  strafzeit server m  + kernlager server s
+genroom  wohnblock hall l @d  + messe hall s
+gensection 5  sec.l23_sonne
+genroom  sonnenblick gangway m @c
+genroom  walzwerk works l  + bordwerkstatt station s
+gensection 6  sec.l23_halle3
+genroom  kranbahn furnace l =~  + lager cargo s
+genroom  ofenhalle furnace o
 gentheme      furnace furnace works server furnace
 genstarttheme works
 genarenatheme furnace
 genarena      taxator
-genthing      spin 0.35 main
+genthing      spin 4 zentrifugen
+genthing      spin 1 brecherei
 genpack       ***     2
 genpack       **?     1.5
 genpack       ^^^     1.3
 genpack       `*      1.2
 genpack       %*      1
 natives       golem magma
-genpack       1       1.8
-genpack       222     2.0
-genpack       12*     1.5
-genpack       1222    0.8
-gendensity    1.1
-genelite      0.33
+genpack       1       1.3
+genpack       22      2.0
+genpack       12*     1.1
+genpack       122     0.6
+gendensity    0.9
+genelite      0.28
 gennote       note.penalty23 note.overseer23 note.miss23 note.sun23 note.fore23
 
 [npcs]

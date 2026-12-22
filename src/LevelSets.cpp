@@ -68,6 +68,7 @@ struct SetDef
 struct RoleUse
 {
     std::string m_name;
+    std::string m_or;   ///< where it finds no place: this, smaller one ("or <set>")
     int         m_times = 1;
     bool        m_fixed = false;          ///< near a place of its own
     float       m_x = 0.5f, m_z = 0.5f;   ///< ... in the room's width and depth (0 west, north; 1 east, south)
@@ -157,6 +158,8 @@ void Level::loadSets( const std::string &text, const std::string &family )
             if ( in >> where && where == "at" ) use.m_fixed = (bool)( in >> use.m_x >> use.m_z );
             role->m_sets.push_back( use );
         }
+        else if ( word == "or" && role && !role->m_sets.empty() )
+            in >> role->m_sets.back().m_or;
         else if ( word == "light" && role )
             in >> role->m_lamp >> role->m_gain;
         else if ( word == "camera" && role )
@@ -268,7 +271,8 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     {
         for ( int dr = -reach; dr <= reach; ++dr )
             for ( int dc = -reach; dc <= reach; ++dc )
-                if ( r + dr >= 0 && c + dc >= 0 && r + dr < m_rows && c + dc < m_cols ) at( r + dr, c + dc ) |= 1;
+                if ( r + dr >= 0 && c + dc >= 0 && r + dr < m_rows && c + dc < m_cols )
+                    at( r + dr, c + dc ) |= dr == 0 && dc == 0 ? 5 : 1;   // (4: the very cell, not the one beside it)
     };
     // (Enemies, scrap and stims on a level floor make way: a set may take their cell, they stand beside it then.)
     auto yields = [&]( const Marker &m )
@@ -280,12 +284,15 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         if ( !yields( m ) ) keep( m.m_row, m.m_col, m.m_kind == 'P' || m.m_kind == 'C' ? 1 : 0 );
     for ( const Npc &n : m_npcs ) keep( n.m_row, n.m_col, 1 );
     for ( const Thing &t : m_things ) keep( t.m_row, t.m_col, 1 );
-    for ( const Native &n : m_natives ) keep( n.m_row, n.m_col, 0 );
+    // (So do the creatures that live there, in a place built to a plan.)
+    auto moves = [&]( const Native &n ) { return !m_roles.empty() && cell( n.m_row, n.m_col ).m_height == 0.0f; };
+    for ( const Native &n : m_natives )
+        if ( !moves( n ) ) keep( n.m_row, n.m_col, 0 );
     for ( const Prop &p : m_props )
     {
         int r, c;
         cellOf( p.m_pos, r, c );
-        if ( r >= 0 && c >= 0 && r < m_rows && c < m_cols ) at( r, c ) |= 1;
+        if ( r >= 0 && c >= 0 && r < m_rows && c < m_cols ) at( r, c ) |= 5;
     }
     std::map<std::string, int> used;   // how often a role was given: the least used first
     int                        placed = 0;
@@ -322,7 +329,12 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             TraceLog( LOG_WARNING, "ROOM: %s %d %.0f,%.0f", best->m_name.c_str(), cells, ( sc + 0.5f ) * CellSize,
                       ( sr + 0.5f ) * CellSize + 2.0f );
         }
-        for ( auto [mr, mc] : room.m_mouths ) keep( mr, mc, 1 );
+        for ( auto [mr, mc] : room.m_mouths )
+        {
+            keep( mr, mc, 1 );
+            for ( int d = 0; d < 4; ++d )
+                if ( walkable( mr + DR[d], mc + DC[d] ) ) at( mr + DR[d], mc + DC[d] ) |= 4;
+        }
         int top = r0, bottom = r0, left = c0, right = c0;
         for ( auto [r, c] : room.m_cells )
             top = std::min( top, r ), bottom = std::max( bottom, r ), left = std::min( left, c ),
@@ -349,10 +361,12 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                 if ( !( at( q.first, q.second ) & 2 ) && !seen.count( q ) ) return false;
             return true;
         };
+        // (What a room is known by may stand right beside a thing or a person if there is no other place.)
+        bool close = false;
         auto freeCell = [&]( int r, int c )
         {
-            return own.count( { r, c } ) && at( r, c ) == 0 && cell( r, c ).m_kind == CellE::FLOOR &&
-                   cell( r, c ).m_height == 0.0f;
+            return own.count( { r, c } ) && ( at( r, c ) & ( close ? 6 : 7 ) ) == 0 &&
+                   cell( r, c ).m_kind == CellE::FLOOR && cell( r, c ).m_height == 0.0f;
         };
         // One set into the room, if it finds a place (the n-th of its kind).
         auto put = [&]( const std::string &name, int n, const RoleUse *use = nullptr ) -> bool
@@ -475,8 +489,15 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             for ( int n = 0; n < use.m_times; ++n )
                 if ( !put( use.m_name, n, &use ) )
                 {
-                    // (The first one a planned room names is what one knows it by: worth a line in the log.)
-                    if ( n == 0 && &use == best->m_sets.data() && !room.m_role.empty() )
+                    // (The first one a planned room names is what one knows it by: worth a second look, and a line in
+                    // the log.)
+                    bool known = n == 0 && &use == best->m_sets.data() && !room.m_role.empty();
+                    close = known;
+                    bool stands = known && put( use.m_name, n, &use );
+                    close = false;
+                    if ( !stands && !use.m_or.empty() ) stands = put( use.m_or, n, &use );
+                    if ( stands ) continue;
+                    if ( known )
                         TraceLog( LOG_WARNING, "SETS: %s stands without its %s", best->m_name.c_str(),
                                   use.m_name.c_str() );
                     break;
@@ -496,20 +517,25 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     std::set<int> stood;
     for ( const Marker &m : m_markers )
         if ( !( at( m.m_row, m.m_col ) & 2 ) ) stood.insert( m.m_row * 1000 + m.m_col );
-    for ( Marker &m : m_markers )
+    auto aside = [&]( int row, int col, int &br, int &bc )
     {
-        if ( !yields( m ) || !( at( m.m_row, m.m_col ) & 2 ) ) continue;
-        int   id = roomOf( m.m_row, m.m_col ), br = -1, bc = -1;
+        int   id = roomOf( row, col );
         float near = 1e9f;
-        for ( int r = std::max( 1, m.m_row - 9 ); r < std::min( m_rows - 1, m.m_row + 10 ); ++r )
-            for ( int c = std::max( 1, m.m_col - 9 ); c < std::min( m_cols - 1, m.m_col + 10 ); ++c )
+        for ( int r = std::max( 1, row - 9 ); r < std::min( m_rows - 1, row + 10 ); ++r )
+            for ( int c = std::max( 1, col - 9 ); c < std::min( m_cols - 1, col + 10 ); ++c )
             {
-                float d = hypotf( (float)( r - m.m_row ), (float)( c - m.m_col ) );
+                float d = hypotf( (float)( r - row ), (float)( c - col ) );
                 if ( d < near && roomOf( r, c ) == id && at( r, c ) == 0 && cell( r, c ).m_kind == CellE::FLOOR &&
                      cell( r, c ).m_height == 0.0f && !stood.count( r * 1000 + c ) )
                     near = d, br = r, bc = c;
             }
-        if ( br < 0 ) continue;
+        if ( br >= 0 ) stood.insert( br * 1000 + bc );
+        return br >= 0;
+    };
+    for ( Marker &m : m_markers )
+    {
+        int br = -1, bc = -1;
+        if ( !yields( m ) || !( at( m.m_row, m.m_col ) & 2 ) || !aside( m.m_row, m.m_col, br, bc ) ) continue;
         auto elite = m_elites.find( m.m_row * 1000 + m.m_col );
         if ( elite != m_elites.end() )
         {
@@ -519,7 +545,12 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         }
         m.m_row = br, m.m_col = bc;
         m.m_pos.x = ( bc + 0.5f ) * CellSize, m.m_pos.z = ( br + 0.5f ) * CellSize;
-        stood.insert( br * 1000 + bc );
+    }
+    for ( Native &n : m_natives )
+    {
+        int br = -1, bc = -1;
+        if ( moves( n ) && ( at( n.m_row, n.m_col ) & 2 ) && aside( n.m_row, n.m_col, br, bc ) )
+            n.m_row = br, n.m_col = bc;
     }
     TraceLog( LOG_WARNING, "SETS: %d rooms, %d sets:%s", (int)rooms.size(), placed, names.c_str() );
 }
@@ -1814,7 +1845,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     {
         PieceFrame large( *this, h, at, yaw, kit );
         if ( !large.ship( name, v ) && !large.market( name, v ) && !large.ark( name, v ) && !large.bank( name, v ) &&
-             !large.prison( name, v ) && !large.siege( name, v ) )
+             !large.prison( name, v ) && !large.siege( name, v ) && !large.court( name, v ) && !large.core( name, v ) &&
+             !large.mill( name, v ) && !large.moon( name, v ) )
             TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
     }
     for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_enamel, &kit.m_box, &kit.m_cloth, &kit.m_enamel,

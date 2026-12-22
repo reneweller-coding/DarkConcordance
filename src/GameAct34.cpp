@@ -264,12 +264,47 @@ void Game::loadAct34()
             first + ( last - first ) * ( m_evidence.size() > 1 ? (float)i / ( m_evidence.size() - 1 ) : 0.0f );
     if ( !m_spinners.empty() )
     {
+        // An open drum of grey steel, ribbed, a yellow and black band round it (one sees it turn), the ore against its
+        // wall, the shaft and its cone in the middle; four arms outside, a weight at the end of each.
         MeshBuilder spin;
+        spin.m_color = { 42, 47, 53, 255 };
         spin.lathe( place( { 0.0f, 0.0f, 0.0f } ),
-                    { { 0.0f, 0.0f }, { 1.3f, 0.0f }, { 1.4f, 0.3f }, { 1.3f, 1.4f }, { 0.4f, 1.6f }, { 0.0f, 1.6f } },
-                    24 );
+                    { { 0.0f, 0.0f },
+                      { 1.2f, 0.0f },
+                      { 1.36f, 0.2f },
+                      { 1.36f, 1.3f },
+                      { 1.42f, 1.36f },
+                      { 1.42f, 1.5f },
+                      { 1.24f, 1.5f },
+                      { 1.2f, 1.2f } },
+                    28 );
+        spin.m_color = { 15, 10, 7, 255 };
+        spin.lathe( place( { 0.0f, 0.0f, 0.0f } ), { { 1.21f, 1.3f }, { 1.0f, 0.9f }, { 0.5f, 0.62f }, { 0.0f, 0.6f } },
+                    20 );
+        spin.m_color = { 84, 88, 93, 255 };
+        spin.lathe( place( { 0.0f, 0.55f, 0.0f } ),
+                    { { 0.42f, 0.0f }, { 0.2f, 0.4f }, { 0.16f, 0.95f }, { 0.1f, 1.0f }, { 0.0f, 1.0f } }, 14 );
+        for ( int k = 0; k < 24; ++k )
+        {
+            float a = k * PI / 12.0f;
+            spin.m_color = k % 2 ? Color{ 5, 5, 6, 255 } : Color{ 166, 93, 4, 255 };
+            spin.box( place( { sinf( a ) * 1.37f, 0.82f, cosf( a ) * 1.37f }, { 0.0f, a, 0.0f } ),
+                      { 0.18f, 0.13f, 0.02f } );
+            spin.m_color = { 24, 28, 32, 255 };
+            if ( k % 3 == 0 )
+                spin.box( place( { sinf( a ) * 1.37f, 0.72f, cosf( a ) * 1.37f }, { 0.0f, a, 0.0f } ),
+                          { 0.05f, 0.58f, 0.05f } );
+        }
         for ( int k = 0; k < 4; ++k )
-            spin.box( place( { 0.0f, 0.9f, 0.0f }, { 0.0f, k * PI * 0.5f, 0.0f } ), { 1.8f, 0.12f, 0.12f } );
+        {
+            float a = k * PI * 0.5f;
+            spin.m_color = { 24, 28, 32, 255 };
+            spin.box( place( { sinf( a ) * 1.56f, 0.4f, cosf( a ) * 1.56f }, { 0.0f, a, 0.0f } ),
+                      { 0.1f, 0.1f, 0.24f } );
+            spin.m_color = { 121, 17, 6, 255 };
+            spin.roundedBox( place( { sinf( a ) * 1.72f, 0.4f, cosf( a ) * 1.72f }, { 0.0f, a, 0.0f } ),
+                             { 0.2f, 0.2f, 0.12f }, 0.04f, 2 );
+        }
         m_spinMesh = spin.build().front();
     }
 
@@ -753,7 +788,7 @@ void Game::poseAct34( std::vector<Drawable> &out )
     {
         Drawable s;
         s.m_mesh = m_spinMesh;
-        s.m_surface = S_RUST;
+        s.m_surface = S_ENAMEL;
         s.m_transform = MatrixMultiply( MatrixRotateY( m_time * 3.0f ), MatrixTranslate( sp.x, 0.0f, sp.z ) );
         out.push_back( s );
     }

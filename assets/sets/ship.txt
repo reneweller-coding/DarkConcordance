@@ -92,6 +92,10 @@ set s_mess middle 6 6
   piece longtable -1.45 1.4 0 1
   piece longtable 1.45 1.4 0 1
   lamp soft 0 2.4 0 4.0 6
+set s_mess2 middle 6 2
+  piece longtable -1.45 0 0 1
+  piece longtable 1.45 0 0 1
+  lamp soft 0 2.4 0 3.4 5
 set s_range middle 4 2
   piece range 0 0
 set s_plant wall 2 1
@@ -221,7 +225,9 @@ role messe vault 24 200
   light soft 0.9
   camera 1.15
   use s_mess 1 at 0.3 0.58
+  or s_mess2
   use s_mess 1 at 0.75 0.58
+  or s_mess2
   use s_galley 2 at 0.5 0
   use s_plant 2
   use s_board 1
