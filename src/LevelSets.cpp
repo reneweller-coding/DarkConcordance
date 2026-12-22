@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <deque>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 
@@ -758,6 +759,7 @@ void Level::ceilingLamps()
 void Level::roomSigns( const std::vector<DecalDef> &defs )
 {
     // A corridor joins two rooms: in each of them, before its mouth, what the other is for.
+    std::set<const RoleRect *> signedRooms;
     for ( const RoleRect &way : m_roles )
     {
         if ( way.m_role != "-" ) continue;
@@ -796,7 +798,9 @@ void Level::roomSigns( const std::vector<DecalDef> &defs )
                                                                             ( b.m_row + 0.5f ) * CellSize } ) < 3.4f;
                 if ( numbered && in < 2.0f ) continue;
                 const size_t before = m_decals.size();
-                floorDecal( defs, "sign_" + ends[1 - i].first->m_role, p, 1.45f, 0.0f );
+                // (A place with its own signs marks every room once, with what it is itself.)
+                if ( m_ownSigns && !signedRooms.insert( &here ).second ) break;
+                floorDecal( defs, "sign_" + ( m_ownSigns ? here.m_role : ends[1 - i].first->m_role ), p, 1.45f, 0.0f );
                 m_signed = m_signed || m_decals.size() > before;
                 break;
             }
@@ -1993,7 +1997,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
              !large.prison( name, v ) && !large.siege( name, v ) && !large.court( name, v ) && !large.core( name, v ) &&
              !large.mill( name, v ) && !large.moon( name, v ) && !large.centre( name, v ) &&
              !large.outside( name, v ) && !large.yard( name, v ) && !large.refinery( name, v ) &&
-             !large.iceSea( name, v ) && !large.rogue( name, v ) && !large.drowned( name, v ) )
+             !large.iceSea( name, v ) && !large.rogue( name, v ) && !large.drowned( name, v ) &&
+             !large.net( name, v ) )
             TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
     }
     for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_enamel, &kit.m_box, &kit.m_cloth, &kit.m_enamel,

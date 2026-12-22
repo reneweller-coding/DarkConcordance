@@ -666,6 +666,8 @@ bool Level::loadText( const std::string &text )
             m_next = a == std::string::npos ? "" : m_next.substr( a );
             while ( !m_next.empty() && ( m_next.back() == ' ' || m_next.back() == '\r' ) ) m_next.pop_back();
         }
+        else if ( key == "ownsigns" )
+            m_ownSigns = true;
         else if ( key == "whiteout" )
             kv >> m_whiteout;
         else if ( key == "endcard" )

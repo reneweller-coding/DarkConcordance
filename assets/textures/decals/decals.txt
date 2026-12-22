@@ -194,6 +194,13 @@ decal display_lohn16 floor 1.00 0.348 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_lots floor 1.00 0.656 1.60 0.25 1.6 a 0.60 0.60 0.60
 decal display_med floor 1.00 0.667 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_nav floor 1.00 0.426 1.60 0.25 1.7 a 0.60 0.60 0.60
+decal display_netabfahrt floor 1.00 0.308 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_netgleis floor 1.00 0.430 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_netmenu floor 1.00 0.281 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_netmilch floor 1.00 0.833 1.60 0.25 0.5 a 0.60 0.60 0.60
+decal display_netmonde floor 1.00 0.349 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_netschicht floor 1.00 0.333 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_netzaehlen floor 1.00 0.250 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_offer floor 1.00 1.455 1.60 0.25 1.2 a 0.60 0.60 0.60
 decal display_offerno floor 1.00 1.455 1.60 0.25 1.0 a 0.60 0.60 0.60
 decal display_origin_halden floor 1.00 0.333 1.60 0.25 0.6 a 0.60 0.60 0.60
@@ -240,11 +247,13 @@ decal sign_anleger floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_anzugkammer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_archiv_saum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_aufnahme floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_ausgabetheke floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_auslese floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_ausruestung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_ausschuss floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_aussengalerie floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_aussicht floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_bahnsteig_ohne_zug floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_barrikade floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_bohrdeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_bohrfeld floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -267,12 +276,15 @@ decal sign_einwahl floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_einzelhaft floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_empfang floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_enterdeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_erinnerte_kantine floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_ersatzteile floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_essensausgabe floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_fahrzeughalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_familienkueche floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_flugleitung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_foerderbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_frachtbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_fundbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_garkueche floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_gedenkraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_geraetedeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -300,6 +312,7 @@ decal sign_kernwerkstatt floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kinderdeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kinderzimmer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kiosk floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_klasse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kojen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kokillen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kolonnen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -309,6 +322,7 @@ decal sign_kranbahn floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_krankenstation floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kueche floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kuehlraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_kuehlzeile floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kugeltanks floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_ladengasse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_laderaum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -317,6 +331,7 @@ decal sign_landedeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_landefeld floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_lazarett floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_lebenserhaltung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_lehrerzimmer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_leistungsliste floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_leitkern floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_leitpult floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -330,6 +345,8 @@ decal sign_maschinenraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_messe floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_messhuette floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_nachspiel floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_namenswand floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_netzmitte floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_notlager floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_nudelkueche floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_nullzelle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -366,11 +383,14 @@ decal sign_siebenhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_sonnenblick floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_spulenhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_spulenhof floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_stempeluhr floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_sternenfeld floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_steuerraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_stimme floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_strafzeit floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_strichraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_stromverteilung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_tafelzimmer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_taktraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_taucherposten floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_tauscherhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -382,6 +402,8 @@ decal sign_treppenhaus floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_tresor floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_trockenfeld floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_trockenschleuse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_tuerenflur floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_uhrenplatz floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_umschlag floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_umschlagraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_umsiedlung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -393,6 +415,7 @@ decal sign_verladearm floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_vertragsabteilung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_vorplatz floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_vorposten floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_vorratsraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_vorzimmer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_wachhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_wachquartier floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -402,6 +425,7 @@ decal sign_waermeschleuse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_waffenkammer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_walzwerk floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_wandelhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_wartehalle_gleis floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_wartezimmer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_waschgasse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_waschraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60

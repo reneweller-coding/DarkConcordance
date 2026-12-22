@@ -15,6 +15,24 @@ fog      0.002 0.007 0.5 0.9
 fogcolor 0.002 0.0025 0.004
 ambient  0.07 0.075 0.095 0.035 0.04 0.05
 walls    3.2
+walltex  net netwall
+floortex net netgrid
+walltex  hall netwall_warm
+floortex hall netgrid_warm
+walltex  clinic netwall_chalk
+floortex clinic netgrid_chalk
+walltex  station netwall_hearth
+floortex station netgrid_hearth
+walltex  works netwall_pale
+floortex works netgrid_pale
+walltex  deck netwall_bone
+floortex deck netgrid_bone
+walltex  cryo netwall_red
+floortex cryo netgrid_red
+bare     net hall clinic station works deck cryo
+ownsigns
+sets     net
+camera   0.85
 sky      nebula
 faction  collegium
 crowd    40 net
@@ -31,9 +49,29 @@ talkmusic ilka
 npcafter ilka bossdead
 autotalk ilka
 
-genrooms      16
+genrooms      15
 genside       5
 gensize       12 18 10 14
+gensection 1  sec.l25_kantine lamp amber 0.7
+genroom  erinnerte_kantine hall m
+genroom  ausgabetheke hall m  + vorratsraum hall k
+gensection 2  sec.l25_klasse lamp green 0.45
+genroom  klasse clinic m
+genroom  tafelzimmer clinic l  : lehrerzimmer clinic k
+gensection 3  sec.l25_kueche lamp amber 0.65
+genroom  familienkueche station m
+genroom  kuehlzeile station l
+genroom  tuerenflur station m @b
+gensection 4  sec.l25_gleis lamp white 0.6
+genroom  bahnsteig_ohne_zug works l @c
+genroom  wartehalle_gleis works m  + fundbuero works k
+gensection 5  sec.l25_uhr lamp white 0.55
+genroom  uhrenplatz deck m @d
+genroom  stempeluhr deck m
+gensection 6  sec.l25_namen lamp white 0.7
+genroom  namenswand cryo m
+genroom  strichraum cryo m
+genroom  netzmitte net b
 gentheme      net net net
 genstarttheme net
 genarenatheme net

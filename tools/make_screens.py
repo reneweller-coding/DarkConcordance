@@ -2455,12 +2455,200 @@ def drowned_signs():
         sign( role, draw, k )
 
 
+def net_places():
+    """The net's memories: the menu with Wednesday twice, the moons of the Rim all the same, the note on the fridge,
+    platform zero, a departure board with one line over and over, the shift clock, strokes."""
+    back, blue, rose = ( 10, 14, 40 ), ( 140, 190, 255 ), ( 255, 120, 214 )
+    s = Screen( 768, 216, 0, back )
+    for i, day in enumerate( "MO DI MI MI MI".split() ):
+        x = 20 + i * 150
+        s.box( x, 12, x + 130, 204, line=rose if i == 2 else blue, width=3, r=10 )
+        s.text( x + 65, 40, day, PALE, 36, True )
+        s.rows( x + 12, 76, x + 118, 188, 6, rose if i > 1 else blue )
+    s.save( "display_netmenu" )
+
+    s = Screen( 768, 268, 0, back )
+    for i in range( 5 ):
+        for j in range( 2 ):
+            x, y = 80 + i * 150, 70 + j * 118
+            s.ring( x, y, 46, line=rose if ( i, j ) == ( 3, 1 ) else blue, width=4 )
+            for dx, dy, r in ( ( -14, -12, 10 ), ( 16, 6, 14 ), ( -6, 20, 6 ) ):
+                s.ring( x + dx, y + dy, r, line=blue, width=2 )
+            s.line( [( x - 66, y + 16 ), ( x + 66, y - 16 )], DIM, 2 )
+    s.line( [( 20, 252 ), ( 748, 252 )], PALE, 4 )
+    s.save( "display_netmonde" )
+
+    s = Screen( 192, 160, 0, ( 222, 226, 240 ) )
+    s.ring( 50, 34, 8, fill=( 230, 60, 150 ) )
+    s.box( 42, 60, 92, 128, line=( 40, 60, 130 ), width=5, r=6 )
+    s.box( 52, 44, 82, 62, fill=( 40, 60, 130 ) )
+    for y in ( 66, 92, 118 ):
+        s.line( [( 108, y ), ( 176, y - 4 )], ( 40, 60, 130 ), 6 )
+    s.line( [( 108, 138 ), ( 150, 138 )], ( 230, 60, 150 ), 8 )
+    s.save( "display_netmilch", 6 )
+
+    s = Screen( 256, 110, 0, back )
+    s.box( 6, 6, 250, 104, line=blue, width=4, r=8 )
+    s.text( 70, 55, "0", PALE, 70, True )
+    s.text( 180, 55, "0:00", rose, 46, True )
+    s.save( "display_netgleis", 6 )
+
+    s = Screen( 896, 276, 0, back )
+    for i in range( 6 ):
+        y = 14 + i * 43
+        k = rose if i == 3 else blue
+        s.text( 24, y, "0:00", k, 32 )
+        s.text( 140, y, "\u2192 0", PALE, 32 )
+        for x in range( 260, 700, 46 ):
+            s.box( x, y + 6, x + 36, y + 30, fill=DIM, r=2 )
+        s.text( 730, y, "+30 a", k, 30 )
+    s.save( "display_netabfahrt" )
+
+    s = Screen( 384, 128, 0, back )
+    s.text( 96, 64, "3.1", PALE, 52, True )
+    s.line( [( 192, 18 ), ( 192, 110 )], blue, 4 )
+    s.text( 288, 64, "30", rose, 56, True )
+    s.save( "display_netschicht", 6 )
+
+    s = Screen( 512, 128, 0, back )
+    for g in range( 6 ):
+        x = 30 + g * 82
+        for i in range( 4 ):
+            s.line( [( x + i * 12, 24 ), ( x + i * 12, 104 )], PALE, 5 )
+        if g < 5:
+            s.line( [( x - 10, 90 ), ( x + 48, 36 )], rose, 5 )
+    s.save( "display_netzaehlen", 8 )
+
+
+def net_signs():
+    def line( d, *pts, w=24, fill=255 ):
+        d.line( [c for q in pts for c in q], fill=fill, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def frame( d, x0, y0, x1, y1, w=22 ):
+        d.rounded_rectangle( ( x0, y0, x1, y1 ), 12, outline=255, width=w )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def table( d ):
+        box( d, 90, 250, 422, 286 )
+        for x in ( 110, 372 ):
+            box( d, x, 286, x + 30, 400 )
+        ring( d, 256, 180, 46, 16 )
+        line( d, ( 340, 130 ), ( 340, 232 ), w=16 )
+
+    def tray( d ):
+        for i in range( 3 ):
+            frame( d, 90 + i * 36, 120 + i * 90, 350 + i * 36, 180 + i * 90, 18 )
+
+    def shelf( d ):
+        for y in ( 170, 280, 390 ):
+            box( d, 90, y, 422, y + 22 )
+        for x, y in ( ( 120, 100 ), ( 260, 210 ), ( 150, 320 ) ):
+            box( d, x, y, x + 80, y + 68 )
+
+    def desks( d ):
+        for x in ( 90, 292 ):
+            for y in ( 120, 300 ):
+                box( d, x, y, x + 130, y + 36 )
+                box( d, x + 40, y + 56, x + 90, y + 100 )
+
+    def board( d ):
+        frame( d, 80, 90, 432, 340, 26 )
+        ring( d, 200, 210, 58, 16 )
+        ring( d, 330, 240, 30, 14 )
+        line( d, ( 120, 390 ), ( 392, 390 ), w=20 )
+
+    def lamp( d ):
+        d.polygon( [( 150, 300 ), ( 200, 180 ), ( 312, 180 ), ( 362, 300 )], fill=255 )
+        line( d, ( 256, 180 ), ( 256, 80 ), w=16 )
+        ball( d, 256, 340, 30 )
+
+    def fridge( d ):
+        for x in ( 110, 272 ):
+            frame( d, x, 90, x + 130, 420, 20 )
+            line( d, ( x, 220 ), ( x + 130, 220 ), w=14 )
+            line( d, ( x + 32, 270 ), ( x + 32, 340 ), w=18 )
+
+    def kettle( d ):
+        ball( d, 256, 300, 110 )
+        box( d, 190, 300, 322, 410 )
+        line( d, ( 350, 280 ), ( 420, 200 ), w=30 )
+        d.arc( ( 176, 110, 336, 260 ), 180, 360, fill=255, width=26 )
+
+    def doors( d ):
+        for x in ( 90, 230, 370 ):
+            frame( d, x, 110, x + 80, 400, 18 )
+            ball( d, x + 56, 260, 10 )
+
+    def rails( d ):
+        for x in ( 180, 332 ):
+            line( d, ( x, 440 ), ( 256 + ( x - 256 ) * 0.35, 90 ), w=22 )
+        for y, h in ( ( 130, 44 ), ( 210, 62 ), ( 300, 84 ), ( 400, 110 ) ):
+            line( d, ( 256 - h, y ), ( 256 + h, y ), w=18 )
+
+    def bench( d ):
+        box( d, 90, 270, 422, 300 )
+        box( d, 90, 190, 422, 232 )
+        for x in ( 120, 372 ):
+            box( d, x, 300, x + 26, 390 )
+
+    def case( d ):
+        box( d, 100, 190, 412, 390, r=30 )
+        d.arc( ( 196, 110, 316, 250 ), 180, 360, fill=255, width=24 )
+        d.rectangle( ( 100, 262, 412, 282 ), fill=0 )
+
+    def clock( d ):
+        ring( d, 256, 256, 170, 30 )
+        for a in range( 12 ):
+            c, q = math.cos( a * math.pi / 6 ), math.sin( a * math.pi / 6 )
+            line( d, ( 256 + c * 110, 256 + q * 110 ), ( 256 + c * 132, 256 + q * 132 ), w=14 )
+
+    def card( d ):
+        frame( d, 140, 80, 372, 440, 22 )
+        for y in ( 180, 240, 300, 360 ):
+            line( d, ( 186, y ), ( 326, y ), w=18 )
+        ball( d, 256, 124, 18 )
+
+    def names( d ):
+        for i, x in enumerate( ( 100, 216, 332 ) ):
+            for k in range( 8 ):
+                box( d, x, 90 + k * 44, x + 80 + ( ( i * 3 + k ) % 3 ) * 6, 110 + k * 44, r=4 )
+
+    def strokes( d ):
+        for x in ( 130, 200, 270, 340 ):
+            line( d, ( x, 120 ), ( x, 390 ), w=30 )
+        line( d, ( 90, 340 ), ( 400, 180 ), w=30 )
+
+    def knot( d ):
+        for a in range( 3 ):
+            d.arc( ( 90, 190, 422, 320 ), 0, 360, fill=255, width=16 )
+            d.arc( ( 190, 90, 320, 422 ), 0, 360, fill=255, width=16 )
+        ball( d, 256, 256, 46 )
+
+    blue, rose = ( 150, 196, 255 ), ( 255, 140, 220 )
+    for role, draw, k in (
+            ( "erinnerte_kantine", table, blue ), ( "ausgabetheke", tray, rose ), ( "vorratsraum", shelf, blue ),
+            ( "klasse", desks, blue ), ( "tafelzimmer", board, blue ), ( "lehrerzimmer", lamp, rose ),
+            ( "kuehlzeile", fridge, blue ), ( "familienkueche", kettle, rose ), ( "tuerenflur", doors, rose ),
+            ( "bahnsteig_ohne_zug", rails, blue ), ( "wartehalle_gleis", bench, rose ), ( "fundbuero", case, blue ),
+            ( "uhrenplatz", clock, blue ), ( "stempeluhr", card, rose ), ( "namenswand", names, blue ),
+            ( "strichraum", strokes, rose ), ( "netzmitte", knot, rose ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
 
 
 def lines():
@@ -2493,6 +2681,8 @@ def main():
     open_signs()
     drowned_places()
     drowned_signs()
+    net_places()
+    net_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

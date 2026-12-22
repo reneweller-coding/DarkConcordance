@@ -599,12 +599,13 @@ public:
         int m_dir;          ///< through it: 0 north, 1 east, 2 south, 3 west
         int m_from, m_to;   ///< the sections before and behind it
     };
-    std::map<int, Section>       m_sections;         ///< by number (none: a place without)
-    std::vector<RoleRect>        m_roles;            ///< its rooms and corridors by what they are for (a plan's)
-    std::vector<Bulkhead>        m_bulkheads;        ///< the doors between its sections
-    unsigned long long           m_bare = 0;         ///< themes whose walls run no pipes here ("bare gangway clinic")
-    std::string                  m_setFamily;        ///< whose roles furnish it ("sets ship"; "": any)
-    bool                         m_signed = false;   ///< signs before its doors say what lies behind them
+    std::map<int, Section>       m_sections;           ///< by number (none: a place without)
+    std::vector<RoleRect>        m_roles;              ///< its rooms and corridors by what they are for (a plan's)
+    std::vector<Bulkhead>        m_bulkheads;          ///< the doors between its sections
+    unsigned long long           m_bare = 0;           ///< themes whose walls run no pipes here ("bare gangway clinic")
+    std::string                  m_setFamily;          ///< whose roles furnish it ("sets ship"; "": any)
+    bool                         m_signed = false;     ///< signs before its doors say what lies behind them
+    bool                         m_ownSigns = false;   ///< each room is marked once, with its own sign ("ownsigns")
     const std::vector<DecalDef> *m_displayDefs = nullptr;   ///< the decals there are, while the sets are placed
     /**
      * @param[in] r,c  a cell
