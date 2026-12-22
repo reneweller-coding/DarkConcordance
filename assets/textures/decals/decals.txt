@@ -175,6 +175,8 @@ decal display_b3 floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_b4 floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_b5 floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_ballon17 floor 1.00 0.708 1.60 0.25 0.5 a 0.60 0.60 0.60
+decal display_bncut floor 1.00 0.670 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_bnplan floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_bulkheads floor 1.00 0.476 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_cams floor 1.00 0.531 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_cargo floor 1.00 0.500 1.60 0.25 1.4 a 0.60 0.60 0.60

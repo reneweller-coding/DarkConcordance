@@ -162,6 +162,13 @@ public:
      * @return false if there is no such piece
      */
     bool gardens( const std::string &name, unsigned v );
+    /**
+     * @brief What Brannt, the mining moon, is known by (LevelBrannt.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool brannt( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };

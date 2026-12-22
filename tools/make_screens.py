@@ -2350,6 +2350,32 @@ def night_places():
         s.ring( 24 + i * 29, 154, 7, fill=k )
     s.save( "display_sgtitle" )
 
+    s = Screen( 448, 300, 32, ( 6, 20, 26 ) )   # the cutting head: how far into the sector, the mine in its way
+    s.box( 20, 20, 428, 200, line=DIM, width=2 )
+    for i in range( 5 ):
+        s.box( 30 + i * 62, 30, 82 + i * 62, 190, fill=( 96, 62, 16 ) if i < 3 else None, line=AMBER, width=2 )
+    s.ring( 350, 150, 24, line=RED, width=5 )
+    s.text( 350, 150, "3", RED, 26, True )
+    s.text( 24, 228, "4,2 s", RED, 44 )
+    s.bars( 220, 220, 424, 284, 12, CYAN, RED )
+    s.box( 3, 3, 444, 296, line=DIM, width=3, r=6 )
+    s.save( "display_bncut" )
+
+    s = Screen( 512, 320, 0, ( 208, 202, 186 ) )   # the cutting plan: sector nine, the old mine on the line
+    ink = ( 44, 40, 40 )
+    for i in range( 1, 7 ):
+        s.line( [( i * 73, 16 ), ( i * 73, 304 )], ( 150, 144, 132 ), 1.5 )
+    for i in range( 1, 4 ):
+        s.line( [( 16, i * 80 ), ( 496, i * 80 )], ( 150, 144, 132 ), 1.5 )
+    for x, y, r in ( ( 90, 90, 40 ), ( 180, 210, 56 ), ( 400, 70, 34 ) ):
+        s.ring( x, y, r, line=ink, width=3 )
+    s.line( [( 20, 270 ), ( 150, 190 ), ( 300, 165 ), ( 496, 60 )], ( 200, 40, 24 ), 7 )
+    s.box( 268, 128, 340, 196, line=ink, width=5 )
+    s.text( 304, 162, "3", ink, 44, True )
+    s.text( 24, 20, "S-9", ( 200, 40, 24 ), 40 )
+    s.box( 4, 4, 508, 316, line=ink, width=4, r=4 )
+    s.save( "display_bnplan" )
+
 
 def main():
     main_nav()

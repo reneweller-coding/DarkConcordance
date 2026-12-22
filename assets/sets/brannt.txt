@@ -1,0 +1,216 @@
+# Brannt, the mining moon being peeled: the ore train and the lamp room; the empty town's dome house, school yard and
+# clock; the field of the cut, its gantry, the survey, the lifted block; the old mine's winding engine, steel props,
+# the refusers' camp, the chapel niche; the mass driver's coils and loading cradle. Pieces: src/LevelBrannt.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set bnore free 10 4
+  piece bnore 0 -0.3
+set bnlamp wall 8 2
+  piece bnlamp 0 0
+set bnlamp1 free 8 2
+  piece bnlamp 0 -0.6
+set bndome middle 6 6
+  piece bndome 0 0
+set bnclimb free 8 6
+  piece bnclimb 0 -0.4
+set bnclock middle 4 4
+  piece bnclock 0 0
+set bncut free 10 4
+  piece bncut 0 0
+set bngantry middle 8 4
+  piece bngantry 0 -0.3
+set bnpegs free 8 4
+  piece bnpegs 0 0
+set bnblock middle 6 4
+  piece bnblock 0 0
+set bnwinder free 8 4
+  piece bnwinder 0 0
+set bnprops free 6 6
+  piece bnprops 0 0
+set bncamp free 8 4
+  piece bncamp 0 0
+set bnchapel wall 4 2
+  piece bnchapel 0 0
+set bnchapel1 free 4 2
+  piece bnchapel 0 -0.6
+set bncoils free 10 4
+  piece bncoils 0 0
+set bncradle middle 6 4
+  piece bncradle 0 0
+
+set bnsleepers middle 4 2
+  piece bnsleepers 0 0
+set bnsleepers_wall wall 4 2
+  piece bnsleepers 0 0.6
+set bnbins middle 4 2
+  piece bnbins 0 0
+set bnbins_wall wall 4 2
+  piece bnbins 0 0.6
+set bnstreet middle 4 2
+  piece bnstreet 0 0
+set bnstreet_wall wall 4 2
+  piece bnstreet 0 0.5
+set bnhome middle 4 2
+  piece bnhome 0 0
+set bnhome_wall wall 4 2
+  piece bnhome 0 0.6
+set bnyard middle 4 2
+  piece bnyard 0 0
+set bnyard_wall wall 4 2
+  piece bnyard 0 0.6
+set bncable middle 2 2
+  piece bncable 0 0
+set bncable_wall wall 2 2
+  piece bncable 0 0.6
+set bnslag middle 2 2
+  piece bnslag 0 0
+set bnslag_wall wall 2 2
+  piece bnslag 0 0.6
+set bnbarrier middle 4 2
+  piece bnbarrier 0 0
+set bnbarrier_wall wall 4 2
+  piece bnbarrier 0 0.4
+set bntubs middle 4 2
+  piece bntubs 0 0
+set bntubs_wall wall 4 2
+  piece bntubs 0 0.6
+set bnsacks middle 2 2
+  piece bnsacks 0 0
+set bnsacks_wall wall 2 2
+  piece bnsacks 0 0.6
+set bncaps middle 4 2
+  piece bncaps 0 0
+set bncaps_wall wall 4 2
+  piece bncaps 0 0.6
+set bncans middle 4 2
+  piece bncans 0 0
+set bncans_wall wall 4 2
+  piece bncans 0 0.6
+set bndrill middle 2 2
+  piece bndrill 0 0
+set bndrill_wall wall 2 2
+  piece bndrill 0 0.6
+set bnpost middle 2 2
+  piece bnpost 0 0
+set bnpost_wall wall 2 2
+  piece bnpost 0 0.45
+set bnrubble middle 2 2
+  piece bnrubble 0 0
+set bnrubble_wall wall 2 2
+  piece bnrubble 0 1.0
+
+role grubenbahnhof moon 40 500
+  camera 1.15
+  use bnore 1 at 0.5 0.3
+  use bnsleepers 2
+  use bnbins 2
+  fill bnsleepers_wall bnbins_wall
+  centre bnsleepers bnbins
+role lampenstube works 26 200
+  light amber 0.7
+  use bnlamp 1 at 0.5 0
+  or bnlamp1
+  use s_bench 1
+  use s_lockers 1
+  fill s_lockers s_bench s_shelf
+  centre s_counter
+role kuppelhaus moon 40 500
+  camera 1.15
+  use bndome 1 at 0.5 0.4
+  use bnhome 2
+  use bnyard 2
+  fill bnhome_wall bnyard_wall
+  centre bnhome bnyard
+role schulhof moon 40 500
+  camera 1.15
+  use bnclimb 1 at 0.5 0.45
+  use bnstreet 2
+  use bnyard 2
+  fill bnstreet_wall bnyard_wall
+  centre bnstreet bnyard
+role stadtuhr moon 40 500
+  camera 1.3
+  use bnclock 1 at 0.5 0.4
+  use bnstreet 2
+  use bnhome 2
+  fill bnstreet_wall bnhome_wall
+  centre bnstreet bnhome
+role schnittkante moon 40 500
+  camera 1.2
+  use bncut 1 at 0.5 0.45
+  use bnbarrier 2
+  use bnslag 2
+  fill bnbarrier_wall bnslag_wall
+  centre bnbarrier bnslag
+role schneidkopf moon 40 500
+  camera 1.2
+  use bngantry 1 at 0.5 0.4
+  use bncable 2
+  use bnslag 2
+  fill bncable_wall bnslag_wall
+  centre bncable bnslag
+role vermessung moon 40 500
+  camera 1.15
+  use bnpegs 1 at 0.5 0.45
+  use bndrill 2
+  use bnbarrier 2
+  fill bndrill_wall bnbarrier_wall
+  centre bndrill bnbarrier
+role schwebeblock moon 40 500
+  camera 1.25
+  use bnblock 1 at 0.5 0.45
+  use bnrubble 2
+  use bncable 2
+  fill bnrubble_wall bncable_wall
+  centre bnrubble bncable
+role foerdermaschine works,moon 40 500
+  light soft 1.6
+  camera 1.15
+  use bnwinder 1 at 0.5 0.4
+  use barrels 2
+  use s_shelf 1
+  use bntubs 4
+  fill bntubs_wall barrels
+  centre bntubs
+role stollen works,moon 40 500
+  light soft 1.6
+  camera 1.1
+  use bnprops 1 at 0.5 0.45
+  use bntubs 2
+  use bnrubble 2
+  fill bntubs_wall bnrubble_wall
+  centre bntubs bnrubble
+role verweigerer works,moon 40 500
+  light soft 1.6
+  camera 1.1
+  use bncamp 1 at 0.5 0.45
+  use s_bunk 2
+  use s_shelf 1
+  use bnsacks 2
+  fill bnsacks_wall s_bunk s_shelf
+  centre bnsacks
+role kapelle works 26 300
+  light soft 1.6
+  use bnchapel 1 at 0.5 0
+  or bnchapel1
+  use s_bench 2
+  use bnsacks 2
+  fill bnsacks_wall s_bench
+  centre bnsacks
+role spulenmund moon 40 500
+  camera 1.2
+  use bncoils 1 at 0.5 0.4
+  use bncaps 4
+  use bncans 4
+  fill bncaps_wall bncans_wall
+  centre bncaps bncans
+role ladewiege moon 40 500
+  camera 1.2
+  use bncradle 1 at 0.5 0.4
+  use bncans 2
+  use bncaps 2
+  fill bncans_wall bncaps_wall
+  centre bncans bncaps
+role gang_brannt moon,works 6 80 corridor
+  fill s_rail
