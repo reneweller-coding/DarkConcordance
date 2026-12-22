@@ -590,6 +590,14 @@ bool Level::loadText( const std::string &text )
             kv >> m_fogColor.x >> m_fogColor.y >> m_fogColor.z;
         else if ( key == "ambient" )
             kv >> m_ambUp.x >> m_ambUp.y >> m_ambUp.z >> m_ambDown.x >> m_ambDown.y >> m_ambDown.z;
+        else if ( key == "sets" )
+        {
+            int on = 0;
+            kv >> on;
+            m_sets = on != 0;
+        }
+        else if ( key == "camera" )
+            kv >> m_near;   // the camera's distance here, times the player's own (0.85: closer)
         else if ( key == "lampgain" )
         {
             kv >> m_lampGain;
@@ -1200,9 +1208,8 @@ void Level::planShapes()
                 // (A window in the floor, a moon's crust over its glow, counts as floor.)
                 auto flat = []( CellE e ) { return e == CellE::FLOOR || e == CellE::GLASS; };
                 // (A garden's hedges round off their own ends and corners.)
-                if ( kind( r, c ) == CellE::ROCK && shaped( r, c ) && !garden( r, c ) && flat( side1 ) && flat( side2 ) &&
-                     flat( beyond ) &&
-                     ( raw( r, c ) || hash01( r, c, 300 + k ) < 0.75f ) )
+                if ( kind( r, c ) == CellE::ROCK && shaped( r, c ) && !garden( r, c ) && flat( side1 ) &&
+                     flat( side2 ) && flat( beyond ) && ( raw( r, c ) || hash01( r, c, 300 + k ) < 0.75f ) )
                     m_cut[at( r, c )] |= (unsigned char)( 1 << k );
                 if ( flat( kind( r, c ) ) && shaped( r, c ) && side1 == CellE::ROCK && side2 == CellE::ROCK &&
                      beyond == CellE::ROCK && shaped( r + CR[k], c ) && shaped( r, c + CC[k] ) &&
@@ -1338,7 +1345,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                            return themed[key];
                        },
                        glows };
-    bool        withGardens = s.m_foliage >= 0 && s.m_bark >= 0 && s.m_gravel >= 0 && s.m_cards >= 0 && s.m_blades >= 0 &&
+    bool withGardens = s.m_foliage >= 0 && s.m_bark >= 0 && s.m_gravel >= 0 && s.m_cards >= 0 && s.m_blades >= 0 &&
                        s.m_boulder >= 0 && parkWall >= 0 && parkFloor >= 0;
     m_gardenKit = withGardens ? &gardens : nullptr;
     std::vector<std::pair<int, int>> meadows;   // the gardens' lawn cells: their tops last, when all stands
@@ -1506,8 +1513,8 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                                      { 1.2f, 0.9f, 0.55f, 0.0f },
                                      { 0.4f, 0.7f, 1.1f, 0.0f },
                                      { 0.03f, 0.03f, 0.035f, 0.0f } };
-            float   y = base + ( low ? 1.55f : 3.0f ), w = low ? 0.26f : 0.5f, t = low ? 0.32f : 0.38f;
-            Vector3 at = low ? Vector3Add( out, Vector3Scale( along, 0.52f ) ) : out;
+            float         y = base + ( low ? 1.55f : 3.0f ), w = low ? 0.26f : 0.5f, t = low ? 0.32f : 0.38f;
+            Vector3       at = low ? Vector3Add( out, Vector3Scale( along, 0.52f ) ) : out;
             metal.m_color = { 70, 66, 62, 255 };
             metal.box( place( { at.x, y, at.z }, { 0.0f, yaw, 0.0f } ), { w + 0.1f, t + 0.1f, 0.05f } );
             metal.m_color = WHITE;
@@ -1637,13 +1644,13 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
     for ( int r = 0; r < m_rows; ++r )
         for ( int c = 0; c < m_cols; ++c )
         {
-            const Cell  &k = cell( r, c );
-            int          ownWall = s.m_themeWall[(int)theme( r, c )], ownFloor = ownFloorOf( r, c );
-            int          rockS = pick( ownWall ? ownWall - 1 : s.m_rock, r, c, true );
-            int          hullS = pick( ownWall ? ownWall - 1 : s.m_hull, r, c, true );
-            int          floorS = pick( ownFloor ? ownFloor - 1 : s.m_floor, r, c, false );
-            int          groundS = pick( ownFloor ? ownFloor - 1 : s.m_rock, r, c, false );
-            int          plateS = pick( ownFloor ? ownFloor - 1 : s.m_hull, r, c, false );
+            const Cell &k = cell( r, c );
+            int         ownWall = s.m_themeWall[(int)theme( r, c )], ownFloor = ownFloorOf( r, c );
+            int         rockS = pick( ownWall ? ownWall - 1 : s.m_rock, r, c, true );
+            int         hullS = pick( ownWall ? ownWall - 1 : s.m_hull, r, c, true );
+            int         floorS = pick( ownFloor ? ownFloor - 1 : s.m_floor, r, c, false );
+            int         groundS = pick( ownFloor ? ownFloor - 1 : s.m_rock, r, c, false );
+            int         plateS = pick( ownFloor ? ownFloor - 1 : s.m_hull, r, c, false );
             // A wall standing in a garden (a service room's, a house among the trees): of the gardens' pale stone,
             // not of hedge or cave rock.
             bool inGarden = false;
@@ -1739,7 +1746,24 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 // Every wall cell gets a lid (seen from above) of what the wall is made of: rock, the containers' roofs,
                 // a ship's plating, a house's flat roof with its clutter; the ones by an open cell a full block.
                 Vector3 lid = { CellSize * 0.5f, 0.01f, CellSize * 0.5f };
-                if ( look.m_walls == 0 )
+                if ( m_sets )
+                {
+                    // Where the rooms count, the walls' tops do not: near black, a pale coping along the rim, so the
+                    // eye falls into the rooms (Dark Alliance's walls end in the dark).
+                    MeshBuilder &top = look.m_walls == 0 ? rock : hull;
+                    top.m_color = border ? Color{ 20, 21, 23, 255 } : Color{ 9, 9, 10, 255 };
+                    shape( top, m_wallHeight, m_wallHeight + 0.02f );
+                    top.m_color = WHITE;
+                    for ( int d = 0; d < 4 && !cut && niche < 0; ++d )
+                    {
+                        if ( !open( r + DR[d], c + DC[d] ) ) continue;
+                        metal.m_color = { 104, 106, 104, 255 };
+                        metal.box( place( { mid.x + DC[d] * 0.88f, m_wallHeight + 0.05f, mid.z + DR[d] * 0.88f } ),
+                                   { DC[d] ? 0.12f : CellSize * 0.5f, 0.05f, DR[d] ? 0.12f : CellSize * 0.5f } );
+                        metal.m_color = WHITE;
+                    }
+                }
+                else if ( look.m_walls == 0 )
                 {
                     rock.m_color = { (unsigned char)( look.m_rock.r * 0.3f ), (unsigned char)( look.m_rock.g * 0.3f ),
                                      (unsigned char)( look.m_rock.b * 0.3f ), 255 };
@@ -1795,7 +1819,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 // A cut corner keeps its top plain; a niche's crown stands back with it.
                 Vector3 back = niche >= 0 ? Vector3{ DC[niche] * NicheDepth, 0.0f, DR[niche] * NicheDepth }
                                           : Vector3{ 0.0f, 0.0f, 0.0f };
-                if ( !cut ) crownKit( r, c, look.m_walls, Vector3Subtract( mid, back ), kit );
+                if ( !cut && !m_sets ) crownKit( r, c, look.m_walls, Vector3Subtract( mid, back ), kit );
                 if ( look.m_walls == 1 )
                 {
                     // A hold: containers stacked two high, each its own paint, steel rails where they meet.
@@ -1952,16 +1976,17 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             {
                 // A room's inner corners filled with a slanted block of its walls (seen from above the rooms lose their
                 // square corners).
-                unsigned char fill = k.m_kind == CellE::FLOOR || k.m_kind == CellE::GLASS ? m_fill[(size_t)r * m_cols + c] : 0;
+                unsigned char fill =
+                    k.m_kind == CellE::FLOOR || k.m_kind == CellE::GLASS ? m_fill[(size_t)r * m_cols + c] : 0;
                 for ( int q = 0; q < 4 && fill; ++q )
                 {
                     if ( !( fill & ( 1 << q ) ) ) continue;
                     MeshBuilder &wall = look.m_walls >= 2 ? hull : rock;
                     Vector2      corner = { mid.x + CC[q] * CellSize * 0.5f, mid.z + CR[q] * CellSize * 0.5f };
-                    float   fs = natural( r + CR[q], c + CC[q] ) ? Natural : FillSize;
-                    Vector2 a = { corner.x - CC[q] * fs, corner.y }, b = { corner.x, corner.y - CR[q] * fs };
-                    float   bottom = nearVoid( r, c ) && !m_space ? -PitDepth : -0.5f;
-                    auto    wedge = [&]( float y0, float y1 )
+                    float        fs = natural( r + CR[q], c + CC[q] ) ? Natural : FillSize;
+                    Vector2      a = { corner.x - CC[q] * fs, corner.y }, b = { corner.x, corner.y - CR[q] * fs };
+                    float        bottom = nearVoid( r, c ) && !m_space ? -PitDepth : -0.5f;
+                    auto         wedge = [&]( float y0, float y1 )
                     {
                         wall.prism( MatrixIdentity(),
                                     { { { corner.x, y0, corner.y }, { a.x, y0, a.y }, { b.x, y0, b.y } },
@@ -1971,11 +1996,12 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                     float foot = Clamp( k.m_height + 0.7f, bottom + 0.1f, m_wallHeight - 0.1f );   // (as the walls)
                     wedge( bottom, foot );
                     wedge( foot, m_wallHeight );
-                    wall.m_color = look.m_walls == 2              ? Color{ 92, 96, 104, 255 }
-                                   : theme( r, c ) < ThemeE::PARK ? Color{ 70, 66, 64, 255 }
-                                                                  : Color{ (unsigned char)( look.m_rock.r * 0.3f ),
-                                                                           (unsigned char)( look.m_rock.g * 0.3f ),
-                                                                           (unsigned char)( look.m_rock.b * 0.3f ), 255 };
+                    wall.m_color =
+                        look.m_walls == 2 ? Color{ 92, 96, 104, 255 }
+                        : theme( r, c ) < ThemeE::PARK
+                            ? Color{ 70, 66, 64, 255 }
+                            : Color{ (unsigned char)( look.m_rock.r * 0.3f ), (unsigned char)( look.m_rock.g * 0.3f ),
+                                     (unsigned char)( look.m_rock.b * 0.3f ), 255 };
                     wedge( m_wallHeight, m_wallHeight + 0.02f );
                     wall.m_color = WHITE;
                 }
@@ -2278,7 +2304,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                                     { DC[d] ? across : CellSize * 0.5f, 0.009f, DR[d] ? across : CellSize * 0.5f } );
                     }
                 }
-                if ( !natural && hashCell( r, c, 3 ) % 9 == 0 && m_pit[(size_t)r * m_cols + c] == PIT_NONE )
+                if ( !natural && !m_sets && hashCell( r, c, 3 ) % 9 == 0 && m_pit[(size_t)r * m_cols + c] == PIT_NONE )
                     grate.box( place( { mid.x, h + 0.01f, mid.z } ), { 0.7f, 0.012f, 0.7f } );
                 // Dry tufts on the dust out in the open (with air): in patches, more by the rock's foot; the second
                 // half only on middle and high.
@@ -2295,7 +2321,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                                       z0 + 0.1f + 1.8f * hash01( salt, c, 913 ) };
                         float   tone = 0.75f + 0.3f * hash01( salt, c, 914 ), turn = 6.28f * hash01( salt, c, 915 );
                         // (Half as large again as the gardens' lawn tufts: dry grass stands in tall clumps.)
-                        float   w = 0.5f + 0.45f * hash01( salt, c, 916 ), t = 0.32f + 0.45f * hash01( salt, c, 917 );
+                        float w = 0.5f + 0.45f * hash01( salt, c, 916 ), t = 0.32f + 0.45f * hash01( salt, c, 917 );
                         MeshBuilder &to = i < n ? blades : lush;
                         to.m_color = { (unsigned char)( 240 * tone ), (unsigned char)( 205 * tone ),
                                        (unsigned char)( 140 * tone ), 255 };
@@ -2434,8 +2460,9 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 {
                     // Two rows under the wall's top, one lower (as high as they were under 4.5 m walls).
                     float   top = m_wallHeight - base;
-                    float   y = k.m_kind == CellE::VOID ? -2.0f - i * 0.45f
-                                : base + ( i == 2 ? fminf( 2.76f, top - 1.6f ) : top - 1.15f + i * 0.38f );
+                    float   y = k.m_kind == CellE::VOID
+                                    ? -2.0f - i * 0.45f
+                                    : base + ( i == 2 ? fminf( 2.76f, top - 1.6f ) : top - 1.15f + i * 0.38f );
                     float   rad = i == 1 ? 0.07f : 0.11f;
                     Vector3 p = Vector3Add( start, Vector3Scale( n, 0.28f + rad ) );
                     rust.cylinder( MatrixMultiply( axis, MatrixTranslate( p.x, y, p.z ) ), rad, CellSize, 10 );
@@ -2495,7 +2522,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 if ( !open( r + DR[d], c + DC[d] ) && wall < 0 ) wall = d;
                 if ( walkable( r + DR[d], c + DC[d] ) ) ++walk;
             }
-            if ( wall < 0 || walk < 3 || hash01( r, c, 31 ) >= look.m_propChance ) continue;
+            if ( wall < 0 || walk < 3 || hash01( r, c, 31 ) >= look.m_propChance * ( m_sets ? 0.25f : 1.0f ) ) continue;
             Vector3 n = { (float)-DC[wall], 0.0f, (float)-DR[wall] };
             Vector3 at = Vector3Subtract( mid, Vector3Scale( n, 0.35f ) );
             float   turn = hash01( r, c, 33 ) * 0.6f - 0.3f;
@@ -3026,6 +3053,12 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             ThemeE  t = theme( m.m_row, m.m_col );
             Vector3 colour = red ? Vector3{ 30.0f, 3.4f, 1.4f } : Vector3{ 34.0f, 21.0f, 8.5f };
             if ( !red && ( t == ThemeE::EXCHANGER || t == ThemeE::COLDSTORE ) ) colour = { 18.0f, 26.0f, 36.0f };
+            // A place with a palette: its key light, its accent where a red lamp hung, as bright as those.
+            if ( m_hasPalette )
+            {
+                colour = Vector3Scale( lampColour( red ? "accent" : "key" ), red ? 9.0f : 23.0f );
+                glow = { colour.x * 0.26f, colour.y * 0.26f, colour.z * 0.26f, 0.0f };
+            }
             // A street's lantern lights a lane, not a hall: under half a work lamp's light (phase F5: by Velm's light
             // plaster fronts and street floor it blew out to white).
             if ( dressGroup( t ) == 1 ) colour = Vector3Scale( colour, 0.45f );
@@ -3294,7 +3327,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
         m_propsByCell.assign( (size_t)m_rows * m_cols, {} );
         for ( size_t i = 0; i < m_props.size(); ++i )
         {
-            int r0, c0, r1, c1;
+            int   r0, c0, r1, c1;
             float reach = m_props[i].m_radius + 1.0f;
             cellOf( { m_props[i].m_pos.x - reach, 0.0f, m_props[i].m_pos.z - reach }, r0, c0 );
             cellOf( { m_props[i].m_pos.x + reach, 0.0f, m_props[i].m_pos.z + reach }, r1, c1 );

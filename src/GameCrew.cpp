@@ -610,6 +610,8 @@ void Game::poseCrew( std::vector<Drawable> &out )
         p.m_yaw = f.m_yaw;
         p.m_vel = f.m_alive ? Vector2{ f.m_vel.x, f.m_vel.z } : Vector2{ 0.0f, 0.0f };
         p.m_phase = f.m_phase;
+        p.m_lead = f.m_lead;
+        p.m_back = f.m_back;
         p.m_time = m_time + f.m_id;
         p.m_air = !f.m_ground && f.m_alive;
         p.m_down = f.m_down;

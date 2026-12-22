@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <map>
 #include <set>
 #include <sstream>
 #include <vector>
@@ -96,8 +97,8 @@ struct Recipe
     std::vector<std::string>            m_notes;                ///< terminal texts to scatter
     bool                                m_void = false;         ///< open space around the rooms instead of rock
     std::set<std::string>               m_outdoor;              ///< themes out in the open: no walls, no air
-    std::set<std::string>               m_wild;   ///< themes laid out as in the wild: ragged rooms, winding ways
-    std::string                         m_startTheme;           ///< the start's theme (an airlock, say)
+    std::set<std::string>               m_wild;         ///< themes laid out as in the wild: ragged rooms, winding ways
+    std::string                         m_startTheme;   ///< the start's theme (an airlock, say)
     float                               m_oxygen = 0.0f;   ///< chance of an oxygen canister in a room out in the open
     float                               m_water = 0.0f;    ///< chance of a ball of water floating in a room
     std::vector<std::pair<char, float>> m_features;        ///< things per room: bore holes, geysers, coils, power cells
@@ -110,6 +111,10 @@ struct Recipe
     char                   m_hover = 0;          ///< who hangs over the abyss beside the rooms (balloon guards)
     float                  m_hoverRate = 0.0f;   ///< how many per room
     int                    m_power = 0;          ///< the ark: every door on the way locked until powered (its cost)
+    /// "genmix small large": the shares of small (12-16 m) and of large rooms (24-32 m), the rest middling; below 0
+    /// every room by gensize. A room's packs then follow its class, not its floor alone.
+    float m_mixSmall = -1.0f, m_mixLarge = 0.0f;
+    bool mixed() const { return m_mixSmall >= 0.0f; }
     bool machine() const
     {
         return m_arena == "tug" || m_arena == "rig" || m_arena == "bell" || m_arena == "lance" ||
@@ -175,6 +180,8 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
             kv >> r.m_side;
         else if ( key == "gensize" )
             kv >> r.m_wMin >> r.m_wMax >> r.m_hMin >> r.m_hMax;
+        else if ( key == "genmix" )
+            kv >> r.m_mixSmall >> r.m_mixLarge;
         else if ( key == "gentheme" )
             while ( kv >> s ) r.m_themes.push_back( s );
         else if ( key == "genarenatheme" )
@@ -248,7 +255,8 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
 class Gen
 {
 public:
-    Gen( const Recipe &r, unsigned seed ) : m_rc( r ), m_rng{ seed * 2654435761u + 12345u }, m_wildRng{ seed * 7919u + 17u }
+    Gen( const Recipe &r, unsigned seed )
+        : m_rc( r ), m_rng{ seed * 2654435761u + 12345u }, m_wildRng{ seed * 7919u + 17u }
     {
     }
 
@@ -322,6 +330,24 @@ private:
 
     std::string pickTheme( const std::string &previous )
     {
+        if ( m_rc.mixed() )
+        {
+            // Rooms with a purpose: every theme in turn as often as the recipe names it, never three alike in a row.
+            std::map<std::string, float> had, share;
+            for ( const std::string &t : m_rc.m_themes ) share[t] += 1.0f;
+            for ( const Room &r : m_rooms ) had[r.m_theme] += 1.0f;
+            int alike = 0;
+            for ( size_t i = m_rooms.size(); i-- > 0 && m_rooms[i].m_theme == previous; ) ++alike;
+            if ( !previous.empty() && alike < 2 && m_rng.chance( 0.3f ) ) return previous;
+            std::string best;
+            float       least = 1e9f;
+            for ( const auto &[t, k] : share )
+            {
+                float score = had[t] / k + m_rng.f() * 0.6f + ( t == previous ? 1.0f : 0.0f );
+                if ( score < least ) least = score, best = t;
+            }
+            return best;
+        }
         if ( !previous.empty() && m_rng.chance( 0.5f ) ) return previous;
         return m_rc.m_themes[m_rng.next() % m_rc.m_themes.size()];
     }
@@ -398,6 +424,19 @@ private:
                 int w = arena ? m_rng.range( 20, 24 ) : m_rng.range( m_rc.m_wMin, m_rc.m_wMax );
                 int h = arena ? m_rng.range( 15, 18 ) : m_rng.range( m_rc.m_hMin, m_rc.m_hMax );
                 int len = m_rng.range( 2, 9 );
+                if ( m_rc.mixed() && !arena )
+                {
+                    // Rooms of three sizes: most of them small enough for the camera to show their walls. The
+                    // corridors between them short, too.
+                    float roll = m_rng.f();
+                    if ( roll < m_rc.m_mixSmall )
+                        w = m_rng.range( 6, 8 ), h = m_rng.range( 5, 7 );
+                    else if ( roll < 1.0f - m_rc.m_mixLarge )
+                        w = m_rng.range( 8, 11 ), h = m_rng.range( 7, 10 );
+                    else
+                        w = m_rng.range( 12, 16 ), h = m_rng.range( 10, 13 );
+                    len = m_rng.range( 2, 6 );
+                }
                 int width = m_rng.chance( 0.25f ) ? 2 : 3;
                 if ( arena || m_rc.m_power ) width = 3, len = std::max( len, 4 );
                 Room room;
@@ -670,7 +709,11 @@ private:
      */
     void soften( const Rect &room )
     {
-        auto solid = [&]( int r, int c ) { char ch = m_g[r][c]; return ch == '#' || ch == '1' || ch == '2'; };
+        auto solid = [&]( int r, int c )
+        {
+            char ch = m_g[r][c];
+            return ch == '#' || ch == '1' || ch == '2';
+        };
         for ( int pass = 0; pass < 2; ++pass )
         {
             std::vector<int> open;
@@ -681,7 +724,7 @@ private:
                     int sides = 0;
                     for ( int k = 0; k < 4; ++k )
                     {
-                        int d = k, e = ( k + 1 ) % 4;
+                        int  d = k, e = ( k + 1 ) % 4;
                         bool a = m_g[r + DR[d]][c + DC[d]] == '.', b = m_g[r + DR[e]][c + DC[e]] == '.',
                              x = m_g[r + DR[d] + DR[e]][c + DC[d] + DC[e]] == '.';
                         if ( a && b && x ) ++sides;
@@ -958,8 +1001,12 @@ private:
         }
         else if ( t == "works" )
         {
-            for ( int k = m_rng.range( 2, 4 ); k > 0; --k ) block( r, anywhere( r, 2, m_rng.range( 2, 3 ) ), 'F' );
+            int machines = m_rng.range( 2, 4 );
+            if ( m_rc.mixed() ) machines = std::clamp( r.width() * r.height() / 50, 0, machines );
+            for ( int k = machines; k > 0; --k ) block( r, anywhere( r, 2, m_rng.range( 2, 3 ) ), 'F' );
         }
+        else if ( t == "street" && m_rc.mixed() )
+            ;   // (Its stalls are sets: LevelSets.cpp.)
         else if ( t == "street" )
         {
             // Market stalls in rows (waist high: one shoots over them), a few against the walls.
@@ -982,6 +1029,11 @@ private:
                 if ( wallCell( r, y, x ) ) m_g[y][x] = 'N';
             }
         }
+        else if ( t == "coldstore" && m_rc.mixed() )
+        {
+            // One wall across in the larger ones; the rails and shelves are sets.
+            if ( r.width() * r.height() >= 80 ) block( r, anywhere( r, 1, m_rng.range( 3, 5 ) ), '#' );
+        }
         else if ( t == "coldstore" )
         {
             for ( int y = r.m_r0 + 2; y <= r.m_r1 - 2; y += 3 )
@@ -994,7 +1046,9 @@ private:
         }
         else if ( t == "cargo" )
         {
-            for ( int k = m_rng.range( 3, 5 ); k > 0; --k )
+            int stacks = m_rng.range( 3, 5 );
+            if ( m_rc.mixed() ) stacks = std::clamp( r.width() * r.height() / 40, 1, stacks );   // (a small room: one)
+            for ( int k = stacks; k > 0; --k )
                 block( r, m_rng.chance( 0.5f ) ? anywhere( r, 2, 3 ) : anywhere( r, 3, 2 ), '#' );
         }
         else
@@ -1327,6 +1381,14 @@ private:
             const Rect in = mouth( m_halls[room.m_in], true, 1 );
             float      ir = ( in.m_r0 + in.m_r1 ) * 0.5f, ic = ( in.m_c0 + in.m_c1 ) * 0.5f;
             int packs = std::max( 1, (int)( r.width() * r.height() * m_rc.m_density / 100.0f + m_rng.f() * 0.8f ) );
+            if ( m_rc.mixed() )
+            {
+                // By the room's class: a small room holds one pack, sometimes two; a large one two or three.
+                int area = r.width() * r.height();
+                packs = area < 60 ? 1 + ( m_rng.f() < 0.3f * m_rc.m_density ? 1 : 0 )
+                                  : ( area < 115 ? 1 + ( m_rng.f() < 0.8f * m_rc.m_density ? 1 : 0 )
+                                                 : 2 + ( m_rng.f() < 0.5f * m_rc.m_density ? 1 : 0 ) );
+            }
             if ( room.m_kind == SIDE ) packs = 1;
             for ( int k = 0; k < packs; ++k )
             {

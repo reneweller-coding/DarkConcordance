@@ -479,18 +479,77 @@ void Figure::animate( float dt, Vector3 pos, Vector2 vel, float yaw, bool air, f
     FigurePose p = own();
     step( p, dt );
     m_phase = p.m_phase;
+    m_lead = p.m_lead;
+    m_back = p.m_back;
     m_recoil = fmaxf( 0.0f, m_recoil - dt * 7.0f );
 }
 
 void Figure::step( FigurePose &p, float dt ) const
 {
-    // Walking backwards runs the cycle backwards.
-    float along = p.m_vel.x * sinf( p.m_yaw ) + p.m_vel.y * cosf( p.m_yaw );
-    float speed = Vector2Length( p.m_vel ) * ( along < -0.3f ? -1.0f : 1.0f );
+    // The legs go where the body goes, whichever way it faces: ahead and to the sides as they are, more than a right
+    // angle away backwards (the cycle runs back; a little further to change over than to change back).
+    float speed = Vector2Length( p.m_vel ), want = 0.0f;
+    if ( speed > 0.3f && !p.m_air )
+    {
+        float way = angleTo( p.m_yaw, atan2f( p.m_vel.x, p.m_vel.y ) );
+        if ( ( fabsf( way ) > ( p.m_back ? 1.35f : 1.8f ) ) != p.m_back )
+        {
+            p.m_back = !p.m_back;
+            p.m_lead = angleTo( PI, p.m_lead );   // the same line, walked the other way
+        }
+        want = p.m_back ? angleTo( PI, way ) : way;
+    }
+    p.m_lead += Clamp( angleTo( p.m_lead, want ), -9.0f * dt, 9.0f * dt );
+    if ( p.m_back ) speed = -speed;
     // As long as the clips' cycles (a walk's short steps, a jog's long ones).
     Vector2 run = gaits( fabsf( speed ) );
     float   stride = Lerp( Lerp( m_cycle[0], m_cycle[1], run.x ), m_cycle[2], run.y );
     if ( !p.m_air ) p.m_phase = fmodf( p.m_phase + speed * dt * 2.0f * PI / stride + 2.0f * PI, 2.0f * PI );
+}
+
+float Figure::slide( float way, float speed )
+{
+    if ( !m_body.m_model ) return 0.0f;
+    std::function<float( float, float )> ground;
+    std::swap( ground, g_ground );
+    const float dt = 1.0f / 60.0f;
+    FigurePose  p;
+    p.m_vel = { speed * sinf( way ), speed * cosf( way ) };
+    // The balls of the feet (the ankle goes on over a foot that stands: it rolls).
+    int feet[2] = { m_body.m_model->bone( "ball_l" ), m_body.m_model->bone( "ball_r" ) };
+    if ( feet[0] < 0 || feet[1] < 0 ) feet[0] = m_map[(int)BoneE::FOOT_L], feet[1] = m_map[(int)BoneE::FOOT_R];
+    std::vector<Vector3> track[2];
+    for ( int i = 0; i < 240; ++i )
+    {
+        p.m_pos.x += p.m_vel.x * dt, p.m_pos.z += p.m_vel.y * dt;
+        p.m_time += dt;
+        step( p, dt );
+        solveSkin( p );
+        if ( i >= 60 )
+            for ( int k = 0; k < 2; ++k )
+                track[k].push_back( Vector3Transform( m_skinPose[feet[k]].translation, m_place ) );
+    }
+    // A foot stands while its ball is within 1.5 cm of its lowest: how far it goes meanwhile.
+    float sum = 0.0f;
+    int   steps = 0;
+    for ( const auto &t : track )
+    {
+        float low = 1e9f, run = 0.0f;
+        int   held = 0;
+        for ( Vector3 q : t ) low = fminf( low, q.y );
+        for ( size_t i = 1; i < t.size(); ++i )
+        {
+            bool stands = t[i].y < low + 0.015f && t[i - 1].y < low + 0.015f;
+            if ( stands ) run += hypotf( t[i].x - t[i - 1].x, t[i].z - t[i - 1].z ), ++held;
+            if ( !stands || i + 1 == t.size() )
+            {
+                if ( held > 3 ) sum += run, ++steps;
+                run = 0.0f, held = 0;
+            }
+        }
+    }
+    std::swap( ground, g_ground );
+    return steps ? 100.0f * sum / steps : 0.0f;
 }
 
 Vector2 Figure::gait( float speed )
@@ -505,6 +564,8 @@ FigurePose Figure::own() const
     p.m_yaw = m_yaw;
     p.m_vel = m_vel;
     p.m_phase = m_phase;
+    p.m_lead = m_lead;
+    p.m_back = m_back;
     p.m_time = m_time;
     p.m_air = m_air;
     p.m_down = m_down;
@@ -798,8 +859,11 @@ void Figure::calibrate()
         const int              n = 64;
         std::vector<Transform> f;
         std::vector<Vector2>   foot( n + 1 );   // height, ahead of the hips
-        int                    ankle = m_map[(int)BoneE::FOOT_L], hips = m_map[(int)BoneE::PELVIS];
-        float                  length = m.length( m_clips[c] ), low = 1e9f;
+        // (By the ball of the foot where the body has one: the ankle rolls on over it.)
+        int         ball = m.bone( "ball_l" ), hips = m_map[(int)BoneE::PELVIS];
+        int         ankle = ball >= 0 ? ball : m_map[(int)BoneE::FOOT_L];
+        const float stands = ball >= 0 ? 0.015f : 0.06f;
+        float       length = m.length( m_clips[c] ), low = 1e9f;
         for ( int i = 0; i <= n; ++i )
         {
             m.sample( m_clips[c], length * i / n, f );
@@ -808,7 +872,7 @@ void Figure::calibrate()
         }
         float slide = 0.0f, time = 0.0f;
         for ( int i = 0; i < n; ++i )
-            if ( foot[i].x < low + 0.06f && foot[i + 1].x < low + 0.06f )
+            if ( foot[i].x < low + stands && foot[i + 1].x < low + stands )
                 slide += foot[i].y - foot[i + 1].y, time += length / n;
         return time > 0.0f ? slide / time * length * m_bodyScale * sc.z : Stride;   // as large as it is drawn
     };
@@ -848,6 +912,31 @@ void Figure::solveSkin( const FigurePose &p )
             SkinModel::mix( other, jog, run.y );
         }
         SkinModel::mix( m_skinPose, other, walk );
+        // Sideways and at a slant (the clips only go ahead): the hips turn half the way there, the chest stays, and
+        // each foot swings along the line one goes on, as far as it swung ahead. So a foot that stands stays where it
+        // is on the floor.
+        float lead = p.m_lead * walk;
+        if ( fabsf( lead ) > 0.02f && m_spine >= 0 )
+        {
+            const int hip = m_map[(int)BoneE::PELVIS];
+            const int thigh[2] = { m_map[(int)BoneE::THIGH_L], m_map[(int)BoneE::THIGH_R] };
+            const int shin[2] = { m_map[(int)BoneE::SHIN_L], m_map[(int)BoneE::SHIN_R] };
+            const int foot[2] = { m_map[(int)BoneE::FOOT_L], m_map[(int)BoneE::FOOT_R] };
+            Vector3   swing[2];
+            for ( int i = 0; i < 2; ++i )
+                swing[i] = Vector3Subtract( m_skinPose[foot[i]].translation, m_skinPose[thigh[i]].translation );
+            float      hips = Clamp( lead * 0.55f, -0.8f, 0.8f );
+            Quaternion q = QuaternionFromAxisAngle( { 0.0f, 1.0f, 0.0f }, hips );
+            m.turn( m_skinPose, hip, q, m_skinPose[hip].translation );
+            m.turn( m_skinPose, m_spine, QuaternionInvert( q ), m_skinPose[m_spine].translation );
+            for ( int i = 0; i < 2; ++i )
+            {
+                Vector3 a = m_skinPose[thigh[i]].translation;
+                Vector3 goal = { a.x + swing[i].x * cosf( hips ) + swing[i].z * sinf( lead ), a.y + swing[i].y,
+                                 a.z - swing[i].x * sinf( hips ) + swing[i].z * cosf( lead ) };
+                m.reach( m_skinPose, thigh[i], shin[i], foot[i], goal );
+            }
+        }
     }
     if ( p.m_air )
     {

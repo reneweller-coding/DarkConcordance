@@ -669,6 +669,26 @@ calls for help at 60 % and 30 % and finally charges. Each new game lays the mark
 force: shots, bolts, grenades and the enemies' bolts curve sideways on long throws (the auto-aim leads them), and
 flocks of birds wheel under the cavern's lights.
 
+**The market's look** (the first place of the look plan, 22.12.2026; every part of it is a line in the place's own
+file, so the other places stay as they are):
+
+- `genmix 0.5 0.15` instead of `gensize`: half the rooms are small (12 to 16 m), few are large, the rest in between, so
+  that walls are in the picture; the enemies go by the room's class, not by its area.
+- `sets 1`: the rooms are furnished by hand-written scenes ([assets/sets/market.txt](assets/sets/market.txt),
+  `src/LevelSets.cpp`). A `set` is a few pieces, decals and lamps that belong together (a stove with its bucket and
+  scorch mark; an appraiser's chair over a drain), placed at a wall, in a corner or in the middle. A `role` says what a
+  room is for (market alley, cookshop, appraisal room, backyard, farm annex, store, cold room, workshop, pump room,
+  guard room, the Taxator's hall, passages), which themes and sizes it suits, which sets it uses and what fills the
+  walls that are left. Every set is checked to leave the room passable, its doorways and people free; enemies and finds
+  make way. The floor gets few decals of its own beside the sets', no pits in the rooms, no motifs.
+- Its line in [assets/palettes.txt](assets/palettes.txt): ground, second, accent, key light and shadow. The albedo's hue
+  leans to them (`Surface::m_lean`, light and dark stay), the wall lamps burn in the key and the accent colour, ambient
+  and fog take the shadow's hue.
+- `camera 0.85`: the camera nearer by so much, times the player's own zoom.
+
+`python tools/look_sheet.py OUT.png knochenmarkt:22 --rooms 12` puts pictures of its rooms on one sheet (three games at
+a time, muted).
+
 **The Depths** ([assets/levels/tiefen.txt](assets/levels/tiefen.txt)): the maintenance levels under the drum, open
 from the hub's lift after level 1 and again and again, laid out anew on every visit, as strong as the hero, with a
 guardian champion before the lift. For experience and gear. **Tiers:** at the lift, left and right choose the tier
@@ -1116,7 +1136,11 @@ clip's own only at about 5 m/s (slower, its long strides floated in slow bounds)
 it; the upper body is laid over them: the rifle shouldered (see below) with its kick on a shot, the hammer and the
 baton ready, the three blows
 (forehand, backhand, overhead, timed so the clip's hit lands with the game's), the shield raised, Ione's swarm cast;
-jumps, sitting at a table, huddling on the floor, falling dead. Each limb's plates turn about the body's own joint
+jumps, sitting at a table, huddling on the floor, falling dead. The clips only go ahead, so for sidesteps and slants
+the hips turn half the way there, the chest stays on the target and each foot swings along the line one goes on
+(`FigurePose::m_lead`); more than a right angle off the cycle runs backwards. `--gaittest` with `--shot` writes how far
+a planted foot slides at three speeds in eight directions into the log: 1 to 5 cm a step at 3 and 5 m/s (sideways it
+was 32 to 51 cm), 7 to 14 cm at a slow walk (it was up to 87 cm). Each limb's plates turn about the body's own joint
 and lie along its bone. With the helmet off (in the hubs) the body's own face shows, with the hero's hair as in the
 portraits: Corvin's short dark hair, Dorra's red bun, Ione's black crop. The frames twice a man's height (the
 Taxator, Okafor's walker, the foreman's crane walker …) move as men do, but no body shows inside their plates.
@@ -1145,6 +1169,9 @@ wear the heroes' bodies; the people to talk to are found by their look's name; t
 its seed, its clothes in the person's colour; the boarders, guards and heavies wear the soldier's body under the
 plates' helmet (the visor shows the faction), the armour in the faction's colour (the armour surface's texture under
 its tint). Where a file is missing, the plates and Quaternius' bodies stand in as before.
+Plates and cloth have the armour's and the fabric's normal and roughness maps laid over the body in its rest pose
+(`triplanarMaps` in `src/Shaders.h`), edges worn to the metal, scuffs, dust from the boots up; the heroes' plates are as
+dark as in their portraits.
 
     blender --background --factory-startup --python tools/make_heroes.py -- corvin --out assets/models/heroes/corvin.glb --preview work/mpfb/corvin.png
     blender --background --factory-startup --python tools/make_heroes.py -- ysolde --out assets/models/people/ysolde.glb

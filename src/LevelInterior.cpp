@@ -377,7 +377,8 @@ void Level::planPits()
                 m_pit[i] = PIT_DUCT_X;
             else if ( alongZ )
                 m_pit[i] = PIT_DUCT_Z;
-            if ( m_pit[i] == PIT_NONE && hashCell( r, c, 3 ) % 9 == 0 ) m_pit[i] = PIT_SUMP;
+            // (Rooms with a purpose have their drains where water runs: LevelSets.cpp.)
+            if ( m_pit[i] == PIT_NONE && !m_sets && hashCell( r, c, 3 ) % 9 == 0 ) m_pit[i] = PIT_SUMP;
         }
 }
 

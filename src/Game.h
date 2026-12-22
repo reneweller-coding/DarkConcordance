@@ -423,17 +423,18 @@ public:
     /** @brief Tests and pictures: puts on these ("item.rail3", "u12" a unique, "s5" a set's piece), rare kinds. */
     void testGear( const std::string &list );
 
-    bool        m_autoplay = false;    ///< the autopilot plays
-    bool        m_unstall = false;     ///< tests: the autopilot is put on where it makes no progress for four minutes
-    float       m_zoom = 1.0f;         ///< camera distance factor
-    float       m_time = 0.0f;         ///< seconds played
-    float       m_brightness = 1.0f;   ///< exposure factor (the menus' brightness)
-    float       m_camYaw = 0.0f;       ///< camera turned about the hero (radians, 0 = looking north)
-    float       m_camRise = 11.5f;     ///< tests: the camera's height over its distance of 8.1 (lower: flatter)
-    DifficultyE m_difficulty = DifficultyE::NORMAL;   ///< how hard
-    HeroE       m_heroKind = HeroE::CORVIN;           ///< who is played (set before load)
-    Progress    m_progress;                           ///< what the level starts with (set before load)
-    unsigned    m_genSeed = 0;                        ///< a generated level's seed (0: from the progress and the level)
+    bool m_autoplay = false;   ///< the autopilot plays
+    bool m_unstall = false;    ///< tests: the autopilot is put on where it makes no progress for four minutes
+    static inline bool s_gaitTest = false;    ///< --gaittest: the feet's sliding into the log (Figure::slide)
+    float              m_zoom = 1.0f;         ///< camera distance factor
+    float              m_time = 0.0f;         ///< seconds played
+    float              m_brightness = 1.0f;   ///< exposure factor (the menus' brightness)
+    float              m_camYaw = 0.0f;       ///< camera turned about the hero (radians, 0 = looking north)
+    float              m_camRise = 11.5f;     ///< tests: the camera's height over its distance of 8.1 (lower: flatter)
+    DifficultyE        m_difficulty = DifficultyE::NORMAL;   ///< how hard
+    HeroE              m_heroKind = HeroE::CORVIN;           ///< who is played (set before load)
+    Progress           m_progress;                           ///< what the level starts with (set before load)
+    unsigned           m_genSeed = 0;   ///< a generated level's seed (0: from the progress and the level)
 
 private:
     enum class FoeE : uint8_t
@@ -493,6 +494,8 @@ private:
         LouseLegs m_legs;
         // Boarders.
         float m_phase = 0.0f;     ///< walk cycle
+        float m_lead = 0.0f;      ///< which way the legs go (FigurePose)
+        bool  m_back = false;     ///< ... backwards
         float m_swingT = -1.0f;   ///< the baton's blow (-1 none)
         float m_aim = 0.0f;       ///< the carbine's aim (its laser shows it)
         int   m_burst = 0;        ///< shots left in the burst
@@ -695,6 +698,14 @@ private:
 
     void loadSurfaces( Gfx &gfx, const std::string &assets );
     void themeSurfaces( LevelSurfaces &ls );
+    /**
+     * @brief Reads the rooms' sets and the place's colours (assets/sets, assets/palettes.txt) for the level just read.
+     * @param[in] assets  the assets' folder
+     * @param[in] level   the level's file
+     */
+    void loadLook( const std::string &assets, const std::string &level );
+    /** @brief Makes the level's surfaces lean to the place's palette (Surface::m_lean). */
+    void leanSurfaces();
     /** @brief Reads assets/textures/decals/decals.txt (the decals there are, the themes that lay them). */
     void loadDecalDefs();
     /** @brief The level's decals: a surface per kind laid, one mesh each (after Level::build). */
@@ -915,13 +926,13 @@ private:
         m_salvagerFigure;         ///< Okafor's walker, the boarding leader's cutting exoskeleton
     LouseModel m_saw, m_bomber;   ///< the saw bots, the bombers
     Mesh       m_droneBody = {}, m_droneRotor = {}, m_droneEye = {}, m_blade = {}, m_sac = {}, m_ring = {};
-    Mesh       m_blobMesh = {};       ///< a soft dark spot on the ground under a figure (a unit quad)
-    int        m_blobSurface = -1;    ///< its surface: a radial shade that darkens what is under it
+    Mesh       m_blobMesh = {};      ///< a soft dark spot on the ground under a figure (a unit quad)
+    int        m_blobSurface = -1;   ///< its surface: a radial shade that darkens what is under it
     /** @brief Soft dark spots under the figures posed this frame (the skinned ones and the foes), as Dark Alliance
      *         lays them: they stand on the ground, not over it. */
     void poseBlobs( std::vector<Drawable> &out );
-    float      m_hitScale = 1.0f;   ///< what the foe acting now does more (champions)
-    float      m_areaHit = 1.0f;    ///< what enemies do more in a deeper area
+    float m_hitScale = 1.0f;   ///< what the foe acting now does more (champions)
+    float m_areaHit = 1.0f;    ///< what enemies do more in a deeper area
     // The Depths' anomalies (GameAnomaly.cpp): what they make of the fight and the finds.
     bool    m_photo = false;                        ///< the photo mode is on
     Vector3 m_photoTarget = { 0.0f, 0.0f, 0.0f };   ///< what its camera looks at
@@ -1419,7 +1430,7 @@ private:
     };
     Mesh                  m_ringMesh = {}, m_cutMesh = {}, m_spinMesh = {}, m_lavaMesh = {};
     Texture2D             m_ringTex = {};
-    Vector3               m_ringSky = { -1.0f, 0.0f, 0.0f };   ///< the sky's mean colour (linear) for the ring's haze
+    Vector3               m_ringSky = { -1.0f, 0.0f, 0.0f };    ///< the sky's mean colour (linear) for the ring's haze
     float                 m_vistaT = 0.0f, m_vistaMax = 0.0f;   ///< the look up at the sky when one arrives
     float                 m_fuel = 0.0f, m_fuelMax = 0.0f;      ///< the jets' bursts
     float                 m_cutTimer = 0.0f;                    ///< until the next line glows

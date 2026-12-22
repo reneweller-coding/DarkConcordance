@@ -23,9 +23,9 @@ namespace spaceopera
 
 class MeshBuilder;
 
-constexpr float CellSize = 2.0f;    ///< metres per map cell
-constexpr float FinHeight = 2.5f;   ///< height of a heat exchanger block
-constexpr float PitDepth = 30.0f;   ///< how deep the shafts go
+constexpr float CellSize = 2.0f;      ///< metres per map cell
+constexpr float FinHeight = 2.5f;     ///< height of a heat exchanger block
+constexpr float PitDepth = 30.0f;     ///< how deep the shafts go
 constexpr float PondLevel = -0.07f;   ///< a garden pond's water, a little below the lawn
 
 constexpr float ShallowLevel = 0.03f;   ///< the gardens' shallow water over the lawn (only seen: one walks on the lawn)
@@ -166,7 +166,7 @@ struct LevelSurfaces
     int m_blades = -1;           ///< cut-out tufts of grass on the lawn
     int m_boulder = -1;          ///< the pale stone of their rocky edges
     int m_needles = -1;          ///< cut-out fir branches (none: no firs)
-    std::map<int, std::vector<int>> m_variants;           ///< a wall's or floor's variants, laid as a patchwork
+    std::map<int, std::vector<int>> m_variants;   ///< a wall's or floor's variants, laid as a patchwork
     std::map<int, int>
         m_splat;   ///< a wall's or floor's surface with two variants blended in (ground and rock outside)
     /// The floors per kind of room (Level::planRooms): per theme a hall's, a corridor's and a side room's own floor + 1
@@ -178,7 +178,7 @@ struct LevelSurfaces
     std::string        m_motif[64];         ///< per theme its halls' motif (motif_<kind>_<n>; "": its kind of place's)
     std::map<int, int> m_patch;    ///< a wall's or floor's surface -> the same with its two variants in one draw
     std::map<int, int> m_shaped;   ///< a ground's surface -> the same with its trodden ways and scree (out in the open)
-    const std::vector<DecalDef>    *m_decals = nullptr;   ///< the decals there are (nullptr: none)
+    const std::vector<DecalDef> *m_decals = nullptr;   ///< the decals there are (nullptr: none)
 };
 
 /** @brief The character of an area: colours, lining, pipes, props. */
@@ -435,6 +435,19 @@ public:
      * @return true for floors, gratings and heat exchanger tops
      */
     bool walkable( int r, int c ) const;
+    /**
+     * @brief Reads sets and roles (assets/sets/<family>.txt) into the ones there are.
+     * @param[in] text  the file
+     */
+    static void loadSets( const std::string &text );
+    /** @brief Forgets all sets and roles. */
+    static void clearSets();
+    /**
+     * @brief A lamp's colour at a luminance of 1: "key" and "accent" of the place's palette, else cold, fire, green, red.
+     * @param[in] name  which
+     * @return the colour (linear)
+     */
+    Vector3 lampColour( const std::string &name ) const;
 
     /**
      * @brief Turns a cell into a shaft (before build(); the exit lift's well).
@@ -517,7 +530,7 @@ public:
     Vector3                          m_sunDir = { 0, 0, 0 };      ///< the light's way (0: from the star)
     Vector3                          m_sunColor = { 0, 0, 0 };    ///< its colour (0: the red dwarf's)
     int                              m_tugRow = -1, m_tugCol = 0, m_tugSide = 1;   ///< the tug's berth (an edge cell)
-    std::vector<Vector4>             m_water;     ///< balls of water floating in low gravity: cell row, column, radius
+    std::vector<Vector4>             m_water;   ///< balls of water floating in low gravity: cell row, column, radius
     /// The gardens' ponds (LevelGarden.cpp; behind the edges, never by a path): middle x, z and the radii along x and z
     /// (their shore wavers round that ellipse, pondShape). Nothing walks there: they only show.
     std::vector<Vector4>             m_ponds;
@@ -558,9 +571,14 @@ public:
     Vector3     m_windDir = { 0, 0, 0 };                 ///< where the wind blows to
     float       m_windStrength = 0.0f;                   ///< how hard it bends what flies (m/s²)
     float       m_gusts = 0.0f;                          ///< seconds between gusts that push (0 none)
-    bool        m_ice = false;                ///< the glass is ice over an ocean: it breaks; falling in is cold
-    std::string m_below;                      ///< what open space shows below: "" the stars, "ocean", "clouds"
-    bool        m_dark = false;               ///< darkness: enemies see near only, the hero carries a lamp
+    bool        m_ice = false;    ///< the glass is ice over an ocean: it breaks; falling in is cold
+    std::string m_below;          ///< what open space shows below: "" the stars, "ocean", "clouds"
+    bool        m_dark = false;   ///< darkness: enemies see near only, the hero carries a lamp
+    bool        m_sets = false;   ///< its rooms are furnished by sets ("sets 1"; LevelSets.cpp)
+    /// The place's colours (assets/palettes.txt; linear): ground, second, accent, key light, shadow; none: as built.
+    bool        m_hasPalette = false;
+    Vector3     m_palette[5] = {};
+    float       m_near = 1.0f;                ///< the camera's distance times this ("camera 0.85": closer)
     float       m_lampGain = 1.0f;            ///< the place's own lamps this much stronger (pools of light, phase F2)
     float       m_lampReach = 1.0f;           ///< ... and their reach times this
     std::string m_planetTex = "reddwarf";     ///< the body in the sky ("star")
@@ -684,29 +702,29 @@ private:
     struct GardenKit
     {
         MeshBuilder &m_foliage, &m_bark, &m_gravel, &m_stone;
-        MeshBuilder &m_canopy;   ///< the forest's crowns deep in it: leaves that throw no shadow
-        MeshBuilder &m_cards;    ///< cut-out leaf clusters round the crowns and bushes (no shadow)
-        MeshBuilder &m_blades;   ///< cut-out tufts of grass (no shadow)
-        MeshBuilder &m_needles;  ///< cut-out fir branches (no shadow)
-        MeshBuilder &m_deep;     ///< leaf cards deeper in the crowns (no shadow; not on frugal)
-        MeshBuilder &m_lush;     ///< more tufts of grass (no shadow; middle and high only)
+        MeshBuilder &m_canopy;    ///< the forest's crowns deep in it: leaves that throw no shadow
+        MeshBuilder &m_cards;     ///< cut-out leaf clusters round the crowns and bushes (no shadow)
+        MeshBuilder &m_blades;    ///< cut-out tufts of grass (no shadow)
+        MeshBuilder &m_needles;   ///< cut-out fir branches (no shadow)
+        MeshBuilder &m_deep;      ///< leaf cards deeper in the crowns (no shadow; not on frugal)
+        MeshBuilder &m_lush;      ///< more tufts of grass (no shadow; middle and high only)
         /** the park's hedge (wall) or lawn (floor) builder for a cell, as the patchwork lays its variants */
         std::function<MeshBuilder &( int r, int c, bool wall )> m_park;
-        std::vector<GlowBox>                                  &m_glows;
+        std::vector<GlowBox>                                   &m_glows;
     };
     /** @brief What grows in a garden (LevelGarden.cpp, plant). */
     enum class PlantE
     {
-        PARASOL,    ///< a slender trunk under a wide flat crown, seed pods glowing beneath it
-        LANTERN,    ///< a dome of silver leaves, strands hanging from it with lights at their ends
-        SPIRAL,     ///< a topiary: a coil of leaves wound up round a stalk
-        ORBS,       ///< a topiary: balls of leaves stacked on a trunk
-        TUBES,      ///< a cluster of open tubes, coral-coloured, some lit inside
-        FRONDS,     ///< long curved blades from the ground
-        BUSH,       ///< a few clumps of leaves
-        BED,        ///< a low patch of coloured blooms
-        CANOPY,     ///< a forest tree: a big dark crown on a trunk
-        FIR,        ///< a fir: tiers of drooping branches round a trunk, narrower upwards
+        PARASOL,   ///< a slender trunk under a wide flat crown, seed pods glowing beneath it
+        LANTERN,   ///< a dome of silver leaves, strands hanging from it with lights at their ends
+        SPIRAL,    ///< a topiary: a coil of leaves wound up round a stalk
+        ORBS,      ///< a topiary: balls of leaves stacked on a trunk
+        TUBES,     ///< a cluster of open tubes, coral-coloured, some lit inside
+        FRONDS,    ///< long curved blades from the ground
+        BUSH,      ///< a few clumps of leaves
+        BED,       ///< a low patch of coloured blooms
+        CANOPY,    ///< a forest tree: a big dark crown on a trunk
+        FIR,       ///< a fir: tiers of drooping branches round a trunk, narrower upwards
         COUNT
     };
 
@@ -853,6 +871,32 @@ private:
      * @param[in,out] kit    the builders
      */
     void clutter( int group, unsigned h, Vector3 at, float yaw, DressKit &kit );
+    /**
+     * @brief Furnishes the rooms by what they are for (LevelSets.cpp; with "sets 1"): a role each, its sets against
+     *        their walls, in their corners and middles, where no way is closed.
+     * @param[in] s        the surfaces and decals there are
+     * @param[in,out] kit  the builders the pieces add to
+     */
+    void placeSets( const LevelSurfaces &s, DressKit &kit );
+    /**
+     * @brief Builds one piece of a set.
+     * @param[in] name     which (LevelSets.cpp)
+     * @param[in] v        its variant
+     * @param[in] h        a number of its own (small differences)
+     * @param[in] at       where, on the floor
+     * @param[in] yaw      which way its front faces
+     * @param[in,out] kit  the builders it adds to
+     */
+    void piece( const std::string &name, unsigned v, unsigned h, Vector3 at, float yaw, DressKit &kit );
+    /**
+     * @brief Lays one decal on the floor.
+     * @param[in] defs  the decals there are
+     * @param[in] name  which
+     * @param[in] at    its middle
+     * @param[in] size  its width (m)
+     * @param[in] yaw   its turn (radians)
+     */
+    void floorDecal( const std::vector<DecalDef> &defs, const std::string &name, Vector3 at, float size, float yaw );
     /**
      * @brief A show piece in the middle of a room (LevelDress.cpp).
      * @param[in]     group  the place's kind (DressE)
@@ -1165,13 +1209,13 @@ private:
     std::vector<std::vector<int>> m_occProps;      ///< per cell: the props over it (for the occlusion; not what breaks)
     std::vector<float>            m_occTop;        ///< per cell: the highest that stands in it (for the occlusion)
     std::vector<std::vector<int>> m_propsByCell;   ///< during the lawn's build: the props near each cell
-    std::vector<Vector3>       m_sight;     ///< per cell what is seen there: x up to where it stands from the floor,
-                                            ///< y to z a crown or lintel above (y > z: none); for the camera
+    std::vector<Vector3>          m_sight;   ///< per cell what is seen there: x up to where it stands from the floor,
+                                             ///< y to z a crown or lintel above (y > z: none); for the camera
     /** @brief Something standing from the floor up to `top` over a footprint (the cells it mostly covers). */
     void stand( Vector3 centre, Vector3 radii, float top );
     /** @brief Something hanging between `low` and `high` over a footprint (a crown, a lintel). */
     void hang( Vector3 centre, Vector3 radii, float low, float high );
-    GardenKit                 *m_gardenKit = nullptr;   ///< during build: the garden's builders (null: no gardens)
+    GardenKit *m_gardenKit = nullptr;   ///< during build: the garden's builders (null: no gardens)
 
     /** @brief A cell raised by a "raise" line. */
     struct Raise

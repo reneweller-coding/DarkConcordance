@@ -1,0 +1,2 @@
+# The places' colours: ground (60 %), second (30 %), accent (10 %), key light, shadow. A place not listed keeps its own.
+knochenmarkt   4A5A4A 8A6A3C F2B04A F5CF94 101A18

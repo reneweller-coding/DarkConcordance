@@ -100,6 +100,9 @@ struct Surface
     /// on lit softly, as the volume they stand for (wrapped light, the sun's shadow looked up outside the crown). Only
     /// for what is drawn after the depth pre-pass and casts no shadow (the cut-outs): the depth passes do not sway.
     float m_sway = 0.0f;
+    /// The place's palette: the colour this surface leans to (linear, at a luminance of 1) and how far (0: not at all);
+    /// its own light and dark stay, a strong colour of its own (a painted stripe) leans less.
+    Vector4 m_lean = { 1.0f, 1.0f, 1.0f, 0.0f };
 };
 
 /** @brief Something to draw: a mesh, its surface, where it is. */
@@ -457,6 +460,7 @@ private:
     {
         int m_uv, m_params, m_emissive, m_mask, m_variation, m_cutaway, m_tint, m_cloth, m_cutCentre, m_cutRadius;
         int m_splat;   ///< the blended materials on (Surface::m_layers)
+        int m_lean;    ///< the palette's colour (Surface::m_lean)
         int m_sway;    ///< how it moves in the wind (Surface::m_sway)
     };
     /** @brief Finds them. */

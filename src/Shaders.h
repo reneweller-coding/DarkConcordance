@@ -428,6 +428,7 @@ uniform vec2 emissiveMask; // the grooves' smoothstep
 uniform float variation;
 uniform float fill;        // figures: the fill light's strength (0: none, the level's own geometry)
 uniform float splat;       // 1: two more materials blended in by a slow noise (the ground and the rock out in the open); 2 a patchwork, 3 the ground by its shapes (Gfx.h, Surface::m_layerMode)
+uniform vec4 lean;         // the palette's colour (luminance 1), how far the albedo leans to it
 uniform float sway;        // plants: 2 leaf cards, 3 fir branches, 4 leaves that do not move: lit softly (Gfx.h, Surface)
 uniform sampler2D layer1Albedo;   // the second material's maps
 uniform sampler2D layer1Orm;
@@ -451,6 +452,32 @@ void triplanar( vec3 p, vec3 n, out vec3 albedo, out vec3 orm, out vec3 nrm )
     vec2 uz = vec2( -p.x * s.z, -p.y );
     albedo = toLinear( texture( texture0, ux ).rgb ) * bw.x + toLinear( texture( texture0, uy ).rgb ) * bw.y +
              toLinear( texture( texture0, uz ).rgb ) * bw.z;
+    orm = texture( texture1, ux ).rgb * bw.x + texture( texture1, uy ).rgb * bw.y + texture( texture1, uz ).rgb * bw.z;
+    vec3 tx = texture( texture2, ux ).xyz * 2.0 - 1.0;
+    vec3 ty = texture( texture2, uy ).xyz * 2.0 - 1.0;
+    vec3 tz = texture( texture2, uz ).xyz * 2.0 - 1.0;
+    tx.xy *= matParams.z;
+    ty.xy *= matParams.z;
+    tz.xy *= matParams.z;
+    tx.x *= s.x;
+    ty.x *= s.y;
+    tz.x *= -s.z;
+    tx = vec3( tx.xy + n.zy, abs( tx.z ) * n.x );
+    ty = vec3( ty.xy + n.xz, abs( ty.z ) * n.y );
+    tz = vec3( tz.xy + n.xy, abs( tz.z ) * n.z );
+    nrm = normalize( tx.zyx * bw.x + ty.xzy * bw.y + tz.xyz * bw.z );
+}
+
+// Only the ORM and the normal, triplanar in the rest pose: what a dressed body's armour and cloth are made of, under
+// its own picture (which has a map of colours only).
+void triplanarMaps( vec3 p, vec3 n, out vec3 orm, out vec3 nrm )
+{
+    vec3 bw = pow( abs( n ), vec3( 4.0 ) );
+    bw /= ( bw.x + bw.y + bw.z );
+    vec3 s = vec3( n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0 );
+    vec2 ux = vec2( p.z * s.x, -p.y );
+    vec2 uy = vec2( p.x * s.y, -p.z );
+    vec2 uz = vec2( -p.x * s.z, -p.y );
     orm = texture( texture1, ux ).rgb * bw.x + texture( texture1, uy ).rgb * bw.y + texture( texture1, uz ).rgb * bw.z;
     vec3 tx = texture( texture2, ux ).xyz * 2.0 - 1.0;
     vec3 ty = texture( texture2, uy ).xyz * 2.0 - 1.0;
@@ -602,7 +629,24 @@ void main()
         }
         if( matParams.w > 5.5 && matParams.w < 6.5 && cover < cutAt ) discard;
         // Tinted (a dressed body's clothes and armour): the person's or the faction's colour over the texture.
-        if( matParams.w > 6.5 ) albedo *= drawTint.rgb;
+        if( matParams.w > 6.5 )
+        {
+            // Its painted edges are worn to the bare metal: brighter, smoother.
+            float bare = smoothstep( 0.17, 0.42, dot( albedo, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+            albedo *= drawTint.rgb;
+            if( matParams.z > 0.0 )
+            {
+                // Made of something: the armour's (or the cloth's) own maps over the body, dust from the boots up.
+                triplanarMaps( objPos * 2.2, n0, orm, nObj );
+                orm.g = clamp( orm.g * mix( 1.0, 0.62, bare * matParams.y ), 0.0, 1.0 );
+                float dust = ( 1.0 - smoothstep( 0.05, 0.75, objPos.y ) ) * ( 0.35 + 0.65 * noise3( objPos * 9.0 ) );
+                float scuff = smoothstep( 0.55, 0.75, noise3( objPos * 17.0 ) * 0.6 + noise3( objPos * 5.0 ) * 0.4 );
+                albedo *= mix( 1.0, 0.55, scuff * 0.8 );
+                albedo = mix( albedo, vec3( 0.045, 0.036, 0.026 ), dust * 0.55 );
+                orm.g = mix( orm.g, 0.95, dust * 0.7 );
+                orm.b *= 1.0 - dust * 0.8;
+            }
+        }
         // A decal: blended by its alpha over what is under it (nothing written where it is empty); a stain multiplies
         // what is under it (the blending does it: destination times this).
         if( matParams.w > 2.5 && matParams.w < 4.5 )
@@ -680,6 +724,14 @@ void main()
         orm = vec3( 1.0, 0.85, 0.0 );
     }
     albedo *= colDiffuse.rgb * fragColor.rgb;
+    // The place's palette (Gfx.h, Surface::m_lean): the hue leans to its colour, the drawing of light and dark stays.
+    if( lean.w > 0.0 )
+    {
+        float hi = max( albedo.r, max( albedo.g, albedo.b ) ), lo = min( albedo.r, min( albedo.g, albedo.b ) );
+        // (What is painted in a strong colour keeps most of it; not so what leans nearly all the way: rust, crates.)
+        float strong = smoothstep( 0.72, 0.95, ( hi - lo ) / max( hi, 1e-4 ) ) * step( lean.w, 0.8 );
+        albedo = mix( albedo, lean.rgb * dot( albedo, vec3( 0.2126, 0.7152, 0.0722 ) ), lean.w * ( 1.0 - 0.7 * strong ) );
+    }
     float m = noise3( fragPos * 0.35 ) * 0.65 + noise3( fragPos * 1.7 ) * 0.35;
     albedo *= mix( 1.0, 0.65 + 0.7 * m, variation );
     float rough = clamp( orm.g * matParams.x + ( 0.5 - m ) * 0.25 * variation, 0.04, 1.0 );

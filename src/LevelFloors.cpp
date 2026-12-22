@@ -346,6 +346,7 @@ Vector2 Level::groundShape( Vector3 p ) const
 
 void Level::motifs( const LevelSurfaces &s )
 {
+    if ( m_sets ) return;   // (the rooms have things standing in their middles)
     if ( !s.m_decals || m_roomOf.empty() ) return;
     const std::vector<DecalDef> &defs = *s.m_decals;
     // Each hall's cells and the middle of them.

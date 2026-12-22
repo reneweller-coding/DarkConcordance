@@ -60,12 +60,47 @@ void Game::loadWorld()
     // Birds hatched in the drum: they circle above the roofs and never come down.
     if ( m_level.m_birds > 0 )
     {
+        // A pigeon: breast, neck, head and bill, the tail spread; the wing an arm and seven feathers, darker outwards.
+        // (Seen from above and from below: every feather has both its faces.)
+        auto leaf = []( MeshBuilder &m, Vector3 a, Vector3 b, Vector3 c, Vector3 d )
+        {
+            m.quad( a, b, c, d );
+            m.quad( d, c, b, a );
+        };
         MeshBuilder body;
-        body.roundedBox( place( { 0.0f, 0.0f, 0.0f } ), { 0.06f, 0.05f, 0.16f }, 0.04f, 2 );
-        body.box( place( { 0.0f, 0.0f, -0.2f } ), { 0.07f, 0.01f, 0.06f } );
+        body.m_color = { 112, 114, 118, 255 };
+        body.blob( place( { 0.0f, 0.0f, -0.01f } ), { 0.052f, 0.05f, 0.13f }, 0.0f, 1, 10 );
+        body.m_color = { 74, 82, 82, 255 };
+        body.blob( place( { 0.0f, 0.02f, 0.12f } ), { 0.032f, 0.032f, 0.05f }, 0.0f, 2, 8 );
+        body.blob( place( { 0.0f, 0.03f, 0.165f } ), { 0.025f, 0.025f, 0.03f }, 0.0f, 3, 8 );
+        body.box( place( { 0.0f, 0.024f, 0.2f } ), { 0.006f, 0.005f, 0.014f } );
+        for ( int i = -2; i <= 2; ++i )
+        {
+            float side = i * 0.022f, out = i * 0.045f, y = 0.004f * ( i & 1 );
+            body.m_color = i & 1 ? Color{ 78, 78, 82, 255 } : Color{ 92, 92, 96, 255 };
+            leaf( body, { side - 0.013f, y, -0.1f }, { side + 0.013f, y, -0.1f },
+                  { out + 0.02f, y, -0.25f + 0.004f * i * i }, { out - 0.02f, y, -0.25f + 0.004f * i * i } );
+        }
         m_birdBody = body.build().front();
         MeshBuilder wing;
-        wing.box( place( { 0.15f, 0.0f, 0.0f } ), { 0.15f, 0.008f, 0.07f } );
+        wing.m_color = { 118, 120, 124, 255 };
+        leaf( wing, { 0.0f, 0.0f, -0.075f }, { 0.0f, 0.0f, 0.06f }, { 0.13f, 0.012f, 0.1f },
+              { 0.13f, 0.012f, -0.06f } );
+        wing.m_color = { 66, 66, 70, 255 };   // the dark bar across the arm's feathers
+        leaf( wing, { 0.0f, 0.001f, -0.085f }, { 0.0f, 0.001f, -0.055f }, { 0.13f, 0.013f, -0.04f },
+              { 0.13f, 0.013f, -0.075f } );
+        for ( int i = 0; i < 7; ++i )
+        {
+            // The hand's feathers fan from the wrist: the foremost reaches out, the last lies along the arm.
+            float         turn = ( -6.0f + i * 13.0f ) * DEG2RAD, len = 0.24f - 0.016f * i, y = 0.012f - 0.0015f * i;
+            Vector3       root = { 0.128f - 0.004f * i, y, 0.09f - 0.024f * i };
+            Vector3       out = { cosf( turn ), 0.0f, -sinf( turn ) }, wide = { -out.z * 0.014f, 0.0f, out.x * 0.014f };
+            Vector3       tip = Vector3Add( root, Vector3Scale( out, len ) );
+            unsigned char g = (unsigned char)( 72 + 6 * i );
+            wing.m_color = { g, g, (unsigned char)( g + 4 ), 255 };
+            leaf( wing, Vector3Subtract( root, wide ), Vector3Add( root, wide ),
+                  Vector3Add( tip, Vector3Scale( wide, 0.7f ) ), Vector3Subtract( tip, Vector3Scale( wide, 0.7f ) ) );
+        }
         m_birdWing = wing.build().front();
         m_flockAt = m_pos;
         for ( int i = 0; i < m_level.m_birds; ++i )
@@ -223,9 +258,9 @@ void Game::poseWorld( std::vector<Drawable> &out )
         d.m_transform =
             MatrixMultiply( MatrixMultiply( MatrixRotateZ( flap ), MatrixTranslate( 0.05f, 0.0f, 0.0f ) ), at );
         out.push_back( d );
-        d.m_transform = MatrixMultiply( MatrixMultiply( MatrixMultiply( MatrixRotateZ( flap ), MatrixRotateY( PI ) ),
-                                                        MatrixTranslate( -0.05f, 0.0f, 0.0f ) ),
-                                        at );
+        // The other one turned over (it is the same from both sides), its leading edge ahead as well.
+        d.m_transform =
+            MatrixMultiply( MatrixMultiply( MatrixRotateZ( PI - flap ), MatrixTranslate( -0.05f, 0.0f, 0.0f ) ), at );
         out.push_back( d );
     }
 }

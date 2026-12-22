@@ -4,6 +4,7 @@
 #   genrooms N            Räume auf dem Weg, Start und Halle mitgezählt
 #   genside N             Nebenräume hinter Türen (Spinde, ein Champion, Terminals)
 #   gensize b0 b1 h0 h1   Breite und Höhe der Räume in Zellen
+#   genmix k g            Anteil kleiner (12-16 m) und großer Räume (24-32 m), der Rest mittel; statt gensize
 #   gentheme ...          Themen der Räume (street, works, service, cargo, coldstore, exchanger, shaft, gangway)
 #   genarenatheme t       Thema der Halle am Ende
 #   genarena taxator      der Endgegner (taxator; guardian: ein Wächter-Champion aus genguard)
@@ -22,17 +23,23 @@ coriolis 0.25
 birds    36
 fog      0.004 0.016 0.6 1.0
 fogcolor 0.0045 0.0032 0.0018
-ambient  0.045 0.038 0.03 0.03 0.024 0.02
+ambient  0.085 0.076 0.064 0.05 0.044 0.038
 walls    3.2
+walltex  service plaster
+walltex  works brick
 area     3
+sets     1
+camera   0.85
+lampgain 1.4 0.85
 next     velm.txt
 gate     bossdead
 ambience market
 music    knochenmarkt
 
-genrooms      12
+genrooms      15
 genside       4
 gensize       11 17 9 14
+genmix        0.5 0.15
 gentheme      street street cargo coldstore works service
 genarenatheme works
 genarena      taxator

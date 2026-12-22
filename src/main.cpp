@@ -254,6 +254,8 @@ Options parse( int argc, char **argv )
             o.m_lootFilter = atoi( next().c_str() );
         else if ( a == "--map" )
             o.m_map = true;
+        else if ( a == "--gaittest" )
+            Game::s_gaitTest = true;
         else if ( a == "--lineup" )
             o.m_lineup = true;
         else if ( a == "--parade" )
