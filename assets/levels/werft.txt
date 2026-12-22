@@ -14,6 +14,24 @@ fogcolor 0.0007 0.0007 0.001
 ambient  0.04 0.04 0.046 0.018 0.018 0.02
 lampgain 1.45 0.85
 walls    3.2
+walltex  gangway heavyplate
+walltex  works heavyplate
+walltex  station toolwall
+walltex  cargo container
+walltex  hall podwall
+walltex  pods podwall
+floortex yard treadplate
+floortex container heavyplate
+floortex hull hulldeck
+floortex gangway rubbermat
+floortex works foundryplate
+floortex station rubbermat
+floortex cargo treadplate
+floortex hall composite
+floortex pods composite
+bare     yard container hull gangway hall pods
+sets     yard
+camera   0.9
 sky      nebula
 space    1
 vacuum   1
@@ -34,6 +52,24 @@ bossmusic purge
 genrooms      19
 genside       7
 gensize       11 17 9 14
+gensection 1  sec.l16_anleger
+genroom  anzugkammer gangway m
+genroom  containerfeld container l  : frachtbuero gangway s
+genroom  anleger hull l =^
+gensection 2  sec.l16_traeger
+genroom  traegerlager yard l  + lager cargo s
+genroom  schweissplatz yard l
+genroom  brennhalle works m  : bordwerkstatt station s
+gensection 3  sec.l16_schicht
+genroom  schichtquartier hall m @c  + kojen pods k
+genroom  lohnstelle gangway m
+genroom  drohnenstock yard l
+gensection 4  sec.l16_tor
+genroom  spulenhof yard l @d  + ersatzteile station s
+genroom  torsegment yard l =^
+genroom  leitstand gangway m  : waffenkammer gangway k
+genroom  kopfstueck yard y =^
+genshape yard container hull
 gentheme      yard yard container hull gangway
 genoutdoor    yard hull container
 genstarttheme gangway

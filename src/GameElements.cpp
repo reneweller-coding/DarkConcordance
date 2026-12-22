@@ -16,6 +16,7 @@
 #include <raymath.h>
 
 #include <cmath>
+#include <cstring>
 
 namespace spaceopera
 {
@@ -37,6 +38,65 @@ constexpr float LampRange = 11.0f;    ///< the hero's lamp
 constexpr float DarkSight = 7.5f;     ///< how near an enemy sees the hero in the dark (13 in the light)
 constexpr int   Colonies = 70;        ///< glowing colonies under the ice
 
+/**
+ * @brief The heights of the storm under a refinery (the sky's shader reads them): red round billows, green fine wisps,
+ *        blue the wide banks. It repeats seamlessly.
+ */
+Image cloudPicture()
+{
+    constexpr int Size = 512;
+    auto          hash = []( int x, int y, int cells, unsigned salt )
+    {
+        unsigned h = (unsigned)( ( x % cells + cells ) % cells ) * 374761393u +
+                     (unsigned)( ( y % cells + cells ) % cells ) * 668265263u + salt * 2246822519u;
+        h = ( h ^ ( h >> 13 ) ) * 1274126177u;
+        return ( ( h ^ ( h >> 16 ) ) & 0xffffu ) / 65535.0f;
+    };
+    auto smooth = [&]( float x, float y, int cells, unsigned salt )
+    {
+        int   i = (int)floorf( x ), j = (int)floorf( y );
+        float u = x - i, v = y - j;
+        u = u * u * ( 3.0f - 2.0f * u ), v = v * v * ( 3.0f - 2.0f * v );
+        return Lerp( Lerp( hash( i, j, cells, salt ), hash( i + 1, j, cells, salt ), u ),
+                     Lerp( hash( i, j + 1, cells, salt ), hash( i + 1, j + 1, cells, salt ), u ), v );
+    };
+    // Round heads: how near the nearest of a scatter of points is.
+    auto heads = [&]( float x, float y, int cells, unsigned salt )
+    {
+        int   i = (int)floorf( x ), j = (int)floorf( y );
+        float near = 9.0f;
+        for ( int b = -1; b <= 1; ++b )
+            for ( int a = -1; a <= 1; ++a )
+            {
+                float dx = i + a + hash( i + a, j + b, cells, salt ) - x,
+                      dy = j + b + hash( i + a, j + b, cells, salt + 1u ) - y;
+                near = fminf( near, dx * dx + dy * dy );
+            }
+        return Clamp( 1.0f - sqrtf( near ) * 0.95f, 0.0f, 1.0f );
+    };
+    std::vector<Color> px( (size_t)Size * Size );
+    for ( int y = 0; y < Size; ++y )
+        for ( int x = 0; x < Size; ++x )
+        {
+            const float u = (float)x / Size, v = (float)y / Size;
+            const float wx = ( smooth( u * 8, v * 8, 8, 3 ) - 0.5f ) * 0.09f,
+                        wy = ( smooth( u * 8, v * 8, 8, 4 ) - 0.5f ) * 0.09f;
+            const float round = heads( ( u + wx ) * 7, ( v + wy ) * 7, 7, 11 ) * 0.55f +
+                                heads( ( u + wx ) * 17, ( v + wy ) * 17, 17, 21 ) * 0.29f +
+                                heads( u * 39, v * 39, 39, 31 ) * 0.16f;
+            float       wisp = 0.0f, bank = 0.0f, k = 0.5f;
+            for ( int o = 0, n = 6; o < 5; ++o, n *= 2, k *= 0.55f )
+                wisp += k * smooth( u * n * 4, v * n, n * 4, 41u + o );
+            k = 0.5f;
+            for ( int o = 0, n = 3; o < 5; ++o, n *= 2, k *= 0.5f ) bank += k * smooth( u * n, v * n, n, 51u + o );
+            auto byte = []( float q ) { return (unsigned char)( 255.0f * Clamp( q, 0.0f, 1.0f ) ); };
+            px[(size_t)y * Size + x] = { byte( round * 1.35f ), byte( wisp ), byte( ( bank - 0.25f ) * 1.9f ), 255 };
+        }
+    Image img = GenImageColor( Size, Size, BLACK );
+    memcpy( img.data, px.data(), px.size() * sizeof( Color ) );
+    return img;
+}
+
 }   // namespace
 
 void Game::loadElements()
@@ -44,12 +104,19 @@ void Game::loadElements()
     // A sky of one colour where the level has no picture of one (a gas giant's haze).
     if ( m_level.m_sky.empty() && m_level.m_skyColor.x >= 0.0f )
     {
-        Color c = { (unsigned char)( Clamp( m_level.m_skyColor.x, 0.0f, 1.0f ) * 255 ),
-                    (unsigned char)( Clamp( m_level.m_skyColor.y, 0.0f, 1.0f ) * 255 ),
-                    (unsigned char)( Clamp( m_level.m_skyColor.z, 0.0f, 1.0f ) * 255 ), 255 };
-        Image img = GenImageColor( 4, 4, c );
+        Color      c = { (unsigned char)( Clamp( m_level.m_skyColor.x, 0.0f, 1.0f ) * 255 ),
+                         (unsigned char)( Clamp( m_level.m_skyColor.y, 0.0f, 1.0f ) * 255 ),
+                         (unsigned char)( Clamp( m_level.m_skyColor.z, 0.0f, 1.0f ) * 255 ), 255 };
+        const bool clouds = m_level.m_below == "clouds";
+        Image      img = clouds ? cloudPicture() : GenImageColor( 4, 4, c );
         m_skyColorTex = LoadTextureFromImage( img );
         UnloadImage( img );
+        if ( clouds )
+        {
+            GenTextureMipmaps( &m_skyColorTex );
+            SetTextureFilter( m_skyColorTex, TEXTURE_FILTER_TRILINEAR );
+            SetTextureWrap( m_skyColorTex, TEXTURE_WRAP_REPEAT );
+        }
     }
     // The suit's other need: as long as the level says where it drains.
     if ( !m_level.m_meter.empty() )
@@ -86,7 +153,8 @@ void Game::loadElements()
     // Ice: each pane takes a blast or two; the ocean under it glows where the colonies live.
     if ( m_level.m_ice )
     {
-        for ( auto rc : m_level.m_glass ) m_iceHp[rc.first * 1000 + rc.second] = IceHp;
+        for ( auto rc : m_level.m_glass )
+            if ( !m_level.m_firm.count( rc.first * 1000 + rc.second ) ) m_iceHp[rc.first * 1000 + rc.second] = IceHp;
         Vector3 lo = { 1e9f, 0.0f, 1e9f }, hi = { -1e9f, 0.0f, -1e9f };
         for ( int r = 0; r < m_level.rows(); ++r )
             for ( int c = 0; c < m_level.cols(); ++c )
@@ -101,25 +169,103 @@ void Game::loadElements()
         deep.box( place( { ( lo.x + hi.x ) * 0.5f, -1.7f, ( lo.z + hi.z ) * 0.5f } ),
                   { ( hi.x - lo.x ) * 0.5f + 300.0f, 0.1f, ( hi.z - lo.z ) * 0.5f + 300.0f } );
         m_deepMesh = deep.build().front();
-        MeshBuilder blob;
-        blob.roundedBox( place( { 0.0f, 0.0f, 0.0f } ), { 1.0f, 0.35f, 1.0f }, 0.34f, 3 );
+        // A colony: a mat of lobes, arms running out from it with beads of light on them.
+        MeshBuilder blob, beads;
+        blob.blob( place( { 0.0f, 0.0f, 0.0f } ), { 0.5f, 0.16f, 0.5f }, 0.3f, 3u, 6 );
+        for ( int i = 0; i < 9; ++i )
+        {
+            const float a = i * 0.698f + 0.25f * sinf( i * 2.1f ), r = 0.55f + 0.2f * sinf( i * 3.7f );
+            blob.blob( place( { cosf( a ) * r, 0.02f * ( i % 3 ), sinf( a ) * r }, { 0.0f, a, 0.0f } ),
+                       { 0.34f, 0.11f, 0.26f }, 0.35f, 10u + i, 5 );
+            std::vector<Vector3> arm;
+            std::vector<float>   thick;
+            for ( int k = 0; k <= 7; ++k )
+            {
+                const float out = 0.6f + k * 0.16f, turn = a + 0.32f * sinf( k * 0.9f + i );
+                arm.push_back( { cosf( turn ) * out, -0.02f * k, sinf( turn ) * out } );
+                thick.push_back( 0.045f - 0.005f * k );
+                if ( k % 2 == i % 2 ) beads.blob( place( arm.back() ), { 0.055f, 0.05f, 0.055f }, 0.0f, 1u, 3 );
+            }
+            blob.tube( arm, thick, 5 );
+            beads.blob( place( { cosf( a ) * r * 0.9f, 0.1f, sinf( a ) * r * 0.9f } ), { 0.09f, 0.04f, 0.07f }, 0.0f,
+                        1u, 3 );
+        }
         m_colonyMesh = blob.build().front();
+        m_colonyNodes = beads.build().front();
         for ( int i = 0; i < ( m_level.m_keys.count( "crust" ) ? 0 : Colonies ); ++i )
             m_colonies.push_back( { lo.x - 20.0f + rnd() * ( hi.x - lo.x + 40.0f ), -0.9f - rnd() * 0.6f,
                                     lo.z - 20.0f + rnd() * ( hi.z - lo.z + 40.0f ), rnd() * 6.283f } );
+        // They crowd where the plan has a field of them, and are gone where it says the sea has run dry.
+        for ( const Level::RoleRect &a : m_level.m_roles )
+        {
+            const Vector3 p = m_level.centre( a.m_r0, a.m_c0 ), q = m_level.centre( a.m_r1, a.m_c1 );
+            if ( a.m_role == "leuchtfeld" )
+                for ( int i = 0; i < 16; ++i )
+                    m_colonies.push_back(
+                        { Lerp( p.x, q.x, rnd() ), -0.8f - rnd() * 0.5f, Lerp( p.z, q.z, rnd() ), rnd() * 6.283f } );
+            else if ( a.m_role == "trockenfeld" )
+                m_colonies.erase(
+                    std::remove_if(
+                        m_colonies.begin(), m_colonies.end(), [&]( const Vector4 &k )
+                        { return k.x > p.x - 6.0f && k.x < q.x + 6.0f && k.z > p.z - 6.0f && k.z < q.z + 6.0f; } ),
+                    m_colonies.end() );
+        }
     }
     // Clouds below: balloons the size of quarters hang about the refinery, on cables.
     if ( m_level.m_below == "clouds" )
     {
-        MeshBuilder balloon;
-        balloon.roundedBox( place( { 0.0f, 0.0f, 0.0f } ), { 1.0f, 0.62f, 1.6f }, 0.6f, 4 );
-        m_balloonMesh = balloon.build().front();
-        for ( int i = 0; i < 9; ++i )
+        // One is an egg of eighteen gores under a net of ropes, a ring platform with lamps hanging from it. (They float
+        // lower than the decks: over them they stood between the camera and the hero.)
+        MeshBuilder  balloon, ropes, lamps;
+        const float  Half = 1.25f, Wide = 0.86f;
+        const Matrix up = MatrixIdentity();
+        balloon.blob( up, { Wide, Half * 0.8f, Wide }, 0.0f, 1u, 16 );
+        for ( int i = 0; i < 18; ++i )
         {
-            int     r = (int)( rnd() * m_level.rows() ), c = (int)( rnd() * m_level.cols() );
-            Vector3 p = m_level.centre( r, c );
-            m_balloons.push_back( { p.x + ( rnd() - 0.5f ) * 30.0f, 9.0f + rnd() * 9.0f, p.z + ( rnd() - 0.5f ) * 30.0f,
-                                    6.0f + rnd() * 7.0f } );
+            const float          a = i * 2.0f * PI / 18.0f;
+            std::vector<Vector3> line;
+            for ( int k = 0; k <= 12; ++k )
+            {
+                const float t = PI * k / 12.0f, r = Wide * 1.012f * sinf( t );
+                line.push_back( { cosf( a ) * r, Half * 0.812f * cosf( t ), sinf( a ) * r } );
+            }
+            ropes.tube( line, std::vector<float>( line.size(), i % 6 ? 0.007f : 0.02f ), 4 );
+            if ( i % 3 == 0 )
+                ropes.tube( { { cosf( a ) * Wide * 0.6f, -Half * 0.66f, sinf( a ) * Wide * 0.6f },
+                              { cosf( a ) * 0.42f, -1.7f, sinf( a ) * 0.42f } },
+                            { 0.01f, 0.01f }, 4 );
+        }
+        for ( float y : { 0.0f, 0.45f, 0.72f } )
+        {
+            std::vector<Vector3> ring;
+            for ( int i = 0; i <= 28; ++i )
+            {
+                const float a = i * 2.0f * PI / 28.0f, r = Wide * 1.012f * sqrtf( 1.0f - y * y );
+                ring.push_back( { cosf( a ) * r, Half * 0.812f * y, sinf( a ) * r } );
+            }
+            ropes.tube( ring, std::vector<float>( ring.size(), y == 0.0f ? 0.03f : 0.009f ), 4 );
+        }
+        ropes.cylinder( place( { 0.0f, Half * 0.79f, 0.0f } ), 0.13f, 0.05f, 20 );
+        ropes.lathe( place( { 0.0f, -1.78f, 0.0f } ),
+                     { { 0.2f, 0.0f }, { 0.56f, 0.0f }, { 0.56f, 0.08f }, { 0.2f, 0.08f } }, 20 );
+        lamps.cylinder( place( { 0.0f, Half * 0.84f, 0.0f } ), 0.035f, 0.03f, 10 );
+        for ( int i = 0; i < 6; ++i )
+            lamps.box( place( { cosf( i * PI / 3.0f ) * 0.57f, -1.72f, sinf( i * PI / 3.0f ) * 0.57f } ),
+                       { 0.02f, 0.02f, 0.02f } );
+        m_balloonMesh = balloon.build().front();
+        m_balloonRopes = ropes.build().front();
+        m_balloonLamps = lamps.build().front();
+        for ( int i = 0, t = 0; i < 14 && t < 200; ++t )
+        {
+            const Vector3 p = { ( rnd() * 1.4f - 0.2f ) * m_level.cols() * CellSize, -26.0f - rnd() * 22.0f,
+                                ( rnd() * 1.4f - 0.2f ) * m_level.rows() * CellSize };
+            const float   size = 6.0f + rnd() * 5.0f;
+            bool          apart = true;
+            for ( const Vector4 &b : m_balloons )
+                apart = apart && Vector2Distance( { b.x, b.z }, { p.x, p.z } ) > 1.6f * ( b.w + size );
+            if ( !apart ) continue;
+            m_balloons.push_back( { p.x, p.y, p.z, size } );
+            ++i;
         }
     }
     // A river of star matter through the sky: blobs along a great arc far off.
@@ -185,6 +331,28 @@ void Game::rebuildGlass()
     }
     if ( crust ) m_level.shadeOcclusion( glass );
     m_glassMesh = glass.build().front();
+    // The open water: under every cell without a floor, a wide margin round the place.
+    for ( Mesh &m : m_seaMeshes ) UnloadMesh( m );
+    m_seaMeshes.clear();
+    if ( !m_level.m_ice || m_level.m_keys.count( "crust" ) ) return;
+    MeshBuilder     sea;
+    constexpr float Level = -0.42f, Margin = 70.0f;
+    auto            water = [&]( float x0, float z0, float x1, float z1 )
+    { sea.quad( { x0, Level, z1 }, { x1, Level, z1 }, { x1, Level, z0 }, { x0, Level, z0 } ); };
+    const float wide = m_level.cols() * CellSize, deep = m_level.rows() * CellSize;
+    water( -Margin, -Margin, wide + Margin, 0.0f ), water( -Margin, deep, wide + Margin, deep + Margin );
+    water( -Margin, 0.0f, 0.0f, deep ), water( wide, 0.0f, wide + Margin, deep );
+    for ( int r = 0; r < m_level.rows(); ++r )
+        for ( int c = 0; c < m_level.cols(); )
+        {
+            int to = c;
+            while ( to < m_level.cols() &&
+                    ( m_level.cell( r, to ).m_kind == CellE::VOID || m_level.cell( r, to ).m_kind == CellE::GRATE ) )
+                ++to;
+            if ( to > c ) water( c * CellSize, r * CellSize, to * CellSize, ( r + 1 ) * CellSize );
+            c = to + 1;
+        }
+    m_seaMeshes = sea.build();
 }
 
 void Game::closeCrust( Vector3 p, float radius )
@@ -480,8 +648,9 @@ void Game::updateElements( float dt )
     // In the dark the hero's lamp is all the light he brings.
     if ( m_level.m_dark && !m_dead )
     {
-        Vector3 ahead = { sinf( m_yaw ) * 2.0f, 2.4f, cosf( m_yaw ) * 2.0f };
-        m_flashes.push_back( { Vector3Add( m_pos, ahead ), { 3.2f, 3.0f, 2.6f }, LampRange, dt * 1.5f, dt * 1.5f } );
+        Vector3     ahead = { sinf( m_yaw ) * 2.0f, 2.4f, cosf( m_yaw ) * 2.0f };
+        const float lasts = fmaxf( dt, 0.001f ) * 1.5f;   // (time stands still in a photo: never by a life of nothing)
+        m_flashes.push_back( { Vector3Add( m_pos, ahead ), { 3.2f, 3.0f, 2.6f }, LampRange, lasts, lasts } );
     }
 
     // The guard keeps sending men while the hero is on board.
@@ -615,19 +784,22 @@ void Game::poseElements( std::vector<Drawable> &out )
             floor.m_surface = S_CAVERN;
         }
         else
-            floor.m_emissive = { 0.006f, 0.02f, 0.035f, 0.0f };
+            floor.m_emissive = { 0.0012f, 0.005f, 0.008f, 0.0f };
         floor.m_spotShadow = floor.m_sunShadow = false;
         out.push_back( floor );
         for ( const Vector4 &k : m_colonies )
         {
             float pulse = 0.55f + 0.45f * sinf( m_time * 0.6f + k.w );
-            float size = 0.9f + fmodf( k.w * 37.0f, 1.8f );
+            float size = 1.3f + fmodf( k.w * 37.0f, 1.5f );
             d.m_mesh = m_colonyMesh;
             d.m_surface = S_GLOW;
             d.m_transform = MatrixMultiply(
-                MatrixMultiply( MatrixScale( size, size * 0.5f, size * 1.6f ), MatrixRotateY( k.w * 3.0f ) ),
+                MatrixMultiply( MatrixScale( size, size * 0.5f, size * 1.15f ), MatrixRotateY( k.w * 3.0f ) ),
                 MatrixTranslate( k.x, k.y, k.z ) );
-            d.m_emissive = { 0.015f * pulse, 0.14f * pulse, 0.12f * pulse, 0.0f };
+            d.m_emissive = { 0.03f * pulse, 0.36f * pulse, 0.32f * pulse, 0.0f };
+            out.push_back( d );
+            d.m_mesh = m_colonyNodes;
+            d.m_emissive = { 0.8f * pulse, 6.0f * pulse, 4.6f * pulse, 0.0f };
             out.push_back( d );
         }
         // Cracks in panes that took a blast: dark lines across.
@@ -645,10 +817,24 @@ void Game::poseElements( std::vector<Drawable> &out )
     // Balloons over the refinery.
     for ( const Vector4 &b : m_balloons )
     {
-        Drawable bd;
+        // (They ride the storm: up and down, a little to and fro.)
+        const float sway = m_time * 0.21f + b.w * 3.0f;
+        Drawable    bd;
+        bd.m_transform = MatrixMultiply(
+            MatrixMultiply( MatrixScale( b.w, b.w, b.w ),
+                            MatrixRotateXYZ( { 0.05f * sinf( sway ), b.w, 0.06f * cosf( sway * 0.8f ) } ) ),
+            MatrixTranslate( b.x + 1.2f * sinf( sway * 0.7f ), b.y + 0.9f * sinf( sway * 1.3f ), b.z ) );
+        bd.m_spotShadow = bd.m_sunShadow = false;
         bd.m_mesh = m_balloonMesh;
         bd.m_surface = S_CLOTH;
-        bd.m_transform = MatrixMultiply( MatrixScale( b.w, b.w, b.w ), MatrixTranslate( b.x, b.y, b.z ) );
+        out.push_back( bd );
+        bd.m_mesh = m_balloonRopes;
+        bd.m_surface = S_DARK;
+        out.push_back( bd );
+        bd.m_mesh = m_balloonLamps;
+        bd.m_surface = S_GLOW;
+        const float blink = 0.25f + 0.75f * powf( 0.5f + 0.5f * sinf( m_time * 1.7f + b.w * 9.0f ), 8.0f );
+        bd.m_emissive = { 7.0f * blink, 1.2f * blink, 0.3f * blink, 0.0f };
         out.push_back( bd );
     }
     // The star's river: a great arc of glowing matter, far off and slow.

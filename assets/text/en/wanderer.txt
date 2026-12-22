@@ -46,3 +46,10 @@ note.relay12.title  = Mill transport plan
 note.relay12        = Next cold-chain transport: 3,000 cores, departure in two days, destination the Mill (halfway to Velm). Escort: transport guard, level 2.
 note.shift12.title  = Security shift plan
 note.shift12        = Whoever stands in the dark sees nothing and isn't seen. Whoever stands in the light, the other way round. Remember that.
+
+# The sections (gensection).
+sec.l12_landefeld  = Landing Field
+sec.l12_waerme     = Decay Works
+sec.l12_himmel     = Listening Post
+sec.l12_zentrale   = Headquarters
+sec.l12_archiv     = Archive

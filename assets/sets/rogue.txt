@@ -1,0 +1,148 @@
+# The Wanderer (Act II): the Concession's headquarters on a world without a sun. Masts and a lander on nitrogen snow, a
+# dish that listens for ships; the works whose decay heats it all, the guards; the house with its warm windows, the
+# contracts, the list, the archive. What one is to find has its own lamp. Pieces: src/LevelRogue.cpp, src/LevelOpen.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set wlock wall 8 2
+  piece wlock 0 0
+set wlander middle 6 6
+  piece wlander 0 0
+set wradar wall 6 2
+  piece wradar 0 0
+set wgeyser middle 4 4
+  piece wgeyser 0 0
+set wdecay middle 8 4
+  piece wdecay 0 0
+set wdish middle 6 6
+  piece wdish 0 0
+set wcrawler middle 6 4
+  piece wcrawler 0 0
+set wguard wall 6 2
+  piece wguard 0 0
+set wfront middle 12 2
+  piece wfront 0 0
+set wreception wall 8 2
+  piece wreception 0 0
+set wstamper middle 8 2
+  piece wstamper 0 0
+set wfiles wall 4 2
+  piece wfiles 0 0
+set whale wall 6 4
+  piece whale 0 0
+set wlist wall 10 2
+  piece wlist 0 0
+set warchive wall 16 4
+  piece warchive 0 0
+set wmast middle 2 2
+  piece wmast 0 0
+set wfuel middle 4 4
+  piece wfuel 0 0
+
+role tauschleuse works,gangway 26 200
+  light amber 0.45
+  use wlock 1 at 0.5 0
+  use s_lockers 1
+  use suitrail 1 at 0.5 0.6
+  fill s_rail s_lockers s_shelf
+  centre suitrail
+role landefeld snow 40 500
+  camera 1.12
+  use wlander 1 at 0.5 0.45
+  use wmast 2
+  use isledge 1
+  use o_lash_mid 1
+  centre iheap
+role flugleitung gangway,service 8 200
+  light green 0.5
+  use wradar 1 at 0.5 0
+  or s_console
+  use s_board 1
+  fill s_board s_shelf s_rail
+  centre s_counter
+role geysirfeld snow 40 500
+  camera 1.1
+  use wgeyser 1 at 0.5 0.45
+  use wmast 1
+  use o_bottles_mid 1
+  use iheap 1
+  centre iheap
+role zerfallswerk works 26 200
+  light fire 0.3
+  use wdecay 1 at 0.5 0.45
+  use s_power 1 at 0.5 0
+  use s_pump 1
+  fill s_rail s_pump barrels
+  centre manifold
+role brennstofflager cargo 8 200
+  light amber 0.5
+  use wfuel 1 at 0.5 0.5
+  use s_rail 1
+  fill s_rail barrels
+role sternenfeld snow 40 500
+  camera 1.15
+  use wdish 1 at 0.5 0.45
+  use wmast 1
+  use isledge 1
+  centre iheap
+role fahrzeughalle works 40 400
+  light amber 0.5
+  camera 1.1
+  use wcrawler 1 at 0.5 0.45
+  use s_lathe 1 at 0.5 0
+  use s_power 1
+  use barrels 1
+  fill s_rail barrels s_shelf
+  centre partspallet
+role schutzwache gangway,service 26 200
+  light red 0.4
+  use wguard 1 at 0.5 0
+  use s_arms 1
+  use s_counter 1 at 0.5 0.6
+  fill s_lockers s_rail s_board
+  centre s_counter
+role vorplatz snow 40 500
+  camera 1.15
+  use wfront 1 at 0.5 0.12
+  use wmast 2
+  use iheap 1
+  centre iheap
+role empfang hall 26 200
+  light soft 1.0
+  use wreception 1 at 0.5 0
+  use waiting_mid 1 at 0.5 0.65
+  use s_plant 2
+  fill s_plant s_bench s_board
+  centre waiting_mid
+role vertragsabteilung hall,server 26 200
+  light cold 0.8
+  use wstamper 1 at 0.5 0.5
+  use wfiles 1 at 0.5 0
+  use wfiles 1
+  use s_desk 1
+  fill wfiles s_shelf s_board
+  centre s_counter
+role direktion pods,hall 8 200
+  light amber 0.5
+  use whale 1 at 0.5 0
+  or s_desk
+  use s_plant 1
+  use s_shelf 1
+  fill s_shelf s_plant
+role leistungsliste server 26 200
+  light cold 0.4
+  use wlist 1 at 0.5 0
+  or s_cams
+  use s_corerow 1 at 0.5 0.65
+  use s_cores 1
+  fill s_cores s_rail s_board
+  centre s_corerow
+role listenarchiv service 150 999
+  light cold 0.3
+  camera 1.3
+  use warchive 1 at 0.5 0
+  use s_lockers 1
+  use s_shelf 1
+  fill s_shelf s_rail s_board
+role gang_wanderer works,gangway,service,hall,server,pods,cargo 6 80 corridor
+  fill s_rail s_board s_rail g_locker

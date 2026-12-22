@@ -19,6 +19,24 @@ fog      0.0012 0.005 0.4 0.75
 fogcolor 0.0003 0.0006 0.0011
 ambient  0.02 0.026 0.038 0.009 0.013 0.02
 walls    3.2
+walltex  works heavyplate
+walltex  gangway heavyplate
+walltex  coldstore frost
+walltex  pods podwall
+walltex  hall podwall
+walltex  cargo container
+walltex  station toolwall
+floortex works heavyplate
+floortex gangway rubbermat
+floortex coldstore frostplate
+floortex pods composite
+floortex hall composite
+floortex cargo treadplate
+floortex station rubbermat
+floortex deck frostplate
+bare     ice deck gangway pods hall
+sets     icesea
+camera   0.9
 sky      nebula
 space    1
 below    ocean
@@ -41,6 +59,23 @@ autotalk rigcore
 genrooms      14
 genside       5
 gensize       12 18 10 15
+gensection 1  sec.l6_bohrung
+genroom  waermeschleuse works m
+genroom  bohrfeld ice l  : foerderbuero gangway s
+gensection 2  sec.l6_kolonien
+genroom  leuchtfeld ice l @c
+genroom  messhuette coldstore m  : probenkammer coldstore s
+gensection 3  sec.l6_pumpwerk
+genroom  pumpwerk works m @d
+genroom  saugfeld ice l =^  : lager cargo s
+gensection 4  sec.l6_quelle
+genroom  heisse_quelle ice l
+genroom  wohnhuette pods m  : kueche hall s
+gensection 5  sec.l6_trocken
+genroom  trockenfeld ice l @e
+genroom  zwischenlager coldstore m  + werkstatt works s
+genroom  bohrdeck deck b
+genwild  ice
 gentheme      ice ice ice works coldstore
 genoutdoor    ice deck
 genstarttheme works

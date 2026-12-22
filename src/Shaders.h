@@ -866,9 +866,29 @@ void main()
 )";
 
 /** @brief The glass floor: smudges and scratches catch the light, the lights mirror in it; premultiplied alpha. As ice
- *         (iceMode 1): frost in drifts and cracks, a pale cyan body one still sees through. */
+ *         (iceMode 1): plates with white cracks between them, more cracks deeper down, frost in drifts, bubbles; or
+ *         the open water beside it (iceMode 2): dark, small waves, brash ice drifting on it. */
 inline const char *GlassFs = R"(
 uniform float iceMode;
+
+// How far a point lies from the border between two plates of ice (0: on it).
+float plates( vec2 p )
+{
+    vec2 at = floor( p );
+    float near = 9.0, next = 9.0;
+    for( int j = -1; j <= 1; j++ )
+        for( int i = -1; i <= 1; i++ )
+        {
+            vec2 c = at + vec2( i, j );
+            float d = length( c + 0.15 + 0.7 * vec2( hash13( vec3( c, 1.0 ) ), hash13( vec3( c, 2.0 ) ) ) - p );
+            if( d < near )
+                next = near, near = d;
+            else if( d < next )
+                next = d;
+        }
+    return next - near;
+}
+
 invariant in vec3 fragPos;
 in vec3 fragNormal;
 in vec3 objPos;
@@ -899,13 +919,34 @@ void main()
     float line = abs( fract( q.x * 0.7 + q.y * 0.31 + noise3( vec3( q * 0.4, 2.0 ) ) * 2.0 ) - 0.5 );
     float scratch = smoothstep( 0.015, 0.0, line ) * step( 0.62, noise3( vec3( q * 0.7, 7.0 ) ) );
     float dirt = clamp( smudge * 0.55 + scratch * 0.22, 0.0, 1.0 );
-    float frost = 0.0;
-    if( iceMode > 0.5 )
+    float frost = 0.0, crack = 0.0, deep = 0.0, brash = 0.0;
+    if( iceMode > 1.5 )
     {
-        // Frost blown into drifts, white cracks running through the clear: the glow below shows between them.
-        frost = smoothstep( 0.5, 0.9, noise3( vec3( p * 0.35, 3.7 ) ) * 0.6 + noise3( vec3( p * 1.7, 8.2 ) ) * 0.4 );
-        float crack = abs( fract( noise3( vec3( p * 0.6, 5.5 ) ) * 4.0 ) - 0.5 );
-        frost = clamp( frost + smoothstep( 0.03, 0.0, crack ) * 0.22, 0.0, 1.0 );
+        // Open water: small waves; brash ice in drifts, turning slowly past.
+        vec2 w = vec2( noise3( vec3( p * 0.9 + time * 0.25, time * 0.2 ) ), noise3( vec3( p * 0.9 - time * 0.2, 5.0 + time * 0.2 ) ) ) - 0.5;
+        w += 0.5 * ( vec2( noise3( vec3( p * 2.7 + time * 0.5, 9.0 ) ), noise3( vec3( p * 2.7 - time * 0.4, 14.0 ) ) ) - 0.5 );
+        N = normalize( vec3( w.x * 0.5, 1.0, w.y * 0.5 ) );
+        vec2 b = p * 0.8 + vec2( time * 0.04, time * 0.025 );
+        brash = smoothstep( 0.22, 0.3, plates( b ) ) * smoothstep( 0.52, 0.66, noise3( vec3( b * 0.22, 2.0 ) ) ) *
+                step( 0.35, hash13( vec3( floor( b * 0.5 ), 4.0 ) ) );
+        NdV = max( dot( N, V ), 0.0 );
+        F = 0.04 + 0.96 * pow( 1.0 - NdV, 5.0 );
+    }
+    else if( iceMode > 0.5 )
+    {
+        // Frost blown into drifts; white cracks between plates, others a hand deeper that move against them as one
+        // walks; the glow below shows between.
+        vec2 q = p + 0.5 * vec2( noise3( vec3( p * 0.8, 1.0 ) ), noise3( vec3( p * 0.8, 6.0 ) ) );
+        frost = smoothstep( 0.46, 0.84, noise3( vec3( p * 0.33, 3.7 ) ) * 0.6 + noise3( vec3( p * 1.7, 8.2 ) ) * 0.4 );
+        float border = plates( q * 0.27 );
+        crack = smoothstep( 0.022, 0.0, border ) + smoothstep( 0.13, 0.0, border ) * 0.22;
+        vec2 below = q - V.xz / max( V.y, 0.35 ) * 0.45;
+        deep = smoothstep( 0.035, 0.0, plates( below * 0.62 + 11.0 ) );
+        vec2 cell = floor( below * 1.6 );
+        float r = 0.05 + 0.13 * hash13( vec3( cell, 8.0 ) );
+        deep += smoothstep( r, r * 0.6, length( fract( below * 1.6 ) - 0.3 - 0.4 * vec2( hash13( vec3( cell, 3.0 ) ), hash13( vec3( cell, 4.0 ) ) ) ) ) *
+                step( 0.7, hash13( vec3( cell, 6.0 ) ) ) * 0.7;
+        frost = clamp( frost + crack * 0.7, 0.0, 1.0 );
         dirt = frost;
     }
     // Ice is rougher than a window: the lamps smear across it instead of standing in it as mirror images.
@@ -940,9 +981,20 @@ void main()
     float alpha = clamp( 0.06 + F * 0.45 + dirt * 0.3, 0.0, 0.95 );
     if( iceMode > 0.5 )
     {
-        vec3 body = vec3( 0.45, 0.68, 0.85 ) * ( min( diff, vec3( 2.0 ) ) * 0.012 + mix( ambDown, ambUp, 0.5 ) * 0.5 );
-        c = c * 0.12 + body * ( 0.06 + frost * 0.35 );
-        alpha = clamp( 0.05 + F * 0.15 + frost * 0.22, 0.0, 0.8 );
+        vec3 light = min( diff, vec3( 3.0 ) ) * 0.05 + mix( ambDown, ambUp, 0.5 );
+        if( iceMode > 1.5 )
+        {
+            float wave = clamp( ( N.x + N.z ) * 2.2 + 0.5, 0.0, 1.0 );
+            c = c * 0.35 + vec3( 0.006, 0.026, 0.04 ) * light * ( 0.4 + 1.5 * wave * wave ) +
+                vec3( 0.55, 0.7, 0.8 ) * light * brash * ( 0.65 + 0.35 * wave );
+            alpha = clamp( 0.72 + F * 0.3 + brash * 0.4, 0.0, 0.97 );
+        }
+        else
+        {
+            vec3 body = mix( vec3( 0.36, 0.6, 0.68 ), vec3( 0.86, 0.93, 0.96 ), clamp( frost + deep * 0.35, 0.0, 1.0 ) );
+            c = c * 0.12 + body * light * ( 0.75 + frost * 0.55 + deep * 0.25 );
+            alpha = clamp( 0.52 + F * 0.15 + frost * 0.42 + deep * 0.12, 0.0, 0.96 );
+        }
     }
     finalColor = vec4( c * fogTransmittance( viewPos, fragPos ), alpha );
 }
@@ -1162,13 +1214,63 @@ void main()
 )";
 
 /** @brief The sky behind the windows and below the glass: the nebula, stars, the sun (the fog pass adds the room's
- *         fog where nothing else is). */
+ *         fog where nothing else is). Over a gas giant (cloudSea.w 1) instead the storm below: a relief of clouds from
+ *         a height picture (texture0: red billows, green wisps, blue the wide banks), lit from the sun's side, with
+ *         lightning standing in it. */
 inline const char *SkyFs = R"(
 in vec2 uv;
 uniform sampler2D texture0;
 uniform mat4 invViewProj;
 uniform float nebula;
+uniform vec4 cloudSea;    // which way it drifts (x, z), a flash now (0 .. 1), 1: there are clouds below
+uniform vec3 cloudHaze;   // the haze's colour towards the horizon (linear)
 out vec4 finalColor;
+
+float cloudHeight( vec2 p )
+{
+    vec2 q = p - cloudSea.xy * time * 2.2;
+    float bank = textureLod( texture0, q / 530.0, 0.0 ).b, wisp = texture( texture0, q / 47.0 + bank * 0.35 ).g;
+    return clamp( bank * 0.62 + texture( texture0, q / 175.0 ).r * 0.58 - 0.18 + wisp * 0.13, 0.0, 1.0 );
+}
+
+vec3 storm( vec3 dir )
+{
+    const float Top = -30.0, Deep = 46.0;
+    if( dir.y > -0.02 ) return cloudHaze * ( 1.0 + 1.2 * smoothstep( 0.5, -0.02, dir.y ) );
+    float t = ( viewPos.y - Top ) / -dir.y;
+    vec2 p = viewPos.xz + dir.xz * t, run = dir.xz / -dir.y * Deep / 9.0;
+    // Down through the relief until the ray meets it.
+    float level = 1.0, h = cloudHeight( p );
+    for( int i = 0; i < 9 && h < level; i++ )
+    {
+        level -= 1.0 / 9.0;
+        p += run;
+        h = cloudHeight( p );
+    }
+    vec2 toSun = -sunDir.xz / max( length( sunDir.xz ), 0.05 );
+    float slope = h - cloudHeight( p + toSun * 9.0 ), slope2 = h - cloudHeight( p + toSun * 30.0 );
+    float lit = clamp( 0.42 + slope * 2.6 + slope2 * 1.1, 0.0, 1.3 );
+    vec3 c = mix( vec3( 0.0022, 0.0009, 0.0007 ), vec3( 0.034, 0.0125, 0.0045 ), smoothstep( 0.1, 0.8, h ) );
+    c = mix( c, vec3( 0.105, 0.05, 0.019 ), lit * smoothstep( 0.3, 0.95, h ) );
+    c += vec3( 0.13, 0.08, 0.036 ) * pow( clamp( lit - 0.45, 0.0, 1.0 ), 2.0 ) * smoothstep( 0.55, 1.0, h );
+    // Bolts that stand for minutes between the banks: a jagged thread, the clouds round it lit from inside.
+    for( int i = 0; i < 3; i++ )
+    {
+        float k = float( i );
+        vec2 cell = floor( viewPos.xz / 260.0 + k * 0.37 );
+        vec2 at = ( cell + 0.2 + 0.6 * vec2( hash13( vec3( cell, k + 1.0 ) ), hash13( vec3( cell, k + 5.0 ) ) ) - k * 0.37 ) * 260.0;
+        float a = hash13( vec3( cell, k + 9.0 ) ) * 6.28;
+        vec2 d = p - at, q = vec2( d.x * cos( a ) + d.y * sin( a ), d.y * cos( a ) - d.x * sin( a ) );
+        float bend = ( noise3( vec3( q.x * 0.11, k, floor( time * 9.0 ) * 0.13 ) ) - 0.5 ) * 16.0 +
+                     ( noise3( vec3( q.x * 0.5, k + 3.0, floor( time * 14.0 ) ) ) - 0.5 ) * 3.0;
+        float off = abs( q.y - bend ), ends = smoothstep( 42.0, 20.0, abs( q.x ) );
+        float flick = 0.55 + 0.45 * noise3( vec3( time * 11.0, k * 7.0, 1.0 ) );
+        c += vec3( 0.55, 0.62, 1.0 ) * flick * ends *
+             ( exp( -off * 2.2 ) * 1.6 * smoothstep( 0.75, 0.35, h ) + exp( -off * 0.09 ) * 0.05 );
+    }
+    c += vec3( 0.7, 0.75, 1.0 ) * cloudSea.z * ( 0.03 + 0.14 * h );
+    return mix( cloudHaze * 1.6, c, exp( -t / 520.0 ) );
+}
 
 vec3 stars( vec3 dir )
 {
@@ -1195,6 +1297,11 @@ void main()
 {
     vec4 w = invViewProj * vec4( uv * 2.0 - 1.0, 1.0, 1.0 );
     vec3 dir = normalize( w.xyz / w.w - viewPos );
+    if( cloudSea.w > 0.5 )
+    {
+        finalColor = vec4( storm( dir ), 1.0 );
+        return;
+    }
     // Equirectangular around the north-south axis, turned so the nebula's heart lies below the glass.
     vec2 st = vec2( atan( -dir.y, -dir.x ) / ( 2.0 * PI ) + 0.27, acos( clamp( dir.z, -1.0, 1.0 ) ) / PI - 0.17 );
     vec3 c = toLinear( textureLod( texture0, st, 0.0 ).rgb ) * nebula;

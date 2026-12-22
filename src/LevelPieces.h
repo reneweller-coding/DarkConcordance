@@ -113,6 +113,41 @@ public:
      * @return false if there is no such piece
      */
     bool centre( const std::string &name, unsigned v );
+    /**
+     * @brief What stands by the edges of platforms out in the open: rails, winches, masts (LevelOpen.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool outside( const std::string &name, unsigned v );
+    /**
+     * @brief What the yard at the gate is known by (LevelYard.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool yard( const std::string &name, unsigned v );
+    /**
+     * @brief What Hesper's refinery is known by (LevelRefinery.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool refinery( const std::string &name, unsigned v );
+    /**
+     * @brief What Seren's stations on the ice are known by (LevelIceSea.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool iceSea( const std::string &name, unsigned v );
+    /**
+     * @brief What the Wanderer's headquarters are known by (LevelRogue.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool rogue( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
@@ -278,6 +313,24 @@ private:
     static std::string board( unsigned n ) { return "b" + std::to_string( 1 + n % 5 ); }
     /** @brief A couch one is strapped into, looking towards -z (LevelShip.cpp). */
     void seat( float x, float y, float z, float spin, float k );
+    /** @brief A lattice girder from a to c: four chords `half` off its middle line, struts and diagonals (LevelOpen.cpp). */
+    void truss( MeshBuilder &b, Color k, Vector3 a, Vector3 c, float half, float thick );
+    /** @brief A rod along the piece's x, its middle at x, y, z. */
+    void rod( MeshBuilder &b, Color k, float x, float y, float z, float radius, float length, int sides = 16 )
+    {
+        b.m_color = tone( b, k );
+        b.cylinder( lieX( x - length * 0.5f, y, z ), radius, length, sides );
+    }
+    /** @brief An H-girder along the piece's x. */
+    void girder( MeshBuilder &b, Color k, float x, float y, float z, float half, float high, float wide )
+    {
+        box( b, k, place( x, y, z ), half, high, wide * 0.14f );
+        for ( float s : { -1.0f, 1.0f } ) box( b, k, place( x, y + s * high, z ), half, high * 0.12f, wide );
+    }
+    /** @brief A round instrument facing the front, its needle at `at` (-1 .. 1); `hot`: a red end of its scale. */
+    void gauge( float x, float y, float z, float r, float at, bool hot = false );
+    /** @brief A handwheel facing the front, on its stem. */
+    void wheel( Color k, float x, float y, float z, float r );
     /** @brief A desk's stretch: its cabinet, its sloped top with one or two pictures (LevelShip.cpp). */
     void desk( float x, float z, float spin, float hw, unsigned first, int pictures );
 

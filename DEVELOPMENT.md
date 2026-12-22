@@ -705,8 +705,10 @@ differs with every game, the order and the neighbours do not.
   piece's hall, c a bridge (always 14 by 12 cells, never entered from the north, no crates in it: its sets have their places), t
   the Taxator's hall (18 by 14, so too, four pillars for cover), and four more last halls of 20 by 15: h the hearing's
   (rows of benches), q the core's (racks), o the furnace's (channels of metal on both sides, crucibles), r the moon's
-  (pillars and blocks); their north wall and the way to it stay free for the set piece. `=_` puts a window into its floor,
-  `=+` rows of crates, `=~` a channel of molten metal across it with two gratings over it (with `lava 1`). After it the rooms that open off it: `+` behind
+  (pillars and blocks); two more of 20 by 15: y the yard's head piece (blocks and one opening onto space), v the archive
+  (rows of racks); their north wall and the way to it stay free for the set piece. `=_` puts a window into its floor,
+  `=+` rows of crates, `=~` a channel of molten metal across it with two gratings over it (with `lava 1`), `=^` keeps twelve
+  metres north of a platform open for what hangs beside it. After it the rooms that open off it: `+` behind
   a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
   way in, so what a line speaks of is there.
 - `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
@@ -774,10 +776,37 @@ captain on a step behind, the watch-standers on both sides.
   capsules of a plan stand by a side wall or the south one, so that the middle and the north wall are free for it; a
   window `=_` is laid over the ways in as well.
 
+**Partly out in the open** (the yard at the gate, Hesper, Seren, the Wanderer): the same plan, its rooms huts with air,
+platforms, floes or plains.
+
+- A theme counts as open in a plan if it is in `genoutdoor` and in `genshape` or `genwild`. `genshape <themes>` cuts one to
+  three corners off its platforms and sometimes a bay (`shapen`, LevelGen.cpp); the ways, the middle and the north edge of a
+  `=^` room stay. From a hut out into the open the lock is in the hut's wall (`Corridor::m_lock`).
+- Set anchor `edge`: like `wall`, with the platform's edge at its back; its last number says how many metres of open space
+  it needs beyond (those stand at the north edge only, where the camera sees them). What a room is known by never stands at
+  the south wall in these places. No lamps along the north edge of a `=^` room: what hangs there has its own light.
+- The yard ([src/LevelYard.cpp](src/LevelYard.cpp)): the portal crane over ore containers from Seren, Halden and Kael, a
+  tug in its clamps, girders, a rib under the welding arms, the cutting table, the pay office, the drones' roost, the coils,
+  the gate's segment half plated, the head piece with its two jaws. Hesper
+  ([src/LevelRefinery.cpp](src/LevelRefinery.cpp)): the skiff, the weather desk, three columns, the compressor, balloon 17
+  over its anchor deck, its burners, the table for twelve and their names, the gauges with one in the red, the sphere
+  tanks, the loading arm at its airship, the lightning mast. Seren ([src/LevelIceSea.cpp](src/LevelIceSea.cpp)): the core
+  drill, the levels' board, the colony in its tank, the pumps and the one that counts, the mouth that drinks, the warm
+  spring, the hut people left, the stranded colony, the kegs. The Wanderer ([src/LevelRogue.cpp](src/LevelRogue.cpp)): the
+  lander, the traffic radar, a piped geyser, the decay works, the listening dish, the snow crawler, the guards' screens, the
+  house front with its warm windows, the reception, the machine that stamps contracts, Hale's desk, the list, the archive.
+  What stands by the edges of all four: [src/LevelOpen.cpp](src/LevelOpen.cpp).
+- Geysers and bore holes (`genfeature ) (`) come up in the open rooms of a plan only.
+- The storm under Hesper is drawn by the sky's shader from a height picture (`cloudPicture`, GameElements.cpp; `storm()` in
+  SkyFs): relief lit by the sun, bolts that stand for a moment, haze towards the decks. Seren's ice is one glass pass with
+  plates, cracks and frost (`iceMode` 1), the open water beyond the floes another (2, `m_seaMeshes`); the floes' rims are
+  tipped plates of ice, the colonies lobes with arms and beads of light. Ice under a set piece never breaks (`Level::m_firm`),
+  and the figures' shades on clear ice are drawn after it (`Game::drawIceShades`).
+
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,
-sandbags, gold frames or candles in any of the ten planned places. So these set `walltex`, `floortex` and `bare` for each
+sandbags, gold frames or candles in any of the fourteen planned places. So these set `walltex`, `floortex` and `bare` for each
 of their themes (without them a theme's own floors come back: `street` its plaster fronts, `wetfloor` boards in the side
 rooms, `hall` marble), use the theme `deck` for their lanes, not `street`, and the shared furniture of `LevelSets.cpp` is
 polymer. `composite`, the panelled deck, is toned to grey in a planned place (Game.cpp). A planned place by a star

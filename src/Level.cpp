@@ -2046,16 +2046,47 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                 m_glass.push_back( { r, c } );
                 if ( m_ice )
                 {
-                    floor.m_color = { 205, 228, 240, 255 };
+                    const int own = s.m_themeWall[(int)ThemeE::ICE];
                     for ( int d = 0; d < 4; ++d )
                         if ( isVoid( r + DR[d], c + DC[d] ) )
                         {
                             Vector3 e = { mid.x + DC[d] * ( CellSize * 0.5f - 0.1f ), 0.0f,
                                           mid.z + DR[d] * ( CellSize * 0.5f - 0.1f ) };
+                            floor.m_color = { 205, 228, 240, 255 };
                             floor.box( place( { e.x, -0.35f, e.z } ),
                                        { DC[d] ? 0.1f : CellSize * 0.5f, 0.33f, DR[d] ? 0.1f : CellSize * 0.5f } );
+                            floor.m_color = WHITE;
+                            if ( !own || m_keys.count( "crust" ) ) continue;
+                            // A floe's broken rim: blocks it has pushed up, half in the water, no two alike.
+                            MeshBuilder &ice = themed[pick( own - 1, r, c, true ) * 2 + 1];
+                            for ( int i = 0; i < 2; ++i )
+                            {
+                                const int     q = r * 8 + d * 2 + i;
+                                const float   along = ( i - 0.5f ) * 1.0f + ( hash01( q, c, 951 ) - 0.5f ) * 0.5f,
+                                              beyond = 0.1f + 0.4f * hash01( q, c, 952 ),
+                                              big = 0.5f + 0.45f * hash01( q, c, 953 );
+                                const Vector3 at = { e.x + DR[d] * along + DC[d] * beyond,
+                                                     -0.2f + 0.18f * hash01( q, c, 954 ),
+                                                     e.z + DC[d] * along + DR[d] * beyond };
+                                ice.m_color = { 214, 234, 246, 255 };
+                                // (Plates that broke off, tipped: five to seven corners, their edges sharp.)
+                                std::vector<Vector3> under, over;
+                                const int            corners = 5 + hashCell( q, c, 958 ) % 3;
+                                const float          thick = 0.09f + 0.12f * hash01( q, c, 959 );
+                                for ( int k = 0; k < corners; ++k )
+                                {
+                                    const float a = -( k + 0.6f * hash01( q * 8 + k, c, 960 ) ) * 2.0f * PI / corners,
+                                                w = big * ( 0.72f + 0.4f * hash01( q * 8 + k, c, 961 ) );
+                                    under.push_back( { cosf( a ) * w * 1.06f, -thick, sinf( a ) * w * 0.9f } );
+                                    over.push_back( { cosf( a ) * w, thick, sinf( a ) * w * 0.84f } );
+                                }
+                                ice.prism(
+                                    place( at, { 0.9f * ( hash01( q, c, 955 ) - 0.5f ), 6.28f * hash01( q, c, 956 ),
+                                                 0.9f * ( hash01( q, c, 957 ) - 0.5f ) } ),
+                                    { under, over } );
+                                ice.m_color = WHITE;
+                            }
                         }
-                    floor.m_color = WHITE;
                     for ( int d = 0; d < 4; ++d )
                         if ( sloped( r + DR[d], c + DC[d] ) ) slopeFoot( r, c, d );   // (a moon's crust by its rock)
                     continue;

@@ -15,6 +15,24 @@ fog      0.004 0.012 0.5 0.9
 fogcolor 0.0028 0.0016 0.0008
 ambient  0.09 0.06 0.04 0.04 0.025 0.018
 walls    3.2
+walltex  gangway heavyplate
+walltex  works deckrust
+walltex  hall podwall
+walltex  pods podwall
+walltex  server serverwall
+walltex  cargo container
+walltex  coldstore frost
+floortex deck metal
+floortex gangway rubbermat
+floortex works foundryplate
+floortex hall composite
+floortex pods composite
+floortex server kerbsteel
+floortex cargo treadplate
+floortex coldstore frostplate
+bare     deck gangway hall pods server
+sets     refinery
+camera   0.9
 space    1
 below    clouds
 skycolor 0.16 0.085 0.04
@@ -33,6 +51,24 @@ npcafter kern bossdead
 genrooms      14
 genside       5
 gensize       11 17 9 14
+gensection 1  sec.l7_lande
+genroom  windschleuse gangway m
+genroom  landedeck deck l  : wetterwarte gangway s
+gensection 2  sec.l7_raffinerie
+genroom  kolonnen deck l =^  : probenkammer coldstore s
+genroom  verdichter works m  + lager cargo s
+gensection 3  sec.l7_ballon
+genroom  ankerdeck deck l =^ @c
+genroom  heizwerk works m
+genroom  rohrsteg deck g
+gensection 4  sec.l7_platt17
+genroom  wohnplattform hall m  + kojen pods k
+genroom  steuerraum server m @e
+gensection 5  sec.l7_verladung
+genroom  kugeltanks deck l =^  + pumpenraum works s
+genroom  verladearm deck l =^
+genroom  glockendeck deck b
+genshape deck
 gentheme      deck deck deck works gangway
 genoutdoor    deck
 genstarttheme gangway

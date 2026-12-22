@@ -57,3 +57,10 @@ r6b     = Come along? I don't know where I belong. Take me. I'll keep still. (Un
 r6c     = Sleep. Yes. Tell the foreman I made the quota … (The core falls silent.)
 r6d     = (The core is in Unzu's memory. Now and then it asks what time it is.)
 r6e     = (The controls are cold.)
+
+# The sections (gensection).
+sec.l6_bohrung     = Drill Station
+sec.l6_kolonien    = The Colonies
+sec.l6_pumpwerk    = Pump Station 4
+sec.l6_quelle      = Hot Spring Settlement
+sec.l6_trocken     = Dry Ice

@@ -57,3 +57,10 @@ r6b     = Mitkommen? Ich weiß nicht, wo ich hingehöre. Nehmt mich mit. Ich hal
 r6c     = Schlafen. Ja. Sagt dem Vorarbeiter, ich habe die Quote … (Der Kern verstummt.)
 r6d     = (Der Kern ist in Unzus Speicher. Er fragt manchmal nach der Uhrzeit.)
 r6e     = (Die Steuerung ist kalt.)
+
+# Die Abschnitte (gensection).
+sec.l6_bohrung     = Bohrstation
+sec.l6_kolonien    = Kolonien
+sec.l6_pumpwerk    = Pumpstation 4
+sec.l6_quelle      = Siedlung Heiße Quelle
+sec.l6_trocken     = Trockenes Eis

@@ -1,0 +1,27 @@
+# What stands by the edges of the platforms out in the open, whatever they belong to (src/LevelOpen.cpp). An "edge" set
+# has the platform's edge at its back and open space behind it; its last number: so many metres of it must be open.
+# Format: LevelSets.cpp, loadSets.
+set o_rail edge 4 2
+  piece openrail 0 0
+set o_lash edge 4 2
+  piece openlash 0 0
+set o_bottles edge 2 2
+  piece openbottles 0 0
+set o_winch edge 4 2
+  piece openwinch 0 0
+  decal oil_1 0.6 1.6 1.2
+set o_davit edge 2 2
+  piece opendavit 0 0
+set o_beacon edge 2 2
+  piece openbeacon 0 0
+set o_locker edge 2 2
+  piece openlocker 0 0
+set o_pipes edge 4 2
+  piece openpipes 0 0
+set o_vent free 2 2
+  piece openvent 0 0
+# The same in the middle of a floe or a plain.
+set o_lash_mid middle 4 2
+  piece openlash 0 -0.95
+set o_bottles_mid middle 2 2
+  piece openbottles 0 -0.75

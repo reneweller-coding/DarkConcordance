@@ -44,3 +44,10 @@ note.workers.title   = A note in a locker door
 note.workers         = We're twelve on platform 17. If you read this and we fall: it was good being with you. – Teo
 note.relay7.title    = Hesper transfer list
 note.relay7          = Batch T-1207 (1 unit, class C, »child«): rejected for balloon control (»too young, too unstable«). Forwarded: Halden, collection point transitional quarter 3.
+
+# The sections (gensection).
+sec.l7_lande       = Landing Platform
+sec.l7_raffinerie  = Refinery
+sec.l7_ballon      = Balloon Works
+sec.l7_platt17     = Platform 17
+sec.l7_verladung   = Loading Decks

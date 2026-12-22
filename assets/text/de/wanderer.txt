@@ -46,3 +46,10 @@ note.relay12.title  = Transportplan Mühle
 note.relay12        = Nächster Kühltransport: 3 000 Kerne, Abflug in zwei Tagen, Ziel Mühle (auf halbem Weg nach Velm). Begleitschutz: Transportwache, Stufe 2.
 note.shift12.title  = Schichtplan Werkschutz
 note.shift12        = Wer im Dunkeln steht, sieht nichts und wird nicht gesehen. Wer im Licht steht, umgekehrt. Merkt euch das.
+
+# Die Abschnitte (gensection).
+sec.l12_landefeld  = Landefeld
+sec.l12_waerme     = Zerfallswerk
+sec.l12_himmel     = Horchposten
+sec.l12_zentrale   = Zentrale
+sec.l12_archiv     = Archiv

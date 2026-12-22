@@ -1,0 +1,151 @@
+# The yard at the gate (Act III): scaffolds in open space, ore containers with their origins on them, a tug in its
+# clamps, girders, ribs under the welding arms; the shift's quarters between, its pay office; the coils, the gate's own
+# segment beside the platform, the head piece at the end. Pieces: src/LevelYard.cpp, by the edges src/LevelOpen.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set yportal middle 10 6
+  piece yportal 0 0
+set ycontainers middle 6 4
+  piece ycontainers 0 0
+set ytug edge 8 2 7
+  piece ytug 0 0
+set ygirders middle 8 4
+  piece ygirders 0 0
+set yweld middle 8 4
+  piece yweld 0 0
+  decal scorch_1 -1.2 1.4 2.2
+  decal scorch_2 1.4 1.6 1.8
+set ycutter middle 6 4
+  piece ycutter 0 0
+  decal scorch_2 0.8 1.6 1.6
+set yshiftboard wall 8 2
+  piece yshiftboard 0 0
+set ypaybooth wall 8 2
+  piece ypaybooth 0 0
+set ydrones middle 8 4
+  piece ydrones 0 0
+set ycoils middle 8 4
+  piece ycoils 0 0
+set yring edge 10 2 9
+  piece yring 0 0
+set ycontrol wall 8 2
+  piece ycontrol 0 0
+set yheadpiece edge 14 2 9
+  piece yheadpiece 0 0
+
+role anzugkammer gangway,service 26 200
+  light cold 0.9
+  use s_airlock 1 at 0.5 0
+  use s_suits 2
+  use suitrail 1 at 0.5 0.6
+  use s_lockers 1
+  fill s_rail s_lockers s_bench
+  centre suitrail
+role containerfeld container,yard 40 500
+  camera 1.15
+  use yportal 1 at 0.5 0.45
+  or ycontainers
+  use ycontainers 2
+  use o_beacon 1
+  use o_lash 1
+  use o_rail 2
+  fill o_rail o_locker o_lash
+  centre ycontainers
+role anleger hull,yard 40 500
+  camera 1.15
+  use ytug 1 at 0.5 0
+  use o_winch 1
+  use o_beacon 1
+  use o_bottles 1
+  use o_rail 2
+  fill o_rail o_lash o_locker
+  centre o_vent
+role traegerlager yard 40 500
+  camera 1.1
+  use ygirders 1 at 0.5 0.4
+  use ygirders 1
+  use o_davit 1
+  use o_beacon 1
+  use o_rail 2
+  fill o_rail o_lash
+  centre ygirders o_vent
+role schweissplatz yard 40 500
+  camera 1.12
+  use yweld 1 at 0.5 0.4
+  use o_bottles 2
+  use o_locker 1
+  use o_rail 2
+  fill o_rail o_bottles o_lash
+  centre ygirders o_vent
+role brennhalle works 26 200
+  light amber 0.55
+  use ycutter 1 at 0.5 0.45
+  use s_lathe 1 at 0.5 0
+  use s_power 1
+  use s_shelf 1
+  fill s_rail s_shelf barrels
+  centre partspallet
+role schichtquartier hall 26 200
+  light soft 1.0
+  use yshiftboard 1 at 0.5 0
+  use longtables 1 at 0.35 0.6
+  use longtables 1 at 0.7 0.6
+  use s_galley 1
+  fill s_rail s_bench s_shelf
+  centre longtables
+role lohnstelle gangway,hall 26 200
+  light amber 0.8
+  use ypaybooth 1 at 0.5 0
+  use ropes 1 at 0.5 0.55
+  use s_bench 1
+  fill s_rail s_board s_bench
+  centre waiting_mid
+role kojen pods,gangway 8 200
+  light soft 0.8
+  use s_bunk 3
+  use s_lockers 1
+  fill s_bunk s_lockers
+  centre s_mess2
+role drohnenstock yard 40 500
+  camera 1.1
+  use ydrones 1 at 0.5 0.4
+  use o_beacon 1
+  use o_bottles 1
+  use o_rail 2
+  fill o_rail o_locker o_lash
+  centre o_vent o_lash_mid
+role spulenhof yard 40 500
+  camera 1.12
+  use ycoils 1 at 0.5 0.4
+  use ycoils 1
+  use o_winch 1
+  use o_beacon 1
+  use o_rail 2
+  fill o_rail o_pipes
+  centre ycoils o_vent
+role torsegment yard 40 500
+  camera 1.18
+  use yring 1 at 0.5 0
+  use o_davit 1
+  use o_lash 1
+  use o_rail 2
+  fill o_rail o_locker o_bottles
+  centre ygirders o_vent
+role leitstand gangway,server 26 200
+  light cold 0.7
+  use ycontrol 1 at 0.5 0
+  or s_cams
+  use s_corerow 1 at 0.5 0.65
+  use s_board 1
+  fill s_rail s_board s_shelf
+  centre s_counter
+role kopfstueck yard 150 999
+  camera 1.3
+  use yheadpiece 1 at 0.5 0
+  use o_beacon 2
+  use o_rail 3
+  use o_lash 1
+  fill o_rail o_locker
+role gang_werft gangway,works,hall,station,cargo,pods,service,server 6 80 corridor
+  fill s_rail s_board s_rail

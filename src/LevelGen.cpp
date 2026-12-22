@@ -72,6 +72,9 @@ struct Room
     bool        m_window = false;    ///< a window in its floor
     bool        m_rows = false;      ///< rows of crates in it
     bool        m_channel = false;   ///< a channel across it (planned rooms, "=~")
+    int         m_over = 0;          ///< so many cells north of it stay open space (planned rooms, "=^")
+    /** @brief The room with what it keeps open north of it. */
+    Rect reach() const { return { m_r.m_r0 - m_over, m_r.m_c0, m_r.m_r1, m_r.m_c1 }; }
 };
 
 struct Hall
@@ -80,6 +83,7 @@ struct Hall
     int  m_from, m_to;         ///< the rooms it joins
     int  m_dir;                ///< from `from` to `to`: 0 north, 1 east, 2 south, 3 west
     bool m_door;               ///< a door in the wall of `to`
+    bool m_lock = false;       ///< a door in the wall of `from` (out into the open)
     bool m_bulkhead = false;   ///< the door between two sections of a plan
     char m_trigger = 0;        ///< the trigger it carries (a plan's), else 0
 };
@@ -98,6 +102,7 @@ struct PlanRoom
     bool                  m_window = false;    ///< a window in its floor
     bool                  m_rows = false;      ///< rows of crates (or what its theme has for them)
     bool                  m_channel = false;   ///< a channel across it (planned rooms, "=~")
+    int                   m_over = 0;          ///< so many cells north of it stay open space ("=^")
     bool                  m_shut = false;      ///< a side room: behind a door, with lockers and a champion
     int                   m_section = 0;       ///< its section
     std::vector<PlanRoom> m_sides;             ///< the rooms that open off it
@@ -222,6 +227,27 @@ const HallPlan *hallPlan( char size )
             { { 7, 17, 7, 18 }, '+' },
             { { 11, 7, 11, 8 }, '+' },
             { { 11, 11, 11, 12 }, '+' } } },
+        // The yard's head piece: open space north of it with the gate's ring, stacks of girders, two openings.
+        { 'y',
+          20,
+          15,
+          { { 0, 5, 1, 14 } },
+          { { { 4, 3, 5, 4 }, '#' },
+            { { 4, 15, 5, 16 }, '#' },
+            { { 7, 8, 8, 11 }, '~' },
+            { { 10, 3, 11, 4 }, '#' },
+            { { 10, 15, 11, 16 }, '#' } } },
+        // The archive of lists: the great list in the north, rows of shelves, an aisle down the middle.
+        { 'v',
+          20,
+          15,
+          { { 0, 5, 1, 14 } },
+          { { { 4, 1, 4, 4 }, '|' },
+            { { 4, 15, 4, 18 }, '|' },
+            { { 7, 3, 7, 6 }, '|' },
+            { { 7, 13, 7, 16 }, '|' },
+            { { 10, 1, 10, 4 }, '|' },
+            { { 10, 15, 10, 18 }, '|' } } },
     };
     for ( const HallPlan &h : halls )
         if ( h.m_size == size ) return &h;
@@ -245,6 +271,7 @@ struct Recipe
     bool                     m_void = false;    ///< open space around the rooms instead of rock
     std::set<std::string>    m_outdoor;         ///< themes out in the open: no walls, no air
     std::set<std::string>    m_wild;            ///< themes laid out as in the wild: ragged rooms, winding ways
+    std::set<std::string>    m_shape;           ///< a plan's platforms of these themes are cut to shape
     std::string              m_startTheme;      ///< the start's theme (an airlock, say)
     float                    m_oxygen = 0.0f;   ///< chance of an oxygen canister in a room out in the open
     float                    m_water = 0.0f;    ///< chance of a ball of water floating in a room
@@ -269,6 +296,11 @@ struct Recipe
     float                 m_mixSmall = -1.0f, m_mixLarge = 0.0f;
     std::vector<PlanRoom> m_plan;   ///< the rooms on the way by name, in their order; none: by the dice
     bool mixed() const { return m_mixSmall >= 0.0f; }
+    /** @return a plan's room of this theme lies out in the open and has its own outline (genshape, genwild) */
+    bool open( const std::string &theme ) const
+    {
+        return !m_plan.empty() && m_outdoor.count( theme ) && ( m_shape.count( theme ) || m_wild.count( theme ) );
+    }
     bool machine() const
     {
         return m_arena == "tug" || m_arena == "rig" || m_arena == "bell" || m_arena == "lance" ||
@@ -307,7 +339,7 @@ std::string trim( const std::string &s )
  * @details `genroom <role> <theme> <class> [?chance] [@trigger]`, then for each side room `+` (behind a door, with a
  *          champion and lockers) or `:` (open or with a plain door) and the same again. `a|b` as a role: one of them;
  *          `=_` a window in its floor, `=+` rows of crates in it, `=~` a channel
- *          across it with two bridges.
+ *          across it with two bridges, `=^` open space kept north of it (for what hangs there beside its platform).
  * @param[in] in       the line after its key
  * @param[in] section  the section it lies in
  * @param[in,out] plan the rooms so far
@@ -339,6 +371,8 @@ void planRoom( std::istream &in, int section, std::vector<PlanRoom> &plan )
             at->m_rows = true;
         else if ( word == "=~" )
             at->m_channel = true;
+        else if ( word == "=^" )
+            at->m_over = 6;
         else if ( field == 0 )
             at->m_role = word, ++field;
         else if ( field == 1 )
@@ -459,6 +493,8 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
             while ( kv >> s ) r.m_outdoor.insert( s );
         else if ( key == "genwild" )
             while ( kv >> s ) r.m_wild.insert( s );
+        else if ( key == "genshape" )
+            while ( kv >> s ) r.m_shape.insert( s );
         else if ( key == "genstarttheme" )
             kv >> r.m_startTheme;
         else if ( key == "genoxygen" )
@@ -610,9 +646,10 @@ private:
      *        both walls) and `width` wide, if it fits.
      * @param[in] slim           gangways hardly wider than the corridor are allowed (their ends open into it)
      * @param[in] along0,along1  where along `from`'s wall it may leave (0 .. 1)
+     * @param[in] over           so many cells north of the new room must be open space
      */
     bool place( int from, int dir, int w, int h, int len, int width, Room &room, Hall &hall, bool slim = false,
-                float along0 = 0.0f, float along1 = 1.0f )
+                float along0 = 0.0f, float along1 = 1.0f, int over = 0 )
     {
         const Rect &a = m_rooms[from].m_r;
         bool        vertical = dir == 0 || dir == 2;
@@ -652,10 +689,19 @@ private:
         for ( size_t i = 0; i < m_rooms.size(); ++i )
         {
             if ( (int)i == from ) continue;
-            if ( b.hits( m_rooms[i].m_r, 3 ) || c.hits( m_rooms[i].m_r, 1 ) ) return false;
+            if ( b.hits( m_rooms[i].reach(), 3 ) || c.hits( m_rooms[i].reach(), 1 ) ) return false;
         }
         for ( const Hall &o : m_halls )
             if ( b.hits( o.m_r, 2 ) || c.hits( o.m_r, 1 ) ) return false;
+        if ( over > 0 )
+        {
+            const Rect sky = { b.m_r0 - over, b.m_c0, b.m_r0 - 1, b.m_c1 };
+            for ( const Room &o : m_rooms )
+                if ( sky.hits( o.m_r, 1 ) ) return false;
+            for ( const Hall &o : m_halls )
+                if ( sky.hits( o.m_r, 1 ) ) return false;
+            if ( sky.hits( c, 0 ) ) return false;
+        }
         if ( m_hasExit && ( b.hits( m_exit, 2 ) || c.hits( m_exit, 1 ) ) ) return false;
         if ( m_hasTug && ( b.hits( m_tug, 2 ) || c.hits( m_tug, 1 ) ) ) return false;
         room.m_r = b;
@@ -677,7 +723,7 @@ private:
         const Rect open = side == 1 ? Rect{ a.m_r0 + 1, a.m_c1 + 1, a.m_r1 - 1, a.m_c1 + 12 }
                                     : Rect{ a.m_r0 + 1, a.m_c0 - 12, a.m_r1 - 1, a.m_c0 - 1 };
         for ( const Room &o : m_rooms )
-            if ( open.hits( o.m_r, 1 ) ) return false;
+            if ( open.hits( o.reach(), 1 ) ) return false;
         for ( const Hall &o : m_halls )
             if ( open.hits( o.m_r, 1 ) ) return false;
         if ( open.hits( in, 1 ) ) return false;
@@ -811,6 +857,7 @@ private:
             room.m_theme = p.m_theme, room.m_role = p.m_role;
             room.m_section = p.m_section, room.m_size = p.m_size;
             room.m_window = p.m_window, room.m_rows = p.m_rows, room.m_channel = p.m_channel;
+            room.m_over = p.m_over;
         };
         int              prev = m_rng.range( 0, 3 ), cur = 0;
         std::vector<int> way = { 0 };   // the rooms on the way, by their place in m_rooms
@@ -834,6 +881,8 @@ private:
                     if ( dir == ( prev + 2 ) % 4 || ( arena && dir == 0 ) ) continue;
                     // (In a hall with a plan the north wall is taken: a bridge's screens, the Taxator's scales.)
                     if ( hallPlan( p.m_size ) && dir == 2 ) continue;
+                    // (Nor over what a room keeps open north of it.)
+                    if ( ( p.m_over && dir == 2 ) || ( plan[i - 1].m_over && dir == 0 ) ) continue;
                     size( p.m_size, dir, w, h );
                     int len = ahead || arena || m_rc.m_power ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
                     // Out of a long room by its far end: one walks its whole length.
@@ -852,14 +901,14 @@ private:
                     }
                     Room room;
                     Hall hall;
-                    if ( !place( cur, dir, w, h, len, 3, room, hall, true, along0, along1 ) ) continue;
+                    if ( !place( cur, dir, w, h, len, 3, room, hall, true, along0, along1, p.m_over ) ) continue;
                     if ( arena )
                     {
                         // Its way out leaves by the south wall.
                         int  mid = ( room.m_r.m_c0 + room.m_r.m_c1 ) / 2;
                         Rect exit = { room.m_r.m_r1 + 1, mid - 2, room.m_r.m_r1 + 7, mid + 2 };
                         bool clash = exit.hits( hall.m_r, 1 );
-                        for ( const Room &o : m_rooms ) clash = clash || exit.hits( o.m_r, 2 );
+                        for ( const Room &o : m_rooms ) clash = clash || exit.hits( o.reach(), 2 );
                         for ( const Hall &o : m_halls ) clash = clash || exit.hits( o.m_r, 1 );
                         if ( m_rc.machine() && !berth( room.m_r, dir, hall.m_r ) ) clash = true;
                         if ( clash ) continue;
@@ -874,6 +923,8 @@ private:
                     hall.m_door = ( ahead || arena || m_rc.m_power ||
                                     ( ( p.m_size == 'g' ) != ( plan[i - 1].m_size == 'g' ) ) ) &&
                                   !outdoor( p.m_theme );
+                    // From a hut out into the open: its lock is in the wall behind one.
+                    hall.m_lock = m_rc.open( p.m_theme ) && !outdoor( plan[i - 1].m_theme );
                     hall.m_trigger = p.m_trigger;
                     hall.m_to = (int)m_rooms.size();
                     way.push_back( hall.m_to );
@@ -894,6 +945,7 @@ private:
                     const Rect &a = m_rooms[cur].m_r;
                     int         dir = m_rng.range( 0, 3 );
                     if ( plan[i].long_() ) dir = ( a.width() > a.height() ? 0 : 1 ) + 2 * m_rng.range( 0, 1 );
+                    if ( plan[i].m_over && dir == 0 ) continue;
                     size( s.m_size, dir, w, h );
                     Room room;
                     Hall hall;
@@ -943,7 +995,7 @@ private:
             box.m_r0 = std::min( box.m_r0, r.m_r0 ), box.m_c0 = std::min( box.m_c0, r.m_c0 );
             box.m_r1 = std::max( box.m_r1, r.m_r1 ), box.m_c1 = std::max( box.m_c1, r.m_c1 );
         };
-        for ( const Room &r : m_rooms ) add( r.m_r.grown( 1 ) );
+        for ( const Room &r : m_rooms ) add( r.reach().grown( 1 ) );
         for ( const Hall &h : m_halls ) add( h.m_r );
         if ( m_hasExit ) add( m_exit );
         if ( m_hasTug ) add( m_tug );
@@ -1009,10 +1061,11 @@ private:
                         else if ( m_g[y][x] == '=' )
                             m_g[y][x] = '.';
             }
-            if ( !h.m_door ) continue;
-            // The door sits in the wall of the room it leads into, walls on both sides of it.
+            if ( !h.m_door && !h.m_lock ) continue;
+            // The door sits in the wall of the room it leads into (a hut's lock in its own), walls on both sides of it.
             const Rect &c = h.m_r;
-            int         wall = h.m_dir == 0 ? c.m_r0 : ( h.m_dir == 2 ? c.m_r1 : ( h.m_dir == 1 ? c.m_c1 : c.m_c0 ) );
+            const int   at = h.m_lock ? ( h.m_dir + 2 ) % 4 : h.m_dir;
+            int         wall = at == 0 ? c.m_r0 : ( at == 2 ? c.m_r1 : ( at == 1 ? c.m_c1 : c.m_c0 ) );
             if ( h.m_bulkhead )
                 m_extra.push_back( "bulkhead " +
                                    cellText( h.m_dir % 2 ? c.m_r0 + 1 : wall, h.m_dir % 2 ? wall : c.m_c0 + 1 ) + " " +
@@ -1046,7 +1099,13 @@ private:
                 for ( int r = f.m_r0; r <= f.m_r1; ++r )
                     for ( int c = f.m_c0; c <= f.m_c1; ++c )
                         m_reserved.insert( key( last.m_r.m_r0 + r, last.m_r.m_c0 + c ) );
+        // (And along the north edge of a platform with something hanging beside it.)
+        for ( const Room &room : m_rooms )
+            if ( room.m_over && room.m_kind != ARENA )
+                for ( int c = room.m_r.m_c0 + 2; c <= room.m_r.m_c1 - 2; ++c )
+                    for ( int r = room.m_r.m_r0; r <= room.m_r.m_r0 + 1; ++r ) m_reserved.insert( key( r, c ) );
         wilden();
+        shapen();
         for ( const Hall &h : m_halls )
             for ( bool atTo : { false, true } )
             {
@@ -1063,6 +1122,70 @@ private:
     }
 
     /**
+     * @brief A plan's platforms out in the open are built to a shape, not cut from a sheet: one to three corners are
+     *        missing, now and then a bay in a long side. The ways in and the middle stay, and all of it hangs together.
+     */
+    void shapen()
+    {
+        for ( size_t i = 0; i < m_rooms.size(); ++i )
+        {
+            const Room &room = m_rooms[i];
+            const Rect &a = room.m_r;
+            if ( room.m_kind == ARENA || !m_rc.open( room.m_theme ) || !m_rc.m_shape.count( room.m_theme ) ) continue;
+            std::set<int> keep;
+            for ( const Hall &h : m_halls )
+            {
+                if ( h.m_from != (int)i && h.m_to != (int)i ) continue;
+                const Rect m = mouth( h, h.m_to == (int)i, 3 );
+                for ( int r = m.m_r0; r <= m.m_r1; ++r )
+                    for ( int c = m.m_c0; c <= m.m_c1; ++c ) keep.insert( key( r, c ) );
+            }
+            const int mr = ( a.m_r0 + a.m_r1 ) / 2, mc = ( a.m_c0 + a.m_c1 ) / 2;
+            for ( int r = mr - 2; r <= mr + 2; ++r )
+                for ( int c = mc - 3; c <= mc + 3; ++c ) keep.insert( key( r, c ) );
+            auto cut = [&]( const Rect &f )
+            {
+                for ( int r = f.m_r0; r <= f.m_r1; ++r )
+                    for ( int c = f.m_c0; c <= f.m_c1; ++c )
+                        if ( keep.count( key( r, c ) ) || m_g[r][c] != '.' ) return false;
+                std::vector<std::string> saved = m_g;
+                for ( int r = f.m_r0; r <= f.m_r1; ++r )
+                    for ( int c = f.m_c0; c <= f.m_c1; ++c ) m_g[r][c] = '~';
+                if ( connected( a ) ) return true;
+                m_g = saved;
+                return false;
+            };
+            const int first = m_wildRng.range( 0, 3 ), corners = m_wildRng.range( 1, 3 );
+            for ( int k = 0, done = 0; k < 4 && done < corners; ++k )
+            {
+                const int q = ( first + k * 3 ) % 4;    // 0 north-west, 1 north-east, 2 south-west, 3 south-east
+                if ( room.m_over && q < 2 ) continue;   // (its north edge is what something hangs beside)
+                for ( int h = m_wildRng.range( 2, a.height() / 3 ), w = m_wildRng.range( 2, a.width() / 3 ); h && w; )
+                {
+                    const int r0 = q < 2 ? a.m_r0 : a.m_r1 - h + 1, c0 = q % 2 ? a.m_c1 - w + 1 : a.m_c0;
+                    if ( cut( { r0, c0, r0 + h - 1, c0 + w - 1 } ) )
+                    {
+                        ++done;
+                        break;
+                    }
+                    if ( w > h )
+                        --w;
+                    else
+                        --h;
+                }
+            }
+            if ( a.width() >= 12 && m_wildRng.chance( 0.4f ) )
+            {
+                const int w = m_wildRng.range( 3, 4 ), c0 = m_wildRng.range( a.m_c0 + 3, a.m_c1 - 2 - w );
+                if ( room.m_over || m_wildRng.chance( 0.5f ) )
+                    cut( { a.m_r1, c0, a.m_r1, c0 + w - 1 } );
+                else
+                    cut( { a.m_r0, c0, a.m_r0, c0 + w - 1 } );
+            }
+        }
+    }
+
+    /**
      * @brief Out in the wild the rooms lose their rectangles: rounded, their edges ragged by a slow noise; and the
      *        corridors between two of them swell and narrow (two to five cells). The corridors' mouths and the rooms'
      *        middles stay as they were (the route, the start and the capsules use them); a swelling never reaches
@@ -1076,7 +1199,7 @@ private:
         {
             if ( !wild( m_rooms[i] ) ) continue;
             const Rect   &a = m_rooms[i].m_r;
-            const char    cut = '#';   // what is cut off goes back to rock
+            const char    cut = m_rc.m_void ? '~' : '#';   // what is cut off goes back to rock (a floe's: open water)
             std::set<int> keep;
             for ( const Hall &h : m_halls )
             {
@@ -1334,6 +1457,21 @@ private:
                     }
             else if ( tall && big && m_rng.chance( 0.4f ) )
                 ledge( r );
+            return;
+        }
+        // Out in the open its sets stand on it, too: its middle stays theirs; an opening in a platform, a boulder.
+        if ( room.m_kind != ARENA && m_rc.open( t ) )
+        {
+            const int     mr = ( r.m_r0 + r.m_r1 ) / 2, mc = ( r.m_c0 + r.m_c1 ) / 2;
+            std::set<int> ours;
+            for ( int y = mr - 2; y <= mr + 2; ++y )
+                for ( int x = mc - 3; x <= mc + 3; ++x )
+                    if ( m_reserved.insert( key( y, x ) ).second ) ours.insert( key( y, x ) );
+            if ( wild( room ) )
+                for ( int k = m_rng.range( 0, m_rc.m_void ? 1 : 2 ); k > 0; --k ) islet( r );
+            else if ( big && !room.m_over && m_rng.chance( 0.5f ) )
+                block( r, anywhere( r, 2, m_rng.range( 2, 3 ) ), '~' );
+            for ( int k : ours ) m_reserved.erase( k );
             return;
         }
         if ( const HallPlan *own = room.m_kind == ARENA ? hallPlan( room.m_size ) : nullptr )
@@ -1997,6 +2135,9 @@ private:
             {
                 if ( ( f.m_what == '0' && room.m_kind != SIDE ) || ( !f.m_where.empty() && f.m_where != room.m_role ) )
                     continue;
+                // (A geyser or a hole in the ice: in a planned place's huts there is none.)
+                if ( ( f.m_what == ')' || f.m_what == '(' ) && !m_rc.m_plan.empty() && !m_rc.open( room.m_theme ) )
+                    continue;
                 int count = (int)f.m_rate + ( m_rng.chance( f.m_rate - (int)f.m_rate ) ? 1 : 0 );
                 for ( int k = 0; k < count; ++k ) put( r, f.m_what );
             }
@@ -2085,11 +2226,21 @@ private:
                 m_g[y][x] =
                     room.m_kind == ARENA ? ( ( y + x ) % 2 ? 'R' : 'A' ) : ( red && m_rng.chance( 0.6f ) ? 'R' : 'A' );
             };
-            lamp( r.m_r0, r.m_c0 );
-            lamp( r.m_r0, r.m_c1 );
-            lamp( r.m_r1, r.m_c0 );
-            lamp( r.m_r1, r.m_c1 );
-            for ( int x = r.m_c0 + 6; x < r.m_c1 - 3; x += 7 ) lamp( r.m_r0, x ), lamp( r.m_r1, x );
+            const bool cut = m_rc.m_void && m_rc.open( room.m_theme );
+            for ( int y : { r.m_r0, r.m_r1 } )
+                for ( int x : { r.m_c0, r.m_c1 } )
+                {
+                    // (Where a platform's corner is missing, at the corners it has instead.)
+                    int ny = y, nx = x;
+                    if ( cut ) nearest( r, (float)y, (float)x, ny, nx, []( int, int ) { return true; } );
+                    lamp( ny, nx );
+                }
+            for ( int x = r.m_c0 + 6; x < r.m_c1 - 3; x += 7 )
+            {
+                // (Where something is to hang beside a platform, its edge stays free: it brings its own light.)
+                if ( !room.m_over ) lamp( r.m_r0, x );
+                lamp( r.m_r1, x );
+            }
             for ( int y = r.m_r0 + 6; y < r.m_r1 - 3; y += 7 ) lamp( y, r.m_c0 ), lamp( y, r.m_c1 );
         }
         for ( const Hall &h : m_halls )

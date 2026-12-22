@@ -44,3 +44,10 @@ note.workers.title   = Zettel in einer Schließfachtür
 note.workers         = Wir sind zwölf auf Plattform 17. Wenn ihr das lest und nach unten fallt: Es war schön mit euch. – Teo
 note.relay7.title    = Umschlagliste Hesper
 note.relay7          = Charge T-1207 (1 Stück, Klasse C, »Kind«): für Ballonsteuerung abgelehnt (»zu jung, zu instabil«). Weitergeleitet: Halden, Sammelstelle Übergangsquartier 3.
+
+# Die Abschnitte (gensection).
+sec.l7_lande       = Landeplattform
+sec.l7_raffinerie  = Raffinerie
+sec.l7_ballon      = Ballonwerk
+sec.l7_platt17     = Plattform 17
+sec.l7_verladung   = Verladung

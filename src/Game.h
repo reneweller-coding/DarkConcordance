@@ -931,6 +931,9 @@ private:
     /** @brief Soft dark spots under the figures posed this frame (the skinned ones and the foes), as Dark Alliance
      *         lays them: they stand on the ground, not over it. */
     void poseBlobs( std::vector<Drawable> &out );
+    std::vector<Vector4> m_iceShades;   ///< the same on clear ice: place and size (drawn after it)
+    /** @brief The figures' soft shades on clear ice (GameWorld.cpp). */
+    void drawIceShades( Gfx &gfx );
     float m_hitScale = 1.0f;   ///< what the foe acting now does more (champions)
     float m_areaHit = 1.0f;    ///< what enemies do more in a deeper area
     // The Depths' anomalies (GameAnomaly.cpp): what they make of the fight and the finds.
@@ -1116,19 +1119,21 @@ private:
     std::vector<Vector4> m_colonies;   ///< glowing colonies under the ice: where, phase
     std::vector<Vector4> m_balloons;   ///< balloons over the clouds: where, size
     Vector3              m_oceanLo = {}, m_oceanHi = {};
-    Mesh    m_seaMesh = {}, m_deepMesh = {}, m_colonyMesh = {}, m_balloonMesh = {}, m_plasmaMesh = {}, m_ventMesh = {};
-    Mesh    m_coilMesh = {}, m_coilCore = {};
-    Vector3 m_safeSpot = {};                                     ///< on the ice: where the hero last stood safe
-    float   m_gust = 0.0f, m_gustT = 0.0f, m_gustTimer = 0.0f;   ///< the wind's gust: strength now, its clock
-    int     m_gustState = 0;                                     ///< 0 calm, 1 warning, 2 blowing
-    float   m_pressureT = 0.0f, m_clock = 0.0f;         ///< the transport guard's next men; the time to the Mill
-    int     m_squads = 0;                               ///< squads sent so far ("pressuremax": how many at most)
-    float   m_buzz = 0.0f;                              ///< a hit taken: the pad's light motor, fading
-    float   m_lightning = 0.0f;                         ///< the screen's flash from the clouds
-    float   m_whiteT = 0.0f;                            ///< the act's end: seconds since it began
-    float   m_collegiumT = 0.0f;                        ///< ... seconds since the boss fell
-    Texture2D m_skyColorTex = {};                       ///< a sky of one colour ("skycolor"; no picture)
-    bool      m_metering = false, m_meterHot = false;   ///< the meter drains now; on the day side (heat, not frost)
+    Mesh              m_deepMesh = {}, m_colonyMesh = {}, m_colonyNodes = {}, m_balloonMesh = {}, m_balloonRopes = {};
+    Mesh              m_balloonLamps = {}, m_plasmaMesh = {}, m_ventMesh = {};
+    std::vector<Mesh> m_seaMeshes;   ///< an ice moon's open water: where no ice lies (rebuildGlass)
+    Mesh              m_coilMesh = {}, m_coilCore = {};
+    Vector3           m_safeSpot = {};   ///< on the ice: where the hero last stood safe
+    float             m_gust = 0.0f, m_gustT = 0.0f, m_gustTimer = 0.0f;   ///< the wind's gust: strength now, its clock
+    int               m_gustState = 0;                                     ///< 0 calm, 1 warning, 2 blowing
+    float             m_pressureT = 0.0f, m_clock = 0.0f;   ///< the transport guard's next men; the time to the Mill
+    int               m_squads = 0;                         ///< squads sent so far ("pressuremax": how many at most)
+    float             m_buzz = 0.0f;                        ///< a hit taken: the pad's light motor, fading
+    float             m_lightning = 0.0f;                   ///< the screen's flash from the clouds
+    float             m_whiteT = 0.0f;                      ///< the act's end: seconds since it began
+    float             m_collegiumT = 0.0f;                  ///< ... seconds since the boss fell
+    Texture2D         m_skyColorTex = {};                   ///< a sky of one colour ("skycolor"; no picture)
+    bool m_metering = false, m_meterHot = false;            ///< the meter drains now; on the day side (heat, not frost)
     void loadWorld();
     void updateWorld( float dt );
     /** @brief The section of a place built to a plan the hero is in: its name shown, its gravity felt. */

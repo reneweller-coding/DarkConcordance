@@ -1,0 +1,146 @@
+# Hesper (Act II): a refinery over a thousand kilometres of storm, carried by balloons. Decks with columns, spheres,
+# the loading arm; the works that keep the balloons hot; where the twelve of platform seventeen live, and the gauge
+# that stands in the red. Pieces: src/LevelRefinery.cpp, by the edges src/LevelOpen.cpp. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set hharness wall 8 2
+  piece hharness 0 0
+set hskiff middle 6 6
+  piece hskiff 0 0
+set hweather wall 6 2
+  piece hweather 0 0
+set hcolumns edge 10 2 4
+  piece hcolumns 0 0
+set hcompressor middle 8 4
+  piece hcompressor 0 0
+  decal oil_1 -1.4 1.5 1.6
+set hballoon edge 12 2 12
+  piece hballoon 0 0
+set hburners wall 8 4
+  piece hburners 0 0
+set hvalves middle 4 2
+  piece hvalves 0 0
+set htwelve middle 8 4
+  piece htwelve 0 0
+set hnames wall 6 2
+  piece hnames 0 0
+set hgauges wall 10 2
+  piece hgauges 0 0
+set hspheres edge 12 2 4
+  piece hspheres 0 0
+set hloader edge 10 2 11
+  piece hloader 0 0
+set hmast edge 4 2 2
+  piece hmast 0 0
+set hcatwalk edge 8 2
+  piece hcatwalk 0 0
+
+role windschleuse gangway,service 26 200
+  light amber 0.8
+  use hharness 1 at 0.5 0
+  use s_lockers 1
+  use s_bench 1
+  fill s_rail s_lockers s_bench
+  centre suitrail
+role landedeck deck 40 500
+  camera 1.12
+  use hskiff 1 at 0.5 0.45
+  use o_beacon 2
+  use o_winch 1
+  use o_rail 2
+  fill o_rail o_lash o_locker
+  centre o_vent
+role wetterwarte gangway,server 8 200
+  light teal 0.7
+  use hweather 1 at 0.5 0
+  or s_console
+  use s_board 1
+  fill s_board s_shelf s_rail
+  centre s_counter
+role kolonnen deck 40 500
+  camera 1.12
+  use hcolumns 1 at 0.5 0
+  use hvalves 1 at 0.5 0.6
+  use o_pipes 1
+  use o_beacon 1
+  use o_rail 2
+  fill o_rail o_pipes o_locker
+  centre o_vent hvalves
+role probenkammer gangway,coldstore,clinic 8 200
+  light white 0.8
+  use drawers 1 at 0.5 0
+  use s_cold 1
+  use s_basin 1
+  use s_counter 1 at 0.5 0.6
+  fill s_shelf s_cold
+  centre armtable
+role verdichter works 26 200
+  light amber 0.55
+  use hcompressor 1 at 0.5 0.45
+  use s_power 1 at 0.5 0
+  use s_pump 1
+  fill s_rail s_pump barrels
+  centre manifold
+role ankerdeck deck 40 500
+  camera 1.2
+  use hballoon 1 at 0.5 0
+  use o_winch 1
+  use o_bottles 1
+  use o_rail 2
+  fill o_rail o_locker o_lash
+  centre o_vent
+role heizwerk works 26 200
+  light fire 0.45
+  use hburners 1 at 0.5 0
+  use manifold 1 at 0.5 0.65
+  use s_pump 1
+  use s_tank 1
+  fill s_rail barrels s_pump
+  centre manifold
+role rohrsteg deck 20 500
+  use hcatwalk 1
+  or o_pipes
+  use hvalves 1
+  use o_pipes 1
+  use o_beacon 1
+  fill o_rail o_pipes o_rail
+role wohnplattform hall 26 200
+  light soft 1.0
+  use htwelve 1 at 0.5 0.55
+  use hnames 1 at 0.5 0
+  use s_galley 1
+  use s_plant 1
+  fill s_shelf s_bench s_plant
+  centre s_counter
+role steuerraum server,gangway 26 200
+  light green 0.5
+  use hgauges 1 at 0.5 0
+  or s_console
+  use s_corerow 1 at 0.5 0.65
+  use s_cores 1
+  fill s_rail s_board s_cores
+  centre s_corerow
+role kugeltanks deck 40 500
+  camera 1.12
+  use hspheres 1 at 0.5 0
+  use hvalves 1 at 0.5 0.6
+  use o_beacon 1
+  use o_rail 2
+  fill o_rail o_pipes o_bottles
+  centre o_vent hvalves
+role verladearm deck 40 500
+  camera 1.2
+  use hloader 1 at 0.5 0
+  use o_winch 1
+  use o_lash 2
+  use o_rail 2
+  fill o_rail o_lash o_locker
+  centre o_lash_mid o_vent
+role glockendeck deck 150 999
+  camera 1.3
+  use hmast 1 at 0.5 0
+  use o_beacon 2
+  use o_rail 3
+  fill o_rail o_locker o_bottles
+role gang_hesper gangway,works,hall,server,pods,cargo,service,coldstore 6 80 corridor
+  fill s_rail g_barrels s_rail s_board

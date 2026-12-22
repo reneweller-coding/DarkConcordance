@@ -118,6 +118,9 @@ void Game::themeSurfaces( LevelSurfaces &ls )
     };
     for ( const auto &[name, k] : pale )
         if ( m_ownSurfaces.count( name ) ) m_surfaces[m_ownSurfaces[name]].m_tint = { k, k, k, 255 };
+    // (In a world without a sun the only light is one's own lamp, straight down on the snow: it burned out to white.)
+    if ( m_level.m_dark && m_ownSurfaces.count( "snowfield" ) )
+        m_surfaces[m_ownSurfaces["snowfield"]].m_tint = { 105, 110, 120, 255 };
     for ( const auto &wt : m_level.m_wallTex ) set( wt.first, wt.second.c_str(), nullptr );
     for ( const auto &ft : m_level.m_floorTex ) set( ft.first, nullptr, ft.second.c_str() );
     // A planned station's panelled decks: grey polymer, not white (they outshone what stands on them).
@@ -1398,6 +1401,7 @@ void Game::poseBlobs( std::vector<Drawable> &out )
                    { 0.0f, 1.0f, 0.0f } );
         m_blobMesh = quad.build().front();
     }
+    m_iceShades.clear();
     // Where the figures stand: each skinned body once (its parts share its place), the foes drawn whole.
     std::vector<Vector3> at;
     std::vector<float>   size;
@@ -1418,7 +1422,15 @@ void Game::poseBlobs( std::vector<Drawable> &out )
         // On the ground beneath, smaller and fainter the higher the figure is above it (a leap, a flight).
         float ground = groundAt( at[i] ), above = at[i].y - ground;
         if ( above > 3.0f || above < -1.0f ) continue;
-        float    r = size[i] * ( 1.0f - 0.15f * fmaxf( 0.0f, above ) );
+        float r = size[i] * ( 1.0f - 0.15f * fmaxf( 0.0f, above ) );
+        // (Clear ice is drawn after the scene: a stain under it would only cut a hole into it.)
+        int row = 0, col = 0;
+        m_level.cellOf( at[i], row, col );
+        if ( m_level.m_ice && m_level.cell( row, col ).m_kind == CellE::GLASS )
+        {
+            m_iceShades.push_back( { at[i].x, ground + 0.03f, at[i].z, r } );
+            continue;
+        }
         Drawable d;
         d.m_mesh = m_blobMesh;
         d.m_surface = m_blobSurface;
@@ -4697,7 +4709,12 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     gfx.m_exposure = 1.7f * m_brightness * m_viewLight;
     gradeFor( gfx );
     gfx.shadows( L, m_pos, { &m_static, &m_dynamic } );
-    Texture2D sky = m_skyTex.id > 0 ? m_skyTex : ( m_skyColorTex.id > 0 ? m_skyColorTex : m_dot );
+    Texture2D  sky = m_skyTex.id > 0 ? m_skyTex : ( m_skyColorTex.id > 0 ? m_skyColorTex : m_dot );
+    const bool storm = m_level.m_below == "clouds" && m_skyColorTex.id > 0;
+    gfx.m_cloudSea = { m_level.m_windDir.x, m_level.m_windDir.z, m_lightning * 4.0f, storm ? 1.0f : 0.0f };
+    gfx.m_cloudHaze = { powf( Clamp( m_level.m_skyColor.x, 0.0f, 1.0f ), 2.2f ) * 4.0f,
+                        powf( Clamp( m_level.m_skyColor.y, 0.0f, 1.0f ), 2.2f ) * 4.0f,
+                        powf( Clamp( m_level.m_skyColor.z, 0.0f, 1.0f ), 2.2f ) * 4.0f };
     if ( gfx.m_off & Gfx::OFF_VIEW ) sky = Texture2D{};   // (tests: nothing behind the scene)
     gfx.beginScene( m_cam, L, m_time, sky );
     gfx.prepass( { &m_static, &m_dynamic }, m_surfaces );
@@ -4712,9 +4729,12 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     // scene by its depth.
     const bool behind = !( gfx.m_off & Gfx::OFF_VIEW ), bits = !( gfx.m_off & Gfx::OFF_PARTICLES );   // (tests)
     if ( behind ) drawView( gfx ), drawAct34( gfx ), drawSea( gfx );
+    if ( behind )
+        for ( const Mesh &m : m_seaMeshes ) gfx.glass( m, MatrixIdentity(), 2.0f );
     if ( behind && m_glassMesh.vertexCount > 0 && !m_crust )
         gfx.glass( m_glassMesh, MatrixIdentity(), m_level.m_ice ? 1.0f : 0.0f );
     drawWater( gfx );
+    drawIceShades( gfx );
     if ( bits ) drawAir( gfx ), drawParticles( gfx );
     gfx.endScene();
     gfx.post( out );

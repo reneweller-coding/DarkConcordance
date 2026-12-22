@@ -32,3 +32,9 @@ note.cleaner16.title = Säuberungsauftrag
 note.cleaner16       = Frachtdaten Werft am Tor. Frist: heute. Methode: gründlich. Zeugen: keine vorgesehen.
 note.payroll16.title = Lohnliste Schicht 3
 note.payroll16       = Vask, Ilse: Prämie gezahlt. Vask, Bren: Prämie gezahlt. Bemerkung: zuverlässig.
+
+# Die Abschnitte (gensection).
+sec.l16_anleger    = Anleger
+sec.l16_traeger    = Trägerdeck
+sec.l16_schicht    = Schicht 3
+sec.l16_tor        = Am Tor

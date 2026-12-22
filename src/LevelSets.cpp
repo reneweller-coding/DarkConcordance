@@ -56,11 +56,13 @@ struct SetDef
     {
         WALL,
         CORNER,
+        EDGE,     ///< by the edge of a platform, open space behind it
         MIDDLE,   ///< in the room, a way left all round it
         FREE      ///< in the room, walls and other sets may stand right beside it
     } m_anchor = WALL;
     float                m_width = 2.0f;   ///< along the wall (m)
     float                m_depth = 1.0f;   ///< out of the wall (m)
+    float                m_over = 0.0f;    ///< an edge's: so far out (m) must be open space (it hangs there, too)
     std::vector<SetItem> m_items;
 };
 
@@ -105,7 +107,7 @@ float roll01( int r, int c, unsigned salt )
 
 void Level::loadSets( const std::string &text, const std::string &family )
 {
-    // set <name> wall|corner|middle <width> <depth>
+    // set <name> wall|corner|edge|middle|free <width> <depth> [over] (over: an edge's, the open space beside it)
     //   piece <name> <x> <z> [turn] [variant] / decal <name> <x> <z> <size> [turn] / lamp <colour> <x> <y> <z> <strength>
     //   <reach>
     // role <name> <theme,theme> <least cells> <most cells> [corridor]
@@ -129,11 +131,13 @@ void Level::loadSets( const std::string &text, const std::string &family )
             set = &g_sets[name];
             *set = SetDef{};
             role = nullptr;
-            set->m_anchor =
-                anchor == "corner"
-                    ? SetDef::CORNER
-                    : ( anchor == "middle" ? SetDef::MIDDLE : ( anchor == "free" ? SetDef::FREE : SetDef::WALL ) );
+            set->m_anchor = anchor == "corner"   ? SetDef::CORNER
+                            : anchor == "edge"   ? SetDef::EDGE
+                            : anchor == "middle" ? SetDef::MIDDLE
+                            : anchor == "free"   ? SetDef::FREE
+                                                 : SetDef::WALL;
             in >> set->m_width >> set->m_depth;
+            if ( !( in >> set->m_over ) ) set->m_over = 0.0f;
         }
         else if ( word == "role" )
         {
@@ -301,6 +305,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         cellOf( p.m_pos, r, c );
         if ( r >= 0 && c >= 0 && r < m_rows && c < m_cols ) at( r, c ) |= 5;
     }
+    // What a set may stand on: a floor, an ice moon's clear ice (it holds from then on).
+    auto ground = [&]( int r, int c )
+    { return cell( r, c ).m_kind == CellE::FLOOR || ( m_ice && cell( r, c ).m_kind == CellE::GLASS ); };
     std::map<std::string, int> used;   // how often a role was given: the least used first
     int                        placed = 0;
     std::string                names;
@@ -331,7 +338,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             int   sr = r0, sc = c0;
             for ( auto [r, c] : room.m_cells ) mr += (float)r / cells, mc += (float)c / cells;
             for ( auto [r, c] : room.m_cells )
-                if ( cell( r, c ).m_kind == CellE::FLOOR && hypotf( r - mr, c - mc ) < near )
+                if ( ground( r, c ) && hypotf( r - mr, c - mc ) < near )
                     near = hypotf( r - mr, c - mc ), sr = r, sc = c;
             TraceLog( LOG_WARNING, "ROOM: %s %d %.0f,%.0f", best->m_name.c_str(), cells, ( sc + 0.5f ) * CellSize,
                       ( sr + 0.5f ) * CellSize + 2.0f );
@@ -370,10 +377,13 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         };
         // (What a room is known by may stand right beside a thing or a person if there is no other place.)
         bool close = false;
-        auto freeCell = [&]( int r, int c )
+        // (Out in the open one comes to a room from any side: what it is known by never turns its back to the camera.)
+        const bool openPlan = !m_outdoorThemes.empty() && !m_roles.empty();
+        bool       faced = false;
+        auto       freeCell = [&]( int r, int c )
         {
-            return own.count( { r, c } ) && ( at( r, c ) & ( close ? 6 : 7 ) ) == 0 &&
-                   cell( r, c ).m_kind == CellE::FLOOR && cell( r, c ).m_height == 0.0f;
+            return own.count( { r, c } ) && ( at( r, c ) & ( close ? 6 : 7 ) ) == 0 && ground( r, c ) &&
+                   cell( r, c ).m_height == 0.0f;
         };
         // One set into the room, if it finds a place (the n-th of its kind).
         auto put = [&]( const std::string &name, int n, const RoleUse *use = nullptr ) -> bool
@@ -393,6 +403,8 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                 std::vector<Spot> spots;
                 int               wide = std::max( 1, (int)ceilf( def.m_width / CellSize - 0.05f ) );
                 int               deep = std::max( 1, (int)ceilf( def.m_depth / CellSize - 0.05f ) );
+                int               over = (int)ceilf( def.m_over / CellSize - 0.05f );
+                const bool        edge = def.m_anchor == SetDef::EDGE;
                 for ( auto [r, c] : room.m_cells )
                 {
                     if ( def.m_anchor == SetDef::MIDDLE || def.m_anchor == SetDef::FREE )
@@ -426,7 +438,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                         for ( int j = 0; j < wide && fine; ++j )
                         {
                             int br = r + ar * j, bc = c + ac * j;
-                            fine = cell( br + DR[d], bc + DC[d] ).m_kind == CellE::ROCK;
+                            fine = cell( br + DR[d], bc + DC[d] ).m_kind == ( edge ? CellE::VOID : CellE::ROCK );
+                            for ( int i = 2; i <= over && fine; ++i )
+                                fine = cell( br + DR[d] * i, bc + DC[d] * i ).m_kind == CellE::VOID;
                             for ( int i = 0; i < deep && fine; ++i )
                             {
                                 fine = freeCell( br + nr * i, bc + nc * i );
@@ -443,6 +457,8 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                                       ( r + 0.5f + ar * half + DR[d] * 0.5f ) * CellSize };
                         spot.m_yaw = atan2f( (float)nc, (float)nr );
                         spot.m_score = roll01( r * 4 + d, c, 733u + n ) + ( d == 0 ? 0.0f : ( d == 2 ? 1.6f : 0.5f ) );
+                        if ( over && d != 0 ) continue;    // (what hangs beside a platform: where the camera sees it)
+                        if ( d == 2 && faced ) continue;   // (what a room is known by: not with its back to the camera)
                         spots.push_back( spot );
                     }
                 }
@@ -464,6 +480,8 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                         for ( auto [r, c] : spot.m_cells ) at( r, c ) &= ~2;
                         continue;
                     }
+                    for ( auto [r, c] : spot.m_cells )
+                        if ( cell( r, c ).m_kind == CellE::GLASS ) m_firm.insert( r * 1000 + c );
                     Vector3 F = { sinf( spot.m_yaw ), 0.0f, cosf( spot.m_yaw ) }, R = { F.z, 0.0f, -F.x };
                     int     sr = spot.m_cells[0].first, sc = spot.m_cells[0].second;
                     for ( const SetItem &item : def.m_items )
@@ -494,6 +512,8 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         };
         for ( const RoleUse &use : best->m_sets )
             for ( int n = 0; n < use.m_times; ++n )
+            {
+                faced = openPlan && n == 0 && &use == best->m_sets.data();
                 if ( !put( use.m_name, n, &use ) )
                 {
                     // (The first one a planned room names is what one knows it by: worth a second look, and a line in
@@ -503,12 +523,15 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                     bool stands = known && put( use.m_name, n, &use );
                     close = false;
                     if ( !stands && !use.m_or.empty() ) stands = put( use.m_or, n, &use );
+                    if ( !stands && faced ) faced = false, stands = put( use.m_name, n, &use );
                     if ( stands ) continue;
                     if ( known )
                         TraceLog( LOG_WARNING, "SETS: %s stands without its %s", best->m_name.c_str(),
                                   use.m_name.c_str() );
                     break;
                 }
+            }
+        faced = false;
         // Then what fills the walls that are still bare: in turn, until two rounds find no place.
         for ( int round = 0, missed = 0; !best->m_fill.empty() && round < 24 && missed < 2 * (int)best->m_fill.size();
               ++round )
@@ -525,7 +548,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             int                                most = 0;
             for ( auto [r, c] : own )   // (north to south, west to east)
             {
-                if ( ( at( r, c ) & 2 ) || cell( r, c ).m_kind != CellE::FLOOR ) continue;
+                if ( ( at( r, c ) & 2 ) || !ground( r, c ) ) continue;
                 int side = 1 + std::min( { bare[{ r - 1, c }], bare[{ r, c - 1 }], bare[{ r - 1, c - 1 }] } );
                 bare[{ r, c }] = side;
                 if ( side > most ) most = side, x = c + 1 - side * 0.5f, z = r + 1 - side * 0.5f;
@@ -570,7 +593,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             for ( int c = std::max( 1, col - 9 ); c < std::min( m_cols - 1, col + 10 ); ++c )
             {
                 float d = hypotf( (float)( r - row ), (float)( c - col ) );
-                if ( d < near && roomOf( r, c ) == id && at( r, c ) == 0 && cell( r, c ).m_kind == CellE::FLOOR &&
+                if ( d < near && roomOf( r, c ) == id && at( r, c ) == 0 && ground( r, c ) &&
                      cell( r, c ).m_height == 0.0f && !stood.count( r * 1000 + c ) )
                     near = d, br = r, bc = c;
             }
@@ -676,6 +699,8 @@ void Level::ceilingLamps()
                     floor.push_back( { ( c + 0.5f ) * CellSize, cell( r, c ).m_height, ( r + 0.5f ) * CellSize } );
         if ( floor.size() < 16 || room.m_role.rfind( "gang_", 0 ) == 0 || room.m_role.rfind( "s_gang", 0 ) == 0 )
             continue;
+        // (Out in the open there is no ceiling: the sun, the lamps at the edges, what its sets bring.)
+        if ( outdoor( ( room.m_r0 + room.m_r1 ) / 2, ( room.m_c0 + room.m_c1 ) / 2 ) ) continue;
         lit.resize( floor.size(), 0.0f );
         // (On pale floors a third of the light does: measured in pictures of four places' rooms.)
         const ThemeE ground = theme( ( room.m_r0 + room.m_r1 ) / 2, ( room.m_c0 + room.m_c1 ) / 2 );
@@ -1967,7 +1992,9 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         PieceFrame large( *this, h, at, yaw, kit );
         if ( !large.ship( name, v ) && !large.market( name, v ) && !large.ark( name, v ) && !large.bank( name, v ) &&
              !large.prison( name, v ) && !large.siege( name, v ) && !large.court( name, v ) && !large.core( name, v ) &&
-             !large.mill( name, v ) && !large.moon( name, v ) && !large.centre( name, v ) )
+             !large.mill( name, v ) && !large.moon( name, v ) && !large.centre( name, v ) &&
+             !large.outside( name, v ) && !large.yard( name, v ) && !large.refinery( name, v ) &&
+             !large.iceSea( name, v ) && !large.rogue( name, v ) )
             TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
     }
     for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_enamel, &kit.m_box, &kit.m_cloth, &kit.m_enamel,

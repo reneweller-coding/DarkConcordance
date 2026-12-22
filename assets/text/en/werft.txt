@@ -32,3 +32,9 @@ note.cleaner16.title = Cleaning order
 note.cleaner16       = Freight data, yard at the gate. Deadline: today. Method: thorough. Witnesses: none planned.
 note.payroll16.title = Payroll, shift 3
 note.payroll16       = Vask, Ilse: bonus paid. Vask, Bren: bonus paid. Remark: reliable.
+
+# The sections (gensection).
+sec.l16_anleger    = Berths
+sec.l16_traeger    = Girder Deck
+sec.l16_schicht    = Shift 3
+sec.l16_tor        = At the Gate

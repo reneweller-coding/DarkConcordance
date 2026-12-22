@@ -460,6 +460,29 @@ void Game::buildPonds()
     m_shallowMesh = disc( m_level.m_shallows, 17, ShallowLevel, 1.35f );   // (its rim wanders out to 1.33)
 }
 
+void Game::drawIceShades( Gfx &gfx )
+{
+    if ( m_iceShades.empty() || m_dot.id == 0 ) return;
+    gfx.beginParticles( 1.0f, false, true );
+    rlSetTexture( m_dot.id );
+    rlBegin( RL_QUADS );
+    rlColor4ub( 0, 0, 0, 150 );
+    for ( const Vector4 &s : m_iceShades )
+    {
+        rlTexCoord2f( 0.0f, 0.0f );
+        rlVertex3f( s.x - s.w, s.y, s.z - s.w );
+        rlTexCoord2f( 0.0f, 1.0f );
+        rlVertex3f( s.x - s.w, s.y, s.z + s.w );
+        rlTexCoord2f( 1.0f, 1.0f );
+        rlVertex3f( s.x + s.w, s.y, s.z + s.w );
+        rlTexCoord2f( 1.0f, 0.0f );
+        rlVertex3f( s.x + s.w, s.y, s.z - s.w );
+    }
+    rlEnd();
+    rlSetTexture( 0 );
+    gfx.endParticles();
+}
+
 void Game::drawAir( Gfx &gfx )
 {
     if ( m_level.m_vacuum || m_level.m_outdoorThemes.empty() || m_dot.id == 0 ) return;
@@ -543,10 +566,10 @@ void Game::drawAir( Gfx &gfx )
         Vector3 p;
         float   fade = place( 1000 + i, speed * 0.25f, 0.0f, p );
         p.y = ground + 0.3f + 0.5f * hash( 1000 + i, 7 );
-        float a = fade * ( 0.5f + 0.5f * sinf( m_time * 0.15f + i ) ) * ( kind == 4 ? 0.09f : 0.06f ) * bright;
+        float a = fade * ( 0.5f + 0.5f * sinf( m_time * 0.15f + i ) ) * ( kind == 4 ? 0.05f : 0.06f ) * bright;
         flat( p, 2.0f + 2.0f * hash( 1000 + i, 8 ),
-              { (unsigned char)( kind == 4 ? 255 : 220 ), (unsigned char)( kind == 4 ? 210 : 235 ), 255,
-                (unsigned char)( 255.0f * a ) } );
+              { (unsigned char)( kind == 4 ? 255 : 220 ), (unsigned char)( kind == 4 ? 196 : 235 ),
+                (unsigned char)( kind == 4 ? 140 : 255 ), (unsigned char)( 255.0f * a ) } );
     }
     for ( int i = 0; i < motes; ++i )
     {

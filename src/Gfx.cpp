@@ -1046,6 +1046,8 @@ void Gfx::beginScene( const Camera3D &cam, const Lighting &lights, float time, T
     SetShaderValueMatrix( m_sky, GetShaderLocation( m_sky, "invViewProj" ), inv );
     float nebula = 0.8f;
     SetShaderValue( m_sky, GetShaderLocation( m_sky, "nebula" ), &nebula, SHADER_UNIFORM_FLOAT );
+    SetShaderValue( m_sky, GetShaderLocation( m_sky, "cloudSea" ), &m_cloudSea, SHADER_UNIFORM_VEC4 );
+    SetShaderValue( m_sky, GetShaderLocation( m_sky, "cloudHaze" ), &m_cloudHaze, SHADER_UNIFORM_VEC3 );
     rlDisableDepthMask();
     rlDisableDepthTest();
     if ( !( m_off & OFF_VIEW ) ) fullscreen( m_sky, sky, m_viewW, m_viewH );
