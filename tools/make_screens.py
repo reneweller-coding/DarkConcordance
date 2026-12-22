@@ -2303,6 +2303,53 @@ def night_places():
     s.box( 3, 3, 316, 220, line=DIM, width=3, r=6 )
     s.save( "display_hdcount" )
 
+    s = Screen( 480, 420, 0, ( 250, 232, 236 ) )   # the gardens' price list: what each death costs
+    ink, rose = ( 60, 30, 56 ), ( 226, 88, 140 )
+    s.box( 6, 6, 474, 414, line=rose, width=8, r=16 )
+    s.text( 240, 44, "1  2  3 ...", rose, 40, True )
+    for i in range( 6 ):
+        y = 96 + i * 50
+        x, k = 40, i % 6
+        if k == 0:     # a fall
+            s.line( [( x, y - 12 ), ( x + 18, y + 14 ), ( x + 30, y - 4 )], ink, 4 )
+        elif k == 1:   # a blade
+            s.ring( x + 16, y, 16, line=ink, width=4 )
+            s.line( [( x + 16, y - 22 ), ( x + 16, y + 22 )], ink, 4 )
+        elif k == 2:   # a worm
+            s.line( [( x + j * 6, y + 8 * math.sin( j * 1.2 ) ) for j in range( 7 )], ink, 7 )
+        elif k == 3:   # a shot
+            s.ring( x + 16, y, 16, line=ink, width=4 )
+            s.ring( x + 16, y, 6, fill=ink )
+        elif k == 4:   # fire
+            s.d.polygon( [( ( x + 16 ) * 2, ( y - 20 ) * 2 ), ( ( x + 32 ) * 2, ( y + 14 ) * 2 ), ( x * 2, ( y + 14 ) * 2 )], fill=ink )
+        else:          # water
+            for j in range( 3 ):
+                s.line( [( x + t * 5, y - 10 + j * 11 + 4 * math.sin( t ) ) for t in range( 8 )], ink, 3 )
+        for j in range( 5 ):
+            s.ring( 130 + j * 20, y, 2, fill=rose )
+        s.text( 260, y - 18, "%d,-" % ( ( 3, 5, 9, 2, 4, 1 )[i] * 10 ), ink, 36 )
+        if i == 2:
+            s.ring( 410, y, 20, fill=rose )
+            s.text( 410, y, "!", ( 250, 232, 236 ), 28, True )
+    s.save( "display_sgprices" )
+
+    s = Screen( 320, 244, 32, ( 6, 22, 30 ) )   # the printer: a body from below up, the time left
+    for i in range( 14 ):
+        k = CYAN if i > 5 else DIM
+        s.box( 60 - ( 16 if 5 < i < 9 else 0 ), 24 + i * 14, 110 + ( 16 if 5 < i < 9 else 0 ), 34 + i * 14, fill=k if i > 3 else GRID )
+    s.text( 214, 60, "52'", PALE, 56, True )
+    s.bars( 150, 120, 296, 210, 9, CYAN )
+    s.box( 3, 3, 316, 240, line=DIM, width=3, r=6 )
+    s.save( "display_sgprinter" )
+
+    s = Screen( 720, 170, 0, ( 40, 26, 46 ) )   # the name over the park's gate
+    s.text( 360, 84, "STERBEGÄRTEN", ( 255, 236, 190 ), 82, True )
+    for i in range( 24 ):
+        k = ( ( 226, 88, 140 ), ( 240, 196, 72 ), ( 108, 180, 206 ) )[i % 3]
+        s.ring( 24 + i * 29, 16, 7, fill=k )
+        s.ring( 24 + i * 29, 154, 7, fill=k )
+    s.save( "display_sgtitle" )
+
 
 def main():
     main_nav()

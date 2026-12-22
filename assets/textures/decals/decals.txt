@@ -209,6 +209,9 @@ decal display_replay floor 1.00 0.602 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_scan floor 1.00 0.656 1.60 0.25 1.6 a 0.60 0.60 0.60
 decal display_schicht16 floor 1.00 0.372 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_scratch floor 1.00 1.021 1.60 0.25 0.2 a 0.60 0.60 0.60
+decal display_sgprices floor 1.00 0.875 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_sgprinter floor 1.00 0.762 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_sgtitle floor 1.00 0.236 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_shift floor 1.00 0.250 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_ship floor 1.00 0.656 1.60 0.25 1.5 a 0.60 0.60 0.60
 decal display_siegel12 floor 1.00 1.000 1.60 0.25 1.1 a 0.60 0.60 0.60

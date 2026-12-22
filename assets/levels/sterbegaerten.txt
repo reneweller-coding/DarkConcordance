@@ -14,6 +14,16 @@ fog      0.0008 0.003 0.4 0.75
 fogcolor 0.004 0.005 0.007
 ambient  0.09 0.095 0.1 0.045 0.045 0.045
 walls    3.2
+sets     gardens
+neutral  composite plaster tiles
+camera   0.85
+walltex  clinic tiles
+walltex  hall plaster
+walltex  works podwall
+floortex clinic composite
+floortex hall composite
+floortex works rubbermat
+bare     clinic hall works
 skycolor 0.42 0.58 0.85
 view     ring
 sundir   0.55 -0.75 0.4
@@ -33,6 +43,24 @@ bossmusic boss3
 genrooms      16
 genside       6
 gensize       12 18 10 15
+# Nach Plan: Eingang, Picknickwiese, Todesparcours, Ruhmeshalle, Betriebshof (assets/sets/gardens.txt).
+gensection 1  sec.l15_eingang
+genroom  parkeinlass park l  : leibergarderobe clinic s
+gensection 2  sec.l15_wiese
+genroom  picknickbaum park l @b
+genroom  musikpavillon park l
+genroom  teich park l
+gensection 3  sec.l15_parcours
+genroom  sprungturm park l @c
+genroom  klingenrad park l @d
+genroom  bestiengehege park l
+genroom  schiessbude park l
+gensection 4  sec.l15_ruhm
+genroom  todesgalerie hall l  : fotowand hall m
+genroom  koerperdruck clinic m
+gensection 5  sec.l15_betrieb
+genroom  karrenhof works l  : waschplatz works m
+genroom  spindraum works m @g
 gentheme      park park arena park
 genoutdoor    park arena
 genwild       park
