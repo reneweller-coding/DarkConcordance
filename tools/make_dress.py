@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+import make_screens  # noqa: E402  (the lines of its screens and signs)
 import make_textures  # noqa: E402  (generate(), tile_maps(), the paths, the prompts of the plain textures)
 
 make_textures.MODELS = ["gemini-3.1-flash-image", "gemini-3-pro-image"]
@@ -511,6 +512,8 @@ def write_list():
     for name in ( "path_1", "path_2" ):
         if os.path.exists( os.path.join( DECALS, name + ".png" ) ):
             lines.append( "decal %s floor 2.60 2.60 1.60 0.90 0.0 a 0.30 0.25 0.18" % name )
+    # The ship's screens and door signs (tools/make_screens.py): called by name.
+    lines += make_screens.lines()
     with open( os.path.join( DECALS, "decals.txt" ), "w", encoding="utf-8", newline="\n" ) as f:
         f.write( "\n".join( lines ) + "\n" )
     return len( lines ) - 2 - len( GROUPS )

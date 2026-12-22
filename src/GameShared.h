@@ -107,6 +107,7 @@ enum SurfE
     S_MENDER,       ///< the computing moon's maintenance robots: white
     S_IONE,         ///< Ione's maintenance suit: grey-blue
     S_HIDE,         ///< a creature's leathery hide (the vertices' colour on it)
+    S_ENAMEL,       ///< smooth paint and plastic: a ship's consoles, tables, sickbay (tinted by each)
     S_COUNT
 };
 

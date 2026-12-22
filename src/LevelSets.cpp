@@ -55,23 +55,36 @@ struct SetDef
     {
         WALL,
         CORNER,
-        MIDDLE
+        MIDDLE,   ///< in the room, a way left all round it
+        FREE      ///< in the room, walls and other sets may stand right beside it
     } m_anchor = WALL;
     float                m_width = 2.0f;   ///< along the wall (m)
     float                m_depth = 1.0f;   ///< out of the wall (m)
     std::vector<SetItem> m_items;
 };
 
+/** @brief A set in a role: how often at most, and where in the room (else wherever there is room). */
+struct RoleUse
+{
+    std::string m_name;
+    int         m_times = 1;
+    bool        m_fixed = false;          ///< near a place of its own
+    float       m_x = 0.5f, m_z = 0.5f;   ///< ... in the room's width and depth (0 west, north; 1 east, south)
+};
+
 /** @brief What a room is for: its sets, the first ones first. */
 struct RoleDef
 {
-    std::string                              m_name;
-    uint64_t                                 m_themes = 0;              ///< one bit per ThemeE
-    int                                      m_min = 0, m_max = 9999;   ///< the room's cells
-    bool                                     m_corridor = false;        ///< for corridors (else for rooms)
-    std::vector<std::pair<std::string, int>> m_sets;                    ///< a set and how often at most
-    std::vector<std::string>                 m_fill;                    ///< in turn, as long as there is room
-    std::string                              m_family;                  ///< the file it is from
+    std::string              m_name;
+    uint64_t                 m_themes = 0;              ///< one bit per ThemeE
+    int                      m_min = 0, m_max = 9999;   ///< the room's cells
+    bool                     m_corridor = false;        ///< for corridors (else for rooms)
+    std::vector<RoleUse>     m_sets;                    ///< its sets, the first ones first
+    std::vector<std::string> m_fill;                    ///< in turn, as long as there is room
+    std::string              m_family;                  ///< the file it is from
+    std::string              m_lamp;                    ///< its wall lamps' colour ("": its section's)
+    float                    m_gain = 1.0f;             ///< ... this much stronger
+    float                    m_camera = 1.0f;           ///< the camera so much farther off in it
 };
 
 std::map<std::string, SetDef> g_sets;
@@ -93,7 +106,9 @@ void Level::loadSets( const std::string &text, const std::string &family )
     //   piece <name> <x> <z> [turn] [variant] / decal <name> <x> <z> <size> [turn] / lamp <colour> <x> <y> <z> <strength>
     //   <reach>
     // role <name> <theme,theme> <least cells> <most cells> [corridor]
-    //   use <set> <times> / fill <set> <set> ... (in turn, until no wall has room)
+    //   use <set> <times> [at <x> <z>] (0 .. 1 of the room: west to east, north to south; else where there is room)
+    //   fill <set> <set> ... (in turn, until no wall has room)
+    //   light <colour> <gain> (its wall lamps') / camera <factor> (seen from so much farther off)
     SetDef            *set = nullptr;
     RoleDef           *role = nullptr;
     std::istringstream all( text );
@@ -111,7 +126,9 @@ void Level::loadSets( const std::string &text, const std::string &family )
             *set = SetDef{};
             role = nullptr;
             set->m_anchor =
-                anchor == "corner" ? SetDef::CORNER : ( anchor == "middle" ? SetDef::MIDDLE : SetDef::WALL );
+                anchor == "corner"
+                    ? SetDef::CORNER
+                    : ( anchor == "middle" ? SetDef::MIDDLE : ( anchor == "free" ? SetDef::FREE : SetDef::WALL ) );
             in >> set->m_width >> set->m_depth;
         }
         else if ( word == "role" )
@@ -133,11 +150,16 @@ void Level::loadSets( const std::string &text, const std::string &family )
         }
         else if ( word == "use" && role )
         {
-            std::string name;
-            int         times = 1;
-            in >> name >> times;
-            role->m_sets.push_back( { name, times } );
+            RoleUse     use;
+            std::string where;
+            in >> use.m_name >> use.m_times;
+            if ( in >> where && where == "at" ) use.m_fixed = (bool)( in >> use.m_x >> use.m_z );
+            role->m_sets.push_back( use );
         }
+        else if ( word == "light" && role )
+            in >> role->m_lamp >> role->m_gain;
+        else if ( word == "camera" && role )
+            in >> role->m_camera;
         else if ( word == "fill" && role )
         {
             std::string name;
@@ -182,6 +204,7 @@ void Level::clearSets()
 void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
 {
     if ( g_roles.empty() ) return;
+    m_displayDefs = s.m_decals;
     // The rooms: their cells, the cells at their openings.
     struct RoomCells
     {
@@ -299,6 +322,10 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                       ( sr + 0.5f ) * CellSize + 2.0f );
         }
         for ( auto [mr, mc] : room.m_mouths ) keep( mr, mc, 1 );
+        int top = r0, bottom = r0, left = c0, right = c0;
+        for ( auto [r, c] : room.m_cells )
+            top = std::min( top, r ), bottom = std::max( bottom, r ), left = std::min( left, c ),
+            right = std::max( right, c );
         std::set<std::pair<int, int>> own( room.m_cells.begin(), room.m_cells.end() );
         // Every way through the room stays open: from the first mouth to the others and to whatever stands in it.
         auto open = [&]()
@@ -327,7 +354,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                    cell( r, c ).m_height == 0.0f;
         };
         // One set into the room, if it finds a place (the n-th of its kind).
-        auto put = [&]( const std::string &name, int n ) -> bool
+        auto put = [&]( const std::string &name, int n, const RoleUse *use = nullptr ) -> bool
         {
             auto it = g_sets.find( name );
             if ( it == g_sets.end() ) return false;
@@ -346,15 +373,16 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                 int               deep = std::max( 1, (int)ceilf( def.m_depth / CellSize - 0.05f ) );
                 for ( auto [r, c] : room.m_cells )
                 {
-                    if ( def.m_anchor == SetDef::MIDDLE )
+                    if ( def.m_anchor == SetDef::MIDDLE || def.m_anchor == SetDef::FREE )
                     {
-                        // Its cells free and one more all round walkable.
+                        // Its cells free and (in the middle) one more all round walkable.
                         Spot spot;
                         bool fine = true;
                         for ( int i = -1; i <= deep && fine; ++i )
                             for ( int j = -1; j <= wide && fine; ++j )
                             {
                                 bool inside = i >= 0 && j >= 0 && i < deep && j < wide;
+                                if ( !inside && def.m_anchor == SetDef::FREE ) continue;
                                 fine = inside ? freeCell( r + i, c + j )
                                               : own.count( { r + i, c + j } ) && !( at( r + i, c + j ) & 2 );
                                 if ( inside ) spot.m_cells.push_back( { r + i, c + j } );
@@ -396,6 +424,14 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                         spots.push_back( spot );
                     }
                 }
+                // One with a place of its own: as near to it as may be, a little to and fro between equals.
+                if ( use && use->m_fixed )
+                    for ( Spot &spot : spots )
+                    {
+                        float x = ( left + use->m_x * ( right - left + 1 ) ) * CellSize - spot.m_at.x,
+                              z = ( top + use->m_z * ( bottom - top + 1 ) ) * CellSize - spot.m_at.z;
+                        spot.m_score = hypotf( x, z ) + 0.05f * spot.m_score;
+                    }
                 std::sort( spots.begin(), spots.end(),
                            []( const Spot &a, const Spot &b ) { return a.m_score < b.m_score; } );
                 for ( const Spot &spot : spots )
@@ -434,9 +470,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             }
             return false;
         };
-        for ( const auto &[name, times] : best->m_sets )
-            for ( int n = 0; n < times; ++n )
-                if ( !put( name, n ) ) break;
+        for ( const RoleUse &use : best->m_sets )
+            for ( int n = 0; n < use.m_times; ++n )
+                if ( !put( use.m_name, n, &use ) ) break;
         // Then what fills the walls that are still bare: in turn, until two rounds find no place.
         for ( int round = 0, missed = 0; !best->m_fill.empty() && round < 24 && missed < 2 * (int)best->m_fill.size();
               ++round )
@@ -447,6 +483,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         }
     }
     for ( const Bulkhead &b : m_bulkheads ) bulkhead( b, kit );
+    if ( s.m_decals ) roomSigns( *s.m_decals );
     // Whoever stood where a set stands now: to the nearest free cell of the room (a champion's mark goes along).
     std::set<int> stood;
     for ( const Marker &m : m_markers )
@@ -493,12 +530,90 @@ Vector3 Level::lampColour( const std::string &name ) const
         c = { 1.0f, 0.84f, 0.64f };
     else if ( name == "fire" )
         c = { 1.0f, 0.36f, 0.08f };
+    else if ( name == "white" )   // a sickbay's
+        c = { 0.86f, 0.95f, 1.0f };
     else if ( name == "green" )
         c = { 0.35f, 1.0f, 0.45f };
     else if ( name == "red" )
         c = { 1.0f, 0.12f, 0.05f };
     float y = fmaxf( 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z, 1e-3f );
     return Vector3Scale( c, 1.0f / y );
+}
+
+const Level::RoleRect *Level::roomAt( int r, int c ) const
+{
+    for ( const RoleRect &a : m_roles )
+        if ( a.m_role != "-" && r >= a.m_r0 && r <= a.m_r1 && c >= a.m_c0 && c <= a.m_c1 ) return &a;
+    return nullptr;
+}
+
+float Level::roomCamera( int r, int c ) const
+{
+    const RoleRect *room = roomAt( r, c );
+    for ( const RoleDef &def : g_roles )
+        if ( room && def.m_name == room->m_role ) return def.m_camera;
+    return 1.0f;
+}
+
+bool Level::roomLamp( int r, int c, std::string &colour, float &gain ) const
+{
+    const RoleRect *room = roomAt( r, c );
+    for ( const RoleDef &def : g_roles )
+        if ( room && def.m_name == room->m_role && !def.m_lamp.empty() )
+        {
+            colour = def.m_lamp, gain = def.m_gain;
+            return true;
+        }
+    return false;
+}
+
+void Level::roomSigns( const std::vector<DecalDef> &defs )
+{
+    // A corridor joins two rooms: in each of them, before its mouth, what the other is for.
+    for ( const RoleRect &way : m_roles )
+    {
+        if ( way.m_role != "-" ) continue;
+        std::vector<std::pair<const RoleRect *, int>> ends;   // a room and the side of it the corridor is on
+        for ( const RoleRect &a : m_roles )
+        {
+            if ( a.m_role == "-" ) continue;
+            const bool over = way.m_c0 <= a.m_c1 && way.m_c1 >= a.m_c0,
+                       beside = way.m_r0 <= a.m_r1 && way.m_r1 >= a.m_r0;
+            if ( over && way.m_r1 == a.m_r0 - 1 )
+                ends.push_back( { &a, 0 } );
+            else if ( beside && way.m_c0 == a.m_c1 + 1 )
+                ends.push_back( { &a, 1 } );
+            else if ( over && way.m_r0 == a.m_r1 + 1 )
+                ends.push_back( { &a, 2 } );
+            else if ( beside && way.m_c1 == a.m_c0 - 1 )
+                ends.push_back( { &a, 3 } );
+        }
+        if ( ends.size() != 2 ) continue;
+        for ( int i = 0; i < 2; ++i )
+        {
+            const RoleRect &here = *ends[i].first;
+            const int       d = ends[i].second;
+            // (Behind a bulkhead door its number is painted there: beyond that.)
+            for ( float in : { 1.05f, 2.75f } )
+            {
+                Vector3 p = { ( way.m_c0 + way.m_c1 + 1 ) * 0.5f * CellSize, 0.0f,
+                              ( way.m_r0 + way.m_r1 + 1 ) * 0.5f * CellSize };
+                if ( d == 0 ) p.z = here.m_r0 * CellSize + in;
+                if ( d == 1 ) p.x = ( here.m_c1 + 1 ) * CellSize - in;
+                if ( d == 2 ) p.z = ( here.m_r1 + 1 ) * CellSize - in;
+                if ( d == 3 ) p.x = here.m_c0 * CellSize + in;
+                bool numbered = false;
+                for ( const Bulkhead &b : m_bulkheads )
+                    numbered = numbered || Vector2Distance( { p.x, p.z }, { ( b.m_col + 0.5f ) * CellSize,
+                                                                            ( b.m_row + 0.5f ) * CellSize } ) < 3.4f;
+                if ( numbered && in < 2.0f ) continue;
+                const size_t before = m_decals.size();
+                floorDecal( defs, "sign_" + ends[1 - i].first->m_role, p, 1.45f, 0.0f );
+                m_signed = m_signed || m_decals.size() > before;
+                break;
+            }
+        }
+    }
 }
 
 int Level::sectionAt( int r, int c ) const
@@ -571,6 +686,21 @@ void Level::bulkhead( const Bulkhead &b, DressKit &kit )
         kit.m_cloth.m_color = coat;
         kit.m_cloth.box( frame( X, U, F, at( 0.0f, 0.014f, 0.75f ) ), { 0.95f, 0.004f, 0.1f } );
         digit( at( 0.0f, 0.016f, 2.0f ), { 1, 0, 0 }, { 0, 0, -1 }, { 0, 1, 0 }, 1.5f, other, coat );
+    }
+}
+
+void Level::display( const std::string &name, const Vector3 ( &corner )[4] )
+{
+    if ( !m_displayDefs ) return;
+    for ( size_t i = 0; i < m_displayDefs->size(); ++i )
+    {
+        if ( ( *m_displayDefs )[i].m_name != "display_" + name ) continue;
+        Decal d;
+        d.m_def = (int)i;
+        for ( int k = 0; k < 4; ++k ) d.m_corner[k] = corner[k];
+        d.m_cut = false;
+        m_decals.push_back( d );
+        return;
     }
 }
 
@@ -1045,7 +1175,7 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     {
         // (A ship's, variant 1: pressed steel and pale plastic, bolted down.)
         const Color  Top = v ? Color{ 214, 216, 210, 255 } : Wood, Leg = v ? Color{ 120, 128, 132, 255 } : Board;
-        MeshBuilder &stuff = v ? kit.m_cloth : kit.m_crate;
+        MeshBuilder &stuff = v ? kit.m_enamel : kit.m_crate;
         box( stuff, Top, 0.0f, 0.74f, 0.0f, 1.35f, 0.04f, 0.42f );
         for ( float x : { -1.1f, 1.1f } )
         {
@@ -1580,56 +1710,13 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
         for ( float x : { -0.8f, 0.0f, 0.8f } ) box( kit.m_metal, Iron, x, 1.05f, 0.07f, 0.03f, 0.05f, 0.07f );
         box( kit.m_metal, Dark, 0.0f, 0.22f, 0.05f, 0.98f, 0.12f, 0.05f );
     }
-    else if ( name == "console" )
-    {
-        // A watch-stander's place: a cabinet, a slanted panel with its screens, a chair bolted to the deck.
-        const float w = 0.95f;
-        soft( kit.m_metal, { 112, 122, 130, 255 }, 0.0f, 0.42f, 0.34f, w, 0.42f, 0.3f, 0.04f );
-        kit.m_metal.m_color = Dark;
-        kit.m_metal.box( MatrixMultiply( MatrixRotateX( 0.5f ), M( 0.0f, 0.93f, 0.42f ) ), { w, 0.03f, 0.3f } );
-        kit.m_metal.box( MatrixMultiply( MatrixRotateX( -0.18f ), M( 0.0f, 1.42f, 0.14f ) ), { w, 0.4f, 0.05f } );
-        for ( int i = 0; i < 3; ++i )
-            glow( -0.6f + i * 0.6f, 1.42f, 0.215f, { 0.25f, 0.26f, 0.02f },
-                  Vector4Scale( rnd( 70 + i ) > 0.8f ? Red : Vector4{ 0.35f, 1.5f, 2.0f, 0.0f },
-                                0.5f + 0.4f * rnd( 80 + i ) ) );
-        for ( int i = 0; i < 14; ++i )
-            glow( -0.8f + i * 0.123f, 1.0f - 0.05f * ( i % 2 ), 0.4f + 0.12f * ( i % 2 ), { 0.02f, 0.008f, 0.02f },
-                  i % 5 == 0 ? Red : ( i % 3 ? Bulb : Green ) );
-        cyl( kit.m_metal, Dark, 0.0f, 0.0f, 1.12f, 0.07f, 0.42f, 10 );
-        soft( kit.m_cloth, { 62, 68, 76, 255 }, 0.0f, 0.5f, 1.12f, 0.25f, 0.06f, 0.24f, 0.05f );
-        soft( kit.m_cloth, { 62, 68, 76, 255 }, 0.0f, 0.88f, 1.36f, 0.24f, 0.32f, 0.06f, 0.05f );
-        light( 0.0f, 1.4f, 0.8f, "cold", 1.0f, 2.6f );
-        block( -0.45f, 0.35f, 0.5f );
-        block( 0.45f, 0.35f, 0.5f );
-        block( 0.0f, 1.2f, 0.32f );
-    }
-    else if ( name == "helm" )
-    {
-        // The captain's place: a padded couch on a turntable, boards on both its arms, one on a swing before it.
-        cyl( kit.m_metal, Dark, 0.0f, 0.0f, 0.0f, 0.75f, 0.06f, 28 );
-        cyl( kit.m_metal, Iron, 0.0f, 0.06f, 0.0f, 0.16f, 0.4f, 14 );
-        soft( kit.m_cloth, { 74, 62, 56, 255 }, 0.0f, 0.55f, 0.05f, 0.32f, 0.09f, 0.34f, 0.07f );
-        kit.m_cloth.m_color = { 74, 62, 56, 255 };
-        kit.m_cloth.roundedBox( MatrixMultiply( MatrixRotateX( -0.25f ), M( 0.0f, 1.0f, -0.36f ) ),
-                                { 0.31f, 0.46f, 0.09f }, 0.07f, 3 );
-        for ( float s : { -1.0f, 1.0f } )
-        {
-            soft( kit.m_metal, { 112, 122, 130, 255 }, s * 0.46f, 0.76f, 0.08f, 0.09f, 0.05f, 0.34f, 0.03f );
-            glow( s * 0.46f, 0.818f, 0.2f, { 0.07f, 0.006f, 0.16f }, Vector4{ 0.35f, 1.5f, 2.0f, 0.0f } );
-        }
-        pipe( kit.m_metal, Iron, { { 0.62f, 0.06f, 0.3f }, { 0.66f, 0.95f, 0.6f }, { 0.3f, 1.05f, 0.75f } }, 0.03f );
-        kit.m_metal.m_color = Dark;
-        kit.m_metal.box( MatrixMultiply( MatrixRotateX( 0.5f ), M( 0.0f, 1.08f, 0.78f ) ), { 0.34f, 0.02f, 0.2f } );
-        glow( 0.0f, 1.115f, 0.76f, { 0.28f, 0.01f, 0.14f }, Vector4{ 0.35f, 1.5f, 2.0f, 0.0f } );
-        block( 0.0f, 0.1f, 0.72f );
-    }
     else if ( name == "medbed" )
     {
         // A sickbay bed, its head at the wall: rails, a blanket turned back, a monitor on an arm, a drip.
         const Color White = { 208, 212, 212, 255 };
         for ( float x : { -0.4f, 0.4f } )
             for ( float z : { 0.25f, 1.95f } ) cyl( kit.m_metal, Iron, x, 0.0f, z, 0.03f, 0.5f, 8 );
-        box( kit.m_metal, Steel, 0.0f, 0.52f, 1.1f, 0.46f, 0.04f, 0.98f );
+        box( kit.m_enamel, White, 0.0f, 0.52f, 1.1f, 0.46f, 0.04f, 0.98f );
         soft( kit.m_cloth, White, 0.0f, 0.63f, 1.1f, 0.43f, 0.08f, 0.95f, 0.06f );
         soft( kit.m_cloth, White, 0.0f, 0.76f, 0.36f, 0.27f, 0.06f, 0.17f, 0.05f );
         soft( kit.m_cloth, v % 2 ? Color{ 96, 128, 134, 255 } : Color{ 120, 130, 112, 255 }, 0.02f, 0.68f, 1.42f, 0.46f,
@@ -1648,10 +1735,10 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     else if ( name == "galley" )
     {
         // The galley's line: a steel counter with a sink and a hob, cupboards over it, cups on their hooks.
-        box( kit.m_metal, { 134, 140, 144, 255 }, 0.0f, 0.43f, 0.32f, 1.25f, 0.43f, 0.3f );
+        box( kit.m_enamel, { 168, 174, 176, 255 }, 0.0f, 0.43f, 0.32f, 1.25f, 0.43f, 0.3f );
         box( kit.m_metal, Steel, 0.0f, 0.89f, 0.34f, 1.28f, 0.03f, 0.34f );
         for ( float x : { -0.83f, 0.0f, 0.83f } ) box( kit.m_metal, Dark, x, 0.45f, 0.625f, 0.39f, 0.34f, 0.008f );
-        box( kit.m_metal, { 104, 112, 118, 255 }, 0.0f, 1.92f, 0.2f, 1.25f, 0.3f, 0.19f );
+        box( kit.m_enamel, { 150, 158, 160, 255 }, 0.0f, 1.92f, 0.2f, 1.25f, 0.3f, 0.19f );
         for ( float x : { -0.62f, 0.0f, 0.62f } ) box( kit.m_metal, Dark, x, 1.92f, 0.395f, 0.008f, 0.28f, 0.005f );
         box( kit.m_metal, Dark, -0.75f, 0.925f, 0.36f, 0.27f, 0.006f, 0.2f );
         pipe( kit.m_metal, Steel, { { -0.75f, 0.92f, 0.1f }, { -0.75f, 1.2f, 0.12f }, { -0.75f, 1.18f, 0.3f } },
@@ -1703,10 +1790,10 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
     }
     else if ( name.rfind( "clutter", 0 ) == 0 )
         clutter( std::max( 0, atoi( name.c_str() + 7 ) ), v << 4, at, yaw, kit );   // one of the old scatter's things
-    else
+    else if ( !shipPiece( name, v, h, at, yaw, kit ) )
         TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
-    for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_crate, &kit.m_box, &kit.m_cloth, &kit.m_rock,
-                             &kit.m_grate, &kit.m_hazard } )
+    for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_crate, &kit.m_box, &kit.m_cloth, &kit.m_enamel,
+                             &kit.m_rock, &kit.m_grate, &kit.m_hazard } )
         b->m_color = WHITE;
 }
 

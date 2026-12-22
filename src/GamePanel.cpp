@@ -263,6 +263,37 @@ void Game::drawMap( Rectangle area, float alpha, float s )
                 DrawLineEx( a, b, fmaxf( 1.5f, k * 0.12f ), fade( { 235, 220, 190, 230 } ) );
             }
         }
+    // What the rooms are for, where a plan says so (not on the small map in the corner: no room for words).
+    std::vector<Rectangle> named;
+    for ( const Level::RoleRect &a : m_level.m_roles )
+    {
+        const std::string key = "room." + a.m_role;
+        if ( !m_mapNames || a.m_role == "-" || !hasText( key ) ) continue;
+        bool been = false;
+        for ( int r = a.m_r0; r <= a.m_r1 && !been; ++r )
+            for ( int c = a.m_c0; c <= a.m_c1 && !been; ++c ) been = m_seen[(size_t)r * cols + c];
+        if ( !been ) continue;
+        const float size = 18.0f * s;
+        Vector2     m = MeasureTextEx( m_font, tr( key ), size, 1.0f );
+        Rectangle   place = { x0 + ( ( a.m_c0 + a.m_c1 + 1 ) * 0.5f - m_mapC0 ) * k - m.x * 0.5f,
+                              y0 + ( ( a.m_r0 + a.m_r1 + 1 ) * 0.5f - m_mapR0 ) * k - m.y * 0.5f, m.x, m.y };
+        // Two small rooms side by side: the second name moves up or down until it stands free.
+        for ( float move : { 0.0f, -1.0f, 1.0f, -2.0f, 2.0f } )
+        {
+            Rectangle there = { place.x, place.y + move * m.y, place.width, place.height * 0.9f };
+            bool      isFree = true;
+            for ( const Rectangle &n : named ) isFree = isFree && !CheckCollisionRecs( n, there );
+            if ( !isFree ) continue;
+            place = there;
+            break;
+        }
+        named.push_back( place );
+        for ( Vector2 off :
+              { Vector2{ -1.5f, 0.0f }, Vector2{ 1.5f, 0.0f }, Vector2{ 0.0f, -1.5f }, Vector2{ 0.0f, 1.5f } } )
+            DrawTextEx( m_font, tr( key ), { place.x + off.x * s, place.y + off.y * s }, size, 1.0f,
+                        fade( { 10, 12, 14, 230 } ) );
+        DrawTextEx( m_font, tr( key ), { place.x, place.y }, size, 1.0f, fade( { 250, 236, 206, 255 } ) );
+    }
     auto seen = [&]( Vector3 p )
     {
         int r, c;
@@ -305,7 +336,9 @@ void Game::drawMinimap( int w, int h, float s )
     Rectangle area = { w - size - 30.0f * s, 30.0f * s, size, size };
     BeginScissorMode( (int)( area.x - 12.0f * s ), (int)( area.y - 12.0f * s ), (int)( size + 24.0f * s ),
                       (int)( size + 24.0f * s ) );
+    m_mapNames = false;
     drawMap( area, 0.85f, s );
+    m_mapNames = true;
     EndScissorMode();
     m_mapR0 = keep[0], m_mapR1 = keep[1], m_mapC0 = keep[2], m_mapC1 = keep[3];
     (void)h;

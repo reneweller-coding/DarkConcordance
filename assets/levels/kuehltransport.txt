@@ -23,9 +23,14 @@ walls    3.2
 walltex  gangway podwall
 walltex  bridge podwall
 floortex gangway composite
-floortex bridge composite
-floortex station heavyplate
-bare     gangway bridge clinic
+walltex  server podwall
+walltex  vault podwall
+floortex bridge serverfloor
+floortex station foundryplate
+floortex server hulldeck
+floortex vault vaultfloor
+floortex pods carpet
+bare     gangway bridge clinic server vault pods
 lampgain 1.2 0.9
 sets     ship
 camera   0.85
@@ -56,16 +61,16 @@ genroom  laderaum hold l @d =_
 gensection 2  sec.l13_verbindung gravity 6.0
 genroom  verbindung station g
 gensection 3  sec.l13_technik lamp key 0.8
-genroom  lebenserhaltung station m
+genroom  lebenserhaltung server m
 genroom  maschinenraum station m  + bordwerkstatt station s
 gensection 4  sec.l13_ring lamp soft 0.8
 genroom  frachtbuero gangway s @e
-genroom  ringgang gangway g  : kabine gangway k  + kabine gangway k  : krankenstation clinic s
-genroom  messe gangway m  : kombuese gangway k
-genroom  ringgang gangway g  : kabine gangway k  + waffenkammer gangway k
+genroom  ringgang gangway g  : kabine pods k  + kabine pods k  : krankenstation clinic s
+genroom  messe vault m  : kombuese vault k
+genroom  ringgang gangway g  : kabine pods k  + waffenkammer gangway k
 gensection 5  sec.l13_bruecke lamp key 0.8
 genroom  bordwache gangway m
-genroom  bruecke bridge b
+genroom  bruecke bridge c
 gentheme      hold hold cargo gangway hold
 genarenatheme bridge
 genarena      guardian

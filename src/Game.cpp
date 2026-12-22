@@ -530,9 +530,10 @@ void Game::loadDecalDefs()
             d.m_wall = where == "wall";
             while ( in >> group ) d.m_themes |= groups[group];
             // (The gardens' paths belong to no place: the level lays them along its way, LevelGarden.cpp; nor do the
-            // halls' motifs and bay lines, LevelFloors.cpp.)
+            // halls' motifs and bay lines, LevelFloors.cpp; nor screens and door signs, LevelSets.cpp.)
             bool earth = d.m_name.rfind( "path_", 0 ) == 0 || d.m_name.rfind( "motif_", 0 ) == 0 ||
-                         d.m_name.rfind( "bay_", 0 ) == 0;
+                         d.m_name.rfind( "bay_", 0 ) == 0 || d.m_name.rfind( "display_", 0 ) == 0 ||
+                         d.m_name.rfind( "sign_", 0 ) == 0;
             if ( ( d.m_themes || earth ) &&
                  FileExists( ( m_assets + "/textures/decals/" + d.m_name + ".png" ).c_str() ) )
                 m_decalDefs.push_back( d );
@@ -688,6 +689,26 @@ void Game::loadSurfaces( Gfx &gfx, const std::string &assets )
     tile( S_MENDER, "armor", 1.6f, { 0.8f, 1.0f, 1.5f, 0.0f }, 0.15f, { 214, 220, 228, 255 } );
     tile( S_IONE, "armor", 1.6f, { 0.7f, 1.0f, 1.5f, 0.0f }, 0.15f, { 92, 118, 138, 255 } );
     tile( S_HIDE, "rock", 0.9f, { 0.9f, 0.0f, 1.0f, 0.0f }, 0.3f, { 226, 186, 150, 255 } );
+    // Smooth paint has no picture: plain white (each thing its colour), half rough, no metal.
+    auto plain = [&]( const char *key, Color c )
+    {
+        auto known = SharedTextures.find( key );
+        if ( known == SharedTextures.end() )
+        {
+            Image i = GenImageColor( 4, 4, c );
+            known = SharedTextures.emplace( key, SharedTexture{ LoadTextureFromImage( i ), LoadRound } ).first;
+            UnloadImage( i );
+        }
+        known->second.m_round = LoadRound;
+        return known->second.m_tex;
+    };
+    Surface enamel = gfx.surface( plain( "#white", WHITE ), plain( "#orm9", { 255, 115, 0, 255 } ),
+                                  sharedTexture( dir + "wall_normal.png" ), Texture2D{} );
+    enamel.m_uvScale = 0.35f;
+    enamel.m_params = { 1.0f, 1.0f, 0.25f, 0.0f };
+    enamel.m_variation = 0.25f;
+    enamel.m_tint = { 225, 228, 230, 255 };
+    m_surfaces[S_ENAMEL] = enamel;
 }
 
 bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, bool sound )
@@ -740,8 +761,8 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
     // The lift's cell is part of its well.
     for ( const Marker &m : m_level.m_markers )
         if ( m.m_kind == 'X' ) m_level.setVoid( m.m_row, m.m_col );
-    LevelSurfaces ls = { S_ROCK, S_FLOOR, S_GRATE, S_METAL, S_HAZARD, S_RUST,
-                         S_FOIL, S_GLOW,  S_CRATE, S_BOX,   S_HULL,   S_CLOTH2 };
+    LevelSurfaces ls = { S_ROCK, S_FLOOR, S_GRATE, S_METAL, S_HAZARD, S_RUST,  S_FOIL,
+                         S_GLOW, S_CRATE, S_BOX,   S_HULL,  S_CLOTH2, S_ENAMEL };
     themeSurfaces( ls );
     leanSurfaces();
     loadDecalDefs();
@@ -4125,6 +4146,10 @@ void Game::update( float dt, const GameInput &inRaw )
     if ( Vector3Length( lag ) > keep ) m_camTarget = Vector3Add( hero, Vector3Scale( Vector3Normalize( lag ), keep ) );
     float pull = arena ? 1.45f : ( m_scene == 1 || m_scene == 2 ? 0.7f : 1.0f );
     pull *= 1.0f + fmaxf( 0.0f, apart - 5.0f ) / 12.0f;
+    // A large room that is one picture (a ship's bridge) is seen from farther off.
+    int inRow, inCol;
+    m_level.cellOf( m_pos, inRow, inCol );
+    pull *= m_level.roomCamera( inRow, inCol );
     m_camPull += ( pull - m_camPull ) * fminf( 1.0f, dt * 1.5f );
     float   jolt = m_shake * m_shakeScale;
     Vector3 shake = { ( rnd() - 0.5f ) * jolt * 0.5f, ( rnd() - 0.5f ) * jolt * 0.3f, ( rnd() - 0.5f ) * jolt * 0.5f };
@@ -4879,14 +4904,19 @@ void Game::drawHud( int w, int h )
               true );
         drawAnomalies( w, h, h * 0.30f + 124 * s, (unsigned char)( 240 * a ) );
     }
-    if ( m_sectionTimer > 0.0f && m_titleTimer <= 0.0f )
+    if ( ( m_sectionTimer > 0.0f || m_roomTimer > 0.0f ) && m_titleTimer <= 0.0f )
     {
-        // The section one has come into: its number and its name, for a moment.
-        auto  sec = m_level.m_sections.find( m_section );
-        float a = Clamp( fminf( ( 4.0f - m_sectionTimer ) * 3.0f, m_sectionTimer ), 0.0f, 1.0f );
+        // The room one has come into, over it the section it lies in, for a moment.
+        auto        sec = m_level.m_sections.find( m_section );
+        std::string room = "room." + m_room;
+        const bool  named = !m_room.empty() && hasText( room );
+        const float left = named ? m_roomTimer : m_sectionTimer, all = named ? 3.5f : 4.0f;
+        const float a = Clamp( fminf( ( all - left ) * 3.0f, left ), 0.0f, 1.0f );
         if ( sec != m_level.m_sections.end() )
             text( TextFormat( "%s %d  ·  %s", tr( "ui.section" ), m_section, tr( sec->second.m_name ) ), w * 0.5f,
-                  h * 0.22f, 30, { 240, 235, 230, (unsigned char)( 235 * a ) }, true );
+                  h * 0.19f, named ? 22 : 30, { 220, 214, 204, (unsigned char)( 215 * a ) }, true );
+        if ( named )
+            text( tr( room ), w * 0.5f, h * 0.19f + 26 * s, 42, { 246, 240, 230, (unsigned char)( 245 * a ) }, true );
     }
     if ( m_line && !m_talk && !m_menu )
     {

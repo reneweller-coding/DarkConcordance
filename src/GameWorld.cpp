@@ -123,6 +123,9 @@ void Game::updateSection( float dt )
     m_level.cellOf( m_pos, r, c );
     int now = m_level.sectionAt( r, c );
     if ( now && now != m_section ) m_section = now, m_sectionTimer = 4.0f;
+    m_roomTimer = fmaxf( 0.0f, m_roomTimer - dt );
+    const Level::RoleRect *room = m_level.roomAt( r, c );
+    if ( room && room->m_role != m_room ) m_room = room->m_role, m_roomTimer = 3.5f;
     // Only where a section has a gravity of its own (a freighter's holds do not turn with its ring).
     bool any = false;
     for ( const auto &[n, sec] : m_level.m_sections ) any = any || sec.m_gravity > 0.0f;

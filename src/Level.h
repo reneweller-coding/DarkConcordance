@@ -157,6 +157,7 @@ struct LevelSurfaces
     int m_box;                   ///< corrugated container steel
     int m_hull;                  ///< the ship's bulkheads
     int m_cloth;                 ///< fabric (bundles, bags)
+    int m_enamel;                ///< smooth paint and plastic (consoles, tables)
     int m_themeWall[64] = {};    ///< per theme (ThemeE): its walls' own surface + 1 (0: the common ones)
     int m_themeFloor[64] = {};   ///< ... its floors' own surface + 1
     int m_foliage = -1;          ///< the gardens' leaves, tinted by each plant (-1: the park keeps its plain walls)
@@ -597,16 +598,33 @@ public:
         int m_dir;          ///< through it: 0 north, 1 east, 2 south, 3 west
         int m_from, m_to;   ///< the sections before and behind it
     };
-    std::map<int, Section> m_sections;    ///< by number (none: a place without)
-    std::vector<RoleRect>  m_roles;       ///< its rooms and corridors by what they are for (a plan's)
-    std::vector<Bulkhead>  m_bulkheads;   ///< the doors between its sections
-    unsigned long long     m_bare = 0;    ///< themes whose walls run no pipes here ("bare gangway clinic")
-    std::string            m_setFamily;   ///< whose roles furnish it ("sets ship"; "": any)
+    std::map<int, Section>       m_sections;         ///< by number (none: a place without)
+    std::vector<RoleRect>        m_roles;            ///< its rooms and corridors by what they are for (a plan's)
+    std::vector<Bulkhead>        m_bulkheads;        ///< the doors between its sections
+    unsigned long long           m_bare = 0;         ///< themes whose walls run no pipes here ("bare gangway clinic")
+    std::string                  m_setFamily;        ///< whose roles furnish it ("sets ship"; "": any)
+    bool                         m_signed = false;   ///< signs before its doors say what lies behind them
+    const std::vector<DecalDef> *m_displayDefs = nullptr;   ///< the decals there are, while the sets are placed
     /**
      * @param[in] r,c  a cell
      * @return the section it lies in (0: none)
      */
     int sectionAt( int r, int c ) const;
+    /**
+     * @param[in] r,c  a cell
+     * @return the planned room it lies in, with its role (nullptr: none, a corridor)
+     */
+    const RoleRect *roomAt( int r, int c ) const;
+    /** @brief How much farther off the camera stands in the room at a cell (1: as everywhere). */
+    float roomCamera( int r, int c ) const;
+    /**
+     * @brief The wall lamps of the room at a cell, where its role has its own.
+     * @param[in] r,c      a cell
+     * @param[out] colour  their colour (lampColour)
+     * @param[out] gain    how much stronger
+     * @return whether it has
+     */
+    bool roomLamp( int r, int c, std::string &colour, float &gain ) const;
     bool m_sets = false;   ///< its rooms are furnished by sets ("sets 1"; LevelSets.cpp)
     /// The place's colours (assets/palettes.txt; linear): ground, second, accent, key light, shadow; none: as built.
     bool        m_hasPalette = false;
@@ -727,7 +745,8 @@ private:
     struct DressKit
     {
         MeshBuilder          &m_metal, &m_rust, &m_crate, &m_box, &m_cloth, &m_hazard, &m_grate, &m_rock, &m_hull;
-        MeshBuilder          &m_drape;   ///< cloth that dissolves with the walls (what hangs on them)
+        MeshBuilder          &m_enamel;   ///< smooth paint and plastic
+        MeshBuilder          &m_drape;    ///< cloth that dissolves with the walls (what hangs on them)
         std::vector<GlowBox> &m_glows;
     };
 
@@ -937,6 +956,19 @@ private:
      * @param[in] yaw   its turn (radians)
      */
     void floorDecal( const std::vector<DecalDef> &defs, const std::string &name, Vector3 at, float size, float yaw );
+    /**
+     * @brief A picture that shines, on a piece's screen (tools/make_screens.py).
+     * @param[in] name    which (assets/textures/decals/display_<name>.png)
+     * @param[in] corner  top left, top right, bottom right, bottom left
+     */
+    void display( const std::string &name, const Vector3 ( &corner )[4] );
+    /**
+     * @brief The larger things of a ship's rooms, by which one knows what each is for (LevelShip.cpp).
+     * @return false if there is no such piece
+     */
+    bool shipPiece( const std::string &name, unsigned v, unsigned h, Vector3 at, float yaw, DressKit &kit );
+    /** @brief Before every corridor of a planned place the sign of the room at its other end, on the floor. */
+    void roomSigns( const std::vector<DecalDef> &defs );
     /**
      * @brief A show piece in the middle of a room (LevelDress.cpp).
      * @param[in]     group  the place's kind (DressE)

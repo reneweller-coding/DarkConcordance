@@ -1133,9 +1133,12 @@ private:
     void updateWorld( float dt );
     /** @brief The section of a place built to a plan the hero is in: its name shown, its gravity felt. */
     void updateSection( float dt );
-    int   m_section = 0;           ///< the section the hero is in (0: none)
-    float m_sectionTimer = 0.0f;   ///< how long its name still shows
-    float m_placeGravity = 0.0f;   ///< the place's own gravity (0: not asked yet)
+    int         m_section = 0;           ///< the section the hero is in (0: none)
+    float       m_sectionTimer = 0.0f;   ///< how long its name still shows
+    bool        m_mapNames = true;       ///< drawMap writes what the rooms are for
+    std::string m_room;                  ///< the role of the planned room the hero was in last
+    float       m_roomTimer = 0.0f;      ///< how long its name still shows
+    float       m_placeGravity = 0.0f;   ///< the place's own gravity (0: not asked yet)
     void poseWorld( std::vector<Drawable> &out );
     void drawWorldHud( int w, int h, float s );
     void drainHero( float amount );

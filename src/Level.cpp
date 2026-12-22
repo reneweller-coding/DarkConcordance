@@ -1319,7 +1319,8 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                        *const allPlate = &plate;
     using Glow = GlowBox;
     std::vector<Glow> glows;
-    DressKit          kit{ metal, rust, crate, box, cloth, hazard, grate, rock, hull, drape, glows };
+    MeshBuilder       enamel;
+    DressKit          kit{ metal, rust, crate, box, cloth, hazard, grate, rock, hull, enamel, drape, glows };
     m_faces.clear();
     // A wall's or a floor's variants as a patchwork: floors in ragged patches of a few cells, walls in short runs; the
     // plain one is laid most.
@@ -3090,9 +3091,12 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             {
                 auto        sec = m_sections.find( sectionAt( m.m_row, m.m_col ) );
                 const bool  own = sec != m_sections.end() && !sec->second.m_lamp.empty();
-                std::string key = red ? "accent" : ( own ? sec->second.m_lamp : "key" );
-                colour = Vector3Scale( lampColour( key ),
-                                       red ? ( own ? 5.0f : 9.0f ) : 23.0f * ( own ? sec->second.m_gain : 1.0f ) );
+                std::string key = own ? sec->second.m_lamp : "key";
+                float       gain = own ? sec->second.m_gain : 1.0f;
+                // (A room's own light before its section's, and no red lamps among it.)
+                const bool ofRoom = roomLamp( m.m_row, m.m_col, key, gain );
+                colour = red && !ofRoom ? Vector3Scale( lampColour( "accent" ), own ? 5.0f : 9.0f )
+                                        : Vector3Scale( lampColour( key ), ( red ? 14.0f : 23.0f ) * gain );
                 glow = { colour.x * 0.26f, colour.y * 0.26f, colour.z * 0.26f, 0.0f };
             }
             // A street's lantern lights a lane, not a hall: under half a work lamp's light (phase F5: by Velm's light
@@ -3437,6 +3441,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
     add( box, s.m_box, true );
     add( hull, s.m_hull, true );
     add( cloth, s.m_cloth, false );
+    add( enamel, s.m_enamel, true );
     add( drape, s.m_cloth, true );
     // The channels under the floors' gratings cast no shadow (below the floor, nothing that shows lies in it but
     // their own insides; the gratings over them do).

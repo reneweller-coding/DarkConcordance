@@ -117,7 +117,15 @@ void Level::dress( const LevelSurfaces &s, DressKit &kit )
         std::vector<int>             floors[64], walls[64];
         for ( size_t i = 0; i < defs.size(); ++i )
             for ( int t = 0; t < (int)ThemeE::COUNT; ++t )
-                if ( ( defs[i].m_themes >> t ) & 1u ) ( defs[i].m_wall ? walls : floors )[t].push_back( (int)i );
+                if ( ( defs[i].m_themes >> t ) & 1u )
+                {
+                    // (Where the doors have their signs no arrows and emblems that say something else.)
+                    const std::string &n = defs[i].m_name;
+                    if ( m_signed && ( n.rfind( "guide_", 0 ) == 0 || n.rfind( "emblem_", 0 ) == 0 ||
+                                       n.rfind( "marking_", 0 ) == 0 ) )
+                        continue;
+                    ( defs[i].m_wall ? walls : floors )[t].push_back( (int)i );
+                }
         for ( int r = 0; r < m_rows; ++r )
             for ( int c = 0; c < m_cols; ++c )
             {
@@ -205,7 +213,12 @@ void Level::dress( const LevelSurfaces &s, DressKit &kit )
                 // (A place with a palette: its signs shine in its accent.)
                 Vector3 shine = d.m_color;
                 if ( m_hasPalette )
-                    shine = Vector3Scale( lampColour( "accent" ), 0.3f * ( shine.x + shine.y + shine.z ) );
+                {
+                    std::string key = "accent";   // (in a room with its own light: that)
+                    float       gain = 1.0f;
+                    roomLamp( f.m_r, f.m_c, key, gain );
+                    shine = Vector3Scale( lampColour( key ), 0.3f * ( shine.x + shine.y + shine.z ) );
+                }
                 m_lights.push_back( { Vector3Add( mid, Vector3Scale( n, 0.7f ) ),
                                       Vector3Scale( shine, d.m_glow * 2.2f ), 3.5f, 0.0f } );
             }

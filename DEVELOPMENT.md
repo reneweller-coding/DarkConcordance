@@ -701,13 +701,31 @@ differs with every game, the order and the neighbours do not.
   3 m/s^2 in the holds) and lamps of its own (`soft`: where people live).
 - `genroom <role> <theme> <class> [?chance] [@trigger] [=_] [=+]` is a room on the way, in the order of the lines.
   Classes: k cabin, s, m, l, g a gangway (long, four cells wide), a an alley (long, six or seven wide), b the set
-  piece's hall. `=_` puts a window into its floor, `=+` rows of crates. After it the rooms that open off it: `+` behind
+  piece's hall, c a bridge (always 14 by 12 cells, entered from the south, no crates in it: its sets have their places). `=_` puts a window into its floor, `=+` rows of crates. After it the rooms that open off it: `+` behind
   a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
   way in, so what a line speaks of is there.
 - `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
   its line says. `bare <themes>`: walls without pipes. `genpack 111 2.0 hold cargo`: that pack in rooms of these themes
   only.
 - Without these lines the generator draws as before: every other place stays the same, seed for seed.
+
+**What a room is for** has to show from its door: every role of the ship has one large thing of its own
+([src/LevelShip.cpp](src/LevelShip.cpp), `Level::shipPiece`): the reactor in its rail, the algae columns, the crane with a
+can on its hooks, the round outer lock, the mess tables, the stove, the operating table, the cell and the camera wall. The
+bridge looks one way: the screens over its north wall (the way ahead, the ship, the long scan), the pilots' curved desk,
+the plotting table with the world over it, the captain on a step behind, the watch-standers on both sides.
+
+- In a set file: `use <set> <times> at <x> <z>` puts a set as near as it goes to a place in the room (0 to 1, west to
+  east and north to south); the anchor `free` is like `middle` without a way left all round; `light <colour> <gain>` gives
+  the room's wall lamps (and its lit signs) a colour of their own, before the section's; `camera <factor>` moves the
+  camera farther off while the hero is in it.
+- Screens (`display_*`) and signs (`sign_<role>`) are drawn by [tools/make_screens.py](tools/make_screens.py), which also
+  has their lines for `decals.txt`. `Level::roomSigns` lays a sign on the floor before each door: what lies behind it.
+  Where there are such signs the scattered arrows and emblems are left out.
+- `room.<role>` in the texts is a room's name: shown on coming in (`Game::updateSection`) and on the large map, in the
+  rooms one has seen (`Game::drawMap`).
+- `kit.m_enamel` is smooth paint, plain white tinted by each thing: the consoles, tables and the sickbay (steel and cloth
+  were all grey under the ship's cold lamps).
 
 **The Depths** ([assets/levels/tiefen.txt](assets/levels/tiefen.txt)): the maintenance levels under the drum, open
 from the hub's lift after level 1 and again and again, laid out anew on every visit, as strong as the hero, with a

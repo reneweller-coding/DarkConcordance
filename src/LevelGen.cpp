@@ -656,6 +656,8 @@ private:
                 w = m_rng.range( 12, 15 ), h = m_rng.range( 9, 12 );
             else if ( kind == 'b' )
                 w = m_rng.range( 20, 24 ), h = m_rng.range( 15, 18 );
+            else if ( kind == 'c' )
+                w = 14, h = 12;   // a bridge: always the same, its sets have their places in it
             else if ( kind == 'g' || kind == 'a' )
             {
                 // Long the way one goes on: rooms open off its sides.
@@ -692,6 +694,7 @@ private:
                 {
                     int dir = m_rng.chance( 0.4f ) ? prev : m_rng.range( 0, 3 );
                     if ( dir == ( prev + 2 ) % 4 || ( arena && dir == 0 ) ) continue;
+                    if ( p.m_size == 'c' && dir == 2 ) continue;   // (its screens take the whole north wall)
                     size( p.m_size, dir, w, h );
                     int len = ahead || arena ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
                     // Out of a long room by its far end: one walks its whole length.
@@ -878,6 +881,21 @@ private:
             m_g[a.m_r1 + 4][mid + 1] = 'R';
             for ( int r = a.m_r1 - 2; r <= a.m_r1 + 4; ++r )
                 for ( int c = mid - 2; c <= mid + 2; ++c ) m_reserved.insert( key( r, c ) );
+        }
+        const Room &last = m_rooms[std::max( 0, m_rc.m_rooms - 1 )];
+        if ( last.m_size == 'c' )
+        {
+            // A bridge's own places (role bruecke, assets/sets/ship.txt): nothing else is put where its screens, desks
+            // and the captain's step go.
+            auto hold = [&]( int r0, int c0, int r1, int c1 )
+            {
+                for ( int r = r0; r <= r1; ++r )
+                    for ( int c = c0; c <= c1; ++c ) m_reserved.insert( key( last.m_r.m_r0 + r, last.m_r.m_c0 + c ) );
+            };
+            hold( 0, 1, 1, 12 );
+            hold( 2, 5, 3, 8 );
+            hold( 5, 6, 8, 7 );
+            for ( int r : { 2, 5 } ) hold( r, 2, r + 1, 3 ), hold( r, 10, r + 1, 11 );
         }
         wilden();
         for ( const Hall &h : m_halls )
@@ -1147,6 +1165,7 @@ private:
                 ledge( r );
             return;
         }
+        if ( room.m_kind == ARENA && room.m_size == 'c' ) return;
         if ( room.m_kind == ARENA )
         {
             // A vault's hall: racks of cores along the long walls (the fight goes on among them).
