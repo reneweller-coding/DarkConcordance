@@ -426,3 +426,4 @@ room.klammerplatz     = Andockklammern
 room.kranausleger     = Frachtkran
 room.hafenwacht       = Hafenwache
 room.wartekai         = Wartekai
+room.liegeplatz       = Liegeplatz der „Gnadenfrist“

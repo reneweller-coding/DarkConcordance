@@ -62,7 +62,8 @@ gensection 4  sec.l3_fracht lamp amber 1.0
 genroom  klammerplatz hull l @e =^
 genroom  kranausleger hull l
 genroom  hafenwacht gangway m
-genroom  wartekai hull l @g
+genroom  wartekai hull l
+genroom  liegeplatz hull b @g
 genshape hull
 gentheme      hull hull hull gangway
 genoutdoor    hull

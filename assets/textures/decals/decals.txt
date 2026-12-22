@@ -325,6 +325,7 @@ decal sign_leitkern floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_leitstand floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_leuchtfeld floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_lichtfeld floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_liegeplatz floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_listenarchiv floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_lohnstelle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_marktgasse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60

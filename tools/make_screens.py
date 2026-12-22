@@ -2314,6 +2314,12 @@ def skin_places():
 
 def skin_signs():
     """At the doors on Velm's skin."""
+    def hall( d ):
+        d.rounded_rectangle( ( 96, 200, 380, 312 ), 40, fill=255 )
+        poly( d, [( 380, 214 ), ( 438, 256 ), ( 380, 298 )] )
+        for y in ( 150, 362 ):
+            d.line( ( 90, y, 422, y ), fill=255, width=26 )
+
     def suits( d ):
         for x in ( 150, 256, 362 ):
             d.ellipse( ( x - 40, 96, x + 40, 176 ), fill=255 )
@@ -2414,6 +2420,7 @@ def skin_signs():
                            ( "fuellstand", bottle, blue ), ( "raupengleis", railcar, ochre ), ( "klammerplatz", clamp, ochre ),
                            ( "kranausleger", cranearm, ochre ), ( "hafenwacht", anchorsign, blue ), ( "wartekai", warnmast, red ) ):
         sign( role, draw, k )
+    sign( "liegeplatz", hall )
 
 
 

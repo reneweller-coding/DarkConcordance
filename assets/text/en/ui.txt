@@ -426,3 +426,4 @@ room.klammerplatz     = Docking Clamps
 room.kranausleger     = Cargo Crane
 room.hafenwacht       = Harbour Watch
 room.wartekai         = Waiting Berth
+room.liegeplatz       = Berth of the “Reprieve”
