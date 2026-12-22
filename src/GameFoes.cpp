@@ -661,12 +661,12 @@ void Game::detonate( Foe &f, float damage, float radius )
 
 void Game::bossDown( Foe &f )
 {
-    // The way out opens; plenty to pick up; the suit comes apart in three blasts.
+    // The way out opens; plenty to pick up; a machine, a frame come apart in three blasts (a man falls as men do).
     m_bossAt = f.m_pos;
     fire( "bossdead" );
-    for ( int i = 0; i < 3; ++i )
+    for ( int i = 0; i < ( human( f ) && f.m_kind != FoeE::TAXATOR ? 0 : 3 ); ++i )
         explode( Vector3Add( f.m_pos, { ( rnd() - 0.5f ) * 2.0f, 0.8f + i * 1.0f, ( rnd() - 0.5f ) * 2.0f } ), 2.0f );
-    m_shake = fmaxf( m_shake, 0.9f );
+    m_shake = fmaxf( m_shake, human( f ) && f.m_kind != FoeE::TAXATOR ? 0.4f : 0.9f );
     int items = f.m_kind == FoeE::TAXATOR ? 4 : 3;
     for ( int i = 0; i < items; ++i ) dropItem( Vector3Add( f.m_pos, { 0.0f, 1.2f, 0.0f } ), 5.0f );
     m_pickups.push_back( { 0, 60, Vector3Add( f.m_pos, { 0.0f, 1.0f, 0.0f } ), { 1.0f, 3.0f, 0.5f } } );

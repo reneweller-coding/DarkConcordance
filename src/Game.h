@@ -500,8 +500,14 @@ private:
         float m_aim = 0.0f;       ///< the carbine's aim (its laser shows it)
         int   m_burst = 0;        ///< shots left in the burst
         float m_down = 0.0f;      ///< fallen (the body stays)
-        int   m_group = 0;        ///< 1 the bridge's, 2 coming aboard later
-        bool  m_hidden = false;   ///< not aboard yet
+        // People bleed, cry out and fall (GameBlood.cpp).
+        float   m_corpse = 0.0f;            ///< seconds its body still lies there (0: none)
+        float   m_fallTurn = 0.0f;          ///< how far it still turns as it falls
+        float   m_bleed = 0.0f;             ///< wounds not shown yet (a share of its health)
+        float   m_cryAt = 0.0f;             ///< when it may cry out again
+        Vector3 m_woundDir = { 0, 0, 0 };   ///< which way the last blow went
+        int     m_group = 0;                ///< 1 the bridge's, 2 coming aboard later
+        bool    m_hidden = false;           ///< not aboard yet
         // What hits did to it.
         float m_burn = 0.0f;       ///< damage per second while burning
         float m_burnTime = 0.0f;   ///< seconds it still burns
@@ -552,22 +558,21 @@ private:
         Vector3 m_pos, m_vel;
         float   m_life, m_max, m_size;
         Color   m_color;
-        int m_kind;   ///< 0 spark, 1 steam (lit), 2 flash, 3 ember, 4 a streak of the wind, 5 dust lying flat (lit), 6 dark smoke (lit, blended)
+        int m_kind;   ///< 0 spark, 1 steam (lit), 2 flash, 3 ember, 4 a streak of the wind, 5 dust lying flat (lit), 6 dark smoke (lit, blended), 7 a drop of blood (lit, blended; it stains where it lands), 8 its fine spray
     };
     struct Debris
     {
         Vector3 m_pos, m_vel, m_rot, m_spin;
         float   m_life;
     };
-    /** @brief A plate of a beaten boarder's suit, flung off when its power cell bursts. */
-    struct Piece
+    /** @brief Blood on the floor (GameBlood.cpp). */
+    struct Stain
     {
-        Mesh    m_mesh;
-        int     m_surface;
-        Vector4 m_emissive;
-        Matrix  m_turn;   ///< how it lay when it came off
-        Vector3 m_pos, m_vel, m_axis;
-        float   m_angle, m_spin, m_life;
+        Vector3 m_pos;
+        float   m_yaw;    ///< which way a splash points
+        float   m_size;   ///< half its width (m)
+        float   m_age;    ///< seconds (a pool spreads)
+        int     m_kind;   ///< 0, 1 a pool, 2 .. 4 a splash, 5 .. 7 a few drops
     };
     struct Flash
     {
@@ -887,10 +892,56 @@ private:
     void updateBoarder( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
     void updateShots( float dt );
     void poseCrew( std::vector<Drawable> &out );
-    void burst( const Foe &f );
-    void updatePieces( float dt );
     bool autopilotMelee( GameInput &in, const Target &best, float bestDist );
     void autoSkills( GameInput &in, const Target &best, float bestDist );
+
+    // GameBlood.cpp: people bleed, cry out and fall; the stains on the floor.
+    /** @return whether there is blood in it (a person, a shell; no machine, none of the places' creatures) */
+    bool bleeds( const Foe &f ) const;
+    /** @return a boss who is spoken with after the fight: the frame falls, its pilot lives */
+    bool pilotLives( const Foe &f ) const;
+    /**
+     * @brief A wound: blood in the way of the blow, a wet hit, now and then a cry.
+     * @param[in,out] f       who was hit
+     * @param[in]     amount  the damage
+     * @param[in]     dir     which way the blow went
+     */
+    void wound( Foe &f, float amount, Vector3 dir );
+    /**
+     * @brief Drops and a fine spray.
+     * @param[in] at     where they come from
+     * @param[in] dir    which way most of them go
+     * @param[in] drops  how many
+     * @param[in] size   how big (1: a hit)
+     */
+    void bleed( Vector3 at, Vector3 dir, int drops, float size );
+    /**
+     * @brief Its voice: in pain (at intervals) or dying.
+     * @param[in,out] f      who cries
+     * @param[in]     death  dying
+     */
+    void cry( Foe &f, bool death );
+    /** @brief Killed: it screams, bleeds and falls the way the blow went. */
+    void fallDown( Foe &f );
+    /** @brief The body: falling, lying on its pool, sinking away in the end. */
+    void updateBody( Foe &f, float dt );
+    /** @brief Lays a stain on the floor where it has room (smaller at an edge, none over a shaft). */
+    void stain( Vector3 p, float yaw, float size, int kind );
+    /** @brief A drop has reached the floor. */
+    void dropLands( const Particle &p );
+    /** @brief The stains near the camera (those on clear ice are kept for drawIceStains). */
+    void poseBlood( std::vector<Drawable> &out );
+    /** @brief The stains on clear ice, drawn after it. */
+    void drawIceStains( Gfx &gfx );
+    static constexpr int BloodKinds = 8;
+    int                  m_bloodSurface[BloodKinds] = { -1 };
+    Texture2D            m_bloodTex[BloodKinds] = {};
+    Mesh                 m_bloodMesh = {};
+    std::vector<Stain>   m_iceStains;
+    const Vector3       *m_hitAt = nullptr;     ///< where the shot being dealt struck (none: a blast, a fire)
+    bool                 m_bled = false;        ///< the last hit drew blood (no metal's clang, hardly a spark)
+    float                m_cryQuiet = 0.0f;     ///< no other cry of pain before this time
+    float                m_fleshQuiet = 0.0f;   ///< ... no other wet hit
 
     // GameFoes.cpp: the later enemies (guards, heavies, drones, saws, bombers, the Taxator), champions and guardians,
     // their bars and names.
@@ -1669,7 +1720,7 @@ private:
     std::vector<Tracer>   m_tracers;
     std::vector<Particle> m_particles;
     std::vector<Debris>   m_debris;
-    std::vector<Piece>    m_pieces;
+    std::vector<Stain>    m_stains;
     std::vector<Flash>    m_flashes;
     std::vector<Pickup>   m_pickups;
     std::vector<Capsule>  m_capsules;

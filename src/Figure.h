@@ -151,13 +151,6 @@ public:
     /** @return whether a skinned body moves the figure */
     bool skinned() const { return m_body.m_model != nullptr; }
 
-    /**
-     * @brief Adds only the plates and the weapon in a given pose (what flies apart when a suit bursts).
-     * @param[in]     p    the pose
-     * @param[in,out] out  the list to add to
-     */
-    void plates( const FigurePose &p, std::vector<Drawable> &out );
-
     /** @brief A new frame: the bone matrices handed out in the last one may be used again. */
     static void frame();
 

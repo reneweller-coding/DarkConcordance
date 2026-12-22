@@ -588,8 +588,8 @@ Enter cuts it short).
 - **Gravity from thrust, not spin:** the pilot dodges, and every dodge tilts gravity sideways: a klaxon, an arrow, then
   the push. Everyone slides, loose cargo slams into whoever stands in its way, the picture tilts with it.
 - **Boarders:** with shock batons (they close in and swing) and carbines (they keep their distance, take aim with a red
-  laser, fire bursts of slow bolts you can sidestep or catch on Dorra's shield). Beaten, their suit's power cell
-  shorts out: a blue flash, sparks, smoke, and the armour plates fly apart and stay scattered on the deck.
+  laser, fire bursts of slow bolts you can sidestep or catch on Dorra's shield). They are people: hit they bleed and
+  cry out, beaten they go down on their back and lie in their blood ("Blood, bodies and cries").
 - **The way:** the mess, where Ilka asks whether her aunt will want her; the alarm sends her running back to her
   container. Then the crew corridor with its cabins (doors, lockers, the captain's log on a terminal), the hall with
   heat exchangers for cover and loose cargo, the observation blister with a window in the floor, the bridge, the east
@@ -612,7 +612,7 @@ Enter cuts it short).
 
 ![The opening card](docs/screenshots/pro_intro.jpg)
 ![The mess: refugees at the tables, the door to the crew corridor](docs/screenshots/pro_mess.jpg)
-![A boarder's suit burst apart, the plates on the deck](docs/screenshots/pro_burst.jpg)
+![A boarder down](docs/screenshots/pro_burst.jpg)
 ![Through the window in the floor](docs/screenshots/pro_view.jpg)
 ![Dorra against a boarder in hold four](docs/screenshots/pro_dorra.jpg)
 ![A dodge](docs/screenshots/pro_thrust.jpg)
@@ -1313,6 +1313,30 @@ shows only its collar. `--lineup` with `--shot` lines ten of them up round the h
 `--figures 0|1|2` with `--shot` lines figures up in their poses in front of the hero (the hero; the men and the
 people; hits, a heavy blow and the roll), best in `--level ../../tools/figures.txt` (`figures_hub.txt`: helmets
 off).
+
+## Blood, bodies and cries
+
+Machines spark and fly apart; people bleed (`src/GameBlood.cpp`). A hit that costs a human enemy something throws dark
+drops on the way the blow went (particles 7 and 8; small damage, a fire's or a stream's, adds up in `Foe::m_bleed`
+until it is worth a splash), the metal's sparks and ring fall away (`m_bled`), a shield that holds lets nothing
+through. Where drops land they leave stains (`m_stains`, at most 110, the oldest small one makes room): eight pictures
+painted once (two pools, three splashes, three times a few drops), blended wet over the floor and lit with it, on clear
+ice drawn after it. One is laid only where the whole of it lies on one floor, never on the lift.
+
+Killed, a human enemy falls (`fallDown`, `updateBody`): turned to the blow and carried along by it, in 1.5 s onto the
+back (slower where things weigh less), the visor goes dark, a pool spreads for 8 s. They lie for 40 s, at most twelve at
+once, and then sink away; into a shaft they fall with a long scream. Bosses in frames fall as heavily as they stood;
+those who are spoken with afterwards only cry out in pain and leave no pool (`pilotLives`). The Concordance's shells
+bleed half as much and are silent.
+
+Four voices, each enemy one for good (`Game::cry`): a young man, a rough one, a woman, and a deep one for the heavies
+and the bosses, each with four cries of pain and three of dying (`assets/sound/cry_<a..d>_<pain|death>_<n>.ogg`), the
+wet hit and the falling body (`sfx_flesh.ogg`, `sfx_body.ogg`; without the files synthesised ones, and nobody cries).
+At most one cry of pain in 0.16 s, one per enemy in about a second. They are painted by Stable Audio Open 1.0 (local,
+`tools/make_cries_gen.py`), several candidates each; `tools/make_cries.py pick` cuts them, measures pitch and voicing,
+asks CLAP whether they sound like what was asked for rather than speech, music or an animal, puts them inside a helmet
+and levels them. `work/cries/picks.json` overrides its choice by seed. `--hunt baton!,heavy!` strikes the named down at
+once, to look at how they fall.
 
 ## Look test (`--lookdev`)
 

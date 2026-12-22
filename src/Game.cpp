@@ -1742,6 +1742,8 @@ void Game::killFoe( Foe &f, bool drops )
                   0.04f,
                   { 255, 220, 140, 255 },
                   3 } );
+        bleed( Vector3Add( f.m_pos, { 0.0f, foeTall( f ) * 0.66f, 0.0f } ), f.m_woundDir, 26, 1.6f );
+        cry( f, true );
         fire( "lamm.again" );
         return;
     }
@@ -1776,10 +1778,8 @@ void Game::killFoe( Foe &f, bool drops )
     Vector3 v = { ( rnd() - 0.5f ) * 2.0f, 2.5f, ( rnd() - 0.5f ) * 2.0f };
     if ( human( f ) )
     {
-        // A boarder's suit bursts: its power cell shorts, the plates fly apart; now and then a stim rolls out.
-        f.m_swingT = -1.0f;
-        f.m_aim = 0.0f;
-        burst( f );
+        // A person dies: a scream, blood, the body falls and stays a while; now and then a stim rolls out.
+        fallDown( f );
         if ( drops && r < 0.3f ) m_pickups.push_back( { 1, 1, Vector3Add( f.m_pos, { 0, 0.6f, 0 } ), v } );
         return;
     }
@@ -1789,6 +1789,7 @@ void Game::killFoe( Foe &f, bool drops )
         Vector3 core = Vector3Add( f.m_pos, { 0.0f, 1.65f, 0.0f } );
         sparks( core, { 0.0f, 1.0f, 0.0f }, 24, { 170, 215, 255, 255 }, 3.0f );
         m_audio.play( SfxE::CRACKLE, core, m_camTarget, 0.7f );
+        bleed( Vector3Add( f.m_pos, { 0.0f, 1.2f, 0.0f } ), f.m_woundDir, 12, 1.0f );
         f.m_down = 0.0f;
         if ( drops && r < 0.5f )
             m_pickups.push_back( { 0, 4 + (int)( rnd() * 8 ), Vector3Add( f.m_pos, { 0, 0.5f, 0 } ), v } );
@@ -1810,14 +1811,17 @@ void Game::killFoe( Foe &f, bool drops )
 
 void Game::hurtFoe( Foe &f, float amount, Vector3 dir, DamageE kind )
 {
+    m_bled = false;
     if ( !f.m_alive ) return;
     amount *= damageScale( f, kind, dir );
+    bool    held = false;   // on its shield: no blood
     Vector3 face = { sinf( f.m_yaw ), 0.0f, cosf( f.m_yaw ) };
     if ( f.m_kind == FoeE::SHIELD && f.m_swingT < 0.0f && f.m_stun <= 0.0f &&
          -( face.x * dir.x + face.z * dir.z ) > 0.4f )
     {
         // On the shield: sparks, a clang, little gets through (the ram hammer gets more through than slugs).
         amount *= m_heroKind == HeroE::DORRA ? 0.5f : 0.25f;
+        held = true;
         sparks( Vector3Add( f.m_pos, Vector3Add( Vector3Scale( face, 0.55f ), { 0.0f, 1.2f, 0.0f } ) ), face, 6,
                 { 160, 200, 255, 255 }, 2.5f );
         if ( rnd() < 0.3f ) m_audio.play( SfxE::BLOCK, f.m_pos, m_camTarget, 0.5f );
@@ -1837,6 +1841,7 @@ void Game::hurtFoe( Foe &f, float amount, Vector3 dir, DamageE kind )
     }
     f.m_hp -= amount;
     f.m_flash = 1.0f;
+    if ( !held ) wound( f, amount, dir );
     if ( amount > f.m_hpMax * 0.25f ) f.m_knock = 1.0f;   // a heavy blow throws a man back
     if ( !f.m_awake && !human( f ) ) m_audio.play( SfxE::CHITTER, f.m_pos, m_camTarget, 0.6f );
     f.m_awake = true;
@@ -2075,6 +2080,7 @@ void Game::shootPellet( bool first )
     }
     Vector3 at = Vector3Add( from, Vector3Scale( dir, tBest ) );
     float   damage = m_stats.m_damage * ( m_inWater ? 0.6f : 1.0f );
+    bool    flesh = false;   // it drew blood: no clang of metal
     if ( kind == 0 )
     {
         // The first one hit and those the slug goes on through; an arc jumps on from the first.
@@ -2083,7 +2089,8 @@ void Game::shootPellet( bool first )
         {
             Vector3 p = Vector3Add( from, Vector3Scale( dir, along[k].first ) );
             dealHit( m_foes[along[k].second], damage * ( k == 0 ? 1.0f : 0.8f ), dir, p );
-            sparks( p, Vector3Negate( dir ), 10, { 255, 200, 120, 255 }, 3.5f );
+            sparks( p, Vector3Negate( dir ), m_bled ? 2 : 10, { 255, 200, 120, 255 }, 3.5f );
+            flesh = flesh || m_bled;
             at = p;
         }
         std::set<int> struck = { index };
@@ -2158,7 +2165,7 @@ void Game::shootPellet( bool first )
     m_flashes.push_back( { muzzle, { 10.0f, 16.0f, 24.0f }, 5.0f, 0.06f, 0.06f } );
     m_flashes.push_back( { Vector3Add( at, Vector3Scale( dir, -0.3f ) ), { 6.0f, 9.0f, 14.0f }, 3.5f, 0.1f, 0.1f } );
     m_audio.play( SfxE::SHOT, muzzle, m_camTarget, 0.85f );
-    m_audio.play( SfxE::HIT, at, m_camTarget, 0.5f );
+    if ( !flesh ) m_audio.play( SfxE::HIT, at, m_camTarget, 0.5f );
 
     // Recoil: on the ground a nudge, in the air a shove (heavy guns kick harder).
     float kick = ( m_ground ? 0.5f : 1.3f ) * Clamp( m_stats.m_heat / 7.5f, 0.6f, 2.5f );
@@ -2586,13 +2593,7 @@ void Game::updateFoes( float dt )
         if ( f.m_hidden ) continue;
         if ( !f.m_alive )
         {
-            // A fallen boarder: down, and slid along by the ship's dodges.
-            if ( human( f ) )
-            {
-                f.m_down = fminf( 1.0f, f.m_down + dt * 2.2f );
-                f.m_pos = Vector3Add( f.m_pos, Vector3Scale( thrust(), dt * 0.15f ) );
-                m_level.collide( f.m_pos, 0.4f, 0.3f );
-            }
+            if ( human( f ) ) updateBody( f, dt );
             continue;
         }
         // Co-op: one that goes for the partner sees the partner as the hero (its state swapped in until the next).
@@ -2623,6 +2624,7 @@ void Game::updateFoes( float dt )
                 killFoe( f, true );
                 continue;
             }
+            cry( f, false );
         }
         if ( resist( f, DamageE::SHOCK ) >= 100 && f.m_kind != FoeE::TAXATOR && f.m_stun > 0.0f && f.m_stun < 1.25f )
             f.m_stun = 0.0f;   // nothing shocks it still
@@ -2902,6 +2904,11 @@ void Game::updateFoes( float dt )
         }
         else if ( f.m_pos.y > floor + 0.1f )
             f.m_ground = false;
+        if ( man && floor < -100.0f && f.m_pos.y < -0.8f && f.m_cryAt < m_time + 50.0f )
+        {
+            cry( f, true );   // down a shaft: one long scream
+            f.m_cryAt = m_time + 99.0f;
+        }
         if ( f.m_pos.y < -12.0f &&
              ( f.m_kind == FoeE::TAXATOR || f.m_elite == 2 || ( f.m_kind == FoeE::DRONE && f.m_variant == 6 ) ) )
         {
@@ -2909,6 +2916,7 @@ void Game::updateFoes( float dt )
             f.m_pos = f.m_home;
             f.m_vel = { 0.0f, 0.0f, 0.0f };
             f.m_stun = fmaxf( f.m_stun, 1.0f );
+            f.m_cryAt = m_time + 1.0f;
         }
         else if ( f.m_pos.y < -12.0f )
         {
@@ -3163,6 +3171,25 @@ void Game::updateEffects( float dt )
         }
         else if ( p.m_kind == 3 || p.m_kind == 4 )
             p.m_pos = Vector3Add( p.m_pos, Vector3Scale( p.m_vel, dt ) );
+        else if ( p.m_kind == 7 )
+        {
+            // Blood: it falls and stains the floor (one in a wall is gone).
+            p.m_vel.y -= g * dt;
+            p.m_pos = Vector3Add( p.m_pos, Vector3Scale( p.m_vel, dt ) );
+            float floor = groundAt( p.m_pos );
+            if ( p.m_pos.y < floor )
+            {
+                Particle drop = p;
+                p.m_life = 0.0f;
+                dropLands( drop );
+            }
+        }
+        else if ( p.m_kind == 8 )
+        {
+            p.m_pos = Vector3Add( p.m_pos, Vector3Scale( p.m_vel, dt ) );
+            p.m_vel = Vector3Scale( p.m_vel, fmaxf( 0.0f, 1.0f - dt * 3.0f ) );
+            p.m_size += dt * 0.35f;
+        }
         if ( p.m_life <= 0.0f )
         {
             m_particles[i] = m_particles.back();
@@ -4053,7 +4080,7 @@ void Game::update( float dt, const GameInput &inRaw )
     updateEffects( dt );
     updateWorld( dt );
     updateElements( dt );
-    updatePieces( dt );
+    for ( Stain &s : m_stains ) s.m_age += dt;
     updateLoot( dt );
     updateShots( dt );
     updateCargo( dt );
@@ -4448,6 +4475,14 @@ void Game::drawParticles( Gfx &gfx )
             c.a = (unsigned char)( c.a * sinf( PI * p.m_life / p.m_max ) );
             billboard( p.m_pos, p.m_size, c );
         }
+        else if ( p.m_kind == 7 )
+            streak( p.m_pos, Vector3Subtract( p.m_pos, Vector3Scale( p.m_vel, 0.022f ) ), p.m_size, p.m_color );
+        else if ( p.m_kind == 8 )
+        {
+            Color c = p.m_color;
+            c.a = (unsigned char)( c.a * p.m_life / p.m_max );
+            billboard( p.m_pos, p.m_size, c );
+        }
     rlEnd();
     rlSetTexture( 0 );
     gfx.endParticles();
@@ -4571,6 +4606,7 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     poseTug( m_dynamic );
     poseVault( m_dynamic );
     poseBreakables( m_dynamic );
+    poseBlood( m_dynamic );
     poseBlobs( m_dynamic );
     for ( const Foe &f : m_foes )
     {
@@ -4735,6 +4771,7 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
         gfx.glass( m_glassMesh, MatrixIdentity(), m_level.m_ice ? 1.0f : 0.0f );
     drawWater( gfx );
     drawIceShades( gfx );
+    drawIceStains( gfx );
     if ( bits ) drawAir( gfx ), drawParticles( gfx );
     gfx.endScene();
     gfx.post( out );

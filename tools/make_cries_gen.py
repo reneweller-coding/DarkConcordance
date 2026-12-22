@@ -1,0 +1,53 @@
+r"""Paints the candidates of tools/make_cries.py with Stable Audio Open 1.0 (already in the local Hugging Face cache;
+nothing is downloaded), several at once. Runs in the AudioGenerator venv, below normal priority; existing candidates
+are skipped, so a run can be stopped and started again.
+
+    python G:\Tools\Games\gpu_card.py run --label "cries" --below-normal -- \
+        G:\Tools\PythonSkripts\AudioGenerator\venv\Scripts\python.exe tools\make_cries_gen.py work\cries\tasks.json
+"""
+import json
+import os
+import sys
+import time
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+import soundfile as sf  # noqa: E402
+import torch  # noqa: E402
+from diffusers import StableAudioPipeline  # noqa: E402
+
+BATCH = 5
+STEPS = 70
+
+
+def main():
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
+    todo = []
+    for t in json.load(open(sys.argv[1], encoding="utf-8")):
+        os.makedirs(t["out"], exist_ok=True)
+        left = [s for s in t["seeds"] if not os.path.exists(os.path.join(t["out"], "%05d.wav" % s))]
+        todo += [(t, left[i:i + BATCH]) for i in range(0, len(left), BATCH)]
+    count = sum(len(s) for _, s in todo)
+    print("%d candidates" % count, flush=True)
+    if not todo:
+        return
+    t0 = time.time()
+    pipe = StableAudioPipeline.from_pretrained("stabilityai/stable-audio-open-1.0", torch_dtype=torch.float16)
+    pipe = pipe.to("cuda")
+    pipe.set_progress_bar_config(disable=True)
+    done = 0
+    for t, seeds in todo:
+        with torch.inference_mode():
+            audio = pipe(t["prompt"], negative_prompt=t["negative"], num_inference_steps=STEPS,
+                         audio_end_in_s=float(t["seconds"]), num_waveforms_per_prompt=len(seeds),
+                         generator=[torch.Generator("cuda").manual_seed(s) for s in seeds]).audios
+        for s, a in zip(seeds, audio):
+            sf.write(os.path.join(t["out"], "%05d.wav" % s), a.float().cpu().numpy().T, pipe.vae.sampling_rate)
+        done += len(seeds)
+        print("%d/%d  %.0f s" % (done, count, time.time() - t0), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1159,15 +1159,6 @@ void Figure::pose( const FigurePose &p, Vector4 glow, std::vector<Drawable> &out
     emit( glow, true, out );
 }
 
-void Figure::plates( const FigurePose &p, std::vector<Drawable> &out )
-{
-    if ( m_body.m_model )
-        solveSkin( p );
-    else
-        solve( p );
-    emit( { 0.25f, 0.02f, 0.01f, 0.0f }, false, out );
-}
-
 void Figure::emit( Vector4 glow, bool body, std::vector<Drawable> &out )
 {
     const bool skinned = m_body.m_model != nullptr;

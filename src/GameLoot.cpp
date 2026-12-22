@@ -136,7 +136,9 @@ void Game::dealHit( Foe &f, float damage, Vector3 dir, Vector3 at )
         sparks( at, { 0.0f, 1.0f, 0.0f }, 12, { 150, 200, 255, 255 }, 3.0f );
     }
     if ( stat( StatE::LEECH ) > 0.0f ) m_hp = fminf( hpMax(), m_hp + damage * stat( StatE::LEECH ) / 100.0f );
+    m_hitAt = &at;
     hurtFoe( f, damage, dir, heroDamage() );
+    m_hitAt = nullptr;
     onHit( f, damage, dir, at, crit );
 }
 

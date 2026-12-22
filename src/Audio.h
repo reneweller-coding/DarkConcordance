@@ -49,6 +49,8 @@ enum class SfxE : int
     CRACKLE,    ///< a suit's power cell shorting out: sparks
     SWARM,      ///< Ione's drones cutting: a whirr of many small rotors
     HACK,       ///< a machine taken over: a chirp down the maintenance line
+    FLESH,      ///< a hit on a person: wet
+    BODY,       ///< a body in armour falling on a deck
     COUNT       ///< number of effects
 };
 
@@ -83,6 +85,16 @@ public:
      */
     void play( SfxE s, Vector3 at, Vector3 listener, float volume = 1.0f );
 
+    /**
+     * @brief A person's cry (assets/sound/cry_<voice>_<pain|death>_<n>.ogg, made by tools/make_cries.py).
+     * @param[in] voice     whose: 0, 1 two men, 2 a woman, 3 a big one
+     * @param[in] death     the last one, else of pain
+     * @param[in] at        where
+     * @param[in] listener  where the ears are
+     * @param[in] volume    loudness 0..1
+     */
+    void cry( int voice, bool death, Vector3 at, Vector3 listener, float volume = 1.0f );
+
     /** @brief Keeps the ambience running (call every frame). */
     void update();
 
@@ -103,6 +115,14 @@ public:
     float m_effectVolume = 1.0f;   ///< the effects' and the background's share
 
 private:
+    /** @brief Plays a sound at a place: fainter with the distance, left or right of the camera. */
+    void place( Sound &snd, Vector3 at, Vector3 listener, float volume, float pitch );
+
+    static constexpr int CryVoices = 4;   ///< the persons' voices
+    static constexpr int CryTakes = 4;    ///< takes of each at most
+    /// [voice][pain, death][take]; the same take is not cut off while it still sounds.
+    Sound                m_cries[CryVoices][2][CryTakes] = {};
+    int                  m_nextCry[CryVoices][2] = {};
     static constexpr int Voices = 6;   ///< copies of each effect that can play at once
     Sound                m_sounds[(int)SfxE::COUNT][Voices] = {};
     int                  m_next[(int)SfxE::COUNT] = {};
