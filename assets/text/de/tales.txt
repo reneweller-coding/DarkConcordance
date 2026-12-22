@@ -174,3 +174,7 @@ sec.tc_ankunft   = Die Ankunft
 sec.tc_haeuser   = Die Häuser
 sec.tc_geraet    = Das Gerät
 sec.tc_haus33    = Haus 33
+sec.td_stollen   = Die Stollen
+sec.td_barrikade = Die Barrikade
+sec.td_kessel    = Der Talkessel
+sec.td_sieben    = Tiefe Sieben

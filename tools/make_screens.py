@@ -2751,12 +2751,114 @@ def kessel_signs():
         sign( role, draw, k )
 
 
+def kalvar_places():
+    """Kalvar: the leader's map of the valley, the Concordance's leaflet, the crawler's stencil, the shift board's and
+    the station's lettering."""
+    s = Screen( 460, 176, 0, ( 62, 52, 36 ) )
+    for r, c in ( ( 70, ( 120, 100, 66 ) ), ( 50, ( 144, 120, 78 ) ), ( 30, ( 168, 140, 90 ) ) ):
+        s.ring( 150, 92, r, line=c, width=3 )
+    s.line( [( 20, 150 ), ( 120, 110 ), ( 200, 120 ), ( 300, 60 ), ( 440, 50 )], ( 222, 214, 186 ), 5 )
+    for x, y in ( ( 120, 110 ), ( 150, 92 ), ( 200, 120 ) ):
+        s.ring( x, y, 8, fill=( 214, 70, 50 ) )
+    s.d.rectangle( ( 640, 80, 760, 160 ), outline=( 222, 214, 186 ), width=8 )
+    s.text( 350, 140, "T 7", ( 222, 214, 186 ), 40, True )
+    s.save( "display_kalvar_karte", 5 )
+    s = Screen( 232, 296, 0, ( 222, 216, 200 ) )
+    s.box( 10, 10, 222, 62, fill=( 40, 74, 120 ) )
+    s.text( 116, 36, "BÜRGER!", ( 236, 240, 248 ), 36, True )
+    s.ring( 116, 120, 36, line=( 40, 74, 120 ), width=9 )
+    s.line( [( 96, 120 ), ( 112, 138 ), ( 140, 100 )], ( 40, 74, 120 ), 9 )
+    s.rows( 24, 176, 208, 276, 7, ( 80, 84, 96 ) )
+    s.save( "display_kalvar_flugblatt", 4 )
+    for name, text, col, w, h in ( ( "raeum", "RÄUMUNG 2", ( 236, 226, 190 ), 240, 80 ),
+                                   ( "schicht", "NACHTSCHICHT 41", ( 250, 214, 140 ), 400, 80 ),
+                                   ( "tiefe7", "TIEFE SIEBEN", ( 250, 214, 140 ), 424, 120 ) ):
+        s = Screen( w, h, 0, ( 34, 28, 24 ) )
+        s.box( 4, 4, w - 4, h - 4, line=col, width=3, r=8 )
+        s.text( w / 2, h / 2, text, col, int( h * 0.45 ), True )
+        s.save( "display_kalvar_" + name, 6 )
+
+
+def kalvar_signs():
+    def line( d, *pts, w=24 ):
+        d.line( [c for q in pts for c in q], fill=255, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def map_( d ):
+        ring( d, 256, 256, 150 )
+        ring( d, 256, 256, 80 )
+        ball( d, 256, 256, 26 )
+
+    def cross( d ):
+        box( d, 216, 110, 296, 400 )
+        box( d, 112, 214, 400, 296 )
+
+    def sack( d ):
+        box( d, 130, 180, 382, 410, r=70 )
+        box( d, 200, 110, 312, 190 )
+
+    def gun( d ):
+        ring( d, 190, 340, 70, 30 )
+        line( d, ( 190, 300 ), ( 430, 170 ), w=60 )
+
+    def mast( d ):
+        line( d, ( 256, 420 ), ( 256, 100 ), w=30 )
+        d.polygon( [( 256, 150 ), ( 390, 90 ), ( 390, 230 )], fill=255 )
+        d.polygon( [( 256, 150 ), ( 122, 90 ), ( 122, 230 )], fill=255 )
+
+    def grave( d ):
+        d.pieslice( ( 120, 250, 392, 520 ), 180, 360, fill=255 )
+        line( d, ( 256, 260 ), ( 256, 90 ), w=30 )
+        ball( d, 256, 110, 46 )
+
+    def crawler( d ):
+        box( d, 90, 300, 420, 390, r=44 )
+        box( d, 150, 200, 340, 300 )
+        box( d, 420, 180, 450, 400 )
+
+    def headframe( d ):
+        line( d, ( 140, 420 ), ( 230, 130 ), ( 282, 130 ), ( 372, 420 ), w=28 )
+        ring( d, 256, 120, 56, 20 )
+
+    def lamps( d ):
+        for y in ( 150, 260, 370 ):
+            for x in ( 130, 214, 298, 382 ):
+                ball( d, x, y, 30 )
+
+    def charge( d ):
+        for x in ( 150, 226, 302 ):
+            box( d, x, 200, x + 60, 420 )
+        line( d, ( 256, 200 ), ( 290, 110 ), ( 370, 100 ), w=18 )
+
+    def station( d ):
+        box( d, 90, 150, 422, 420 )
+        for y in ( 190, 270 ):
+            for x in ( 125, 225, 325 ):
+                box( d, x, y, x + 60, y + 50, fill=0 )
+
+    amber, blue, ivory = ( 246, 188, 90 ), ( 170, 200, 236 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "lagestand", map_, amber ), ( "stollenlazarett", cross, ivory ), ( "stollenlager", sack, ivory ),
+            ( "bohrgeschuetz", gun, amber ), ( "flugblattplatz", mast, blue ), ( "graeberfeld", grave, ivory ),
+            ( "raeumwrack", crawler, amber ), ( "foerderband", headframe, amber ), ( "schichttafel", lamps, amber ),
+            ( "ladungen", charge, ( 240, 120, 90 ) ), ( "tiefe_sieben", station, amber ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
 
 
 def lines():
@@ -2793,6 +2895,8 @@ def main():
     net_signs()
     kessel_places()
     kessel_signs()
+    kalvar_places()
+    kalvar_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

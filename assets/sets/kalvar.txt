@@ -1,0 +1,123 @@
+# Kalvar (Dorra's tale): day forty-one of the rising. The leader's table, water for four days and the wounded, the gun made
+# of a drill head, the Concordance's mast, the graves, a burnt clearance crawler, the ore belt under its headframe, the
+# night shift's forty-one lamps, twelve charges, the station. Pieces: src/LevelKalvar.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What lies about, each in at most two rooms.
+set klammo wall 2 2
+  piece klfill 0 0.1 0 0
+set kldrums wall 2 2
+  piece klfill 0 0.1 0 1
+set klbeds wall 2 2
+  piece klfill 0 0.1 0 2
+set klbits wall 2 2
+  piece klfill 0 0.1 0 3
+set klhelmets wall 2 2
+  piece klfill 0 0.1 0 4
+set klskips wall 2 2
+  piece klfill 0 0.1 0 5
+set klfall wall 2 2
+  piece klfill 0 0.1 0 6
+set klposts wall 2 2
+  piece klfill 0 0.1 0 7
+
+# What each room is known by from its door.
+set klgun middle 8 4
+  piece klgun 0 0
+set klwater middle 8 4
+  piece klwater 0 0
+set kldesk middle 7 4
+  piece kldesk 0 0
+set klmast middle 8 4
+  piece klmast 0 0
+set klgraves middle 8 4
+  piece klgraves 0 0
+set klhauler middle 8 4
+  piece klhauler 0 0
+set klconveyor middle 10 4
+  piece klconveyor 0 0
+set klboard middle 8 3
+  piece klboard 0 0
+set klcharges middle 8 4
+  piece klcharges 0 0
+set klstation middle 12 4
+  piece klstation 0 0
+
+role lagestand works 26 500
+  light amber 0.6
+  use kldesk 1 at 0.5 0.25
+  use klammo 2
+  use klbeds 2
+  fill klammo klbeds
+  centre pallet
+role stollenlazarett works 26 500
+  light soft 0.6
+  use klwater 1 at 0.5 0.4
+  use kldrums 2
+  use klbeds 2
+  fill kldrums klbeds
+  centre sacks
+role stollenlager works 20 90
+  light amber 0.45
+  use g_sacks 2
+  use g_crates 2
+  fill g_crates
+role bohrgeschuetz works 40 500
+  camera 1.1
+  light amber 0.6
+  use klgun 1 at 0.5 0.45
+  use klammo 2
+  use klbits 2
+  fill klammo klbits
+  centre barrelrow
+role flugblattplatz yard 26 500
+  light cold 0.7
+  use klmast 1 at 0.5 0.4
+  use klposts 2
+  use crates 2
+  fill klposts crates
+  centre pallet
+role graeberfeld moon 26 500
+  camera 1.1
+  light cold 0.6
+  use klgraves 1 at 0.5 0.45
+  use klfall 3
+  fill klfall
+role raeumwrack yard 26 500
+  camera 1.1
+  light red 0.5
+  use klhauler 1 at 0.5 0.45
+  use klfall 2
+  use scrap 2
+  fill klfall scrap
+  centre scrap
+role foerderband works 40 500
+  camera 1.15
+  light white 0.55
+  use klconveyor 1 at 0.5 0.4
+  use klskips 2
+  use klbits 2
+  fill klskips klbits
+  centre partspallet
+role schichttafel works 26 500
+  light amber 0.6
+  use klboard 1 at 0.5 0.25
+  use klhelmets 2
+  use klposts 2
+  fill klhelmets klposts
+  centre cabintable
+role ladungen works 26 500
+  light red 0.55
+  use klcharges 1 at 0.5 0.4
+  use klhelmets 2
+  use kldrums 2
+  fill klhelmets kldrums
+  centre pallet
+role tiefe_sieben yard 150 999
+  camera 1.2
+  light amber 0.55
+  use klstation 1 at 0.5 0.25
+  use klskips 3
+  fill klskips
+role gang_kalvar works,yard,moon 6 80 corridor
+  fill g_barrels g_sacks

@@ -174,3 +174,7 @@ sec.tc_ankunft   = Arrival
 sec.tc_haeuser   = The Houses
 sec.tc_geraet    = The Device
 sec.tc_haus33    = House 33
+sec.td_stollen   = The galleries
+sec.td_barrikade = The barricade
+sec.td_kessel    = The valley floor
+sec.td_sieben    = Deep Seven
