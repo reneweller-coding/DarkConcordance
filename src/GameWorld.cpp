@@ -315,6 +315,8 @@ bool Game::exposed( Vector3 p ) const
             CellE k = m_level.cell( r + dr, c + dc ).m_kind;
             if ( k == CellE::ROCK || k == CellE::FIN ) return false;
         }
+    for ( const Prop &tall : m_level.m_shelters )   // ... or of a tall piece of a planned room
+        if ( Vector2Distance( { tall.m_pos.x, tall.m_pos.z }, { p.x, p.z } ) < tall.m_radius ) return false;
     return true;
 }
 

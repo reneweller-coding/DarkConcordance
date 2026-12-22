@@ -3,6 +3,11 @@
 l3.name        = The Outer Skin
 l3.intro       = The Assessor's receipt names a tug: the »Grace Period«, moored at the cargo ring out on Velm's skin. Sixty-one bodies from Talgrund lie in its container. | Outside there is no air, only the radio and your own breath. Under the plates, open space and the red dwarf in it – and when it flares, its radiation burns across the skin. | In three hours its launch window opens.
 
+sec.l3_schleuse    = The Lock
+sec.l3_kuehler     = The Radiator Field
+sec.l3_antennen    = The Antenna Forest
+sec.l3_fracht      = The Freight Ring
+
 l3_start       = The airlock. Beyond it no air, only the radio and my own breath.
 l3_out         = Outside. Under the plates nothing but the dwarf. Don't look down.
 l3_flare       = It's flaring! Take cover – behind something big!

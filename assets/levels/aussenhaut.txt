@@ -17,6 +17,20 @@ fog      0.002 0.006 0.4 0.7
 fogcolor 0.0008 0.0006 0.0006
 ambient  0.07 0.06 0.065 0.03 0.022 0.025
 walls    3.2
+walltex  gangway heavyplate
+walltex  station toolwall
+walltex  works heavyplate
+walltex  cargo container
+walltex  pods podwall
+floortex hull hulldeck
+floortex gangway rubbermat
+floortex station rubbermat
+floortex works foundryplate
+floortex cargo treadplate
+floortex pods composite
+bare     hull gangway pods
+sets     skin
+camera   0.85
 sky      nebula
 space    1
 vacuum   1
@@ -33,6 +47,23 @@ music    aussenhaut
 genrooms      12
 genside       4
 gensize       11 17 9 14
+gensection 1  sec.l3_schleuse lamp cold 0.9
+genroom  druckkammer gangway m @a
+genroom  hautschleuse gangway m  + werkzeugausgabe station s
+gensection 2  sec.l3_kuehler lamp fire 0.8
+genroom  kuehlerfeld hull l @b
+genroom  kuehlstand hull l
+genroom  schweisserhuette works s  : kabellager cargo s
+gensection 3  sec.l3_antennen lamp white 0.9
+genroom  antennenwald hull l
+genroom  funkrelais station m  + fuellstand pods k
+genroom  raupengleis hull l
+gensection 4  sec.l3_fracht lamp amber 1.0
+genroom  klammerplatz hull l @e =^
+genroom  kranausleger hull l
+genroom  hafenwacht gangway m
+genroom  wartekai hull l @g
+genshape hull
 gentheme      hull hull hull gangway
 genoutdoor    hull
 genstarttheme gangway

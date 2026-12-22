@@ -493,21 +493,22 @@ public:
     std::vector<int>        m_anomalies;         ///< a generated place's anomalies this time (anomalyDefs())
     int                     m_anomalyMin = 0;    ///< at least so many (the Depths' tier; set before load)
     float                   m_gravity = 9.81f;   ///< m/s²
-    Vector4                 m_fog = { 0.01f, 0.05f, 0.5f, 1.0f };                   ///< fog as in Lighting
-    Vector3                 m_fogColor = { 0.002f, 0.002f, 0.003f };                ///< the fog's own glow
-    Vector3                 m_ambUp = { 0.01f, 0.01f, 0.01f };                      ///< ambient from above
-    Vector3                 m_ambDown = { 0.01f, 0.01f, 0.01f };                    ///< ambient from below
-    float                   m_wallHeight = 3.2f;                                    ///< wall height
-    std::vector<Marker>     m_markers;                                              ///< spawns, lights, pickups
-    std::vector<Line>       m_lines;                                                ///< spoken lines
-    std::vector<Hint>       m_hints;                                                ///< hints
-    std::vector<LevelLight> m_lights;                                               ///< fixed lights (after build)
-    std::vector<Zone>       m_zones;                                                ///< areas with their themes
-    std::vector<Sign>       m_signs;                                                ///< signs (after build)
-    std::vector<Prop>       m_props;                                                ///< solid props (after build)
-    std::vector<BreakSpot>  m_breaks;                                               ///< things that break (after build)
-    std::vector<Seat>       m_seats;                                                ///< stools (after build)
-    std::vector<Decal>      m_decals;                                               ///< decals (after build)
+    Vector4                 m_fog = { 0.01f, 0.05f, 0.5f, 1.0f };      ///< fog as in Lighting
+    Vector3                 m_fogColor = { 0.002f, 0.002f, 0.003f };   ///< the fog's own glow
+    Vector3                 m_ambUp = { 0.01f, 0.01f, 0.01f };         ///< ambient from above
+    Vector3                 m_ambDown = { 0.01f, 0.01f, 0.01f };       ///< ambient from below
+    float                   m_wallHeight = 3.2f;                       ///< wall height
+    std::vector<Marker>     m_markers;                                 ///< spawns, lights, pickups
+    std::vector<Line>       m_lines;                                   ///< spoken lines
+    std::vector<Hint>       m_hints;                                   ///< hints
+    std::vector<LevelLight> m_lights;                                  ///< fixed lights (after build)
+    std::vector<Zone>       m_zones;                                   ///< areas with their themes
+    std::vector<Sign>       m_signs;                                   ///< signs (after build)
+    std::vector<Prop>       m_props;                                   ///< solid props (after build)
+    std::vector<Prop>       m_shelters;   ///< tall pieces whose lee shelters from storms and radiation (after build)
+    std::vector<BreakSpot>  m_breaks;     ///< things that break (after build)
+    std::vector<Seat>       m_seats;      ///< stools (after build)
+    std::vector<Decal>      m_decals;     ///< decals (after build)
     std::vector<std::pair<std::string, std::pair<int, int>>> m_signRequests;        ///< "sign" lines: texture, cell
     std::string                                              m_sky;                 ///< the sky's picture ("" none)
     bool                                                     m_thrust = false;      ///< the ship dodges: gravity tilts
