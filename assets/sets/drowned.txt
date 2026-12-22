@@ -1,0 +1,203 @@
+# The drowned quarter of the Second Drum (Act I): a dry lock with its water marks and the divers' post, a lane of shops
+# half under water with a stranded water taxi, a noodle counter with its stools adrift, the washing, flats (the bed
+# adrift, the children's room, the stairwell), the cold works, the pumps that hold the water. Pieces:
+# src/LevelDrowned.cpp. Lockers, bunks, the galley, benches and the arms racks are the ship's (ship.txt).
+# Format: LevelSets.cpp, loadSets.
+
+# What lies about: each in at most two rooms. Life rings and rope, the skimmers' poles, pipe stubs with a dripping
+# valve, ice with what froze in it, baskets of eels, luggage adrift.
+set drrings wall 2 1
+  piece drfill 0 0 0 1
+set drpoles wall 2 1
+  piece drfill 0 0 0 5
+set drpipes wall 2 1
+  piece drfill 0 0 0 2
+set drice middle 2 2
+  piece drfill 0 0 0 3
+set drbaskets wall 2 1
+  piece drfill 0 0 0 4
+set drluggage middle 2 2
+  piece drfill 0 0 0 0
+
+# What each room is known by from its door.
+set drlock wall 8 2
+  piece drlock 0 0
+set drdivers wall 8 2
+  piece drdivers 0 0
+set drtaxi middle 8 4
+  piece drtaxi 0 0
+set drshutters wall 10 2
+  piece drshutters 0 0
+set drnoodle middle 6 4
+  piece drnoodle 0 0
+set drlaundry middle 8 4
+  piece drlaundry 0 0
+set drbed middle 8 4
+  piece drbed 0 0
+set drkids middle 6 4
+  piece drkids 0 0
+set drstairs wall 8 2
+  piece drstairs 0 0
+set drexchanger middle 8 4
+  piece drexchanger 0 0
+set drcrates middle 6 4
+  piece drcrates 0 0
+set drpumps middle 10 4
+  piece drpumps 0 0
+set drwheels wall 8 2
+  piece drwheels 0 0
+set drwheels_free middle 8 2
+  piece drwheels 0 -0.6
+set drdesk wall 8 4
+  piece drdesk 0 0
+set drbigpumps middle 12 6
+  piece drbigpumps 0 0
+set drgates wall 10 2
+  piece drgates 0 0
+
+role trockenschleuse gangway 26 200
+  light amber 0.55
+  use drlock 1 at 0.5 0
+  use s_lockers 1
+  use s_bench 1
+  fill drrings s_lockers s_bench
+  centre suitrail
+role taucherposten service 26 200
+  light amber 0.6
+  use drdivers 1 at 0.5 0
+  use s_suits 1
+  use s_work 1
+  use drpoles 1
+  fill drpoles s_suits s_work
+  centre workisland
+role geraetekammer station 20 70
+  light amber 0.45
+  use s_suits 2
+  use s_shelf 1
+  fill drrings s_shelf s_suits
+  centre armtable
+role ladengasse deck 40 500
+  light cold 0.8
+  camera 1.12
+  use drshutters 1 at 0.5 0
+  use drtaxi 1 at 0.5 0.6
+  use drshutters 1 at 0 0.25
+  use drshutters 1 at 1 0.75
+  use drluggage 2
+  use drbaskets 1
+  fill drbaskets rack
+  centre barrelrow
+role nudelkueche deck 26 200
+  light amber 0.7
+  use drnoodle 1 at 0.5 0.35
+  use s_galley 1
+  use longtables 1
+  use s_cold 1
+  fill s_galley s_cold
+  centre cabintable
+role kiosk deck 20 70
+  light amber 0.5
+  use s_counter 1
+  use drbaskets 1
+  use trays 1
+  fill trays drbaskets
+  centre pallet
+role waschgasse deck 26 500
+  light cold 0.75
+  camera 1.1
+  use drlaundry 1 at 0.5 0.45
+  use s_basin 1
+  use drluggage 1
+  use g_sacks 2
+  fill s_basin g_sacks
+  centre waiting_mid
+role wohnung service 26 200
+  light soft 0.7
+  use drbed 1 at 0.5 0.45
+  use s_galley 1 at 0.2 0
+  use s_desk 1 at 0.8 0
+  use s_lockers 1
+  fill s_lockers s_desk curtain
+  centre cabintable
+role kinderzimmer service 26 200
+  light soft 0.75
+  use drkids 1 at 0.5 0.4
+  use s_bunk 1
+  use g_shelf 1
+  use lockers 1
+  fill s_bunk g_shelf lockers
+  centre armtable
+role waschraum service 20 70
+  light soft 0.45
+  use s_basin 2
+  use g_locker 1
+  fill g_locker curtain
+  centre pallet
+role treppenhaus gangway 26 200
+  light soft 0.6
+  use drstairs 1 at 0.5 0
+  use s_board 1
+  use g_bench 1
+  use drpipes 1
+  fill g_bench drpipes s_board
+  centre waiting_mid
+role tauscherhalle exchanger 40 500
+  light cold 1.0
+  camera 1.12
+  use drexchanger 1 at 0.5 0.4
+  use s_power 1 at 0.5 0
+  use s_pump 1
+  use drice 2
+  fill s_power s_pump
+  centre manifold
+role kaltlager coldstore 26 200
+  light cold 0.9
+  use drcrates 1 at 0.5 0.4
+  use crates 2
+  use drice 1
+  use s_scrub 1
+  fill crates s_scrub
+  centre partspallet
+role pumpensaeulen works 40 500
+  light red 0.45
+  camera 1.15
+  use drpumps 1 at 0.5 0.3
+  use s_lathe 1
+  use s_power 1
+  use drpipes 1
+  fill s_lathe drpipes s_power
+  centre transformer
+role radwand works 26 200
+  light amber 0.6
+  use drwheels 1 at 0.5 0
+  or drwheels_free
+  use s_pump 1
+  use tank 1
+  use barrels 1
+  fill s_pump tank barrels
+  centre manifold transformer
+role abschoepferlager gangway 20 70
+  light red 0.3
+  use s_arms 1
+  use s_bunk 1
+  use drpoles 1
+  fill s_arms drpoles
+  centre workisland
+role leitpult works 26 200
+  light red 0.4
+  use drdesk 1 at 0.5 0
+  use s_console 2
+  use g_crates 1
+  use g_board 1
+  fill s_console g_board g_crates
+role pumpenhalle works 150 999
+  light cold 0.8
+  camera 1.2
+  use drbigpumps 1 at 0.5 0.4
+  use drgates 1 at 0.5 0
+  use tank 1
+  use s_console 1
+  fill tank scrap
+  centre transformer
+role gang_drowned deck,works,service,gangway,exchanger,coldstore,station 6 80 corridor
+  fill s_rail s_board s_rail

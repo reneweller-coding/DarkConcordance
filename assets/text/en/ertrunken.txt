@@ -41,3 +41,9 @@ note.child.title  = A child's drawing, in plastic
 note.child        = A ball, in it a fish with legs. Below in big letters: MY WATER. Next to it, smaller: Dad says the fish will come back when the drum turns properly again.
 
 dest.ertrunken    = The Drowned Quarter · Second Drum
+
+sec.l4_schleuse     = The Dry Lock
+sec.l4_gasse        = The Lane
+sec.l4_wohnungen    = The Flats
+sec.l4_kaltwerk     = Cold Works
+sec.l4_pumpen       = Pump House

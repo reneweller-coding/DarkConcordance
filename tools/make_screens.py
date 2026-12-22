@@ -2259,12 +2259,208 @@ def open_signs():
         sign( role, draw, k )
 
 
+def drowned_places():
+    """The drowned quarter: the water marks' gauge, the taxi's sign, the shops' signs, the pumps' plates, the child's
+    picture (a ball, in it a fish with legs), the order to hold the level."""
+    s = Screen( 256, 96, 0, ( 20, 24, 26 ) )
+    for i in range( 17 ):
+        s.line( [( 16 + i * 14, 62 ), ( 16 + i * 14, 80 if i % 4 else 90 )], PALE, 3 )
+    s.text( 128, 30, "1.6  2.4", CYAN, 36, True )
+    s.save( "display_pegel4", 6 )
+
+    s = Screen( 256, 72, 0, ( 40, 30, 8 ) )
+    s.ring( 40, 36, 20, line=AMBER, width=5 )
+    s.line( [( 26, 36 ), ( 54, 36 )], AMBER, 5 )
+    s.text( 158, 36, "47-B", AMBER, 46, True )
+    s.save( "display_taxi4", 6 )
+
+    for i, ( k, what ) in enumerate( ( ( AMBER, "bowl" ), ( CYAN, "fish" ), ( GREEN, "shirt" ) ) ):
+        s = Screen( 384, 72, 0, ( 18, 22, 26 ) )
+        s.box( 4, 4, 380, 68, line=k, width=3, r=8 )
+        if what == "bowl":
+            s.d.pieslice( ( 40 * 2, 6 * 2, 96 * 2, 58 * 2 ), 0, 180, fill=k )
+        elif what == "fish":
+            s.ring( 68, 36, 28, 16, fill=k )
+            s.d.polygon( [( 92 * 2, 36 * 2 ), ( 116 * 2, 18 * 2 ), ( 116 * 2, 54 * 2 )], fill=k )
+        else:
+            s.d.polygon( [( x * 2, y * 2 ) for x, y in ( ( 46, 18 ), ( 62, 12 ), ( 76, 12 ), ( 92, 18 ), ( 86, 34 ), ( 80, 30 ), ( 80, 58 ), ( 58, 58 ), ( 58, 30 ), ( 52, 34 ) )], fill=k )
+        s.rows( 136, 18, 360, 58, 3, k )
+        s.save( "display_laden4_%d" % i, 6 )
+
+    s = Screen( 192, 112, 0, ( 16, 22, 24 ) )
+    s.text( 96, 34, "P-4", PALE, 38, True )
+    s.bars( 24, 62, 168, 102, 8, DIM, RED )
+    s.save( "display_pumpe4", 6 )
+
+    s = Screen( 448, 344, 0, ( 224, 226, 214 ) )   # a child's crayons on foil
+    s.ring( 224, 172, 140, line=( 40, 120, 200 ), width=9 )
+    s.ring( 224, 172, 128, line=( 90, 170, 220 ), width=4 )
+    s.ring( 216, 156, 62, 36, fill=( 238, 120, 40 ) )
+    s.d.polygon( [( 270 * 2, 156 * 2 ), ( 322 * 2, 118 * 2 ), ( 322 * 2, 196 * 2 )], fill=( 238, 120, 40 ) )
+    s.ring( 186, 146, 9, fill=( 20, 30, 40 ) )
+    for x in ( 196, 244 ):
+        s.line( [( x, 190 ), ( x - 12, 236 ), ( x + 14, 240 )], ( 200, 60, 40 ), 9 )
+    for x, y in ( ( 130, 120 ), ( 310, 232 ), ( 300, 90 ) ):
+        s.ring( x, y, 11, line=( 40, 120, 200 ), width=4 )
+    for i in range( 8 ):   # her letters: blocks of crayon
+        s.box( 66 + i * 40, 320, 94 + i * 40, 338, fill=( 40, 100, 60 ), r=4 )
+    s.save( "display_kinderbild4", 14 )
+
+    s = Screen( 768, 308, 32 )   # the order: the level, held at its line
+    for i in range( 6 ):
+        x = 40 + i * 90
+        s.box( x, 40, x + 54, 250, line=DIM, width=3, r=6 )
+        s.box( x + 6, 118, x + 48, 244, fill=( 24, 110, 130 ) )
+    s.line( [( 20, 118 ), ( 580, 118 )], RED, 6 )
+    s.d.polygon( [( 596 * 2, 118 * 2 ), ( 628 * 2, 100 * 2 ), ( 628 * 2, 136 * 2 )], fill=RED )
+    s.text( 690, 118, "2.4", RED, 54, True )
+    s.box( 632, 190, 748, 260, line=RED, width=5, r=10 )
+    s.box( 660, 208, 720, 244, fill=RED, r=4 )
+    s.rows( 40, 266, 560, 298, 2, DIM )
+    s.save( "display_pegelbefehl" )
+
+
+def drowned_signs():
+    def line( d, *pts, w=26, fill=255 ):
+        d.line( [c for q in pts for c in q], fill=fill, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=26 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def waves( d, y, w=26 ):
+        for x0 in ( 90, 256 ):
+            d.arc( ( x0, y - 40, x0 + 90, y + 40 ), 0, 180, fill=255, width=w )
+            d.arc( ( x0 + 80, y - 40, x0 + 170, y + 40 ), 180, 360, fill=255, width=w )
+
+    def lock( d ):
+        ring( d, 256, 196, 110 )
+        for a in range( 4 ):
+            c, q = math.cos( a * math.pi / 4 ) * 110, math.sin( a * math.pi / 4 ) * 110
+            line( d, ( 256 - c, 196 - q ), ( 256 + c, 196 + q ), w=18 )
+        waves( d, 390 )
+
+    def helmet( d ):
+        ring( d, 256, 216, 130, 34 )
+        ring( d, 256, 216, 62 )
+        box( d, 130, 352, 382, 412 )
+
+    def gear_store( d ):
+        for x in ( 130, 226, 322 ):
+            box( d, x, 130, x + 64, 390 )
+            ball( d, x + 32, 110, 30 )
+
+    def shop( d ):
+        d.polygon( [( 90, 180 ), ( 140, 96 ), ( 372, 96 ), ( 422, 180 )], fill=255 )
+        for y in ( 214, 262 ):
+            box( d, 120, y, 392, y + 30 )
+        waves( d, 380 )
+
+    def bowl( d ):
+        d.pieslice( ( 110, 100, 402, 400 ), 0, 180, fill=255 )
+        line( d, ( 180, 120 ), ( 330, 220 ), w=20 )
+        line( d, ( 240, 100 ), ( 360, 200 ), w=20 )
+
+    def counter( d ):
+        box( d, 100, 130, 412, 190 )
+        box( d, 130, 190, 382, 340 )
+        for x in ( 180, 256, 332 ):
+            box( d, x - 22, 232, x + 22, 300, fill=0 )
+
+    def shirts( d ):
+        line( d, ( 80, 130 ), ( 432, 130 ), w=16 )
+        d.polygon( [( 150, 140 ), ( 110, 210 ), ( 150, 228 ), ( 164, 204 ), ( 164, 380 ), ( 252, 380 ), ( 252, 204 ), ( 266, 228 ), ( 306, 210 ), ( 266, 140 )], fill=255 )
+        box( d, 322, 140, 410, 340 )
+
+    def bed( d ):
+        box( d, 90, 230, 422, 300 )
+        box( d, 90, 160, 130, 340 )
+        box( d, 140, 196, 220, 236 )
+        waves( d, 400 )
+
+    def fish( d ):
+        ring( d, 256, 256, 180, 20 )
+        d.ellipse( ( 150, 190, 312, 300 ), fill=255 )
+        d.polygon( [( 296, 245 ), ( 380, 190 ), ( 380, 300 )], fill=255 )
+        ball( d, 190, 232, 14, 0 )
+        for x in ( 200, 260 ):
+            line( d, ( x, 292 ), ( x - 14, 360 ), ( x + 20, 364 ), w=18 )
+
+    def basin( d ):
+        d.pieslice( ( 110, 150, 402, 370 ), 0, 180, fill=255 )
+        line( d, ( 256, 260 ), ( 256, 120 ), ( 330, 120 ), w=28 )
+        for y in ( 172, 216 ):
+            ball( d, 330, y, 14 )
+
+    def stairs( d ):
+        for i in range( 5 ):
+            box( d, 92 + i * 66, 374 - i * 56, 158 + i * 66, 420, r=4 )
+        line( d, ( 100, 290 ), ( 390, 60 ), w=18 )
+
+    def coil( d ):
+        for i in range( 5 ):
+            line( d, ( 130 + i * 62, 120 ), ( 130 + i * 62, 390 ), w=30 )
+        line( d, ( 100, 190 ), ( 412, 190 ), w=20 )
+        line( d, ( 100, 320 ), ( 412, 320 ), w=20 )
+
+    def cratefloat( d ):
+        for x, y in ( ( 100, 100 ), ( 290, 170 ), ( 150, 290 ) ):
+            box( d, x, y, x + 120, y + 110 )
+            line( d, ( x, y ), ( x + 120, y + 110 ), w=14, fill=0 )
+
+    def pumps( d ):
+        for x in ( 100, 214, 328 ):
+            box( d, x, 190, x + 86, 410 )
+            box( d, x + 18, 110, x + 68, 182 )
+        line( d, ( 143, 110 ), ( 143, 80 ), ( 371, 80 ), ( 371, 110 ), w=18 )
+
+    def wheel( d ):
+        ring( d, 256, 256, 160, 36 )
+        for a in range( 3 ):
+            c, q = math.cos( a * math.pi / 3 ) * 160, math.sin( a * math.pi / 3 ) * 160
+            line( d, ( 256 - c, 256 - q ), ( 256 + c, 256 + q ), w=26 )
+        ball( d, 256, 256, 44 )
+
+    def arms( d ):
+        line( d, ( 120, 380 ), ( 340, 160 ), w=48 )
+        line( d, ( 330, 120 ), ( 390, 180 ), w=30 )
+        for x, y in ( ( 380, 90 ), ( 424, 134 ), ( 420, 70 ) ):
+            ball( d, x, y, 14 )
+
+    def level( d ):
+        box( d, 130, 80, 230, 420 )
+        d.rectangle( ( 150, 100, 210, 230 ), fill=0 )
+        line( d, ( 100, 230 ), ( 420, 230 ), w=22 )
+        d.polygon( [( 300, 230 ), ( 400, 180 ), ( 400, 280 )], fill=255 )
+
+    def gates( d ):
+        for x in ( 90, 270 ):
+            box( d, x, 130, x + 152, 420 )
+            for y in ( 200, 280, 350 ):
+                d.rectangle( ( x, y, x + 152, y + 18 ), fill=0 )
+            ring( d, x + 76, 96, 40, 18 )
+
+    teal, amber, ivory = ( 126, 224, 208 ), ( 240, 180, 90 ), ( 232, 236, 224 )
+    for role, draw, k in (
+            ( "trockenschleuse", lock, amber ), ( "taucherposten", helmet, teal ), ( "geraetekammer", gear_store, ivory ),
+            ( "ladengasse", shop, teal ), ( "nudelkueche", bowl, amber ), ( "kiosk", counter, ivory ), ( "waschgasse", shirts, teal ),
+            ( "wohnung", bed, ivory ), ( "kinderzimmer", fish, amber ), ( "waschraum", basin, teal ), ( "treppenhaus", stairs, ivory ),
+            ( "tauscherhalle", coil, teal ), ( "kaltlager", cratefloat, teal ), ( "pumpensaeulen", pumps, amber ),
+            ( "radwand", wheel, amber ), ( "abschoepferlager", arms, ivory ), ( "leitpult", level, amber ), ( "pumpenhalle", gates, teal ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
 
 
 def lines():
@@ -2295,6 +2491,8 @@ def main():
     inner_signs()
     open_places()
     open_signs()
+    drowned_places()
+    drowned_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]
