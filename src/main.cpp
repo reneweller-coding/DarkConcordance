@@ -61,6 +61,7 @@ struct Options
     std::string              m_shot;           ///< render this picture and exit
     std::string              m_level = "gute_hoffnung.txt";   ///< the level (the prologue starts the game)
     bool                     m_levelAsked = false;            ///< --level was given
+    bool                     m_ready = false;                 ///< the hero in gear and skills of their level
     bool                     m_hasAt = false;                 ///< --at was given
     float                    m_x = 0.0f;                      ///< where to put the hero (east)
     float                    m_z = 0.0f;                      ///< (south)
@@ -213,6 +214,8 @@ Options parse( int argc, char **argv )
             Level::s_plainInterior = true;   // the bench's breakdown: no sunken floors, no lamps of their own
         else if ( a == "--budget" )
             o.m_budget = (float)atof( next().c_str() );
+        else if ( a == "--ready" )
+            o.m_ready = true;
         else if ( a == "--difficulty" )
             o.m_difficulty = next();
         else if ( a == "--menu" )
@@ -1573,6 +1576,15 @@ int runGame( const Options &o, Gfx &gfx )
     if ( o.m_creatures >= 0 ) game->creatureLineup( o.m_creatures );
     if ( o.m_figures >= 0 ) game->figureLineup( o.m_figures );
     if ( o.m_zoom > 0.0f ) game->m_zoom = o.m_zoom;
+    // A hero of a level put straight into a place to be played: with gear and skills to match, not a beginner's coat
+    // and the points unspent (the tests ask for it with --ready).
+    if ( o.m_ready || ( o.m_levelAsked && !o.m_hero.empty() && o.m_heroLevel > 1 && o.m_shot.empty() && !o.m_autoplay &&
+                        o.m_loadFile.empty() ) )
+    {
+        game->challengePrep( o.m_seed ? o.m_seed : 22u );
+        progress = game->progress();
+        progress.m_level = level;
+    }
     if ( o.m_loot > 0 || o.m_xp > 0 ) game->testGifts( o.m_loot, o.m_xp );
     if ( !o.m_gear.empty() ) game->testGear( o.m_gear );
     if ( o.m_awake ) game->wakeAll();
