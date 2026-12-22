@@ -170,3 +170,7 @@ tale.tell.ione   = (tell it) Incident report 7-114. I start with the time.
 tale.tell.dorra  = (tell it) Kalvar, day forty-one. There were three hundred of us left.
 tale.start       = (It begins.)
 tale.go          = …
+sec.tc_ankunft   = Arrival
+sec.tc_haeuser   = The Houses
+sec.tc_geraet    = The Device
+sec.tc_haus33    = House 33

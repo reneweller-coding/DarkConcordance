@@ -2643,12 +2643,120 @@ def net_signs():
         sign( role, draw, k )
 
 
+def kessel_places():
+    """Kessel: the van's plate, the house numbers, the poster (a shield over a head, four thousand a month), the
+    child's yellow boat."""
+    s = Screen( 192, 96, 0, ( 22, 26, 34 ) )
+    s.text( 96, 48, "D-7", AMBER, 54, True )
+    s.save( "display_kessel_van", 6 )
+    for n in ( 31, 32, 33 ):
+        s = Screen( 160, 96, 0, ( 22, 40, 66 ) )
+        s.box( 4, 4, 156, 92, line=PALE, width=4, r=8 )
+        s.text( 80, 48, str( n ), PALE, 62, True )
+        s.save( "display_haus%d" % n, 8 )
+    s = Screen( 672, 392, 0, ( 14, 70, 108 ) )
+    s.d.polygon( [( x * 2, y * 2 ) for x, y in ( ( 70, 40 ), ( 290, 40 ), ( 290, 210 ), ( 180, 330 ), ( 70, 210 ) )], fill=( 232, 240, 250 ) )
+    s.ring( 180, 140, 46, fill=( 240, 188, 60 ) )
+    s.box( 124, 196, 236, 250, fill=( 240, 188, 60 ), r=26 )
+    s.text( 500, 100, "4000", ( 255, 214, 100 ), 120, True )
+    s.text( 500, 190, "/ 30", PALE, 60, True )
+    s.rows( 340, 240, 640, 350, 5, PALE )
+    s.save( "display_kessel_werbung", 10 )
+    s = Screen( 256, 212, 0, ( 236, 232, 214 ) )
+    s.d.pieslice( ( 40 * 2, 60 * 2, 216 * 2, 190 * 2 ), 0, 180, fill=( 244, 190, 20 ) )
+    s.line( [( 128, 124 ), ( 128, 30 )], ( 70, 60, 50 ), 6 )
+    s.d.polygon( [( x * 2, y * 2 ) for x, y in ( ( 134, 34 ), ( 196, 100 ), ( 134, 100 ) )], fill=( 210, 60, 50 ) )
+    for x in range( 16, 250, 40 ):
+        s.d.arc( ( x * 2, 160 * 2, ( x + 40 ) * 2, 190 * 2 ), 0, 180, fill=( 50, 120, 200 ), width=10 )
+    s.ring( 40, 40, 20, fill=( 246, 200, 40 ) )
+    s.save( "display_kessel_boot", 6 )
+
+
+def kessel_signs():
+    def line( d, *pts, w=24, fill=255 ):
+        d.line( [c for q in pts for c in q], fill=fill, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def van( d ):
+        box( d, 80, 170, 330, 340 )
+        box( d, 330, 230, 440, 340 )
+        for x in ( 150, 370 ):
+            ball( d, x, 360, 44 )
+
+    def house( d ):
+        d.polygon( [( 90, 240 ), ( 256, 90 ), ( 422, 240 )], fill=255 )
+        box( d, 130, 240, 382, 420 )
+        box( d, 226, 300, 286, 420, fill=0 )
+
+    def boat( d ):
+        d.pieslice( ( 100, 140, 412, 400 ), 0, 180, fill=255 )
+        line( d, ( 256, 270 ), ( 256, 90 ), w=18 )
+        d.polygon( [( 270, 100 ), ( 370, 220 ), ( 270, 220 )], fill=255 )
+
+    def poster( d ):
+        d.polygon( [( 120, 100 ), ( 392, 100 ), ( 392, 270 ), ( 256, 420 ), ( 120, 270 )], fill=255 )
+        ball( d, 256, 220, 60, 0 )
+
+    def table( d ):
+        box( d, 80, 230, 432, 270 )
+        for x in ( 110, 372 ):
+            box( d, x, 270, x + 30, 410 )
+        box( d, 200, 150, 312, 230 )
+
+    def crane( d ):
+        line( d, ( 120, 420 ), ( 150, 100 ), ( 362, 100 ), ( 392, 420 ), w=30 )
+        line( d, ( 256, 100 ), ( 256, 250 ), w=14 )
+        d.arc( ( 220, 240, 292, 320 ), 0, 270, fill=255, width=22 )
+
+    def device( d ):
+        ring( d, 256, 200, 100, 34 )
+        for y in ( 170, 230 ):
+            line( d, ( 166, y ), ( 346, y ), w=18 )
+        box( d, 190, 330, 322, 410 )
+
+    def child( d ):
+        box( d, 140, 90, 372, 430, r=24 )
+        box( d, 170, 130, 342, 260, fill=0 )
+        d.pieslice( ( 200, 150, 312, 240 ), 0, 180, fill=255 )
+
+    def bins( d ):
+        for x in ( 90, 214 ):
+            box( d, x, 200, x + 108, 400 )
+            box( d, x - 8, 160, x + 116, 196 )
+        ring( d, 400, 360, 46, 18 )
+        line( d, ( 340, 380 ), ( 390, 260 ), ( 430, 250 ), w=18 )
+
+    def jar( d ):
+        box( d, 160, 180, 352, 420, r=40 )
+        box( d, 190, 110, 322, 180 )
+
+    def well( d ):
+        box( d, 120, 300, 392, 400 )
+        line( d, ( 256, 300 ), ( 256, 130 ), ( 360, 130 ), ( 360, 190 ), w=34 )
+
+    amber, blue, ivory = ( 246, 188, 90 ), ( 170, 200, 236 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "ankunft_gasse", van, blue ), ( "hausnummern", house, ivory ), ( "bootsgarten", boat, amber ),
+            ( "werbeplatz", poster, blue ), ( "stube", table, amber ), ( "verladeplatz", crane, amber ),
+            ( "geraeteraum", device, blue ), ( "haus33", child, amber ), ( "muellhof", bins, ivory ),
+            ( "kellerraum", jar, ivory ), ( "dorfplatz", well, blue ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2, "display_liste12": 1.6 }
 
 
 def lines():
@@ -2683,6 +2791,8 @@ def main():
     drowned_signs()
     net_places()
     net_signs()
+    kessel_places()
+    kessel_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

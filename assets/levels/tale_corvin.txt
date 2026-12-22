@@ -18,8 +18,11 @@ rain     420
 gravity  9.0
 fog      0.005 0.014 0.5 0.9
 fogcolor 0.003 0.0035 0.005
-ambient  0.045 0.05 0.065 0.018 0.02 0.028
+ambient  0.2 0.22 0.27 0.09 0.1 0.12
 walls    3.2
+sets     kessel
+camera   0.85
+bare     street yard
 sky      nebula
 bossvariant 4
 bossname boss.dreier
@@ -39,9 +42,23 @@ floortex yard wetcobble
 npcafter mira bossdead
 autotalk mira
 
-genrooms      15
+genrooms      11
 genside       5
 gensize       10 15 9 13
+gensection 1  sec.tc_ankunft lamp cold 0.8
+genroom  ankunft_gasse street m
+genroom  hausnummern street m @a
+gensection 2  sec.tc_haeuser lamp amber 0.6
+genroom  bootsgarten yard m @b  : kellerraum street s
+genroom  werbeplatz street m
+genroom  stube street m
+gensection 3  sec.tc_geraet lamp white 0.6
+genroom  verladeplatz yard l @c
+genroom  geraeteraum street m  + kellerraum street s
+gensection 4  sec.tc_haus33 lamp amber 0.55
+genroom  haus33 street m @d
+genroom  muellhof yard m
+genroom  dorfplatz yard b
 gentheme      street street yard street street
 genstarttheme street
 genarenatheme yard

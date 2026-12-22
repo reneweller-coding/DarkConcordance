@@ -170,3 +170,7 @@ tale.tell.ione   = (erzählen) Störfallbericht 7-114. Ich fange mit der Uhrzeit
 tale.tell.dorra  = (erzählen) Kalvar, Tag einundvierzig. Wir waren noch dreihundert.
 tale.start       = (Es beginnt.)
 tale.go          = …
+sec.tc_ankunft   = Die Ankunft
+sec.tc_haeuser   = Die Häuser
+sec.tc_geraet    = Das Gerät
+sec.tc_haus33    = Haus 33
