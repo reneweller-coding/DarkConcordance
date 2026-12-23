@@ -37,21 +37,22 @@ music    kernbank
 bossmusic mother
 
 genrooms      13
+genwealth     2
 genside       4
 gensize       12 18 10 14
 gensection 1  sec.l5_schalter
 genroom  schalterhalle hall m  : wartezimmer hall s
 gensection 2  sec.l5_einlage
-genroom  kernsaal vault l =+  + tresor service s
+genroom  kernsaal vault d =+  + tresor service s
 genroom  huellenkammer coldstore m @c
-genroom  auslese clinic m  : huellenkammer coldstore s
+genroom  auslese clinic m  : huellenkammer coldstore s 10x6+
 gensection 3  sec.l5_zaehlwerk
 genroom  tresor service m
 genroom  kernsaal vault l =+
 genroom  zaehlraum service m  + wachstube gangway s
 gensection 4  sec.l5_register
 genroom  registratur hall m @d  : wartezimmer hall s ?0.5
-genroom  kaeltezentrale coldstore m
+genroom  kaeltezentrale coldstore m 10x10+
 genroom  altbestand vault l @e =+  + ausschuss cargo s
 gensection 5  sec.l5_mutter
 genroom  vorzimmer hall m

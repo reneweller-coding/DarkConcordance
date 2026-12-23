@@ -43,18 +43,19 @@ floortex yard farmsoil
 floortex park farmsoil
 
 genrooms      9
+genwealth     1
 genside       5
 gensize       10 15 9 13
 gensection 1  sec.tu_talgrund lamp amber 0.7
-genroom  willkommen yard s
-genroom  pumpenplatz yard m @a
-genroom  kuhstall yard m
+genroom  willkommen yard s 12x10+
+genroom  pumpenplatz yard m 14x12 @a
+genroom  kuhstall yard m 16x10
 gensection 2  sec.tu_leute lamp soft 0.7
-genroom  teetisch park s @b
-genroom  scheune yard s  : speicher yard s
+genroom  teetisch park s 12x8+ @b
+genroom  scheune yard s 12x10  : speicher yard s
 gensection 3  sec.tu_erfassung lamp cold 0.7
-genroom  erfassung street m @c
-genroom  container61 street s @d
+genroom  erfassung street m 12x10+ @c
+genroom  container61 street s 12x8+ @d
 gensection 4  sec.tu_korrektur lamp white 0.6
 genroom  pruefung net b
 gentheme      yard yard park street net

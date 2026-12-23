@@ -58,23 +58,24 @@ npcafter ruul bossdead
 npcafter ysolde ruul.found
 
 genrooms      19
+genwealth     1
 genside       7
 gensize       12 18 10 14
 gensection 1  sec.l19_rampe
-genroom  andockrampe station m
+genroom  andockrampe station m 10x8+
 genroom  aussengalerie hull l
 gensection 2  sec.l19_aufnahme
 genroom  aufnahme gangway m  + effekten cargo s
-genroom  zellenblock prison l @c
+genroom  zellenblock prison l 18x14 @c
 genroom  wachturm gangway m  + waffenkammer gangway k
 genroom  essensausgabe service m  : zellenblock prison s ?0.6
 gensection 3  sec.l19_einzel
-genroom  verhoer prison m  : krankenstation clinic s
+genroom  verhoer prison m  : krankenstation clinic s 8x8+
 genroom  einzelhaft prison m @d
-genroom  hofgang hull l
+genroom  hofgang hull l 26x20
 gensection 4  sec.l19_schild
-genroom  schildsteuerung server m  + kaeltezentrale coldstore s
-genroom  zellenblock prison l  + effekten cargo s
+genroom  schildsteuerung server m  + kaeltezentrale coldstore s 10x8+
+genroom  zellenblock prison l 18x14  + effekten cargo s
 genroom  bordwache gangway m  : kabine pods k
 genroom  aussengalerie hull l
 gensection 5  sec.l19_null

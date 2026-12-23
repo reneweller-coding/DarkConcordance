@@ -1222,6 +1222,7 @@ in vec2 uv;
 uniform sampler2D texture0;
 uniform mat4 invViewProj;
 uniform float nebula;
+uniform vec2 turned;      // a turning station: the cosine and sine of its angle now
 uniform vec4 cloudSea;    // which way it drifts (x, z), a flash now (0 .. 1), 1: there are clouds below
 uniform vec3 cloudHaze;   // the haze's colour towards the horizon (linear)
 out vec4 finalColor;
@@ -1302,12 +1303,13 @@ void main()
         finalColor = vec4( storm( dir ), 1.0 );
         return;
     }
+    float sun = max( dot( dir, -sunDir ), 0.0 );   // (the sun's way round is Game's: it lights the floor window too)
+    dir.yz = vec2( dir.y * turned.x + dir.z * turned.y, dir.z * turned.x - dir.y * turned.y );
     // Equirectangular around the north-south axis, turned so the nebula's heart lies below the glass.
     vec2 st = vec2( atan( -dir.y, -dir.x ) / ( 2.0 * PI ) + 0.27, acos( clamp( dir.z, -1.0, 1.0 ) ) / PI - 0.17 );
     vec3 c = toLinear( textureLod( texture0, st, 0.0 ).rgb ) * nebula;
     c += stars( dir );
-    float s = max( dot( dir, -sunDir ), 0.0 );
-    c += sunColor * ( pow( s, 4000.0 ) * 60.0 + pow( s, 60.0 ) * 0.3 );
+    c += sunColor * ( pow( sun, 4000.0 ) * 60.0 + pow( sun, 60.0 ) * 0.3 );
     finalColor = vec4( c, 1.0 );
 }
 )";

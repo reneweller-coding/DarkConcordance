@@ -218,6 +218,7 @@ bool Level::PieceFrame::rogue( const std::string &name, unsigned v )
     else if ( name == "wcrawler" )
     {
         // The snow crawler: two tracks, a cab full of light, the blade up, a drum of cable behind.
+        const Color coat = v % 3 == 0 ? Signal : ( v % 3 == 1 ? Pale : Brass );
         for ( float s : { -1.0f, 1.0f } )
         {
             soft( metal, Dark, place( 0.0f, 0.48f, s * 1.08f ), 2.35f, 0.46f, 0.34f, 0.3f );
@@ -226,8 +227,8 @@ bool Level::PieceFrame::rogue( const std::string &name, unsigned v )
             for ( int i = 0; i < 6; ++i )
                 drum( metal, Steel, -1.8f + i * 0.72f, 0.46f, s > 0 ? 1.4f : -1.46f, 0.27f, 0.06f, 0.0f, 20 );
         }
-        soft( enamel, Signal, place( -0.2f, 1.02f, 0.0f ), 2.1f, 0.3f, 0.86f, 0.12f );
-        soft( enamel, Signal, place( 0.85f, 1.78f, 0.0f ), 0.86f, 0.56f, 0.82f, 0.18f );
+        soft( enamel, coat, place( -0.2f, 1.02f, 0.0f ), 2.1f, 0.3f, 0.86f, 0.12f );
+        soft( enamel, coat, place( 0.85f, 1.78f, 0.0f ), 0.86f, 0.56f, 0.82f, 0.18f );
         for ( float s : { -1.0f, 1.0f } ) glow( 0.85f, 1.9f, s * 0.825f, { 0.58f, 0.24f, 0.012f }, Lit );
         glow( 1.72f, 1.9f, 0.0f, { 0.012f, 0.24f, 0.58f }, Lit );
         for ( int i = 0; i < 4; ++i ) glow( 1.5f, 2.42f, -0.54f + i * 0.36f, { 0.06f, 0.07f, 0.1f }, White );

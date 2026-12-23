@@ -57,23 +57,24 @@ npcafter rigcore bossdead
 autotalk rigcore
 
 genrooms      14
+genwealth     1
 genside       5
 gensize       12 18 10 15
 gensection 1  sec.l6_bohrung
-genroom  waermeschleuse works m
+genroom  waermeschleuse works m 10x8+
 genroom  bohrfeld ice l  : foerderbuero gangway s
 gensection 2  sec.l6_kolonien
 genroom  leuchtfeld ice l @c
 genroom  messhuette coldstore m  : probenkammer coldstore s
 gensection 3  sec.l6_pumpwerk
-genroom  pumpwerk works m @d
-genroom  saugfeld ice l =^  : lager cargo s
+genroom  pumpwerk works m 12x8+ @d
+genroom  saugfeld ice l =^  : lager cargo s 8x8+
 gensection 4  sec.l6_quelle
 genroom  heisse_quelle ice l
-genroom  wohnhuette pods m  : kueche hall s
+genroom  wohnhuette pods m 12x10+  : kueche hall s
 gensection 5  sec.l6_trocken
 genroom  trockenfeld ice l @e
-genroom  zwischenlager coldstore m  + werkstatt works s
+genroom  zwischenlager coldstore m 10x8+  + werkstatt works s
 genroom  bohrdeck deck b
 genwild  ice
 gentheme      ice ice ice works coldstore

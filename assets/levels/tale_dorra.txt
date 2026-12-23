@@ -41,21 +41,22 @@ npcafter zuender bossdead
 autotalk zuender
 
 genrooms      11
+genwealth     1
 genside       5
 gensize       10 15 9 13
 gensection 1  sec.td_stollen lamp amber 0.6
-genroom  lagestand works s
-genroom  stollenlazarett works m @a  : stollenlager works s
+genroom  lagestand works s 12x10+
+genroom  stollenlazarett works m 12x10+ @a  : stollenlager works s
 gensection 2  sec.td_barrikade lamp amber 0.7
-genroom  bohrgeschuetz works m @b
-genroom  flugblattplatz yard s
+genroom  bohrgeschuetz works m 12x8+ @b
+genroom  flugblattplatz yard s 10x8+
 gensection 3  sec.td_kessel lamp cold 0.6
-genroom  graeberfeld moon m @c
-genroom  raeumwrack yard m
+genroom  graeberfeld moon m 14x12 @c
+genroom  raeumwrack yard m 12x8+
 gensection 4  sec.td_sieben lamp white 0.6
-genroom  foerderturm works m @d
-genroom  schichttafel works m
-genroom  ladungen works s
+genroom  foerderturm works m 12x10+ @d
+genroom  schichttafel works m 12x10+
+genroom  ladungen works s 10x10+
 genroom  tiefe_sieben yard b
 gentheme      works works yard moon works
 genwild       moon

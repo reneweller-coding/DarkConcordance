@@ -229,7 +229,7 @@ set pews free 4 2
   piece pews 0 0
 
 # What the rooms are for: theme(s), least and most cells; first what one knows them by, in its place.
-role marktgasse deck,street 60 400
+role marktgasse deck,street 60 99
   light key 0.7
   use pricepost 1 at 0.5 0.5
   use stallrow 2
@@ -241,6 +241,22 @@ role marktgasse deck,street 60 400
   use trader_floor 1
   use boards 1
   fill stall sacks queue crates barrels stall_open
+# The market itself, in the old farm drum: rows of stalls round the window in its floor.
+role marktgasse deck,street 100 999
+  light key 0.75
+  camera 1.15
+  use pricepost 1 at 0.3 0.5
+  use stallrow 6
+  use eating_long 3
+  use stallpair 5
+  use lights 4
+  use stall 4
+  use eating 4
+  use cart 2
+  use trader_floor 2
+  use boards 1
+  fill stall sacks queue crates barrels stall_open
+  centre stallpair eating
 role garkueche deck,street,service 26 130
   light fire 0.35
   use cookhouse 1 at 0.5 0.55

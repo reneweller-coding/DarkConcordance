@@ -47,25 +47,26 @@ music    velm2
 bossmusic boss2
 
 genrooms      19
+genwealth     1
 genside       7
 gensize       12 18 10 15
 gensection 1  sec.l20_gasse1
 genroom  barrikade deck a  : hinterhof deck s ?0.6
-genroom  aussicht deck m =_
+genroom  aussicht deck m 16x12 =_
 gensection 2  sec.l20_gasse4
-genroom  geschuetzgasse deck a @c  + lager cargo s
-genroom  garkueche deck m
-genroom  notlager cargo l  : lazarett clinic s
+genroom  geschuetzgasse deck l 18x14 @c  + lager cargo s 8x8+
+genroom  garkueche deck m 8x10+
+genroom  notlager cargo d 30x20  : lazarett clinic s
 gensection 3  sec.l20_umsiedlung
 genroom  umsiedlung hall m @d
-genroom  schottzentrale server m  + wachstube gangway s
+genroom  schottzentrale server m  + wachstube gangway s 10x8+
 gensection 4  sec.l20_versorgung
-genroom  pumpenraum works m  + lager cargo s
+genroom  pumpenraum works m 12x12  + lager cargo s 8x8+
 genroom  werkstatt works m
 genroom  marktgasse deck a ?0.7
-genroom  kuehlraum coldstore m  + lager cargo s
+genroom  kuehlraum coldstore m  + lager cargo s 8x8+
 gensection 5  sec.l20_wand
-genroom  barrikade deck m
+genroom  barrikade deck m 10x8+
 genroom  bresche works m
 genroom  schnittstelle works b
 gentheme      deck deck works coldstore deck

@@ -424,25 +424,29 @@ bool Level::PieceFrame::mill( const std::string &name, unsigned v )
             drum( metal, Steel, 1.46f * cosf( a ), y + 1.46f * sinf( a ), 0.4f, 0.055f, 0.05f, 0.0f, 10 );
         }
         // The sun: its disc, its corona; the far wall it lights in rings.
-        for ( float r : { 0.46f, 0.36f, 0.22f } )
-            for ( float q : { 1.0f, 0.72f } )
-                glow( 0.0f, y, 0.44f + 0.004f * ( 0.5f - r ), { r * q, r * sqrtf( 1.0f - 0.72f * q * q ), 0.008f },
-                      Vector4{ 11.0f, 8.0f, 4.6f, 0.0f } );
-        for ( int k = 0; k < 3; ++k )
+        for ( float r : { 0.98f, 0.8f, 0.6f, 0.4f } )
+            for ( int k = 0; k < 6; ++k )
+            {
+                // (A disc of upright strips, each as high as the circle there.)
+                const float x = r * ( -1.0f + ( k + 0.5f ) / 3.0f );
+                glow( x, y, 0.44f + 0.004f * ( 1.0f - r ), { r / 6.0f, sqrtf( std::max( 0.0f, r * r - x * x ) ), 0.008f },
+                      Vector4{ 13.0f, 8.6f, 4.2f, 0.0f } );
+            }
+        for ( int k = 0; k < 2; ++k )
             hoop( enamel,
                   Color{ (unsigned char)( 236 - k * 56 ), (unsigned char)( 128 - k * 34 ),
                          (unsigned char)( 46 - k * 12 ), 255 },
-                  0.0f, y, 0.42f, 0.68f + 0.22f * k, 0.0f, 2.0f * PI, 0.03f - 0.006f * k );
+                  0.0f, y, 0.42f, 1.12f + 0.14f * k, 0.0f, 2.0f * PI, 0.03f - 0.006f * k );
         for ( int i = 0; i < 12; ++i )
         {
             const float a = i * PI / 6.0f + 0.13f;
-            glow( 0.62f * cosf( a ), y + 0.62f * sinf( a ), 0.44f, { 0.04f, 0.04f, 0.006f }, Hot );
+            glow( 1.05f * cosf( a ), y + 1.05f * sinf( a ), 0.44f, { 0.05f, 0.05f, 0.006f }, Hot );
         }
         // The shutters, open, on both sides; a rail to hold on to.
         for ( float s : { -1.0f, 1.0f } )
         {
             for ( int i = 0; i < 4; ++i )
-                soft( enamel, i % 2 ? Rust : Slate, place( s * ( 1.95f + i * 0.5f ), y, 0.32f + 0.03f * i ), 0.3f,
+                soft( enamel, i % 2 ? Dark : Slate, place( s * ( 1.95f + i * 0.5f ), y, 0.32f + 0.03f * i ), 0.3f,
                       1.3f - 0.06f * i, 0.04f, 0.03f );
             pipe( metal, Steel,
                   { { s * 0.1f, 1.0f, 1.55f },
@@ -455,8 +459,8 @@ bool Level::PieceFrame::mill( const std::string &name, unsigned v )
             block( s * 1.5f, 1.55f, 0.3f );
             block( s * 2.3f, 1.55f, 0.3f );
         }
-        light( 0.0f, 1.8f, 1.2f, "fire", 9.0f, 9.0f );
-        light( 0.0f, 1.0f, 3.2f, "amber", 5.0f, 7.0f );
+        light( 0.0f, 1.8f, 1.4f, "fire", 17.0f, 13.0f );
+        light( 0.0f, 1.6f, 3.6f, "amber", 11.0f, 11.0f );
         for ( int i = 0; i < 8; ++i ) block( -3.5f + i, 0.25f, 0.6f );
     }
     else if ( name == "rolls" )

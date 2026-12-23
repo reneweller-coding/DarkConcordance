@@ -45,24 +45,25 @@ talkmusic hale
 npcafter hale bossdead
 
 genrooms      15
+genwealth     1
 genside       6
 gensize       12 18 10 15
 gensection 1  sec.l12_landefeld
-genroom  tauschleuse works m
+genroom  tauschleuse works m 10x8+
 genroom  landefeld snow l  : flugleitung gangway s
 gensection 2  sec.l12_waerme
 genroom  geysirfeld snow l @c
-genroom  zerfallswerk works m  + brennstofflager cargo s
+genroom  zerfallswerk works m 12x10+  + brennstofflager cargo s 8x8+
 gensection 3  sec.l12_himmel
 genroom  sternenfeld snow l @d
-genroom  fahrzeughalle works l
-genroom  schutzwache gangway m  + waffenkammer gangway k
+genroom  fahrzeughalle works d 28x20
+genroom  schutzwache gangway m 10x8+  + waffenkammer gangway k
 gensection 4  sec.l12_zentrale
 genroom  vorplatz snow l @e
-genroom  empfang hall m
-genroom  vertragsabteilung hall m  + direktion pods s
+genroom  empfang hall m 12x8+
+genroom  vertragsabteilung hall m 12x8+  + direktion pods s 8x8+
 gensection 5  sec.l12_archiv
-genroom  leistungsliste server m
+genroom  leistungsliste server m 12x8+
 genroom  listenarchiv service v
 gentheme      snow snow snow works service
 genwild       snow

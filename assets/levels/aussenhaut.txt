@@ -45,18 +45,19 @@ ambience suit
 music    aussenhaut
 
 genrooms      12
+genwealth     1
 genside       4
 gensize       11 17 9 14
 gensection 1  sec.l3_schleuse lamp cold 0.9
-genroom  druckkammer gangway s @a
-genroom  hautschleuse gangway m  + werkzeugausgabe station s
+genroom  druckkammer gangway s 10x6+ @a
+genroom  hautschleuse gangway m 10x8+  + werkzeugausgabe station s
 gensection 2  sec.l3_kuehler lamp fire 0.8
 genroom  kuehlerfeld hull l @b
 genroom  kuehlstand hull l
-genroom  schweisserhuette works s  : kabellager cargo m
+genroom  schweisserhuette works s  : kabellager cargo m 12x8+
 gensection 3  sec.l3_antennen lamp white 0.9
 genroom  antennenwald hull l
-genroom  funkrelais station m  + fuellstand pods k
+genroom  funkrelais station m 10x8+  + fuellstand pods k
 genroom  raupengleis hull l
 gensection 4  sec.l3_fracht lamp amber 1.0
 genroom  klammerplatz hull l @e =^

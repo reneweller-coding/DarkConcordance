@@ -1962,6 +1962,11 @@ void Game::shootPellet( bool first )
     Vector3 right = { -fwd.z, 0.0f, fwd.x };
     Vector3 muzzle = Vector3Add( Vector3Add( m_pos, { 0.0f, 1.3f, 0.0f } ),
                                  Vector3Add( Vector3Scale( fwd, 0.75f ), Vector3Scale( right, 0.06f ) ) );
+    // An enemy closer than the muzzle: the slug starts at the chest, or it began behind the enemy and never hit it.
+    for ( const Foe &f : m_foes )
+        if ( f.m_alive && !f.m_hidden && fabsf( f.m_pos.y - m_pos.y ) < 1.5f &&
+             Vector2Distance( { f.m_pos.x, f.m_pos.z }, { m_pos.x, m_pos.z } ) < 0.75f )
+            muzzle = Vector3Add( m_pos, { fwd.x * 0.1f, 1.3f, fwd.z * 0.1f } );
     Vector3 dir = m_target.m_kind >= 0 ? Vector3Normalize( Vector3Subtract( targetPoint( m_target ), muzzle ) ) : fwd;
     float   spread = m_stats.m_spread * 2.0f + 0.012f;
     dir = Vector3Normalize(
@@ -3388,8 +3393,9 @@ void Game::plan()
             if ( !m_level.walkable( gr, gc ) ) continue;
             best = d, goal = gr * cols + gc, nearest = id;
         }
-        // Corvin and Ione shoot from where they are, once the carrier is in sight.
-        if ( goal >= 0 && m_heroKind != HeroE::DORRA && best < 16.0f &&
+        // Corvin and Ione shoot from where they are, once the carrier is in sight and in reach of the weapon (Unzu's
+        // drone reaches less far than the rifle).
+        if ( goal >= 0 && m_heroKind != HeroE::DORRA && best < fminf( 16.0f, m_stats.m_range - 1.5f ) &&
              los( Vector3Add( m_pos, { 0, 1.25f, 0 } ), targetPoint( { 0, nearest, {} } ) ) )
             goal = -1;
     }
@@ -3471,6 +3477,7 @@ void Game::plan()
         goal = gr * cols + gc;
     }
     // A goal someone stands on (one of a crowd, a capsule): the free cell nearest to it.
+    const int wished = goal;
     if ( goal >= 0 && m_blocked.count( goal ) )
     {
         int gr = goal / cols, gc = goal % cols, near = -1;
@@ -3536,7 +3543,22 @@ void Game::plan()
         want = [&]( int r, int c ) { return !exposed( m_level.centre( r, c ) ); };
     std::vector<int> prev;
     std::deque<int>  q;
-    if ( !m_level.walkable( sr, sc ) ) return;
+    // Close against a block its cell reaches past it: the way starts in the nearest open cell beside.
+    bool aside = false;
+    if ( !m_level.walkable( sr, sc ) )
+    {
+        float near = 1.6f;
+        int   nr = -1, nc = -1;
+        for ( int r = sr - 1; r <= sr + 1; ++r )
+            for ( int c = sc - 1; c <= sc + 1; ++c )
+            {
+                const Vector3 p = m_level.centre( r, c );
+                const float   d = Vector2Distance( { p.x, p.z }, { m_pos.x, m_pos.z } );
+                if ( m_level.walkable( r, c ) && d < near ) near = d, nr = r, nc = c;
+            }
+        if ( nr < 0 ) return;
+        sr = nr, sc = nc, aside = true;
+    }
     if ( want ) goal = -1;   // what is wanted is found by the search, not where the route goes
     for ( int pass = 0; pass < 2; ++pass )
     {
@@ -3605,10 +3627,20 @@ void Game::plan()
         m_seekAir = false, m_seekCool = 10.0f, m_planTimer = 0.0f;
         return;
     }
+    // No way to that cell (it is a tank's, or behind one): to the nearest one there is a way to.
+    if ( goal >= 0 && prev[goal] == -2 )
+        for ( int d = 1; d <= 3 && prev[goal] == -2; ++d )
+            for ( int dr = -d; dr <= d; ++dr )
+                for ( int dc = -d; dc <= d; ++dc )
+                {
+                    const int r = wished / cols + dr, c = wished % cols + dc;
+                    if ( r < 0 || c < 0 || r >= rows || c >= cols || prev[r * cols + c] == -2 ) continue;
+                    if ( prev[goal] == -2 ) goal = r * cols + c;
+                }
     if ( goal < 0 || prev[goal] == -2 ) return;
     for ( int c = goal; c >= 0; c = prev[c] ) m_path.push_back( c );
     std::reverse( m_path.begin(), m_path.end() );
-    if ( !m_path.empty() ) m_path.erase( m_path.begin() );
+    if ( !m_path.empty() && !aside ) m_path.erase( m_path.begin() );
 }
 
 void Game::unstall( float dt )
@@ -3694,6 +3726,8 @@ void Game::autopilot( float dt, GameInput &in )
             if ( !m_level.m_peaceful && dist > 60.0f ) break;
             waiting = true;
             bool seen = los( Vector3Add( m_pos, { 0, 1.5f, 0 } ), Vector3Add( n.m_pos, { 0, 1.5f, 0 } ) );
+            // (A channel of metal or a shaft between them: seen, but no way straight across.)
+            seen = seen && !gapBetween( m_pos, n.m_pos );
             if ( dist > 1.8f && !m_level.m_peaceful && ( !seen || dist > 8.0f ) )
             {
                 // Out of sight or far: the way there like any other (the planner goes to them).
@@ -3717,8 +3751,8 @@ void Game::autopilot( float dt, GameInput &in )
     if ( m_waypoint < m_level.m_route.size() )
     {
         // A waypoint on the way counts from near by; the last one only when standing in it.
-        // The last one: close by for a quarter of a minute counts too (a foe, a prop or the suit's needs can keep it
-        // from the very middle). One with a crate or a stall in its cell counts from beside it (the way goes round the
+        // Close by for a quarter of a minute counts too (a foe, a prop or the suit's needs can keep it from the very
+        // middle). One with a crate or a stall in its cell counts from beside it (the way goes round the
         // prop, so the hero only ever stands by it).
         auto   wp = m_level.m_route[m_waypoint];
         bool   last = m_waypoint + 1 >= m_level.m_route.size();
@@ -3726,7 +3760,7 @@ void Game::autopilot( float dt, GameInput &in )
         bool   prop = cell < m_propCells.size() && m_propCells[cell];
         float  near = prop ? 2.4f : ( last ? 0.6f : 1.6f );
         float  dist = Vector3Distance( m_pos, m_level.centre( wp.first, wp.second ) );
-        m_wpClose = last && dist < 3.0f ? m_wpClose + dt : 0.0f;
+        m_wpClose = dist < ( last ? 3.0f : 3.4f ) ? m_wpClose + dt : 0.0f;
         if ( dist < near || m_wpClose > 15.0f ) ++m_waypoint, m_planTimer = 0.0f, m_wpClose = 0.0f;
     }
     m_planTimer -= dt;
@@ -4281,13 +4315,15 @@ Lighting Game::lighting() const
     {
         // Out there is vacuum. The red dwarf shines up through the window in the floor.
         L.m_roomMin.y = 0.0f;
-        L.m_sunDir = Vector3Normalize( Vector3Subtract( m_ownPlume, m_star ) );
+        L.m_sunDir = Vector3Normalize( Vector3Subtract( m_ownPlume, starNow() ) );
         L.m_sunColor = { 2.6f, 0.75f, 0.3f };
         if ( Vector3Length( m_level.m_sunDir ) > 0.1f ) L.m_sunDir = Vector3Normalize( m_level.m_sunDir );
         if ( Vector3Length( m_level.m_sunColor ) > 0.01f ) L.m_sunColor = m_level.m_sunColor;
         float storm =
             m_flareState == 1 ? m_flareT / 8.0f : ( m_flareState == 2 ? 2.5f + 0.8f * sinf( m_time * 23.0f ) : 0.0f );
         L.m_sunColor = Vector3Scale( L.m_sunColor, 1.0f + storm );
+        // (Where the station turns, the star is seen while it passes below the floor.)
+        if ( m_level.m_turns > 0.0f ) L.m_sunColor = Vector3Scale( L.m_sunColor, Clamp( L.m_sunDir.y * 4.0f, 0.0f, 1.0f ) );
         // By day in a place out in the open the sun outshines the helmet lamp: three tenths of it (phase F4: its pool,
         // some two and a half times the sun's light three metres out, lit the Werft's shade as bright as its sunlit
         // yard, and the yard read flat).
@@ -4773,6 +4809,7 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     gfx.shadows( L, m_pos, { &m_static, &m_dynamic } );
     Texture2D  sky = m_skyTex.id > 0 ? m_skyTex : ( m_skyColorTex.id > 0 ? m_skyColorTex : m_dot );
     const bool storm = m_level.m_below == "clouds" && m_skyColorTex.id > 0;
+    gfx.m_skyTurn = skyTurn();
     gfx.m_cloudSea = { m_level.m_windDir.x, m_level.m_windDir.z, m_lightning * 4.0f, storm ? 1.0f : 0.0f };
     gfx.m_cloudHaze = { powf( Clamp( m_level.m_skyColor.x, 0.0f, 1.0f ), 2.2f ) * 4.0f,
                         powf( Clamp( m_level.m_skyColor.y, 0.0f, 1.0f ), 2.2f ) * 4.0f,

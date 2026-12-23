@@ -748,6 +748,8 @@ bool Level::loadText( const std::string &text )
             kv >> m_below;
         else if ( key == "planet" )
             kv >> m_planetTex >> m_planetGlow;
+        else if ( key == "turns" )
+            kv >> m_turns;
         else if ( key == "faction" )
             kv >> m_faction;
         else if ( key == "pressure" )

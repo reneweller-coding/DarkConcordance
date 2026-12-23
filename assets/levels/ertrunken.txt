@@ -37,26 +37,27 @@ ambience water
 music    ertrunken
 
 genrooms      14
+genwealth     1
 genside       4
 gensize       11 17 9 14
 gensection 1  sec.l4_schleuse lamp amber 0.6
-genroom  trockenschleuse gangway m
-genroom  taucherposten service m  + geraetekammer station s
+genroom  trockenschleuse gangway m 10x8+
+genroom  taucherposten service m 12x8+  + geraetekammer station s
 gensection 2  sec.l4_gasse lamp cold 0.8
 genroom  ladengasse deck a
-genroom  nudelkueche deck m @c  : kiosk deck s
+genroom  nudelkueche deck m 10x8+ @c  : kiosk deck s
 genroom  waschgasse deck l
 gensection 3  sec.l4_wohnungen lamp soft 0.8
-genroom  wohnung service m @e
-genroom  kinderzimmer service m  : waschraum service s
-genroom  treppenhaus gangway m
+genroom  wohnung service m 12x8+ @e
+genroom  kinderzimmer service m 10x8+  : waschraum service s
+genroom  treppenhaus gangway m 12x8+
 gensection 4  sec.l4_kaltwerk lamp white 0.8
 genroom  tauscherhalle exchanger l
-genroom  kaltlager coldstore m
+genroom  kaltlager coldstore m 10x8+
 gensection 5  sec.l4_pumpen lamp red 0.5
 genroom  pumpensaeulen works l @d
-genroom  radwand works m  + abschoepferlager gangway s
-genroom  leitpult works m
+genroom  radwand works m 10x8+  + abschoepferlager gangway s
+genroom  leitpult works m 12x10+
 genroom  pumpenhalle works b
 gentheme      deck deck works service exchanger coldstore
 genstarttheme gangway

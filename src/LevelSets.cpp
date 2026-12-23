@@ -289,12 +289,12 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     auto yields = [&]( const Marker &m )
     {
         // (Aboard, where it is tight, so do the other shooters, and a lamp hangs over what stands below it.)
-        return std::string( m_tight ? "$%^*?LWETYUSH,\"'`-}AR" : "$%^*?LWETYUSH," ).find( m.m_kind ) !=
+        return std::string( m_tight ? "$%^*?<LWETYUSH,\"'`-}AR" : "$%^*?LWETYUSH," ).find( m.m_kind ) !=
                    std::string::npos &&
                cell( m.m_row, m.m_col ).m_height == 0.0f;
     };
     for ( const Marker &m : m_markers )
-        if ( !yields( m ) ) keep( m.m_row, m.m_col, m.m_kind == 'P' || m.m_kind == 'C' ? 1 : 0 );
+        if ( !yields( m ) ) keep( m.m_row, m.m_col, m.m_kind == 'P' || ( m.m_kind == 'C' && !m_tight ) ? 1 : 0 );
     for ( const Npc &n : m_npcs ) keep( n.m_row, n.m_col, 1 );
     for ( const Thing &t : m_things ) keep( t.m_row, t.m_col, 1 );
     // (So do the creatures that live there, in a place built to a plan.)
@@ -316,15 +316,19 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     for ( auto &[id, room] : rooms )
     {
         int            cells = (int)room.m_cells.size(), r0 = room.m_cells[0].first, c0 = room.m_cells[0].second;
-        const RoleDef *best = nullptr;
+        const RoleDef *best = nullptr, *named = nullptr;
         float          bestScore = 1e9f;
         for ( const RoleDef &def : g_roles )
         {
             if ( !room.m_role.empty() && def.m_name == room.m_role )
             {
+                // (Its file may have it twice: for small rooms and for a large hall.)
+                if ( !named ) best = named = &def;
+                if ( def.m_family != named->m_family || cells < def.m_min || cells > def.m_max ) continue;
                 best = &def;
                 break;
             }
+            if ( named ) continue;
             if ( !( ( def.m_themes >> room.m_theme ) & 1u ) || cells < def.m_min || cells > def.m_max ||
                  def.m_corridor != room.m_corridor || ( !m_setFamily.empty() && def.m_family != m_setFamily ) )
                 continue;
@@ -345,11 +349,12 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             TraceLog( LOG_WARNING, "ROOM: %s %d %.0f,%.0f", best->m_name.c_str(), cells, ( sc + 0.5f ) * CellSize,
                       ( sr + 0.5f ) * CellSize + 2.0f );
         }
+        // (In a room as small as aboard only the doorway itself: the way in is kept by open() below.)
+        const bool small = m_tight && cells < 48;
         for ( auto [mr, mc] : room.m_mouths )
         {
-            // (In a room as small as aboard only the doorway itself: the way in is kept by open() below.)
-            keep( mr, mc, m_tight ? 0 : 1 );
-            for ( int d = 0; d < 4 && !m_tight; ++d )
+            keep( mr, mc, small ? 0 : 1 );
+            for ( int d = 0; d < 4 && !small; ++d )
                 if ( walkable( mr + DR[d], mc + DC[d] ) ) at( mr + DR[d], mc + DC[d] ) |= 4;
         }
         int top = r0, bottom = r0, left = c0, right = c0;
@@ -380,8 +385,8 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         };
         // (What a room is known by may stand right beside a thing or a person if there is no other place.)
         bool close = false;
-        // (Out in the open one comes to a room from any side: what it is known by never turns its back to the camera.)
-        const bool openPlan = !m_outdoorThemes.empty() && !m_roles.empty();
+        // (What a planned room is known by turns its back to the camera only where no other wall takes it.)
+        const bool planned = !m_roles.empty();
         bool       faced = false;
         auto       freeCell = [&]( int r, int c )
         {
@@ -528,7 +533,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         for ( const RoleUse &use : best->m_sets )
             for ( int n = 0; n < use.m_times; ++n )
             {
-                faced = openPlan && n == 0 && &use == best->m_sets.data();
+                faced = planned && n == 0 && &use == best->m_sets.data();
                 if ( !put( use.m_name, n, &use ) )
                 {
                     // (The first one a planned room names is what one knows it by: worth a second look, and a line in
@@ -538,7 +543,16 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                     bool stands = known && put( use.m_name, n, &use );
                     close = false;
                     if ( !stands && !use.m_or.empty() ) stands = put( use.m_or, n, &use );
-                    if ( !stands && faced ) faced = false, stands = put( use.m_name, n, &use );
+                    if ( !stands && faced )
+                    {
+                        faced = false;
+                        for ( bool beside : { false, known } )
+                            if ( close = beside; !stands ) stands = put( use.m_name, n, &use );
+                        close = false;
+                        if ( stands && known )
+                            TraceLog( LOG_WARNING, "SETS: %s has its %s with the back to the camera",
+                                      best->m_name.c_str(), use.m_name.c_str() );
+                    }
                     if ( stands ) continue;
                     if ( known )
                         TraceLog( LOG_WARNING, "SETS: %s stands without its %s", best->m_name.c_str(),
@@ -674,24 +688,38 @@ const Level::RoleRect *Level::roomAt( int r, int c ) const
     return nullptr;
 }
 
+namespace
+{
+
+/** @return what this room is for as the sets have it (the version for its size, if its file has two), or null */
+const RoleDef *roleOf( const Level::RoleRect *room )
+{
+    const RoleDef *named = nullptr;
+    if ( !room ) return nullptr;
+    const int cells = ( room->m_r1 - room->m_r0 + 1 ) * ( room->m_c1 - room->m_c0 + 1 );
+    for ( const RoleDef &def : g_roles )
+    {
+        if ( def.m_name != room->m_role ) continue;
+        if ( !named ) named = &def;
+        if ( def.m_family == named->m_family && cells >= def.m_min && cells <= def.m_max ) return &def;
+    }
+    return named;
+}
+
+}   // namespace
+
 float Level::roomCamera( int r, int c ) const
 {
-    const RoleRect *room = roomAt( r, c );
-    for ( const RoleDef &def : g_roles )
-        if ( room && def.m_name == room->m_role ) return def.m_camera;
-    return 1.0f;
+    const RoleDef *def = roleOf( roomAt( r, c ) );
+    return def ? def->m_camera : 1.0f;
 }
 
 bool Level::roomLamp( int r, int c, std::string &colour, float &gain ) const
 {
-    const RoleRect *room = roomAt( r, c );
-    for ( const RoleDef &def : g_roles )
-        if ( room && def.m_name == room->m_role && !def.m_lamp.empty() )
-        {
-            colour = def.m_lamp, gain = def.m_gain;
-            return true;
-        }
-    return false;
+    const RoleDef *def = roleOf( roomAt( r, c ) );
+    if ( !def || def->m_lamp.empty() ) return false;
+    colour = def->m_lamp, gain = def->m_gain;
+    return true;
 }
 
 void Level::ceilingLamps()

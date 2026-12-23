@@ -44,21 +44,22 @@ npcafter mira bossdead
 autotalk mira
 
 genrooms      11
+genwealth     1
 genside       5
 gensize       10 15 9 13
 gensection 1  sec.tc_ankunft lamp cold 0.8
-genroom  ankunft_gasse street m
-genroom  hausnummern street s @a
+genroom  ankunft_gasse street m 12x10+
+genroom  hausnummern street s 12x8+ @a
 gensection 2  sec.tc_haeuser lamp amber 0.6
-genroom  bootsgarten yard m @b  : kellerraum street s
-genroom  werbeplatz street s
-genroom  stube street m
+genroom  bootsgarten yard m 10x8+ @b  : kellerraum street s
+genroom  werbeplatz street s 10x8+
+genroom  stube street m 10x8+
 gensection 3  sec.tc_geraet lamp white 0.6
-genroom  verladeplatz yard m @c
-genroom  geraeteraum street s
+genroom  verladeplatz yard m 16x14 @c
+genroom  geraeteraum street s 10x8+
 gensection 4  sec.tc_haus33 lamp amber 0.55
-genroom  haus33 street m @d
-genroom  muellhof yard s
+genroom  haus33 street m 10x8+ @d
+genroom  muellhof yard s 10x6+
 genroom  dorfplatz yard b
 gentheme      street street yard street street
 genstarttheme street

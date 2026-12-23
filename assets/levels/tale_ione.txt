@@ -43,22 +43,23 @@ npcafter k2281 bossdead
 autotalk k2281
 
 genrooms      11
+genwealth     2
 genside       5
 gensize       10 15 9 13
 gensection 1  sec.ti_schicht lamp cold 0.8
-genroom  nachtpult works s
-genroom  kistenlager works s @a  : ersatzkerne works s
+genroom  nachtpult works s 12x10+
+genroom  kistenlager works s 10x8+ @a  : ersatzkerne works s
 gensection 2  sec.ti_werkdeck lamp amber 0.7
-genroom  ladebuchten works s @b
-genroom  schweissbahn station m
-genroom  pausenecke station s
+genroom  ladebuchten works s 10x6+ @b
+genroom  schweissbahn station m 12x8+
+genroom  pausenecke station s 12x8+
 gensection 3  sec.ti_leitung lamp accent 0.7
-genroom  kernracks server m
-genroom  wartungsleitung server m @c
-genroom  handbuch works s
+genroom  kernracks server m 12x8+
+genroom  wartungsleitung server m 12x8+ @c
+genroom  handbuch works s 10x6+
 gensection 4  sec.ti_zentrale lamp red 0.9
-genroom  dosisbrett station m @d
-genroom  relaiszentrale hall b
+genroom  dosisbrett station m 12x8+ @d
+genroom  relaiszentrale hall b 24x20
 gentheme      works station server works hall
 genstarttheme works
 genarenatheme hall

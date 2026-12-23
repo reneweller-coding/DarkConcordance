@@ -1046,6 +1046,8 @@ void Gfx::beginScene( const Camera3D &cam, const Lighting &lights, float time, T
     SetShaderValueMatrix( m_sky, GetShaderLocation( m_sky, "invViewProj" ), inv );
     float nebula = 0.8f;
     SetShaderValue( m_sky, GetShaderLocation( m_sky, "nebula" ), &nebula, SHADER_UNIFORM_FLOAT );
+    Vector2 turned = { cosf( m_skyTurn ), sinf( m_skyTurn ) };
+    SetShaderValue( m_sky, GetShaderLocation( m_sky, "turned" ), &turned, SHADER_UNIFORM_VEC2 );
     SetShaderValue( m_sky, GetShaderLocation( m_sky, "cloudSea" ), &m_cloudSea, SHADER_UNIFORM_VEC4 );
     SetShaderValue( m_sky, GetShaderLocation( m_sky, "cloudHaze" ), &m_cloudHaze, SHADER_UNIFORM_VEC3 );
     rlDisableDepthMask();

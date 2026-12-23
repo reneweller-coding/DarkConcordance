@@ -39,6 +39,7 @@ npcafter zoegernd bossdead
 autotalk zoegernd
 
 genrooms      16
+genwealth     1
 genside       6
 gensize       12 18 10 14
 # Nach Plan: Grubenbahnhof, leere Stadt, Schnittfeld, alte Mine, Massetreiber (assets/sets/brannt.txt).

@@ -340,6 +340,7 @@ public:
     float   m_fill = 0.3f;                            ///< the figures' fill light (a share of the sun's); 0: none
     Vector3 m_cutCentre = { 0.0f, -1000.0f, 0.0f };   ///< the hero, whom walls in front of dissolve around
     float   m_cutRadius = 2.2f;                       ///< radius of that hole at the hero's distance (m)
+    float   m_skyTurn = 0.0f;   ///< how far a turning station has turned the stars (rad, about the x axis)
     Vector4 m_cloudSea = {};    ///< clouds below: their drift (x, z), a flash now, 1 if there are any (0: the stars)
     Vector3 m_cloudHaze = {};   ///< ... the haze's colour towards the horizon (linear)
     int     m_width = 0;        ///< picture width

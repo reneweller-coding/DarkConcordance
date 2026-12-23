@@ -98,6 +98,7 @@ struct PlanRoom
     std::string           m_role, m_theme;
     char                  m_size = 'm';        ///< its class
     int                   m_w = 0, m_h = 0;    ///< its own size (cells; written in metres, "14x12"), 0: its class's
+    bool                  m_least = false;     ///< ("14x12+": at least so large, for what stands in it)
     float                 m_chance = 1.0f;     ///< how likely it is there at all
     char                  m_trigger = 0;       ///< a trigger in the corridor into it
     bool                  m_window = false;    ///< a window in its floor
@@ -311,9 +312,21 @@ struct Recipe
     /// "genwealth 1 | 2 | 3": a plan's rooms as large as the place can afford aboard: 1 a poor one (a mining station),
     /// 2 an ordinary one (a freighter: a chamber 6-8 m, a room 10-12 m, a hall 16-20 m long, ways four metres wide),
     /// 3 a rich one (rooms and ways half as wide again). Rooms out in the open stay as they are. Class d is the
-    /// exception with a reason: a dock, a dome. 0: the old, large rooms.
-    int m_wealth = 0;
+    /// exception with a reason: a dock, a dome. 0: the old, large rooms. "genwealth 1 alien cryo": rooms of these themes
+    /// keep their own measure all the same: nobody built them for people. "genwealth 1 clinic=3": a rich laboratory in a
+    /// poor mine.
+    int                        m_wealth = 0;
+    std::set<std::string>      m_vast;
+    std::map<std::string, int> m_other;   ///< themes with a wealth of their own
     bool compact() const { return m_wealth > 0; }
+    /** @return a room of this theme is as small as rooms aboard */
+    bool compact( const std::string &theme ) const { return compact() && !m_vast.count( theme ) && !open( theme ); }
+    /** @return how rich a room of this theme is (1 .. 3) */
+    int wealth( const std::string &theme ) const
+    {
+        auto it = m_other.find( theme );
+        return std::clamp( it == m_other.end() ? m_wealth : it->second, 1, 3 );
+    }
     /** @return a plan's room of this theme lies out in the open and has its own outline (genshape, genwild) */
     bool open( const std::string &theme ) const
     {
@@ -384,7 +397,8 @@ void planRoom( std::istream &in, int section, std::vector<PlanRoom> &plan )
         else if ( word[0] == '@' && word.size() > 1 )
             at->m_trigger = word[1];
         else if ( isdigit( (unsigned char)word[0] ) && word.find( 'x' ) != std::string::npos )
-            at->m_w = atoi( word.c_str() ) / 2, at->m_h = atoi( word.c_str() + word.find( 'x' ) + 1 ) / 2;
+            at->m_w = atoi( word.c_str() ) / 2, at->m_h = atoi( word.c_str() + word.find( 'x' ) + 1 ) / 2,
+            at->m_least = word.back() == '+';
         else if ( word == "=_" )
             at->m_window = true;
         else if ( word == "=+" )
@@ -470,7 +484,14 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
         else if ( key == "genside" )
             kv >> r.m_side;
         else if ( key == "genwealth" )
+        {
             kv >> r.m_wealth;
+            for ( std::string theme; kv >> theme; )
+                if ( size_t at = theme.find( '=' ); at != std::string::npos )
+                    r.m_other[theme.substr( 0, at )] = atoi( theme.c_str() + at + 1 );
+                else
+                    r.m_vast.insert( theme );
+        }
         else if ( key == "gensize" )
             kv >> r.m_wMin >> r.m_wMax >> r.m_hMin >> r.m_hMax;
         else if ( key == "genmix" )
@@ -688,6 +709,15 @@ private:
         }
         int  k = m_rng.range( lo, hi );
         int  s0 = tight ? m_rng.range( k + width - span, k ) : m_rng.range( k + width - span + 1, k - 1 );
+        if ( slim && m_rc.compact() )
+        {
+            // Aboard a small room has its door in a corner, mostly: that leaves it a whole wall to furnish.
+            const int long0 = vertical ? a.m_c0 : a.m_r0, long1 = vertical ? a.m_c1 : a.m_r1;
+            if ( long1 - long0 < 8 && along0 <= 0.0f && along1 >= 1.0f && m_rng.chance( 0.8f ) )
+                k = m_rng.chance( 0.5f ) ? long0 : long1 - width + 1;
+            s0 = span < 8 && m_rng.chance( 0.8f ) ? ( m_rng.chance( 0.5f ) ? k : k + width - span )
+                                                  : m_rng.range( k + width - span, k );
+        }
         Rect b, c;
         switch ( dir )
         {
@@ -855,9 +885,9 @@ private:
         auto                         size = [&]( const PlanRoom &p, int dir, int &w, int &h )
         {
             const char kind = p.m_size;
-            const bool tight = m_rc.compact() && !m_rc.open( p.m_theme );   // (a landing field stays one)
+            const bool tight = m_rc.compact( p.m_theme );   // (a landing field stays one)
             const HallPlan *own = hallPlan( kind, tight );
-            if ( p.m_w > 0 && p.m_h > 0 )
+            if ( p.m_w > 0 && p.m_h > 0 && !p.m_least )
             {
                 w = p.m_w, h = p.m_h;
                 return;
@@ -869,7 +899,7 @@ private:
                 {
                     int m_w0, m_w1, m_h0, m_h1;
                 };
-                const int  rich = std::clamp( m_rc.m_wealth, 1, 3 ) - 1;
+                const int  rich = m_rc.wealth( p.m_theme ) - 1;
                 const Span chamber[] = { { 3, 3, 3, 3 }, { 3, 4, 3, 3 }, { 4, 5, 4, 4 } };
                 const Span small[] = { { 4, 4, 3, 3 }, { 4, 5, 3, 4 }, { 5, 6, 4, 5 } };
                 const Span middling[] = { { 4, 5, 4, 4 }, { 5, 6, 4, 5 }, { 7, 8, 5, 7 } };
@@ -912,6 +942,7 @@ private:
             }
             else
                 w = m_rng.range( 8, 11 ), h = m_rng.range( 7, 9 );
+            if ( p.m_least ) w = std::max( w, p.m_w ), h = std::max( h, p.m_h );
         };
         auto named = []( Room &room, const PlanRoom &p )
         {
@@ -922,8 +953,8 @@ private:
         };
         auto             wayWidth = [&]( const PlanRoom &a, const PlanRoom &b )
         {
-            bool outside = m_rc.open( a.m_theme ) && m_rc.open( b.m_theme );
-            return m_rc.compact() && !outside && m_rc.m_wealth < 3 ? 2 : 3;
+            bool aboard = m_rc.compact( a.m_theme ) || m_rc.compact( b.m_theme );
+            return aboard && std::min( m_rc.wealth( a.m_theme ), m_rc.wealth( b.m_theme ) ) < 3 ? 2 : 3;
         };
         int              prev = m_rng.range( 0, 3 ), cur = 0;
         std::vector<int> way = { 0 };   // the rooms on the way, by their place in m_rooms
@@ -1517,7 +1548,7 @@ private:
             }
             if ( room.m_channel ) channel( r );
             if ( room.m_rows )
-                for ( int y = r.m_r0 + 2; y <= r.m_r1 - 2; y += 3 )
+                for ( int y = r.m_r0 + 2; y <= r.m_r1 - ( m_rc.compact() ? 1 : 2 ); y += 3 )
                     for ( int x = r.m_c0 + 2; x <= r.m_c1 - 3; )
                     {
                         int len = m_rng.range( 2, 5 );
@@ -1845,10 +1876,20 @@ private:
     /** @brief A free cell against a wall of the room (not by a door); false if none was found. */
     bool wallCell( const Rect &room, int &orow, int &ocol )
     {
+        // (Aboard into a corner if one is free: the walls are for what the room is for.)
+        if ( m_rc.compact() && ( room.width() < 8 || room.height() < 8 ) )
+            for ( int t = 0, at = m_rng.range( 0, 3 ); t < 4; ++t, at = ( at + 1 ) % 4 )
+            {
+                const int r = at < 2 ? room.m_r1 : room.m_r0, c = at % 2 ? room.m_c0 : room.m_c1;
+                const int dr = at < 2 ? 1 : -1, dc = at % 2 ? -1 : 1;
+                if ( !free( r, c ) || m_g[r + dr][c] != '#' || m_g[r][c + dc] != '#' ) continue;
+                orow = r, ocol = c;
+                return true;
+            }
         for ( int t = 0; t < 60; ++t )
         {
             int r = m_rng.range( room.m_r0, room.m_r1 ), c = m_rng.range( room.m_c0, room.m_c1 );
-            if ( !free( r, c ) ) continue;
+            if ( !free( r, c ) || ( m_rc.compact() && t < 40 && r == room.m_r0 ) ) continue;
             bool wall = false, door = false;
             for ( int d = 0; d < 4; ++d )
             {
@@ -2130,7 +2171,7 @@ private:
                                   : ( area < 115 ? 1 + ( m_rng.f() < 0.8f * m_rc.m_density ? 1 : 0 )
                                                  : 2 + ( m_rng.f() < 0.5f * m_rc.m_density ? 1 : 0 ) );
             }
-            if ( m_rc.compact() && !m_rc.open( room.m_theme ) )
+            if ( m_rc.compact( room.m_theme ) )
                 packs = room.m_size == 'd'                         ? 3
                         : room.m_size == 'l' || room.m_size == 'b' ? 2
                                                                  : 1 + ( m_rng.f() < 0.4f * m_rc.m_density ? 1 : 0 );

@@ -35,25 +35,26 @@ npcafter bedauern bossdead
 npcafter unzu bossdead
 
 genrooms      19
+genwealth     1 server cryo
 genside       7
 gensize       12 18 10 14
 gensection 1  sec.l18_rippen
 genroom  rippenkammer station m
 gensection 2  sec.l18_kaelte
-genroom  heliumwerk cryo m  + ersatzteile station s
+genroom  heliumwerk cryo m  + ersatzteile station s 10x8+
 genroom  spulenhalle cryo l @d
 gensection 3  sec.l18_rechen
-genroom  rechenhalle server l  + ersatzteile station s
+genroom  rechenhalle server l  + ersatzteile station s 10x8+
 genroom  stimme server m
 genroom  lichtfeld server m @c
 gensection 4  sec.l18_wartung
-genroom  robodock station l  + ersatzteile station s
+genroom  robodock station l  + ersatzteile station s 10x8+
 genroom  abwehr station m
 genroom  heliumwerk cryo m  + kaeltezentrale cryo s
 gensection 5  sec.l18_archiv
 genroom  rechenhalle server l =_  + kaeltezentrale cryo s
 genroom  archiv_saum server m
-genroom  codetresor server m  + ersatzteile station s
+genroom  codetresor server m  + ersatzteile station s 10x8+
 gensection 6  sec.l18_kern
 genroom  kernhalle cryo r
 gentheme      cryo server cryo station

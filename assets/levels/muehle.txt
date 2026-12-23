@@ -48,26 +48,27 @@ npcafter vorarbeiter bossdead
 autotalk vorarbeiter
 
 genrooms      19
+genwealth     2
 genside       7
 gensize       12 18 10 15
 gensection 1  sec.l23_rampe
-genroom  schlackenrampe works m  : ausruestung station s
+genroom  schlackenrampe works m 10x10+  : ausruestung station s
 genroom  geschuetzstand works m  + waffenkammer gangway k
 gensection 2  sec.l23_brecher
-genroom  brecherei works l  + lager cargo s
+genroom  brecherei works l  + lager cargo s 8x8+
 genroom  zentrifugen works l
 gensection 3  sec.l23_guss
 genroom  giesshalle furnace l =~  : bordwerkstatt station s
 genroom  kokillen furnace m
-genroom  pumpenraum works m  + lager cargo s
+genroom  pumpenraum works m  + lager cargo s 8x8+
 gensection 4  sec.l23_block
-genroom  strafzeit server m  + kernlager server s
-genroom  wohnblock hall l @d  + messe hall s
+genroom  strafzeit server m  + kernlager server s 10x6+
+genroom  wohnblock hall l 14x12 @d  + messe hall s 10x10+
 gensection 5  sec.l23_sonne
 genroom  sonnenblick gangway m @c
-genroom  walzwerk works l  + bordwerkstatt station s
+genroom  walzwerk works l 16x12  + bordwerkstatt station s
 gensection 6  sec.l23_halle3
-genroom  kranbahn furnace l =~  + lager cargo s
+genroom  kranbahn furnace l =~  + lager cargo s 8x8+
 genroom  ofenhalle furnace o
 gentheme      furnace furnace works server furnace
 genstarttheme works

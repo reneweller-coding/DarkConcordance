@@ -38,12 +38,13 @@ bossmusic boss2
 npcafter okafor bossdead
 
 genrooms      16
+genwealth     1
 genside       6
 gensize       12 18 10 15
 # Der Ort ist nach Plan gebaut: Landefeld, Siedlung, Räumung, Lager, Nachtseite (assets/sets/halden.txt).
 gensection 1  sec.l8_landefeld
 genroom  landerampe dusk l
-genroom  frachtwaage cargo m
+genroom  frachtwaage cargo m 12x8+
 gensection 2  sec.l8_siedlung
 genroom  windpumpe dusk m @b
 genroom  bauernhaus dusk l @c  : brunnen dusk m

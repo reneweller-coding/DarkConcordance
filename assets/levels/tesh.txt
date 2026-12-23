@@ -34,12 +34,13 @@ bossmusic boss2
 npcafter pell bossdead
 
 genrooms      17
+genwealth     1 alien
 genside       6
 gensize       12 18 10 15
 # Nach Plan: Bergungslager, die Hallen, die tiefen Hallen, Zerlegeplatz, die inneren Räume (assets/sets/tesh.txt).
 gensection 1  sec.l10_lager
 genroom  bergungslager works l
-genroom  probenlager works m  : schneidgeraet works l
+genroom  probenlager works m 12x10  : schneidgeraet works l
 gensection 2  sec.l10_hallen
 genroom  pendelhalle alien l @b
 genroom  rippenfeld alien l @d
@@ -48,7 +49,7 @@ genroom  kugelhalle alien l @e
 genroom  stufenhalle alien l @c
 genroom  lichtschacht alien l
 gensection 4  sec.l10_zerlege
-genroom  anschnitt alien l  : meistertisch works m
+genroom  anschnitt alien l  : meistertisch works m 10x8+
 genroom  foerderband alien l
 gensection 5  sec.l10_innen
 genroom  zaehlwand alien l

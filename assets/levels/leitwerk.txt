@@ -40,24 +40,25 @@ npcafter ysolde bossdead
 autotalk ysolde
 
 genrooms      17
+genwealth     2
 genside       6
 gensize       12 18 10 14
 gensection 1  sec.l24_schleuse
 genroom  kaelteschleuse server m  : ausruestung station s
 gensection 2  sec.l24_gestelle
-genroom  gestellhalle server l  + kernlager server s
-genroom  kaeltezentrale cryo m
+genroom  gestellhalle server l  + kernlager server s 10x6+
+genroom  kaeltezentrale cryo m 10x10+
 genroom  taktraum server m
 gensection 3  sec.l24_gestell41
 genroom  gestellhalle server l @c  + ersatzteile station s
-genroom  kernwerkstatt server m  + kernlager server s
+genroom  kernwerkstatt server m  + kernlager server s 10x6+
 gensection 4  sec.l24_schicht
 genroom  verbindung gangway g  : ausruestung station s ?0.6
 genroom  stromverteilung works m  + bordwerkstatt station s
 genroom  schichtleitung server m
 gensection 5  sec.l24_einwahl
 genroom  wiegenkammer server m
-genroom  einwahl server m  : kaeltezentrale cryo s ?0.6
+genroom  einwahl server m 10x10+  : kaeltezentrale cryo s 10x10+ ?0.6
 genroom  vorposten server m  + waffenkammer gangway k
 gensection 6  sec.l24_kern
 genroom  leitkern server q

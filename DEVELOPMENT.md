@@ -711,13 +711,29 @@ differs with every game, the order and the neighbours do not.
   metres north of a platform open for what hangs beside it. After it the rooms that open off it: `+` behind
   a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
   way in, so what a line speaks of is there.
-- `genwealth 1 | 2 | 3` builds the rooms as large as a ship or a station would (23.12.2026; the cold-chain transport is
-  the first): 1 a poor place (a mining station), 2 an ordinary one, 3 a rich one with room to spare. A cabin is then
-  6 by 8 m instead of 10 by 12, a gangway two cells wide, the bridge 20 by 16 m; places under the open sky keep their
-  sizes. Two things go with it in a `genroom` line: the class `d`, the one deliberately huge hall of a place (32 to 40
-  by 22 to 28 m), and a size of the room's own in metres, `14x12`. In a compact plan the packs are smaller, there are
-  fewer lockers, and the generator writes `tightrooms 1` into the level: `Level::placeSets` then keeps only the doorway
-  cell itself free, and shooters and wall lamps make way for a room's furniture. Without the line nothing changes.
+- `genwealth 1 | 2 | 3 [theme ...] [theme=n ...]` builds the rooms as large as a ship or a station would (23.12.2026;
+  all places built to a plan but the Erzstrom, which lies open): 1 a poor place (a mining station), 2 an ordinary one, 3 a rich one with room to
+  spare. A cabin is then 6 by 8 m instead of 10 by 12, a gangway two cells wide, the bridge 20 by 16 m; places under
+  the open sky keep their sizes, and so do the themes named behind the number (nobody built the Tesh's halls for
+  people). `clinic=3` gives one theme another wealth: a rich laboratory in a poor mine.
+  - In a `genroom` line go with it the class `d`, the one deliberately huge hall of a place (32 to 40 by 22 to 28 m), and
+    a size of the room's own in metres: `14x12` exactly so, `14x12+` at least so. Most `+` sizes come from the room's
+    main piece: it has to fit with a way round it.
+  - In a compact plan the packs are smaller, there are fewer lockers (in the corners first), doors sit near the corners,
+    and the generator writes `tightrooms 1` into the level: `Level::placeSets` then keeps only the doorway cell itself
+    free (in a room of 48 cells and more its neighbours too), shooters and wall lamps make way for a room's furniture,
+    people of a crowd stand where they close no way, never before a shut door (`Game::standsAside`),
+    and an enemy gives a fifth more experience, as a place holds about a sixth fewer of them.
+  - A `role` may stand twice in one set file with two ranges of cells: the small room's version and the large hall's
+    (the market lane, the crawlers' garage, the refugee camp).
+  - Without the line nothing changes.
+- What a planned room is known by (the first set its `role` names) turns its back to the camera, against a south wall, only
+  where neither another wall nor its `or` set fits; the log then says "SETS: ... with the back to the camera".
+- A shot starts at the hero's chest when an enemy stands closer than the muzzle (`Game::shootPellet`), and a ray that starts
+  inside a figure hits it: before, nobody at arm's length could be shot.
+- `turns <seconds>`: the station turns once in so many seconds. The sky under a window in its floor wanders past, and with
+  it the star or the world of the level's `star` / `view planet`; the sunlight through the floor comes and goes
+  (`Game::starNow`, `Game::skyTurn`).
 - `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
   its line says. `bare <themes>`: walls without pipes. `genpack 111 2.0 hold cargo`: that pack in rooms of these themes
   only.
@@ -891,7 +907,9 @@ places keep theirs. The six boss halls that had no role of their own borrowed ot
 now.
 - **No place without a way through** (`LevelWays.cpp`, `Level::keepWays`): a set keeps its cells clear of the ways, but its pieces reach beyond them, and on about one seed in twenty two large
   ones shut a way between them. Once the place is built, a search on squares of a quarter metre goes from the start along the route and then to every larger floor that blocks alone cut off;
-  where only blocks stand in the way, the fewest of them lose their collision (nearly always one circle; the piece itself stays). Breakables are no obstacle. The log says "WAYS: ...";
+  where only blocks stand in the way, the fewest of them lose their collision (nearly always one circle; the piece itself stays). Breakables are no obstacle. The log says "WAYS: ..."; in
+  a place with small rooms "NARROW: n at x,z" names passages of the route under 1.3 m (nothing is changed there);
+  a rescue capsule never moves, so the blocks beside it give way;
   `work/look_plan/wege.py LEVEL:1-12 ...` counts them per place.
 
 **Memory across places** (23.12.2026). raylib's meshes and textures belong to nobody, and until now a place's walls, pieces,

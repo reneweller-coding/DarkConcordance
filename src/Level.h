@@ -647,6 +647,7 @@ public:
     float       m_lampReach = 1.0f;           ///< ... and their reach times this
     std::string m_planetTex = "reddwarf";     ///< the body in the sky ("star")
     float       m_planetGlow = 2.2f;          ///< its own light
+    float       m_turns = 0.0f;               ///< a turning station: seconds for one turn; the stars pass below its floor (0: still)
     std::string m_faction;                    ///< whose men: "" the Skimmers, "concession", "clearance", "security"
     float       m_pressure = 0.0f;            ///< seconds between the guard's reinforcements (0 none)
     std::string m_machine = "tug";            ///< the machine at the berth: tug, rig, bell, lance

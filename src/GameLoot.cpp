@@ -168,7 +168,9 @@ int Game::xpFor( const Foe &f ) const
     }
     // A champion is worth four, the guardian of a level's end ten.
     if ( f.m_elite ) base *= f.m_elite == 2 ? 10 : ( f.m_elite == 3 ? 7 : 4 );
-    return (int)( base * ( 1.0f + 0.15f * ( areaLevel() - 1 ) ) );
+    // (Rooms as small as aboard hold a sixth fewer of them: what a place teaches stays the same.)
+    const float few = m_level.m_tight && f.m_kind != FoeE::TAXATOR && f.m_elite != 2 ? 1.2f : 1.0f;
+    return (int)( base * few * ( 1.0f + 0.15f * ( areaLevel() - 1 ) ) );
 }
 
 void Game::gainXp( int xp )

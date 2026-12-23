@@ -1470,6 +1470,8 @@ private:
     void buildRing();
     void loadAct34();
     void startWave();
+    /** @return a cell where someone may stand in a small room: the ways round them stay open */
+    bool standsAside( int r, int c ) const;
     void updateAct34( float dt, GameInput &in );
     void applyVista( float dt );
     void poseAct34( std::vector<Drawable> &out );
@@ -1580,6 +1582,10 @@ private:
     bool hideFrom( Person &q, const std::vector<Vector3> &threats );
     void updateScene( float dt, GameInput &in );
     void drawView( Gfx &gfx );
+    /** @return how far a turning station ("turns s") has turned by now (rad); 0 where nothing turns */
+    float skyTurn() const { return m_level.m_turns > 0.0f ? 2.0f * PI * fmodf( m_time / m_level.m_turns, 1.0f ) : 0.0f; }
+    /** @return where the star is now: from a turning station it goes round, half the time below the floor */
+    Vector3 starNow() const;
     void drawPlumes( Gfx &gfx );
     void poseShip( std::vector<Drawable> &out );
 
@@ -1749,6 +1755,7 @@ private:
     std::vector<Ship> m_ships;
     Vector3           m_star = { 0, 0, 0 }, m_ownPlume = { 0, 0, 0 }, m_patrol = { 0, 0, 0 };
     float             m_starRadius = 0.0f;
+    Vector3           m_starRound = { 0, 0, 0 };   ///< round what a turning station turns: the middle of its floor windows
     int               m_ilka = -1;      ///< Ilka among the people (in her nook)
     int               m_ilkaRun = -1;   ///< Ilka at the start, who runs back to her container
     size_t            m_ilkaStep = 0;   ///< the point of her way she runs to

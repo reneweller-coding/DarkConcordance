@@ -347,6 +347,9 @@ void Game::loadAct34()
         Vector3 p = m_level.centre( r, c );
         for ( const Prop &pr : m_level.m_props )
             if ( Vector2Distance( { p.x, p.z }, { pr.m_pos.x, pr.m_pos.z } ) < pr.m_radius + 2.2f ) open = false;
+        // (In rooms as small as aboard beside whatever leaves one ways round them all: the free cells about them hang
+        // together, so nobody closes one.)
+        if ( m_level.m_tight ) open = standsAside( r, c );
         if ( !open ) continue;
         Person q = {};
         q.m_pos = Vector3Add( p, { ( rnd() - 0.5f ) * 0.8f, 0.0f, ( rnd() - 0.5f ) * 0.8f } );
@@ -360,6 +363,32 @@ void Game::loadAct34()
         m_blocked.insert( r * m_level.cols() + c );
         if ( (int)m_people.size() >= crowd ) break;
     }
+}
+
+bool Game::standsAside( int r, int c ) const
+{
+    auto passes = [&]( int y, int x )
+    {
+        if ( !m_level.walkable( y, x ) || m_blocked.count( y * m_level.cols() + x ) ) return false;
+        const Vector3 p = m_level.centre( y, x );
+        for ( const Prop &q : m_level.m_props )
+            if ( Vector2Distance( { p.x, p.z }, { q.m_pos.x, q.m_pos.z } ) < q.m_radius + 0.55f ) return false;
+        return true;
+    };
+    if ( !m_level.roomAt( r, c ) || !passes( r, c ) ) return false;
+    // Round the cell: its free neighbours in one piece, at least four of them, all of its own room.
+    const int ring[8][2] = { { -1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 1, 0 }, { 1, -1 }, { 0, -1 }, { -1, -1 } };
+    bool      free[8];
+    int       count = 0, pieces = 0;
+    for ( int k = 0; k < 8; ++k )
+    {
+        const int y = r + ring[k][0], x = c + ring[k][1];
+        if ( m_level.walkable( y, x ) && m_level.roomAt( y, x ) != m_level.roomAt( r, c ) ) return false;
+        if ( k % 2 == 0 && m_level.cell( y, x ).m_kind == CellE::DOOR ) return false;   // (a shut door is a way, too)
+        free[k] = passes( y, x ), count += free[k];
+    }
+    for ( int k = 0; k < 8; ++k ) pieces += free[k] && !free[( k + 7 ) % 8];
+    return count >= 4 && pieces <= 1;
 }
 
 void Game::startWave()
@@ -671,7 +700,7 @@ void Game::updateAct34( float dt, GameInput &in )
         for ( int dr = -1; dr <= 1 && solid; ++dr )
             for ( int dc = -1; dc <= 1 && solid; ++dc ) solid = m_level.cell( r + dr, c + dc ).m_kind != CellE::VOID;
         if ( solid ) m_lavaSafe = m_pos;
-        if ( m_pos.y < -0.8f )
+        if ( m_pos.y < -0.8f && !m_liftGoing )   // (the lift goes down past it)
         {
             for ( int k = 0; k < 24; ++k )
                 m_particles.push_back(

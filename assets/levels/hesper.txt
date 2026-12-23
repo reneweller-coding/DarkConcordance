@@ -49,6 +49,7 @@ bossmusic boss2
 npcafter kern bossdead
 
 genrooms      14
+genwealth     2
 genside       5
 gensize       11 17 9 14
 gensection 1  sec.l7_lande
@@ -56,16 +57,16 @@ genroom  windschleuse gangway m
 genroom  landedeck deck l  : wetterwarte gangway s
 gensection 2  sec.l7_raffinerie
 genroom  kolonnen deck l =^  : probenkammer coldstore s
-genroom  verdichter works m  + lager cargo s
+genroom  verdichter works m 12x10+  + lager cargo s 8x8+
 gensection 3  sec.l7_ballon
 genroom  ankerdeck deck l =^ @c
-genroom  heizwerk works m
+genroom  heizwerk works m 12x10+
 genroom  rohrsteg deck g
 gensection 4  sec.l7_platt17
-genroom  wohnplattform hall m  + kojen pods k
-genroom  steuerraum server m @e
+genroom  wohnplattform hall m 12x8+  + kojen pods k
+genroom  steuerraum server m 12x8+ @e
 gensection 5  sec.l7_verladung
-genroom  kugeltanks deck l =^  + pumpenraum works s
+genroom  kugeltanks deck l =^  + pumpenraum works s 10x8+
 genroom  verladearm deck l =^
 genroom  glockendeck deck b
 genshape deck

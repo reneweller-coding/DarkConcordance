@@ -57,6 +57,17 @@ void Level::keepWays()
                     kind[(size_t)( r * Fine + y ) * cols + c * Fine + x] = here;
                 }
         }
+    // A capsule stays where it is: its foot is no way, the blocks beside it give way.
+    for ( const Marker &m : m_markers )
+    {
+        if ( m.m_kind != 'C' ) continue;
+        const Vector3 at = centre( m.m_row, m.m_col );
+        for ( int y = ( m.m_row - 1 ) * Fine; y < ( m.m_row + 2 ) * Fine; ++y )
+            for ( int x = ( m.m_col - 1 ) * Fine; x < ( m.m_col + 2 ) * Fine; ++x )
+                if ( y >= 0 && x >= 0 && y < rows && x < cols &&
+                     hypotf( ( x + 0.5f ) * Size - at.x, ( y + 0.5f ) * Size - at.z ) < 0.75f + Body )
+                    kind[(size_t)y * cols + x] = -1;
+    }
     // How many blocks lie on each square (what breaks is none).
     std::vector<unsigned char> blocks( kind.size(), 0 );
     std::set<int>              loose;
@@ -206,6 +217,30 @@ void Level::keepWays()
         if ( int last = find( part, false ); last >= 0 ) open( last, "a floor" );
     }
     if ( opened ) TraceLog( LOG_WARNING, "WAYS: %d blocks taken out", opened );
+    if ( !m_tight ) return;
+    // In rooms as small as aboard: where the route leaves less than 1.3 m between two pieces (passable, but one gets
+    // caught there in a fight). Told only: the room wants to be larger, or its main piece smaller.
+    std::vector<unsigned char> narrow( blocks.size(), 0 );
+    for ( int i = cols + 1; i < (int)kind.size() - cols - 1; ++i )
+        for ( int d : { -cols - 1, -cols, -cols + 1, -1, 1, cols - 1, cols, cols + 1 } )
+            if ( kind[(size_t)( i + d )] < 0 || blocks[(size_t)( i + d )] ) narrow[(size_t)i] = 1;
+    blocks.swap( narrow );
+    at = start;
+    for ( size_t w = 1; w < m_route.size(); ++w )
+    {
+        std::vector<int> to = squares( m_route[w].first, m_route[w].second );
+        if ( to.empty() ) continue;
+        ++search;
+        for ( int i : to ) goal[(size_t)i] = search;
+        const int last = find( at, true );
+        int       squeeze = 0, where = 0;
+        for ( int i = last; i >= 0; i = from[(size_t)i] )
+            if ( blocks[(size_t)i] && kind[(size_t)i] == 0 && goal[(size_t)i] != search ) ++squeeze, where = i;
+        if ( squeeze > 1 )
+            TraceLog( LOG_WARNING, "NARROW: %d at %.0f,%.0f", squeeze, ( where % cols + 0.5f ) * Size,
+                      ( where / cols + 0.5f ) * Size );
+        at = to;
+    }
 }
 
 }   // namespace spaceopera

@@ -52,11 +52,12 @@ npcafter lancecore bossdead
 autotalk lancecore
 
 genrooms      15
+genwealth     2
 genside       6
 gensize       11 17 9 14
 gensection 1  sec.l11_anleger lamp cold 0.8
 genroom  dosisschleuse gangway m @a
-genroom  anzugwaesche service m  + abschirmlager cargo s
+genroom  anzugwaesche service m 12x10  + abschirmlager cargo s
 gensection 2  sec.l11_schicht lamp soft 0.9
 genroom  bleikojen pods m @d
 genroom  durchreiche hall m

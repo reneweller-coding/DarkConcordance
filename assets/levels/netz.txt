@@ -50,26 +50,27 @@ npcafter ilka bossdead
 autotalk ilka
 
 genrooms      15
+genwealth     2
 genside       5
 gensize       12 18 10 14
 gensection 1  sec.l25_kantine lamp amber 0.7
-genroom  erinnerte_kantine hall m
-genroom  ausgabetheke hall m  + vorratsraum hall k
+genroom  erinnerte_kantine hall m 12x8+
+genroom  ausgabetheke hall m 14x8+  + vorratsraum hall k
 gensection 2  sec.l25_klasse lamp green 0.45
-genroom  klasse clinic m
+genroom  klasse clinic m 14x8+
 genroom  tafelzimmer clinic l  : lehrerzimmer clinic k
 gensection 3  sec.l25_kueche lamp amber 0.65
 genroom  familienkueche station m
 genroom  kuehlzeile station l
-genroom  tuerenflur station m @b
+genroom  tuerenflur station m 12x8+ @b
 gensection 4  sec.l25_gleis lamp white 0.6
 genroom  bahnsteig_ohne_zug works l @c
 genroom  wartehalle_gleis works m  + fundbuero works k
 gensection 5  sec.l25_uhr lamp white 0.55
-genroom  uhrenplatz deck m @d
-genroom  stempeluhr deck m
+genroom  uhrenplatz deck m 12x10+ @d
+genroom  stempeluhr deck m 14x8+
 gensection 6  sec.l25_namen lamp white 0.7
-genroom  namenswand cryo m
+genroom  namenswand cryo m 12x8+
 genroom  strichraum cryo m
 genroom  netzmitte net b
 gentheme      net net net

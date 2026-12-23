@@ -164,6 +164,7 @@ void Game::loadShip( Gfx &gfx, const std::string &assets )
     if ( m_level.m_starAt.w > 0.0f )
         m_star = Vector3Add( c, { m_level.m_starAt.x, m_level.m_starAt.y, m_level.m_starAt.z } ),
         m_starRadius = m_level.m_starAt.w;
+    m_starRound = c;
     if ( m_level.m_glass.empty() || m_level.m_view == "planet" ) return;   // no ships braking in a chain
     for ( int i = 0; i < 12; ++i )
     {
@@ -570,12 +571,20 @@ void Game::updateScene( float dt, GameInput &in )
         m_finished = true;
 }
 
+Vector3 Game::starNow() const
+{
+    if ( m_level.m_turns <= 0.0f ) return m_star;
+    Vector3 off = Vector3RotateByAxisAngle( Vector3Subtract( m_star, m_starRound ), { 1.0f, 0.0f, 0.0f }, skyTurn() );
+    return Vector3Add( m_starRound, off );
+}
+
 void Game::drawView( Gfx &gfx )
 {
     if ( m_skyTex.id == 0 ) return;
+    const Vector3 at = starNow();
     Matrix star = MatrixMultiply(
         MatrixMultiply( MatrixScale( m_starRadius, m_starRadius, m_starRadius ), MatrixRotateX( 0.3f ) ),
-        MatrixTranslate( m_star.x, m_star.y, m_star.z ) );
+        MatrixTranslate( at.x, at.y, at.z ) );
     float storm = m_flareState == 1 ? m_flareT / 8.0f : ( m_flareState == 2 ? 3.0f : 0.0f );
     gfx.planet( m_sphere, star, m_starTex, m_time * 0.0004f, m_level.m_planetGlow * ( 1.0f + storm ) );
     if ( !m_level.m_glass.empty() && m_level.m_view != "planet" ) drawPlumes( gfx );

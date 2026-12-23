@@ -52,7 +52,25 @@ role geschuetzgasse deck,street 60 400
   use stall 2
   fill sacks stall scrap crates barrels
   centre pallet
-role notlager cargo 40 400
+# The camp in the great cargo hall: tent beside tent, what people could carry between them.
+role notlager cargo 90 999
+  light soft 0.8
+  camera 1.15
+  use tent 1 at 0.16 0.24
+  use tent_b 1 at 0.39 0.24
+  use tent_c 1 at 0.62 0.24
+  use tent 1 at 0.85 0.24
+  use tent_c 1 at 0.16 0.76
+  use tent 1 at 0.39 0.76
+  use tent_b 1 at 0.62 0.76
+  use tent_c 1 at 0.85 0.76
+  use stove_mid 3
+  use luggage 4
+  use cots 2
+  use queue 2
+  fill luggage sacks queue bunks
+  centre cabintable stove_mid
+role notlager cargo 40 89
   light soft 0.75
   camera 1.1
   use tent 1 at 0.28 0.5
