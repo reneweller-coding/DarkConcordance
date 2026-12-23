@@ -2102,6 +2102,15 @@ private:
                 // A ball of water floating over the floor, away from the walls.
                 int   y = m_rng.range( r.m_r0 + 3, r.m_r1 - 3 ), x = m_rng.range( r.m_c0 + 3, r.m_c1 - 3 );
                 float radius = 2.5f + m_rng.f() * 1.6f;
+                if ( !m_rc.m_plan.empty() )
+                {
+                    // In a plan's room it keeps off the piece the room is known by (the north wall or the middle): to one
+                    // side, in the southern half, and smaller.
+                    const int w = r.m_c1 - r.m_c0, h = r.m_r1 - r.m_r0;
+                    x = ( x & 1 ) ? r.m_c0 + std::max( 2, w / 5 ) : r.m_c1 - std::max( 2, w / 5 );
+                    y = std::min( r.m_r1 - 2, r.m_r0 + h * 3 / 4 );
+                    radius = 2.2f + ( radius - 2.5f ) * 0.5f;
+                }
                 m_extra.push_back( "water " + cellText( y, x ) + " " + std::to_string( radius ).substr( 0, 4 ) );
             }
             if ( outdoor( room.m_theme ) && m_rng.chance( m_rc.m_oxygen * 0.5f ) ) put( r, ';' );
