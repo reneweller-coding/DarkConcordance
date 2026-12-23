@@ -1,0 +1,103 @@
+# Talgrund (Unzu's tale): a farming settlement of 412. The painted welcome sign, the one pump, the three cows, the tea
+# table laid for a survey drone, the barn with the child's drawing, the container where sixty-one wait, the census post,
+# the Thorough Examination. Pieces: src/LevelTalgrund.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What lies about, each in at most two rooms.
+set tgchurns wall 2 2
+  piece tgfill 0 0.1 0 0
+set tgcrates wall 2 2
+  piece tgfill 0 0.1 0 1
+set tgrakes wall 2 2
+  piece tgfill 0 0.1 0 2
+set tgwash wall 2 2
+  piece tgfill 0 0.1 0 3
+set tgtoys wall 2 2
+  piece tgfill 0 0.1 0 4
+set tgtags wall 2 2
+  piece tgfill 0 0.1 0 5
+
+# What each room is known by from its door.
+set tgwelcome free 8 3
+  piece tgwelcome 0 0
+set tgpump free 8 4
+  piece tgpump 0 0
+set tgbyre free 8 4
+  piece tgbyre 0 0
+set tgtea free 8 4
+  piece tgtea 0 0
+set tgbarn free 6 3
+  piece tgbarn 0 0
+set tgbarn_eng free 4 2
+  piece tgbarn 0 0
+set tgcontainer free 8 4
+  piece tgcontainer 0 0
+set tgdesk free 8 5
+  piece tgdesk 0 0
+set tgexamine free 8 4
+  piece tgexamine 0 0
+
+role willkommen yard 26 500
+  camera 1.05
+  light amber 0.6
+  use tgwelcome 1 at 0.5 0.35
+  use tgrakes 2
+  use tgchurns 2
+  fill tgrakes tgchurns
+role pumpenplatz yard 26 500
+  camera 1.05
+  light amber 0.6
+  use tgpump 1 at 0.5 0.45
+  use tgchurns 2
+  use tgwash 2
+  fill tgchurns tgwash
+role kuhstall yard 26 500
+  camera 1.1
+  light amber 0.55
+  use tgbyre 1 at 0.5 0.4
+  use tgrakes 2
+  use tgcrates 2
+  fill tgrakes tgcrates
+role teetisch park 26 500
+  camera 1.05
+  light soft 0.6
+  use tgtea 1 at 0.5 0.45
+  use tgtoys 2
+  use tgwash 2
+  fill tgtoys tgwash
+role scheune yard 26 500
+  light amber 0.6
+  use tgbarn 1 at 0.5 0.25
+  or tgbarn_eng
+  use pallet 2
+  use pallet 2
+  use g_sacks 2
+  use tgtoys 2
+  use tgcrates 2
+  fill tgtoys tgcrates
+role speicher yard 20 90
+  light amber 0.45
+  use tgcrates 2
+  use g_sacks 2
+  fill g_sacks
+role erfassung street 26 500
+  light white 0.5
+  use tgdesk 1 at 0.5 0.25
+  use tgtags 3
+  use g_bench 1
+  fill tgtags g_bench
+role container61 street 26 500
+  camera 1.05
+  light cold 0.6
+  use tgcontainer 1 at 0.5 0.25
+  use tgtags 3
+  use g_crates 2
+  fill tgtags g_crates
+role pruefung net 150 999
+  camera 1.2
+  light white 0.6
+  use tgexamine 1 at 0.5 0.3
+  use netpane 3
+  fill netpane
+role gang_talgrund yard,park,street,net 6 80 corridor
+  fill g_barrels g_sacks

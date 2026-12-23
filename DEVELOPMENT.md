@@ -850,6 +850,29 @@ a workshop, a playground with a child's bicycle, school lockers), the guidance c
 stowaway's camp) and the catch basket (catcher arms, sorting gate) before the catcher's station (`fangstation container b`).
 Container floors are tread plate; the former container floor washed out to white under the lamps.
 
+**The drowned quarter** (`ertrunken`, src/LevelDrowned.cpp, assets/sets/drowned.txt). Five sections, rooms in the order one
+would build them: dry lock with the water marks and the divers' post, a lane of shop fronts (shutters half down, awnings
+and signs on both sides) with the stranded water taxi, noodle counter, washing lane, the flat with its bed adrift, the
+children's room, the stairwell, exchangers in ice, floating crates, three pump columns, wheel wall, the curved control desk
+with the order to hold the level, and in the last hall three pumps as tall as a man and a half before the gates. `genwater`
+and the water balls are as they were.
+
+**The net** (`netz`, src/LevelNet.cpp, assets/sets/net.txt). Six memories, each with its own wall and floor colour and
+light (canteen amber, school chalk green, kitchen evening orange, platform pale cyan-grey, clocks bone white, names white
+and red); blue stays in the corridors and the last hall. Every room has its own main piece: the table set for one, the
+counter, the desks turned away, the blackboard whose writing runs off into the air, the family table, a row of open cold
+cabinets, two rows of doors, the platform, the departure board, the clock without hands, the punch clock with its card
+racks, the wall of names, the strokes, the knot. Two engine additions: the level key `ownsigns` (every room is marked
+once, with its own floor sign) and tools/make_net_walls.py, which colours netwall/netgrid per memory (36 MB of albedo).
+
+**Corvin's Kessel** (`tale_corvin`, src/LevelKessel.cpp, assets/sets/kessel.txt). Three to four sections after the notes kessel1-4: the lane with the van, house numbers, boat garden, advertising square, the room, loading yard, equipment store, house 33, rubbish yard, cellar, village square. The tale keeps its old grade (nearly black and white), so the lamp colours of the sections barely show; ambient was raised because the cellar had a median of 7/255.
+
+**Dorra's Kalvar** (`tale_dorra`, src/LevelKalvar.cpp, assets/sets/kalvar.txt): command stand, gallery infirmary, stores, drill gun, leaflet square, grave field, wrecked clearer, conveyor, shift board, charges, depth seven.
+
+**Ione's night shift** (`tale_ione`, src/LevelShift.cpp, assets/sets/shift.txt): night desk, crate store, charging bays, welding track, break corner, core racks, maintenance line, handbook, dose board, relay centre, on station decks.
+
+**Unzu's Talgrund** (`tale_unzu`, src/LevelTalgrund.cpp, assets/sets/talgrund.txt): village sign, pump square, cow shed, tea table, barn with the counter, registration desk, container 61, the examination; 9 rooms instead of the old 15.
+
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,

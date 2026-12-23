@@ -1,0 +1,124 @@
+# Ione's night shift, maintenance deck three of the star lifter Kael: the night desk, the control crates, the racks of woken
+# units, the charging cradles, the welding machine, chapter nine, the dose board, the break corner, the maintenance line,
+# the relay. Pieces: src/LevelShift.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What lies about, each in at most two rooms.
+set shtools wall 2 2
+  piece shfill 0 0.1 0 0
+set shboxes wall 2 2
+  piece shfill 0 0.1 0 1
+set shgas wall 2 2
+  piece shfill 0 0.1 0 2
+set shcable wall 2 2
+  piece shfill 0 0.1 0 3
+set shoveralls wall 2 2
+  piece shfill 0 0.1 0 4
+set shcart wall 2 2
+  piece shfill 0 0.1 0 5
+set shfire wall 2 2
+  piece shfill 0 0.1 0 6
+
+# What each room is known by from its door.
+set shdesk free 7 4
+  piece shdesk 0 0
+set shcrates free 6 3
+  piece shcrates 0 0
+set shcrates_eng free 4 2
+  piece shcrates 0 0
+set shracks free 8 4
+  piece shracks 0 0
+set shcradles free 6 2
+  piece shcradles 0 0
+set shwelder free 8 4
+  piece shwelder 0 0
+set shmanual free 6 2
+  piece shmanual 0 0
+set shdose free 8 4
+  piece shdose 0 0
+set shrest free 8 4
+  piece shrest 0 0
+set shline free 8 4
+  piece shline 0 0
+set shrelay free 8 8
+  piece shrelay 0 0
+
+role nachtpult works 26 500
+  light cold 0.65
+  use shdesk 1 at 0.5 0.25
+  use shcart 2
+  use shoveralls 2
+  fill shcart shoveralls
+  centre cabintable
+role kistenlager works 26 500
+  light white 1.2
+  use shcrates 1 at 0.5 0.4
+  or shcrates_eng
+  use pallet 2
+  use pallet 2
+  use crates 2
+  use shboxes 3
+  use shtools 1
+  fill shboxes shtools
+  centre partspallet
+role kernracks server 40 500
+  camera 1.1
+  light cold 0.55
+  use shracks 1 at 0.5 0.45
+  use shboxes 2
+  use shfire 2
+  fill shboxes shfire
+role ladebuchten works 26 500
+  light amber 1.2
+  use shcradles 1 at 0.5 0.25
+  use shcable 3
+  use shgas 1
+  fill shcable shgas
+  centre partspallet
+role schweissbahn station 26 500
+  light amber 0.6
+  use shwelder 1 at 0.5 0.45
+  use shgas 3
+  use shtools 2
+  fill shgas shtools
+  centre barrelrow
+role handbuch works 26 500
+  light red 0.5
+  use shmanual 1 at 0.5 0.25
+  use shfire 3
+  use shcart 2
+  fill shfire shcart
+  centre cabintable
+role dosisbrett station 26 200
+  light green 0.5
+  use shdose 1 at 0.5 0.25
+  use shoveralls 3
+  fill shoveralls
+  centre pallet
+role pausenecke station 26 500
+  light soft 0.6
+  use shrest 1 at 0.5 0.25
+  use shcart 2
+  use shoveralls 1
+  fill shcart shoveralls
+  centre cabintable
+role wartungsleitung server 26 500
+  light accent 0.55
+  use shline 1 at 0.5 0.25
+  use shcable 3
+  use shtools 1
+  fill shcable shtools
+  centre manifold
+role relaiszentrale hall 150 999
+  camera 1.2
+  light accent 0.85
+  use shrelay 1 at 0.5 0.35
+  use shcable 3
+  fill shcable
+role ersatzkerne works 20 90
+  light red 0.45
+  use shboxes 2
+  use shfire 1
+  fill shboxes shfire
+role gang_shift works,station,server 6 80 corridor
+  fill g_locker g_board

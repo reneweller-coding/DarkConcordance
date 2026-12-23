@@ -13,20 +13,53 @@ fog      0.006 0.03 0.55 1.2
 fogcolor 0.0010 0.0030 0.0032
 ambient  0.03 0.05 0.055 0.022 0.032 0.036
 walls    3.2
+walltex  deck deckrust
+walltex  service podwall
+walltex  works wall
+walltex  gangway heavyplate
+walltex  station toolwall
+walltex  exchanger hullplate
+walltex  coldstore frostplate
+floortex deck rubbermat
+floortex service composite
+floortex gangway floodgrate
+floortex works treadplate
+floortex station rubbermat
+floortex exchanger catwalk
+floortex coldstore frostplate
+bare     deck service gangway coldstore
+sets     drowned
+camera   0.85
 area     7
 next     velm.txt
 gate     bossdead
 ambience water
 music    ertrunken
 
-walltex  street algae
-floortex street wetfloor
-floortex works wetfloor
-
-genrooms      12
+genrooms      14
 genside       4
 gensize       11 17 9 14
-gentheme      street street works service exchanger coldstore
+gensection 1  sec.l4_schleuse lamp amber 0.6
+genroom  trockenschleuse gangway m
+genroom  taucherposten service m  + geraetekammer station s
+gensection 2  sec.l4_gasse lamp cold 0.8
+genroom  ladengasse deck a
+genroom  nudelkueche deck m @c  : kiosk deck s
+genroom  waschgasse deck l
+gensection 3  sec.l4_wohnungen lamp soft 0.8
+genroom  wohnung service m @e
+genroom  kinderzimmer service m  : waschraum service s
+genroom  treppenhaus gangway m
+gensection 4  sec.l4_kaltwerk lamp white 0.8
+genroom  tauscherhalle exchanger l
+genroom  kaltlager coldstore m
+gensection 5  sec.l4_pumpen lamp red 0.5
+genroom  pumpensaeulen works l @d
+genroom  radwand works m  + abschoepferlager gangway s
+genroom  leitpult works m
+genroom  pumpenhalle works b
+gentheme      deck deck works service exchanger coldstore
+genstarttheme gangway
 genarenatheme works
 genarena      hydraulic
 genwater      0.65

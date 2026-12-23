@@ -198,6 +198,54 @@ public:
      */
     bool oreStream( const std::string &name, unsigned v );
 
+    /**
+     * @brief What the drowned quarter's rooms are known by (LevelDrowned.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool drowned( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the net's memories are known by (LevelNet.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool net( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the rooms of Kessel are known by (LevelKessel.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool kessel( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the rooms of Kalvar are known by (LevelKalvar.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool kalvar( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the rooms of Ione's night shift are known by (LevelShift.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool shift( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the rooms of Talgrund are known by (LevelTalgrund.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool talgrund( const std::string &name, unsigned v );
+
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
     static constexpr Color   Steel = { 150, 154, 158, 255 }, Dark = { 50, 54, 60, 255 }, Iron = { 98, 102, 106, 255 };

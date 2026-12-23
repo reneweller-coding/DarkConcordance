@@ -2747,6 +2747,820 @@ def stream_signs():
     sign( "fangstation", hall )
 
 
+def drowned_places():
+    """The drowned quarter: the water marks' gauge, the taxi's sign, the shops' signs, the pumps' plates, the child's
+    picture (a ball, in it a fish with legs), the order to hold the level."""
+    s = Screen( 256, 96, 0, ( 20, 24, 26 ) )
+    for i in range( 17 ):
+        s.line( [( 16 + i * 14, 62 ), ( 16 + i * 14, 80 if i % 4 else 90 )], PALE, 3 )
+    s.text( 128, 30, "1.6  2.4", CYAN, 36, True )
+    s.save( "display_pegel4", 6 )
+
+    s = Screen( 256, 72, 0, ( 40, 30, 8 ) )
+    s.ring( 40, 36, 20, line=AMBER, width=5 )
+    s.line( [( 26, 36 ), ( 54, 36 )], AMBER, 5 )
+    s.text( 158, 36, "47-B", AMBER, 46, True )
+    s.save( "display_taxi4", 6 )
+
+    for i, ( k, what ) in enumerate( ( ( AMBER, "bowl" ), ( CYAN, "fish" ), ( GREEN, "shirt" ) ) ):
+        s = Screen( 384, 72, 0, ( 18, 22, 26 ) )
+        s.box( 4, 4, 380, 68, line=k, width=3, r=8 )
+        if what == "bowl":
+            s.d.pieslice( ( 40 * 2, 6 * 2, 96 * 2, 58 * 2 ), 0, 180, fill=k )
+        elif what == "fish":
+            s.ring( 68, 36, 28, 16, fill=k )
+            s.d.polygon( [( 92 * 2, 36 * 2 ), ( 116 * 2, 18 * 2 ), ( 116 * 2, 54 * 2 )], fill=k )
+        else:
+            s.d.polygon( [( x * 2, y * 2 ) for x, y in ( ( 46, 18 ), ( 62, 12 ), ( 76, 12 ), ( 92, 18 ), ( 86, 34 ), ( 80, 30 ), ( 80, 58 ), ( 58, 58 ), ( 58, 30 ), ( 52, 34 ) )], fill=k )
+        s.rows( 136, 18, 360, 58, 3, k )
+        s.save( "display_laden4_%d" % i, 6 )
+
+    s = Screen( 192, 112, 0, ( 16, 22, 24 ) )
+    s.text( 96, 34, "P-4", PALE, 38, True )
+    s.bars( 24, 62, 168, 102, 8, DIM, RED )
+    s.save( "display_pumpe4", 6 )
+
+    s = Screen( 448, 344, 0, ( 224, 226, 214 ) )   # a child's crayons on foil
+    s.ring( 224, 172, 140, line=( 40, 120, 200 ), width=9 )
+    s.ring( 224, 172, 128, line=( 90, 170, 220 ), width=4 )
+    s.ring( 216, 156, 62, 36, fill=( 238, 120, 40 ) )
+    s.d.polygon( [( 270 * 2, 156 * 2 ), ( 322 * 2, 118 * 2 ), ( 322 * 2, 196 * 2 )], fill=( 238, 120, 40 ) )
+    s.ring( 186, 146, 9, fill=( 20, 30, 40 ) )
+    for x in ( 196, 244 ):
+        s.line( [( x, 190 ), ( x - 12, 236 ), ( x + 14, 240 )], ( 200, 60, 40 ), 9 )
+    for x, y in ( ( 130, 120 ), ( 310, 232 ), ( 300, 90 ) ):
+        s.ring( x, y, 11, line=( 40, 120, 200 ), width=4 )
+    for i in range( 8 ):   # her letters: blocks of crayon
+        s.box( 66 + i * 40, 320, 94 + i * 40, 338, fill=( 40, 100, 60 ), r=4 )
+    s.save( "display_kinderbild4", 14 )
+
+    s = Screen( 768, 308, 32 )   # the order: the level, held at its line
+    for i in range( 6 ):
+        x = 40 + i * 90
+        s.box( x, 40, x + 54, 250, line=DIM, width=3, r=6 )
+        s.box( x + 6, 118, x + 48, 244, fill=( 24, 110, 130 ) )
+    s.line( [( 20, 118 ), ( 580, 118 )], RED, 6 )
+    s.d.polygon( [( 596 * 2, 118 * 2 ), ( 628 * 2, 100 * 2 ), ( 628 * 2, 136 * 2 )], fill=RED )
+    s.text( 690, 118, "2.4", RED, 54, True )
+    s.box( 632, 190, 748, 260, line=RED, width=5, r=10 )
+    s.box( 660, 208, 720, 244, fill=RED, r=4 )
+    s.rows( 40, 266, 560, 298, 2, DIM )
+    s.save( "display_pegelbefehl" )
+
+
+def drowned_signs():
+    def line( d, *pts, w=26, fill=255 ):
+        d.line( [c for q in pts for c in q], fill=fill, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=26 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def waves( d, y, w=26 ):
+        for x0 in ( 90, 256 ):
+            d.arc( ( x0, y - 40, x0 + 90, y + 40 ), 0, 180, fill=255, width=w )
+            d.arc( ( x0 + 80, y - 40, x0 + 170, y + 40 ), 180, 360, fill=255, width=w )
+
+    def lock( d ):
+        ring( d, 256, 196, 110 )
+        for a in range( 4 ):
+            c, q = math.cos( a * math.pi / 4 ) * 110, math.sin( a * math.pi / 4 ) * 110
+            line( d, ( 256 - c, 196 - q ), ( 256 + c, 196 + q ), w=18 )
+        waves( d, 390 )
+
+    def helmet( d ):
+        ring( d, 256, 216, 130, 34 )
+        ring( d, 256, 216, 62 )
+        box( d, 130, 352, 382, 412 )
+
+    def gear_store( d ):
+        for x in ( 130, 226, 322 ):
+            box( d, x, 130, x + 64, 390 )
+            ball( d, x + 32, 110, 30 )
+
+    def shop( d ):
+        d.polygon( [( 90, 180 ), ( 140, 96 ), ( 372, 96 ), ( 422, 180 )], fill=255 )
+        for y in ( 214, 262 ):
+            box( d, 120, y, 392, y + 30 )
+        waves( d, 380 )
+
+    def bowl( d ):
+        d.pieslice( ( 110, 100, 402, 400 ), 0, 180, fill=255 )
+        line( d, ( 180, 120 ), ( 330, 220 ), w=20 )
+        line( d, ( 240, 100 ), ( 360, 200 ), w=20 )
+
+    def counter( d ):
+        box( d, 100, 130, 412, 190 )
+        box( d, 130, 190, 382, 340 )
+        for x in ( 180, 256, 332 ):
+            box( d, x - 22, 232, x + 22, 300, fill=0 )
+
+    def shirts( d ):
+        line( d, ( 80, 130 ), ( 432, 130 ), w=16 )
+        d.polygon( [( 150, 140 ), ( 110, 210 ), ( 150, 228 ), ( 164, 204 ), ( 164, 380 ), ( 252, 380 ), ( 252, 204 ), ( 266, 228 ), ( 306, 210 ), ( 266, 140 )], fill=255 )
+        box( d, 322, 140, 410, 340 )
+
+    def bed( d ):
+        box( d, 90, 230, 422, 300 )
+        box( d, 90, 160, 130, 340 )
+        box( d, 140, 196, 220, 236 )
+        waves( d, 400 )
+
+    def fish( d ):
+        ring( d, 256, 256, 180, 20 )
+        d.ellipse( ( 150, 190, 312, 300 ), fill=255 )
+        d.polygon( [( 296, 245 ), ( 380, 190 ), ( 380, 300 )], fill=255 )
+        ball( d, 190, 232, 14, 0 )
+        for x in ( 200, 260 ):
+            line( d, ( x, 292 ), ( x - 14, 360 ), ( x + 20, 364 ), w=18 )
+
+    def basin( d ):
+        d.pieslice( ( 110, 150, 402, 370 ), 0, 180, fill=255 )
+        line( d, ( 256, 260 ), ( 256, 120 ), ( 330, 120 ), w=28 )
+        for y in ( 172, 216 ):
+            ball( d, 330, y, 14 )
+
+    def stairs( d ):
+        for i in range( 5 ):
+            box( d, 92 + i * 66, 374 - i * 56, 158 + i * 66, 420, r=4 )
+        line( d, ( 100, 290 ), ( 390, 60 ), w=18 )
+
+    def coil( d ):
+        for i in range( 5 ):
+            line( d, ( 130 + i * 62, 120 ), ( 130 + i * 62, 390 ), w=30 )
+        line( d, ( 100, 190 ), ( 412, 190 ), w=20 )
+        line( d, ( 100, 320 ), ( 412, 320 ), w=20 )
+
+    def cratefloat( d ):
+        for x, y in ( ( 100, 100 ), ( 290, 170 ), ( 150, 290 ) ):
+            box( d, x, y, x + 120, y + 110 )
+            line( d, ( x, y ), ( x + 120, y + 110 ), w=14, fill=0 )
+
+    def pumps( d ):
+        for x in ( 100, 214, 328 ):
+            box( d, x, 190, x + 86, 410 )
+            box( d, x + 18, 110, x + 68, 182 )
+        line( d, ( 143, 110 ), ( 143, 80 ), ( 371, 80 ), ( 371, 110 ), w=18 )
+
+    def wheel( d ):
+        ring( d, 256, 256, 160, 36 )
+        for a in range( 3 ):
+            c, q = math.cos( a * math.pi / 3 ) * 160, math.sin( a * math.pi / 3 ) * 160
+            line( d, ( 256 - c, 256 - q ), ( 256 + c, 256 + q ), w=26 )
+        ball( d, 256, 256, 44 )
+
+    def arms( d ):
+        line( d, ( 120, 380 ), ( 340, 160 ), w=48 )
+        line( d, ( 330, 120 ), ( 390, 180 ), w=30 )
+        for x, y in ( ( 380, 90 ), ( 424, 134 ), ( 420, 70 ) ):
+            ball( d, x, y, 14 )
+
+    def level( d ):
+        box( d, 130, 80, 230, 420 )
+        d.rectangle( ( 150, 100, 210, 230 ), fill=0 )
+        line( d, ( 100, 230 ), ( 420, 230 ), w=22 )
+        d.polygon( [( 300, 230 ), ( 400, 180 ), ( 400, 280 )], fill=255 )
+
+    def gates( d ):
+        for x in ( 90, 270 ):
+            box( d, x, 130, x + 152, 420 )
+            for y in ( 200, 280, 350 ):
+                d.rectangle( ( x, y, x + 152, y + 18 ), fill=0 )
+            ring( d, x + 76, 96, 40, 18 )
+
+    teal, amber, ivory = ( 126, 224, 208 ), ( 240, 180, 90 ), ( 232, 236, 224 )
+    for role, draw, k in (
+            ( "trockenschleuse", lock, amber ), ( "taucherposten", helmet, teal ), ( "geraetekammer", gear_store, ivory ),
+            ( "ladengasse", shop, teal ), ( "nudelkueche", bowl, amber ), ( "kiosk", counter, ivory ), ( "waschgasse", shirts, teal ),
+            ( "wohnung", bed, ivory ), ( "kinderzimmer", fish, amber ), ( "waschraum", basin, teal ), ( "treppenhaus", stairs, ivory ),
+            ( "tauscherhalle", coil, teal ), ( "kaltlager", cratefloat, teal ), ( "pumpensaeulen", pumps, amber ),
+            ( "radwand", wheel, amber ), ( "abschoepferlager", arms, ivory ), ( "leitpult", level, amber ), ( "pumpenhalle", gates, teal ) ):
+        sign( role, draw, k )
+
+
+def net_places():
+    """The net's memories: the menu with Wednesday twice, the moons of the Rim all the same, the note on the fridge,
+    platform zero, a departure board with one line over and over, the shift clock, strokes."""
+    back, blue, rose = ( 10, 14, 40 ), ( 140, 190, 255 ), ( 255, 120, 214 )
+    s = Screen( 768, 216, 0, back )
+    for i, day in enumerate( "MO DI MI MI MI".split() ):
+        x = 20 + i * 150
+        s.box( x, 12, x + 130, 204, line=rose if i == 2 else blue, width=3, r=10 )
+        s.text( x + 65, 40, day, PALE, 36, True )
+        s.rows( x + 12, 76, x + 118, 188, 6, rose if i > 1 else blue )
+    s.save( "display_netmenu" )
+
+    s = Screen( 768, 268, 0, back )
+    for i in range( 5 ):
+        for j in range( 2 ):
+            x, y = 80 + i * 150, 70 + j * 118
+            s.ring( x, y, 46, line=rose if ( i, j ) == ( 3, 1 ) else blue, width=4 )
+            for dx, dy, r in ( ( -14, -12, 10 ), ( 16, 6, 14 ), ( -6, 20, 6 ) ):
+                s.ring( x + dx, y + dy, r, line=blue, width=2 )
+            s.line( [( x - 66, y + 16 ), ( x + 66, y - 16 )], DIM, 2 )
+    s.line( [( 20, 252 ), ( 748, 252 )], PALE, 4 )
+    s.save( "display_netmonde" )
+
+    s = Screen( 192, 160, 0, ( 222, 226, 240 ) )
+    s.ring( 50, 34, 8, fill=( 230, 60, 150 ) )
+    s.box( 42, 60, 92, 128, line=( 40, 60, 130 ), width=5, r=6 )
+    s.box( 52, 44, 82, 62, fill=( 40, 60, 130 ) )
+    for y in ( 66, 92, 118 ):
+        s.line( [( 108, y ), ( 176, y - 4 )], ( 40, 60, 130 ), 6 )
+    s.line( [( 108, 138 ), ( 150, 138 )], ( 230, 60, 150 ), 8 )
+    s.save( "display_netmilch", 6 )
+
+    s = Screen( 256, 110, 0, back )
+    s.box( 6, 6, 250, 104, line=blue, width=4, r=8 )
+    s.text( 70, 55, "0", PALE, 70, True )
+    s.text( 180, 55, "0:00", rose, 46, True )
+    s.save( "display_netgleis", 6 )
+
+    s = Screen( 896, 276, 0, back )
+    for i in range( 6 ):
+        y = 14 + i * 43
+        k = rose if i == 3 else blue
+        s.text( 24, y, "0:00", k, 32 )
+        s.text( 140, y, "\u2192 0", PALE, 32 )
+        for x in range( 260, 700, 46 ):
+            s.box( x, y + 6, x + 36, y + 30, fill=DIM, r=2 )
+        s.text( 730, y, "+30 a", k, 30 )
+    s.save( "display_netabfahrt" )
+
+    s = Screen( 384, 128, 0, back )
+    s.text( 96, 64, "3.1", PALE, 52, True )
+    s.line( [( 192, 18 ), ( 192, 110 )], blue, 4 )
+    s.text( 288, 64, "30", rose, 56, True )
+    s.save( "display_netschicht", 6 )
+
+    s = Screen( 512, 128, 0, back )
+    for g in range( 6 ):
+        x = 30 + g * 82
+        for i in range( 4 ):
+            s.line( [( x + i * 12, 24 ), ( x + i * 12, 104 )], PALE, 5 )
+        if g < 5:
+            s.line( [( x - 10, 90 ), ( x + 48, 36 )], rose, 5 )
+    s.save( "display_netzaehlen", 8 )
+
+
+def net_signs():
+    def line( d, *pts, w=24, fill=255 ):
+        d.line( [c for q in pts for c in q], fill=fill, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def frame( d, x0, y0, x1, y1, w=22 ):
+        d.rounded_rectangle( ( x0, y0, x1, y1 ), 12, outline=255, width=w )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def table( d ):
+        box( d, 90, 250, 422, 286 )
+        for x in ( 110, 372 ):
+            box( d, x, 286, x + 30, 400 )
+        ring( d, 256, 180, 46, 16 )
+        line( d, ( 340, 130 ), ( 340, 232 ), w=16 )
+
+    def tray( d ):
+        for i in range( 3 ):
+            frame( d, 90 + i * 36, 120 + i * 90, 350 + i * 36, 180 + i * 90, 18 )
+
+    def shelf( d ):
+        for y in ( 170, 280, 390 ):
+            box( d, 90, y, 422, y + 22 )
+        for x, y in ( ( 120, 100 ), ( 260, 210 ), ( 150, 320 ) ):
+            box( d, x, y, x + 80, y + 68 )
+
+    def desks( d ):
+        for x in ( 90, 292 ):
+            for y in ( 120, 300 ):
+                box( d, x, y, x + 130, y + 36 )
+                box( d, x + 40, y + 56, x + 90, y + 100 )
+
+    def board( d ):
+        frame( d, 80, 90, 432, 340, 26 )
+        ring( d, 200, 210, 58, 16 )
+        ring( d, 330, 240, 30, 14 )
+        line( d, ( 120, 390 ), ( 392, 390 ), w=20 )
+
+    def lamp( d ):
+        d.polygon( [( 150, 300 ), ( 200, 180 ), ( 312, 180 ), ( 362, 300 )], fill=255 )
+        line( d, ( 256, 180 ), ( 256, 80 ), w=16 )
+        ball( d, 256, 340, 30 )
+
+    def fridge( d ):
+        for x in ( 110, 272 ):
+            frame( d, x, 90, x + 130, 420, 20 )
+            line( d, ( x, 220 ), ( x + 130, 220 ), w=14 )
+            line( d, ( x + 32, 270 ), ( x + 32, 340 ), w=18 )
+
+    def kettle( d ):
+        ball( d, 256, 300, 110 )
+        box( d, 190, 300, 322, 410 )
+        line( d, ( 350, 280 ), ( 420, 200 ), w=30 )
+        d.arc( ( 176, 110, 336, 260 ), 180, 360, fill=255, width=26 )
+
+    def doors( d ):
+        for x in ( 90, 230, 370 ):
+            frame( d, x, 110, x + 80, 400, 18 )
+            ball( d, x + 56, 260, 10 )
+
+    def rails( d ):
+        for x in ( 180, 332 ):
+            line( d, ( x, 440 ), ( 256 + ( x - 256 ) * 0.35, 90 ), w=22 )
+        for y, h in ( ( 130, 44 ), ( 210, 62 ), ( 300, 84 ), ( 400, 110 ) ):
+            line( d, ( 256 - h, y ), ( 256 + h, y ), w=18 )
+
+    def bench( d ):
+        box( d, 90, 270, 422, 300 )
+        box( d, 90, 190, 422, 232 )
+        for x in ( 120, 372 ):
+            box( d, x, 300, x + 26, 390 )
+
+    def case( d ):
+        box( d, 100, 190, 412, 390, r=30 )
+        d.arc( ( 196, 110, 316, 250 ), 180, 360, fill=255, width=24 )
+        d.rectangle( ( 100, 262, 412, 282 ), fill=0 )
+
+    def clock( d ):
+        ring( d, 256, 256, 170, 30 )
+        for a in range( 12 ):
+            c, q = math.cos( a * math.pi / 6 ), math.sin( a * math.pi / 6 )
+            line( d, ( 256 + c * 110, 256 + q * 110 ), ( 256 + c * 132, 256 + q * 132 ), w=14 )
+
+    def card( d ):
+        frame( d, 140, 80, 372, 440, 22 )
+        for y in ( 180, 240, 300, 360 ):
+            line( d, ( 186, y ), ( 326, y ), w=18 )
+        ball( d, 256, 124, 18 )
+
+    def names( d ):
+        for i, x in enumerate( ( 100, 216, 332 ) ):
+            for k in range( 8 ):
+                box( d, x, 90 + k * 44, x + 80 + ( ( i * 3 + k ) % 3 ) * 6, 110 + k * 44, r=4 )
+
+    def strokes( d ):
+        for x in ( 130, 200, 270, 340 ):
+            line( d, ( x, 120 ), ( x, 390 ), w=30 )
+        line( d, ( 90, 340 ), ( 400, 180 ), w=30 )
+
+    def knot( d ):
+        for a in range( 3 ):
+            d.arc( ( 90, 190, 422, 320 ), 0, 360, fill=255, width=16 )
+            d.arc( ( 190, 90, 320, 422 ), 0, 360, fill=255, width=16 )
+        ball( d, 256, 256, 46 )
+
+    blue, rose = ( 150, 196, 255 ), ( 255, 140, 220 )
+    for role, draw, k in (
+            ( "erinnerte_kantine", table, blue ), ( "ausgabetheke", tray, rose ), ( "vorratsraum", shelf, blue ),
+            ( "klasse", desks, blue ), ( "tafelzimmer", board, blue ), ( "lehrerzimmer", lamp, rose ),
+            ( "kuehlzeile", fridge, blue ), ( "familienkueche", kettle, rose ), ( "tuerenflur", doors, rose ),
+            ( "bahnsteig_ohne_zug", rails, blue ), ( "wartehalle_gleis", bench, rose ), ( "fundbuero", case, blue ),
+            ( "uhrenplatz", clock, blue ), ( "stempeluhr", card, rose ), ( "namenswand", names, blue ),
+            ( "strichraum", strokes, rose ), ( "netzmitte", knot, rose ) ):
+        sign( role, draw, k )
+
+
+def kessel_places():
+    """Kessel: the van's plate, the house numbers, the poster (a shield over a head, four thousand a month), the
+    child's yellow boat."""
+    s = Screen( 192, 96, 0, ( 22, 26, 34 ) )
+    s.text( 96, 48, "D-7", AMBER, 54, True )
+    s.save( "display_kessel_van", 6 )
+    for n in ( 31, 32, 33 ):
+        s = Screen( 160, 96, 0, ( 22, 40, 66 ) )
+        s.box( 4, 4, 156, 92, line=PALE, width=4, r=8 )
+        s.text( 80, 48, str( n ), PALE, 62, True )
+        s.save( "display_haus%d" % n, 8 )
+    s = Screen( 672, 392, 0, ( 14, 70, 108 ) )
+    s.d.polygon( [( x * 2, y * 2 ) for x, y in ( ( 70, 40 ), ( 290, 40 ), ( 290, 210 ), ( 180, 330 ), ( 70, 210 ) )], fill=( 232, 240, 250 ) )
+    s.ring( 180, 140, 46, fill=( 240, 188, 60 ) )
+    s.box( 124, 196, 236, 250, fill=( 240, 188, 60 ), r=26 )
+    s.text( 500, 100, "4000", ( 255, 214, 100 ), 120, True )
+    s.text( 500, 190, "/ 30", PALE, 60, True )
+    s.rows( 340, 240, 640, 350, 5, PALE )
+    s.save( "display_kessel_werbung", 10 )
+    s = Screen( 256, 212, 0, ( 236, 232, 214 ) )
+    s.d.pieslice( ( 40 * 2, 60 * 2, 216 * 2, 190 * 2 ), 0, 180, fill=( 244, 190, 20 ) )
+    s.line( [( 128, 124 ), ( 128, 30 )], ( 70, 60, 50 ), 6 )
+    s.d.polygon( [( x * 2, y * 2 ) for x, y in ( ( 134, 34 ), ( 196, 100 ), ( 134, 100 ) )], fill=( 210, 60, 50 ) )
+    for x in range( 16, 250, 40 ):
+        s.d.arc( ( x * 2, 160 * 2, ( x + 40 ) * 2, 190 * 2 ), 0, 180, fill=( 50, 120, 200 ), width=10 )
+    s.ring( 40, 40, 20, fill=( 246, 200, 40 ) )
+    s.save( "display_kessel_boot", 6 )
+
+
+def kessel_signs():
+    def line( d, *pts, w=24, fill=255 ):
+        d.line( [c for q in pts for c in q], fill=fill, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def van( d ):
+        box( d, 80, 170, 330, 340 )
+        box( d, 330, 230, 440, 340 )
+        for x in ( 150, 370 ):
+            ball( d, x, 360, 44 )
+
+    def house( d ):
+        d.polygon( [( 90, 240 ), ( 256, 90 ), ( 422, 240 )], fill=255 )
+        box( d, 130, 240, 382, 420 )
+        box( d, 226, 300, 286, 420, fill=0 )
+
+    def boat( d ):
+        d.pieslice( ( 100, 140, 412, 400 ), 0, 180, fill=255 )
+        line( d, ( 256, 270 ), ( 256, 90 ), w=18 )
+        d.polygon( [( 270, 100 ), ( 370, 220 ), ( 270, 220 )], fill=255 )
+
+    def poster( d ):
+        d.polygon( [( 120, 100 ), ( 392, 100 ), ( 392, 270 ), ( 256, 420 ), ( 120, 270 )], fill=255 )
+        ball( d, 256, 220, 60, 0 )
+
+    def table( d ):
+        box( d, 80, 230, 432, 270 )
+        for x in ( 110, 372 ):
+            box( d, x, 270, x + 30, 410 )
+        box( d, 200, 150, 312, 230 )
+
+    def crane( d ):
+        line( d, ( 120, 420 ), ( 150, 100 ), ( 362, 100 ), ( 392, 420 ), w=30 )
+        line( d, ( 256, 100 ), ( 256, 250 ), w=14 )
+        d.arc( ( 220, 240, 292, 320 ), 0, 270, fill=255, width=22 )
+
+    def device( d ):
+        ring( d, 256, 200, 100, 34 )
+        for y in ( 170, 230 ):
+            line( d, ( 166, y ), ( 346, y ), w=18 )
+        box( d, 190, 330, 322, 410 )
+
+    def child( d ):
+        box( d, 140, 90, 372, 430, r=24 )
+        box( d, 170, 130, 342, 260, fill=0 )
+        d.pieslice( ( 200, 150, 312, 240 ), 0, 180, fill=255 )
+
+    def bins( d ):
+        for x in ( 90, 214 ):
+            box( d, x, 200, x + 108, 400 )
+            box( d, x - 8, 160, x + 116, 196 )
+        ring( d, 400, 360, 46, 18 )
+        line( d, ( 340, 380 ), ( 390, 260 ), ( 430, 250 ), w=18 )
+
+    def jar( d ):
+        box( d, 160, 180, 352, 420, r=40 )
+        box( d, 190, 110, 322, 180 )
+
+    def well( d ):
+        box( d, 120, 300, 392, 400 )
+        line( d, ( 256, 300 ), ( 256, 130 ), ( 360, 130 ), ( 360, 190 ), w=34 )
+
+    amber, blue, ivory = ( 246, 188, 90 ), ( 170, 200, 236 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "ankunft_gasse", van, blue ), ( "hausnummern", house, ivory ), ( "bootsgarten", boat, amber ),
+            ( "werbeplatz", poster, blue ), ( "stube", table, amber ), ( "verladeplatz", crane, amber ),
+            ( "geraeteraum", device, blue ), ( "haus33", child, amber ), ( "muellhof", bins, ivory ),
+            ( "kellerraum", jar, ivory ), ( "dorfplatz", well, blue ) ):
+        sign( role, draw, k )
+
+
+def kalvar_places():
+    """Kalvar: the leader's map of the valley, the Concordance's leaflet, the crawler's stencil, the shift board's and
+    the station's lettering."""
+    s = Screen( 460, 176, 0, ( 62, 52, 36 ) )
+    for r, c in ( ( 70, ( 120, 100, 66 ) ), ( 50, ( 144, 120, 78 ) ), ( 30, ( 168, 140, 90 ) ) ):
+        s.ring( 150, 92, r, line=c, width=3 )
+    s.line( [( 20, 150 ), ( 120, 110 ), ( 200, 120 ), ( 300, 60 ), ( 440, 50 )], ( 222, 214, 186 ), 5 )
+    for x, y in ( ( 120, 110 ), ( 150, 92 ), ( 200, 120 ) ):
+        s.ring( x, y, 8, fill=( 214, 70, 50 ) )
+    s.d.rectangle( ( 640, 80, 760, 160 ), outline=( 222, 214, 186 ), width=8 )
+    s.text( 350, 140, "T 7", ( 222, 214, 186 ), 40, True )
+    s.save( "display_kalvar_karte", 5 )
+    s = Screen( 232, 296, 0, ( 222, 216, 200 ) )
+    s.box( 10, 10, 222, 62, fill=( 40, 74, 120 ) )
+    s.text( 116, 36, "BÜRGER!", ( 236, 240, 248 ), 36, True )
+    s.ring( 116, 120, 36, line=( 40, 74, 120 ), width=9 )
+    s.line( [( 96, 120 ), ( 112, 138 ), ( 140, 100 )], ( 40, 74, 120 ), 9 )
+    s.rows( 24, 176, 208, 276, 7, ( 80, 84, 96 ) )
+    s.save( "display_kalvar_flugblatt", 4 )
+    for name, text, col, w, h in ( ( "raeum", "RÄUMUNG 2", ( 236, 226, 190 ), 240, 80 ),
+                                   ( "schicht", "NACHTSCHICHT 41", ( 250, 214, 140 ), 400, 80 ),
+                                   ( "tiefe7", "TIEFE SIEBEN", ( 250, 214, 140 ), 424, 120 ) ):
+        s = Screen( w, h, 0, ( 34, 28, 24 ) )
+        s.box( 4, 4, w - 4, h - 4, line=col, width=3, r=8 )
+        s.text( w / 2, h / 2, text, col, int( h * 0.45 ), True )
+        s.save( "display_kalvar_" + name, 6 )
+
+
+def kalvar_signs():
+    def line( d, *pts, w=24 ):
+        d.line( [c for q in pts for c in q], fill=255, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def map_( d ):
+        ring( d, 256, 256, 150 )
+        ring( d, 256, 256, 80 )
+        ball( d, 256, 256, 26 )
+
+    def cross( d ):
+        box( d, 216, 110, 296, 400 )
+        box( d, 112, 214, 400, 296 )
+
+    def sack( d ):
+        box( d, 130, 180, 382, 410, r=70 )
+        box( d, 200, 110, 312, 190 )
+
+    def gun( d ):
+        ring( d, 190, 340, 70, 30 )
+        line( d, ( 190, 300 ), ( 430, 170 ), w=60 )
+
+    def mast( d ):
+        line( d, ( 256, 420 ), ( 256, 100 ), w=30 )
+        d.polygon( [( 256, 150 ), ( 390, 90 ), ( 390, 230 )], fill=255 )
+        d.polygon( [( 256, 150 ), ( 122, 90 ), ( 122, 230 )], fill=255 )
+
+    def grave( d ):
+        d.pieslice( ( 120, 250, 392, 520 ), 180, 360, fill=255 )
+        line( d, ( 256, 260 ), ( 256, 90 ), w=30 )
+        ball( d, 256, 110, 46 )
+
+    def crawler( d ):
+        box( d, 90, 300, 420, 390, r=44 )
+        box( d, 150, 200, 340, 300 )
+        box( d, 420, 180, 450, 400 )
+
+    def headframe( d ):
+        line( d, ( 140, 420 ), ( 230, 130 ), ( 282, 130 ), ( 372, 420 ), w=28 )
+        ring( d, 256, 120, 56, 20 )
+
+    def lamps( d ):
+        for y in ( 150, 260, 370 ):
+            for x in ( 130, 214, 298, 382 ):
+                ball( d, x, y, 30 )
+
+    def charge( d ):
+        for x in ( 150, 226, 302 ):
+            box( d, x, 200, x + 60, 420 )
+        line( d, ( 256, 200 ), ( 290, 110 ), ( 370, 100 ), w=18 )
+
+    def station( d ):
+        box( d, 90, 150, 422, 420 )
+        for y in ( 190, 270 ):
+            for x in ( 125, 225, 325 ):
+                box( d, x, y, x + 60, y + 50, fill=0 )
+
+    amber, blue, ivory = ( 246, 188, 90 ), ( 170, 200, 236 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "lagestand", map_, amber ), ( "stollenlazarett", cross, ivory ), ( "stollenlager", sack, ivory ),
+            ( "bohrgeschuetz", gun, amber ), ( "flugblattplatz", mast, blue ), ( "graeberfeld", grave, ivory ),
+            ( "raeumwrack", crawler, amber ), ( "foerderturm", headframe, amber ), ( "schichttafel", lamps, amber ),
+            ( "ladungen", charge, ( 240, 120, 90 ) ), ( "tiefe_sieben", station, amber ) ):
+        sign( role, draw, k )
+
+
+def shift_places():
+    """Ione's night shift: the duty plan, the label on the crates, the K series plate, chapter nine, the dose board's
+    head, the radiation plate, the maintenance line's plate."""
+    s = Screen( 400, 148, 0, ( 16, 22, 34 ) )
+    s.text( 20, 10, "DIENSTPLAN DECK 3", AMBER, 24 )
+    for i, ( who, what ) in enumerate( ( ( "SARRATH", "WARTUNG" ), ( "OYELARAN", "KRANK" ), ( "BRASK", "BEREITSCHAFT" ) ) ):
+        s.text( 30, 48 + i * 28, who, PALE, 20 )
+        s.text( 210, 48 + i * 28, what, ( 224, 110, 90 ) if i == 1 else PALE, 20 )
+    s.text( 20, 132, "CHARGE 2281-2296 VOR SCHICHTBEGINN", ( 120, 190, 220 ), 12 )
+    s.save( "display_shift_dienstplan", 4 )
+    s = Screen( 320, 168, 0, ( 222, 214, 190 ) )
+    s.text( 160, 30, "STEUEREINHEIT 2284", ( 30, 30, 34 ), 28, True )
+    s.text( 160, 72, "KERNBANK VELM", ( 30, 30, 34 ), 24, True )
+    s.text( 160, 108, "NICHT STÜRZEN", ( 172, 50, 40 ), 24, True )
+    s.text( 160, 140, "NICHT ANSPRECHEN", ( 172, 50, 40 ), 24, True )
+    s.save( "display_shift_etikett", 4 )
+    for name, text, col, w, h in ( ( "kserie", "K-07", ( 250, 214, 140 ), 224, 68 ), ( "strahlung", "DOSIS", ( 170, 240, 190 ), 224, 80 ),
+                                   ( "leitung", "LEITUNG 3", ( 150, 220, 250 ), 270, 90 ) ):
+        s = Screen( w, h, 0, ( 20, 24, 32 ) )
+        s.box( 4, 4, w - 4, h - 4, line=col, width=3, r=8 )
+        s.text( w / 2, h / 2, text, col, int( h * 0.5 ), True )
+        s.save( "display_shift_" + name, 6 )
+    s = Screen( 420, 282, 0, ( 214, 210, 196 ) )
+    s.text( 24, 16, "HANDBUCH  KAPITEL 9", ( 40, 44, 56 ), 30 )
+    s.rows( 24, 70, 396, 150, 4, ( 110, 112, 120 ) )
+    s.text( 210, 186, "NICHT ANTWORTEN.", ( 172, 46, 38 ), 34, True )
+    s.text( 210, 230, "MELDEN UND ZURÜCKSETZEN.", ( 172, 46, 38 ), 22, True )
+    s.save( "display_shift_kapitel", 3 )
+    s = Screen( 360, 104, 0, ( 24, 40, 34 ) )
+    s.text( 180, 52, "DOSIMETERKARTEN", ( 180, 236, 200 ), 34, True )
+    s.save( "display_shift_dosis", 4 )
+
+
+def shift_signs():
+    def line( d, *pts, w=24 ):
+        d.line( [c for q in pts for c in q], fill=255, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def screens( d ):
+        for x in ( 90, 214, 338 ):
+            box( d, x, 170, x + 90, 270 )
+        box( d, 110, 320, 402, 360 )
+
+    def crate( d ):
+        box( d, 100, 190, 412, 400 )
+        line( d, ( 100, 190 ), ( 160, 110 ), ( 470, 110 ), w=20 )
+
+    def racks( d ):
+        for x in ( 90, 216, 342 ):
+            box( d, x, 100, x + 80, 420 )
+            for y in ( 150, 230, 310 ):
+                ball( d, x + 40, y, 14, 0 )
+
+    def cradle( d ):
+        line( d, ( 130, 420 ), ( 130, 140 ), ( 382, 140 ), ( 382, 420 ), w=30 )
+        box( d, 190, 250, 322, 380 )
+
+    def welder( d ):
+        line( d, ( 100, 120 ), ( 412, 120 ), w=40 )
+        line( d, ( 200, 130 ), ( 150, 250 ), ( 240, 350 ), w=26 )
+        ball( d, 260, 380, 30 )
+
+    def book( d ):
+        box( d, 100, 130, 250, 390 )
+        box( d, 262, 130, 412, 390 )
+
+    def dose( d ):
+        for a in ( 90, 210, 330 ):
+            d.pieslice( ( 100, 100, 412, 412 ), a - 30, a + 30, fill=255 )
+        ball( d, 256, 256, 52, 0 )
+        ball( d, 256, 256, 30 )
+
+    def bunk( d ):
+        for y in ( 200, 330 ):
+            box( d, 90, y, 422, y + 40 )
+        for x in ( 90, 398 ):
+            box( d, x, 130, x + 24, 420 )
+
+    def phone( d ):
+        line( d, ( 140, 160 ), ( 180, 130 ), ( 240, 210 ), ( 210, 240 ), ( 270, 310 ), ( 300, 280 ), ( 380, 340 ), ( 350, 380 ), w=34 )
+
+    def relay( d ):
+        ring( d, 256, 256, 150, 30 )
+        ball( d, 256, 256, 70 )
+
+    def core( d ):
+        box( d, 140, 160, 372, 380, r=50 )
+        ball( d, 256, 270, 44, 0 )
+
+    blue, amber, red, ivory = ( 170, 200, 236 ), ( 246, 188, 90 ), ( 240, 120, 90 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "nachtpult", screens, blue ), ( "kistenlager", crate, ivory ), ( "kernracks", racks, blue ),
+            ( "ladebuchten", cradle, amber ), ( "schweissbahn", welder, amber ), ( "handbuch", book, red ),
+            ( "dosisbrett", dose, ( 150, 230, 170 ) ), ( "pausenecke", bunk, ivory ), ( "wartungsleitung", phone, blue ),
+            ( "relaiszentrale", relay, red ), ( "ersatzkerne", core, red ) ):
+        sign( role, draw, k )
+
+
+def talgrund_places():
+    """Talgrund: the welcome sign as the note has it, the pump's plate, the child's counter, the number on the
+    container, the household form with its empty field, the record and the line written over."""
+    ink, wood = ( 52, 40, 30 ), ( 214, 190, 148 )
+    s = Screen( 624, 196, 0, wood )
+    s.text( 312, 48, "TALGRUND", ( 140, 52, 40 ), 72, True )
+    s.text( 312, 112, "412 Seelen, 3 Kühe, 1 Pumpe", ink, 36, True )
+    s.text( 312, 162, "Wer die Pumpe repariert, isst umsonst.", ( 60, 100, 60 ), 26, True )
+    s.save( "display_talgrund_schild", 3 )
+    s = Screen( 224, 64, 0, wood )
+    s.text( 112, 32, "PUMPE 1", ink, 34, True )
+    s.save( "display_talgrund_pumpe", 3 )
+    s = Screen( 360, 236, 0, ( 150, 70, 52 ) )
+    chalk, yellow = ( 240, 236, 220 ), ( 250, 210, 60 )
+    s.ring( 110, 96, 70, line=chalk, width=5 )
+    s.ring( 110, 96, 30, fill=yellow )
+    s.ring( 118, 92, 9, fill=ink )
+    for x in ( 215, 250, 285, 320 ):
+        for y in ( 40, 115 ):
+            s.ring( x, y, 9, line=chalk, width=3 )
+            s.line( [( x, y + 9 ), ( x, y + 36 )], chalk, 3 )
+            s.line( [( x - 10, y + 48 ), ( x, y + 36 ), ( x + 10, y + 48 )], chalk, 3 )
+            s.text( x, y - 20, str( ( x + y ) % 97 ), yellow, 16, True )
+    s.text( 180, 205, "DER ZÄHLER", chalk, 38, True )
+    s.save( "display_talgrund_zaehler", 4 )
+    s = Screen( 320, 80, 0, ( 30, 36, 40 ) )
+    s.text( 160, 40, "61 ERFASST", ( 236, 236, 224 ), 40, True )
+    s.save( "display_talgrund_61", 4 )
+    s = Screen( 490, 172, 0, ( 18, 28, 40 ) )
+    s.text( 18, 10, "ERFASSUNGSBOGEN  HAUSHALT 77", AMBER, 24 )
+    for i, ( k, v ) in enumerate( ( ( "Erwachsene", "2" ), ( "Kinder", "3" ), ( "Gesichert", "0" ) ) ):
+        s.text( 30, 46 + i * 28, k, PALE, 20 )
+        s.text( 260, 46 + i * 28, v, PALE, 20 )
+    s.text( 30, 134, "Eignung zur Umsiedlung", PALE, 20 )
+    s.box( 256, 128, 456, 160, line=( 232, 96, 70 ), width=3 )
+    s.save( "display_talgrund_bogen", 3 )
+    s = Screen( 132, 168, 0, ( 10, 18, 30 ) )
+    s.rows( 10, 14, 122, 154, 11, PALE )
+    s.save( "display_talgrund_protokoll", 6 )
+    s = Screen( 132, 168, 0, ( 20, 12, 20 ) )
+    s.text( 66, 24, "3.115", PALE, 30, True )
+    s.text( 66, 66, "nicht bewertbar", ( 150, 150, 160 ), 14, True )
+    s.line( [( 14, 66 ), ( 118, 66 )], ( 240, 70, 60 ), 4 )
+    s.text( 66, 100, "JA", ( 240, 244, 255 ), 40, True )
+    s.rows( 10, 126, 122, 158, 3, ( 130, 130, 150 ) )
+    s.save( "display_talgrund_korrektur", 2 )
+
+
+def talgrund_signs():
+    def line( d, *pts, w=24 ):
+        d.line( [c for q in pts for c in q], fill=255, width=w, joint="curve" )
+
+    def box( d, *a, r=14, fill=255 ):
+        d.rounded_rectangle( a, r, fill=fill )
+
+    def ring( d, x, y, r, w=24 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), outline=255, width=w )
+
+    def ball( d, x, y, r, fill=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=fill )
+
+    def post( d ):
+        box( d, 90, 150, 422, 270 )
+        for x in ( 140, 346 ):
+            box( d, x, 270, x + 30, 430 )
+
+    def pump( d ):
+        box( d, 190, 200, 300, 430 )
+        line( d, ( 245, 210 ), ( 245, 120 ), ( 360, 120 ), ( 360, 200 ), w=34 )
+
+    def cow( d ):
+        box( d, 110, 220, 360, 340, r=50 )
+        box( d, 330, 160, 420, 260, r=30 )
+        for x in ( 140, 310 ):
+            box( d, x, 330, x + 30, 420 )
+
+    def cup( d ):
+        box( d, 140, 220, 330, 380, r=50 )
+        ring( d, 340, 290, 50, 24 )
+        for x in ( 190, 260 ):
+            line( d, ( x, 180 ), ( x + 20, 130 ), ( x, 90 ), w=18 )
+
+    def barn( d ):
+        d.polygon( [( 90, 230 ), ( 256, 90 ), ( 422, 230 )], fill=255 )
+        box( d, 130, 230, 382, 420 )
+        ball( d, 256, 320, 50, 0 )
+        ball( d, 256, 320, 22 )
+
+    def sack( d ):
+        box( d, 130, 190, 382, 420, r=70 )
+        box( d, 200, 120, 312, 200 )
+
+    def form( d ):
+        box( d, 130, 90, 382, 430 )
+        for y in ( 150, 220, 290 ):
+            box( d, 170, y, 342, y + 24, r=4, fill=0 )
+
+    def crate( d ):
+        box( d, 80, 180, 432, 380 )
+        for x in ( 150, 226, 302, 378 ):
+            line( d, ( x - 20, 190 ), ( x - 20, 370 ), w=10 )
+
+    def lens( d ):
+        ring( d, 220, 220, 120, 34 )
+        line( d, ( 310, 310 ), ( 420, 420 ), w=50 )
+
+    amber, blue, ivory = ( 246, 188, 90 ), ( 170, 200, 236 ), ( 234, 232, 220 )
+    for role, draw, k in (
+            ( "willkommen", post, amber ), ( "pumpenplatz", pump, ( 240, 130, 90 ) ), ( "kuhstall", cow, ivory ),
+            ( "teetisch", cup, amber ), ( "scheune", barn, ( 240, 130, 90 ) ), ( "speicher", sack, ivory ),
+            ( "erfassung", form, blue ), ( "container61", crate, blue ), ( "pruefung", lens, ivory ) ):
+        sign( role, draw, k )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
@@ -2755,7 +3569,8 @@ GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_
          "display_siegel12": 1.1, "display_liste12": 1.6,
          "display_flare3": 1.3, "display_list3": 0.3, "display_relay3": 1.4, "display_can3": 0.5, "display_berth3": 1.6,
          "display_dose11": 1.4, "display_portion11": 1.2, "display_coils11": 1.6, "display_spek11": 1.6,
-         "display_cont22": 0.4, "display_class22": 0.4, "display_mass22": 1.4, "display_sort22": 1.6 }
+         "display_cont22": 0.4, "display_class22": 0.4, "display_mass22": 1.4, "display_sort22": 1.6,
+         "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_talgrund_schild": 0.3, "display_talgrund_pumpe": 0.3, "display_talgrund_zaehler": 0.3, "display_talgrund_61": 0.7, "display_talgrund_bogen": 0.8, "display_talgrund_protokoll": 0.9, "display_talgrund_korrektur": 1.0, "display_shift_dienstplan": 0.9, "display_shift_etikett": 0.3, "display_shift_kapitel": 0.45, "display_shift_kserie": 0.6, "display_shift_leitung": 0.8, "display_shift_strahlung": 0.7, "display_shift_dosis": 0.6, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2 }
 
 
 def lines():
@@ -2902,6 +3717,18 @@ def main():
     kael_signs()
     stream_places()
     stream_signs()
+    drowned_places()
+    drowned_signs()
+    net_places()
+    net_signs()
+    kessel_places()
+    kessel_signs()
+    kalvar_places()
+    kalvar_signs()
+    shift_places()
+    shift_signs()
+    talgrund_places()
+    talgrund_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

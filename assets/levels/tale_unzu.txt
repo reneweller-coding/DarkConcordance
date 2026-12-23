@@ -15,11 +15,18 @@ fog      0.0025 0.008 0.5 0.9
 fogcolor 0.004 0.005 0.0035
 ambient  0.075 0.085 0.07 0.035 0.04 0.03
 walls    3.2
+sets     talgrund
+ownsigns
+camera   0.85
+bare     yard park street
 sky      nebula
 faction  collegium
 crowd    40 yard
 census   30
-swarm    delete 16 3
+swarm    delete
+swarmcap 4
+swarmhives 2
+swarmhurt 1.8
 bossname boss.editor
 area     0
 next     unzu4.txt
@@ -35,9 +42,21 @@ walltex  park plaster
 floortex yard farmsoil
 floortex park farmsoil
 
-genrooms      15
+genrooms      9
 genside       5
 gensize       10 15 9 13
+gensection 1  sec.tu_talgrund lamp amber 0.7
+genroom  willkommen yard s
+genroom  pumpenplatz yard m @a
+genroom  kuhstall yard m
+gensection 2  sec.tu_leute lamp soft 0.7
+genroom  teetisch park s @b
+genroom  scheune yard s  : speicher yard s
+gensection 3  sec.tu_erfassung lamp cold 0.7
+genroom  erfassung street m @c
+genroom  container61 street s @d
+gensection 4  sec.tu_korrektur lamp white 0.6
+genroom  pruefung net b
 gentheme      yard yard park street net
 genstarttheme yard
 genarenatheme net
@@ -48,7 +67,7 @@ genpack       ^*      1.4
 genpack       ^^*     1.2
 genpack       **      1
 gendensity    0.8
-genelite      0.2
+genelite      0.1
 gennote       note.talgrund1 note.talgrund2 note.talgrund3 note.talgrund4
 
 [lines]

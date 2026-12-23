@@ -41,3 +41,9 @@ note.child.title  = Ein Kinderbild, in Folie
 note.child        = Eine Kugel, darin ein Fisch mit Beinen. Darunter in großen Buchstaben: MEIN WASSER. Daneben, kleiner: Papa sagt, die Fische kommen zurück, wenn die Trommel sich wieder richtig dreht.
 
 dest.ertrunken    = Das Ertrunkene Viertel · Zweite Trommel
+
+sec.l4_schleuse     = Trockene Schleuse
+sec.l4_gasse        = Die Gasse
+sec.l4_wohnungen    = Die Wohnungen
+sec.l4_kaltwerk     = Kaltwerk
+sec.l4_pumpen       = Pumpenhaus

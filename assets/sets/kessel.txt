@@ -1,0 +1,127 @@
+# Kessel (Corvin's tale): a settlement on Odile where it has rained since the first day. The skimmers' van, the house
+# fronts with their numbers, the boat beside the tomatoes, the poster, a supper left, the loading frame and the device,
+# house thirty-three, the bins with a bicycle frame behind them, the square. Pieces: src/LevelKessel.cpp.
+# Format: LevelSets.cpp, loadSets.
+
+# What lies about, each in at most two rooms.
+set kvcores wall 2 1
+  piece kvfill 0 0 0 0
+set kvbarrels wall 2 1
+  piece kvfill 0 0 0 1
+set kvpots wall 2 1
+  piece kvfill 0 0 0 2
+set kvwash free 2 1
+  piece kvfill 0 0 0 3
+set kvcart free 2 2
+  piece kvfill 0 0 0 4
+set kvwood wall 2 1
+  piece kvfill 0 0 0 5
+set kvjars wall 2 1
+  piece kvfill 0 0 0 6
+
+# What each room is known by from its door.
+set kvvan free 8 4
+  piece kvvan 0 0
+set kvfronts free 8 3
+  piece kvfronts 0 0
+set kvboat free 6 4
+  piece kvboat 0 0
+set kvposter free 6 3
+  piece kvposter 0 0
+set kvtable free 6 4
+  piece kvtable 0 0
+set kvcrane free 8 4
+  piece kvcrane 0 0
+set kvdevice free 6 3
+  piece kvdevice 0 0
+set kvdevice_eng free 4 2
+  piece kvdevice 0 0
+set kvdoor33 free 6 3
+  piece kvdoor33 0 0
+set kvbins free 6 2
+  piece kvbins 0 0
+set kvpump free 8 4
+  piece kvpump 0 0
+
+role ankunft_gasse street 26 500
+  light cold 0.75
+  use kvvan 1 at 0.5 0.4
+  use kvcores 2
+  use g_bench 1
+  fill kvcores g_bench
+  centre kvcores
+role hausnummern street 40 500
+  camera 1.1
+  light amber 0.55
+  use kvfronts 1 at 0.5 0.25
+  use kvbarrels 2
+  use kvpots 1
+  fill kvbarrels kvpots
+  centre kvcart
+role bootsgarten yard 26 500
+  light cold 0.7
+  use kvboat 1 at 0.5 0.45
+  use kvpots 2
+  use kvwood 1
+  fill kvpots kvwood
+  centre sacks
+role werbeplatz street 26 500
+  light cold 0.55
+  use kvposter 1 at 0.5 0.25
+  use g_bench 1
+  use kvbarrels 1
+  fill g_board kvbarrels
+  centre kvcart
+role stube street 26 200
+  light soft 0.7
+  use kvtable 1 at 0.5 0.45
+  use g_shelf 2
+  use g_locker 1
+  fill g_shelf g_locker
+  centre cabintable
+role verladeplatz yard 40 500
+  camera 1.15
+  light white 0.6
+  use kvcrane 1 at 0.5 0.4
+  use kvcores 1
+  use crates 2
+  fill crates scrap
+  centre pallet
+role geraeteraum street 26 500
+  light cold 0.6
+  use kvdevice 1 at 0.5 0.4
+  or kvdevice_eng
+  use pallet 2
+  use crates 2
+  use g_locker 2
+  use kvjars 1
+  fill g_locker trays
+  centre armtable
+role haus33 street 26 200
+  light amber 0.6
+  use kvdoor33 1 at 0.5 0.25
+  use kvwash 2
+  use kvwood 1
+  fill kvwash kvwood
+  centre kvwash
+role muellhof yard 26 200
+  light amber 0.55
+  use kvbins 1 at 0.5 0.25
+  use scrap 1
+  use g_sacks 2
+  fill g_sacks g_crates
+  centre sacks
+role kellerraum street 20 70
+  light amber 1.2
+  use kvjars 2
+  fill kvjars g_crates
+  centre pallet
+role dorfplatz yard 150 999
+  camera 1.2
+  light amber 0.6
+  use kvpump 1 at 0.5 0.35
+  use kvcart 1
+  use g_tarp 2
+  fill g_tarp barrels
+role gang_kessel street,yard 6 80 corridor
+  fill g_barrels g_board

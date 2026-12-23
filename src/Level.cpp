@@ -673,6 +673,8 @@ bool Level::loadText( const std::string &text )
             m_next = a == std::string::npos ? "" : m_next.substr( a );
             while ( !m_next.empty() && ( m_next.back() == ' ' || m_next.back() == '\r' ) ) m_next.pop_back();
         }
+        else if ( key == "ownsigns" )
+            m_ownSigns = true;
         else if ( key == "whiteout" )
             kv >> m_whiteout;
         else if ( key == "endcard" )
@@ -693,10 +695,11 @@ bool Level::loadText( const std::string &text )
         }
         else if ( key == "view" || key == "vista" || key == "waves" || key == "evidence" || key == "shadow" ||
                   key == "crust" || key == "cuts" || key == "pulses" || key == "jetfuel" || key == "reluctant" ||
-                  key == "waterfalls" || key == "swarm" || key == "clock" || key == "zaps" || key == "crowd" ||
-                  key == "pressureafter" || key == "ventlook" || key == "lava" || key == "duel" || key == "squad" ||
-                  key == "shadow" || key == "teller" || key == "grade" || key == "rain" || key == "census" ||
-                  key == "bossname" || key == "film" || key == "endfilm" || key == "pressuremax" )
+                  key == "waterfalls" || key == "swarm" || key == "swarmcap" || key == "swarmhives" ||
+                  key == "swarmhurt" || key == "clock" || key == "zaps" || key == "crowd" || key == "pressureafter" ||
+                  key == "ventlook" || key == "lava" || key == "duel" || key == "squad" || key == "shadow" ||
+                  key == "teller" || key == "grade" || key == "rain" || key == "census" || key == "bossname" ||
+                  key == "film" || key == "endfilm" || key == "pressuremax" )
         {
             std::string rest;
             std::getline( kv, rest );
@@ -2545,8 +2548,10 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                         wallKit( r, c, d, face, n, base, look.m_walls, ( r + c ) % 2 != 0, kit );
             }
 
-            // Across a street, every third column: a string of bulbs from house to house, now and then washing.
-            if ( theme( r, c ) == ThemeE::STREET && k.m_kind == CellE::FLOOR && !open( r - 1, c ) && c % 3 == 1 )
+            // Across a street, every third column: a string of bulbs from house to house, now and then washing. (Not in a
+            // street left bare: a memory's yard has its own lamps.)
+            if ( theme( r, c ) == ThemeE::STREET && !( m_bare >> (int)ThemeE::STREET & 1u ) &&
+                 k.m_kind == CellE::FLOOR && !open( r - 1, c ) && c % 3 == 1 )
             {
                 int run = 0;
                 while ( run < 9 && open( r + run, c ) ) ++run;

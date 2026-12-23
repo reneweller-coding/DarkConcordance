@@ -40,8 +40,8 @@ void Game::loadSwarm()
     std::string kind = m_level.word( "swarm" );
     if ( kind.empty() ) return;
     m_swarmKind = kind.substr( 0, kind.find( ' ' ) );
-    m_swarmCap = (int)m_level.num( "swarm", 1, 14.0f );
-    int                  hives = (int)m_level.num( "swarm", 2, 3.0f );
+    m_swarmCap = (int)m_level.num( "swarmcap", 14.0f );
+    int                  hives = (int)m_level.num( "swarmhives", 3.0f );
     std::vector<Vector3> at;
     for ( const Thing &t : m_level.m_things )
         if ( t.m_name == "hive" ) at.push_back( t.m_pos );
@@ -210,7 +210,8 @@ bool Game::updateSwarmUnit( Foe &f, float dt, Vector3 dir, float dist, Vector3 p
         if ( len < 1.1f )
         {
             m_hurtBy = "swarm";
-            hurtHero( DiveHurt * m_areaHit, Vector3Scale( Vector3Normalize( to ), 2.0f ), f.m_pos );
+            hurtHero( m_level.num( "swarmhurt", DiveHurt ) * m_areaHit, Vector3Scale( Vector3Normalize( to ), 2.0f ),
+                      f.m_pos );
             f.m_state = FoeStateE::RECOVER, f.m_timer = 1.2f;
         }
         else if ( f.m_timer <= 0.0f )

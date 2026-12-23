@@ -608,6 +608,7 @@ public:
     std::vector<std::string>     m_neutral;          ///< surfaces the palette leaves their own colour ("neutral")
     std::string                  m_setFamily;        ///< whose roles furnish it ("sets ship"; "": any)
     bool                         m_signed = false;   ///< signs before its doors say what lies behind them
+    bool                         m_ownSigns = false;   ///< each room is marked once, with its own sign ("ownsigns")
     const std::vector<DecalDef> *m_displayDefs = nullptr;   ///< the decals there are, while the sets are placed
     /**
      * @param[in] r,c  a cell

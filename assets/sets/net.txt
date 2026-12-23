@@ -1,0 +1,166 @@
+# The net (Act IV): memories of places, patched into one endless shift hall and drawn in light: a canteen, a class room,
+# a kitchen, a railway platform that never gets a train, the clock's square, the names. Each is a known thing with one
+# thing wrong. Pieces: src/LevelNet.cpp. Format: LevelSets.cpp, loadSets.
+
+# What lies about, each memory its own: cups and plates, coats on hooks, milk, school bags, pages, toys, suitcases,
+# umbrellas, leaves of a calendar, stones for names.
+set netcups wall 2 2
+  piece netfill 0 0.1 0 0
+set netcoats wall 2 2
+  piece netfill 0 0.1 0 1
+set netmilk wall 2 2
+  piece netfill 0 0.1 0 2
+set netbags wall 2 2
+  piece netfill 0 0.1 0 3
+set netsheets wall 2 2
+  piece netfill 0 0.1 0 4
+set nettoys wall 2 2
+  piece netfill 0 0.1 0 5
+set netcases wall 2 2
+  piece netfill 0 0.1 0 6
+set netbrellas wall 2 2
+  piece netfill 0 0.1 0 7
+set netleaves wall 2 2
+  piece netfill 0 0.1 0 8
+set netstones wall 2 2
+  piece netfill 0 0.1 0 9
+
+# What each room is known by from its door.
+set nettable middle 8 4
+  piece nettable 0 0
+set netcounter middle 10 3
+  piece netcounter 0 0
+set netdesks middle 10 4
+  piece netdesks 0 0
+set netboard middle 10 5
+  piece netboard 0 -1.6
+set netfridges middle 9 3
+  piece netfridges 0 0
+set netfamily middle 6 4
+  piece netfamily 0 0
+set netdoors middle 8 4
+  piece netdoors 0 0
+set netplatform middle 10 4
+  piece netplatform 0 0
+set netdepart middle 6 4
+  piece netdepart 0 0
+set netclock middle 8 6
+  piece netclock 0 0
+set netpunch middle 10 4
+  piece netpunch 0 0
+set netnames middle 8 3
+  piece netnames 0 0
+set nettally middle 6 2
+  piece nettally 0 0
+set netknot middle 8 6
+  piece netknot 0 0
+# What lies about between them.
+set netpane middle 2 2
+  piece netpane 0 0
+set netpanes middle 6 2
+  piece netpane -1.9 0 0 0
+  piece netpane 1.9 0 180 1
+set netchairs middle 2 2
+  piece netchairs 0 0
+set netlamp middle 2 2
+  piece netlamp 0 0
+
+role erinnerte_kantine hall 26 500
+  light amber 0.55
+  centre netcups
+  use nettable 1 at 0.5 0.45
+  use netcups 5
+  use netchairs 2
+role ausgabetheke hall 26 500
+  light amber 0.55
+  centre netcups
+  use netcounter 1 at 0.5 0.3
+  use netcups 5
+  use netcoats 5
+role vorratsraum hall 20 70
+  light amber 0.4
+  centre netmilk
+  use netmilk 5
+  use s_shelf 1
+role klasse clinic 26 500
+  light green 0.4
+  centre netbags
+  use netdesks 1 at 0.5 0.45
+  use netbags 5
+  use netpane 2
+role tafelzimmer clinic 26 500
+  light green 0.4
+  centre netbags
+  use netboard 1 at 0.5 0.3
+  use netbags 5
+  use netsheets 5
+role lehrerzimmer clinic 20 70
+  light white 0.4
+  centre netsheets
+  use s_desk 1
+  use netsheets 5
+  use netlamp 1
+role kuehlzeile station 26 500
+  light amber 0.5
+  centre netmilk
+  use netfridges 1 at 0.5 0.3
+  use netmilk 5
+role familienkueche station 26 500
+  light amber 0.6
+  centre nettoys
+  use netfamily 1 at 0.5 0.45
+  use nettoys 5
+  use netlamp 2
+role tuerenflur station 26 500
+  light amber 0.5
+  centre nettoys
+  use netdoors 1 at 0.5 0
+  use nettoys 5
+  use netpanes 1
+role bahnsteig_ohne_zug works 40 500
+  light white 0.55
+  centre netcases
+  camera 1.15
+  use netplatform 1 at 0.5 0.35
+  use netcases 5
+role wartehalle_gleis works 26 500
+  light white 0.5
+  centre netcases
+  use netdepart 1 at 0.5 0.4
+  use netcases 5
+  use netbrellas 5
+role fundbuero works 20 70
+  light white 0.4
+  centre netbrellas
+  use netbrellas 5
+  use s_shelf 2
+role uhrenplatz deck 40 500
+  light white 0.55
+  centre netleaves
+  camera 1.15
+  use netclock 1 at 0.5 0.4
+  use netleaves 5
+role stempeluhr deck 26 500
+  light white 0.45
+  centre netleaves
+  use netpunch 1 at 0.5 0
+  use netleaves 5
+  use netcoats 5
+role namenswand cryo 26 500
+  light white 0.55
+  centre netstones
+  use netnames 1 at 0.5 0.3
+  use netstones 5
+role strichraum cryo 26 500
+  light red 0.45
+  centre netstones
+  use nettally 1 at 0.5 0.4
+  use netstones 5
+role netzmitte net 150 999
+  light violet 0.7
+  camera 1.2
+  use netknot 1 at 0.5 0.2
+  use netpane 4
+  centre netpane
+role gang_netz net 6 80 corridor
+  fill netsheets netlamp
