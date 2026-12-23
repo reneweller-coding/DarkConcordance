@@ -12,9 +12,10 @@ grade    0.3 1.25 0.07 0.45 1.12 1.0 0.8
 gravity  14.0
 fog      0.004 0.012 0.5 0.9
 fogcolor 0.007 0.005 0.0025
-ambient  0.085 0.065 0.04 0.035 0.025 0.015
+ambient  0.187 0.143 0.088 0.077 0.055 0.033
 walls    3.2
 sets     kalvar
+ownsigns
 camera   0.85
 bare     works yard moon
 sky      nebula
@@ -43,18 +44,18 @@ genrooms      11
 genside       5
 gensize       10 15 9 13
 gensection 1  sec.td_stollen lamp amber 0.6
-genroom  lagestand works m
+genroom  lagestand works s
 genroom  stollenlazarett works m @a  : stollenlager works s
 gensection 2  sec.td_barrikade lamp amber 0.7
-genroom  bohrgeschuetz works l @b
-genroom  flugblattplatz yard m
+genroom  bohrgeschuetz works m @b
+genroom  flugblattplatz yard s
 gensection 3  sec.td_kessel lamp cold 0.6
 genroom  graeberfeld moon m @c
 genroom  raeumwrack yard m
 gensection 4  sec.td_sieben lamp white 0.6
-genroom  foerderband works l @d
+genroom  foerderband works m @d
 genroom  schichttafel works m
-genroom  ladungen works m
+genroom  ladungen works s
 genroom  tiefe_sieben yard b
 gentheme      works works yard moon works
 genwild       moon
