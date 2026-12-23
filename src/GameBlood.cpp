@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "Gfx.h"
 #include "MeshBuilder.h"
 #include "Rig.h"
@@ -322,15 +323,15 @@ void Game::poseBlood( std::vector<Drawable> &out )
     {
         // Painted once: wet (smooth, no metal), blended over the floor and lit with it.
         Image     o = GenImageColor( 4, 4, { 255, 46, 0, 255 } );
-        Texture2D orm = LoadTextureFromImage( o );
+        Texture2D orm = ownTexture( LoadTextureFromImage( o ) );
         UnloadImage( o );
         o = GenImageColor( 4, 4, { 128, 128, 255, 255 } );
-        Texture2D flat = LoadTextureFromImage( o );
+        Texture2D flat = ownTexture( LoadTextureFromImage( o ) );
         UnloadImage( o );
         for ( int k = 0; k < BloodKinds; ++k )
         {
             Image     img = paintStain( k );
-            Texture2D tex = LoadTextureFromImage( img );
+            Texture2D tex = ownTexture( LoadTextureFromImage( img ) );
             UnloadImage( img );
             GenTextureMipmaps( &tex );
             SetTextureFilter( tex, TEXTURE_FILTER_TRILINEAR );

@@ -24,6 +24,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -134,7 +135,7 @@ void Game::buildRing()
             }
             px[y * W + x] = c;
         }
-    m_ringTex = LoadTextureFromImage( img );
+    m_ringTex = ownTexture( LoadTextureFromImage( img ) );
     UnloadImage( img );
     GenTextureMipmaps( &m_ringTex );
     SetTextureFilter( m_ringTex, TEXTURE_FILTER_TRILINEAR );
@@ -200,6 +201,7 @@ void Game::buildRing()
     memcpy( mesh.texcoords, uv.data(), uv.size() * sizeof( float ) );
     memcpy( mesh.indices, idx.data(), idx.size() * sizeof( unsigned short ) );
     UploadMesh( &mesh, false );
+    Ledger::book().enter( mesh );
     m_ringMesh = mesh;
 }
 

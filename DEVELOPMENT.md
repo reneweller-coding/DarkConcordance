@@ -887,6 +887,13 @@ now.
   where only blocks stand in the way, the fewest of them lose their collision (nearly always one circle; the piece itself stays). Breakables are no obstacle. The log says "WAYS: ...";
   `work/look_plan/wege.py LEVEL:1-12 ...` counts them per place.
 
+**Memory across places** (23.12.2026). raylib's meshes and textures belong to nobody, and until now a place's walls, pieces,
+figures, sky and pictures all stayed when one left it: about 0.6 GB a place, 8.5 GB after ten. `src/Ledger.h` keeps the
+book: `Game::loadSurfaces` opens it, `MeshBuilder::build` enters every mesh, `ownTexture()` a place's textures, and
+`Game::shutdown` clears it. The shared textures stay as before (`freeUnusedTextures`), the character models are read
+once for the whole run (`Skin.cpp`, `model()`). Ten places now stay between 2 and 2.6 GB and each loads 0.7 s sooner. New code
+that uploads something for one place enters it there; what is replaced earlier goes through `Ledger::free`.
+
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,

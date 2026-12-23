@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 
 #include "Crash.h"
 #include "Glyphs.h"
@@ -641,6 +642,7 @@ void Game::loadSurfaces( Gfx &gfx, const std::string &assets )
     m_gfx = &gfx;
     m_ownSurfaces.clear();
     ++LoadRound;
+    Ledger::book().open( true );
     std::string dir = assets + "/textures/";
     m_surfaces.resize( S_COUNT );
     auto tile = [&]( int s, const char *name, float uv, Vector4 params, float variation, Color tint = WHITE )
@@ -804,7 +806,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
     // Signs: each picture its own surface, lit a little from within so it reads in the dark.
     for ( const Sign &sign : m_level.m_signs )
     {
-        Texture2D tex = signTexture( assets, sign.m_texture );
+        Texture2D tex = ownTexture( signTexture( assets, sign.m_texture ) );
         Surface   surf = gfx.surface( tex, m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_METALNESS].texture,
                                       m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_NORMAL].texture, tex );
         surf.m_uvScale = 1.0f;
@@ -884,7 +886,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
     }
 
     Image dot = GenImageGradientRadial( 64, 64, 0.0f, WHITE, BLANK );
-    m_dot = LoadTextureFromImage( dot );
+    m_dot = ownTexture( LoadTextureFromImage( dot ) );
     UnloadImage( dot );
     Image streak = GenImageColor( 8, 64, BLANK );
     for ( int y = 0; y < 64; ++y )
@@ -893,7 +895,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
         for ( int x = 0; x < 8; ++x )
             ImageDrawPixel( &streak, x, y, { 255, 255, 255, (unsigned char)( 255 * expf( -d * d ) ) } );
     }
-    m_streak = LoadTextureFromImage( streak );
+    m_streak = ownTexture( LoadTextureFromImage( streak ) );
     SetTextureFilter( m_streak, TEXTURE_FILTER_BILINEAR );
     UnloadImage( streak );
 
@@ -1151,8 +1153,8 @@ void Game::setLanguage()
     for ( size_t i = 0; i < m_signSurfaces.size() && i < m_level.m_signs.size(); ++i )
     {
         Material &m = m_surfaces[m_signSurfaces[i]].m_material;
-        UnloadTexture( m.maps[MATERIAL_MAP_ALBEDO].texture );
-        Texture2D tex = signTexture( m_assets, m_level.m_signs[i].m_texture );
+        Ledger::book().free( m.maps[MATERIAL_MAP_ALBEDO].texture );
+        Texture2D tex = ownTexture( signTexture( m_assets, m_level.m_signs[i].m_texture ) );
         m.maps[MATERIAL_MAP_ALBEDO].texture = tex;
         m.maps[MATERIAL_MAP_EMISSION].texture = tex;
     }
@@ -1290,6 +1292,8 @@ void Game::shutdown()
     m_audio.shutdown();
     if ( m_ownFont ) UnloadFont( m_font );
     if ( m_heroShot.id ) UnloadRenderTexture( m_heroShot );
+    // Its walls, pieces, figures and pictures (the shared textures and the models stay for the next place).
+    Ledger::book().clear();
 }
 
 const char *difficultyName( DifficultyE d )
@@ -1385,11 +1389,11 @@ void Game::poseBlobs( std::vector<Drawable> &out )
                 float a = Clamp( ( 1.0f - r ) / 0.6f, 0.0f, 1.0f );
                 px[y * S + x] = { 0, 0, 0, (unsigned char)( a * a * ( 3.0f - 2.0f * a ) * 255.0f ) };
             }
-        Texture2D tex = LoadTextureFromImage( img );
+        Texture2D tex = ownTexture( LoadTextureFromImage( img ) );
         UnloadImage( img );
         SetTextureFilter( tex, TEXTURE_FILTER_BILINEAR );
         Image     o = GenImageColor( 4, 4, { 255, 230, 0, 255 } );
-        Texture2D orm = LoadTextureFromImage( o );
+        Texture2D orm = ownTexture( LoadTextureFromImage( o ) );
         UnloadImage( o );
         Surface surf =
             m_gfx->surface( tex, orm, m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_NORMAL].texture, Texture2D{} );

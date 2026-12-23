@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "MeshBuilder.h"
+#include "Ledger.h"
 
 #include <raymath.h>
 
@@ -338,8 +339,8 @@ void MeshBuilder::tube( const std::vector<Vector3> &path, const std::vector<floa
     Vector3                           side = { 1.0f, 0.0f, 0.0f };
     for ( size_t i = 0; i < path.size(); ++i )
     {
-        Vector3 t = Vector3Normalize(
-            Vector3Subtract( path[i + 1 < path.size() ? i + 1 : i], path[i > 0 ? i - 1 : i] ) );
+        Vector3 t =
+            Vector3Normalize( Vector3Subtract( path[i + 1 < path.size() ? i + 1 : i], path[i > 0 ? i - 1 : i] ) );
         side = Vector3Subtract( side, Vector3Scale( t, Vector3DotProduct( side, t ) ) );
         if ( Vector3Length( side ) < 1e-3f )
             side = fabsf( t.x ) < 0.9f ? Vector3{ 1.0f, 0.0f, 0.0f } : Vector3{ 0.0f, 0.0f, 1.0f },
@@ -350,9 +351,8 @@ void MeshBuilder::tube( const std::vector<Vector3> &path, const std::vector<floa
         for ( int k = 0; k < sides; ++k )
         {
             float a = 2.0f * PI * k / sides;
-            ring.push_back(
-                Vector3Add( path[i], Vector3Add( Vector3Scale( side, cosf( a ) * radii[i] ),
-                                                 Vector3Scale( up, sinf( a ) * radii[i] ) ) ) );
+            ring.push_back( Vector3Add( path[i], Vector3Add( Vector3Scale( side, cosf( a ) * radii[i] ),
+                                                             Vector3Scale( up, sinf( a ) * radii[i] ) ) ) );
         }
         rings.push_back( ring );
     }
@@ -673,6 +673,7 @@ std::vector<Mesh> MeshBuilder::build()
         memcpy( mesh.colors, c.m_col.data(), mesh.vertexCount * 4 );
         memcpy( mesh.indices, c.m_idx.data(), c.m_idx.size() * sizeof( unsigned short ) );
         UploadMesh( &mesh, false );
+        Ledger::book().enter( mesh );
         meshes.push_back( mesh );
     }
     m_done.clear();

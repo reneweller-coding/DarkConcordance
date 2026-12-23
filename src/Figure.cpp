@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "Figure.h"
+#include "Ledger.h"
 
 #include "MeshBuilder.h"
 #include "Rig.h"
@@ -122,7 +123,7 @@ Matrix along( Vector3 d, Vector3 up, Vector3 p )
 void Figure::build( const FigureSurfaces &s )
 {
     // Built again when the gear changes: the old parts go first.
-    for ( Part &part : m_parts ) UnloadMesh( part.m_mesh );
+    for ( Part &part : m_parts ) Ledger::book().free( part.m_mesh );
     m_parts.clear();
     m_look = s;
     if ( m_body.m_model ) calibrate();

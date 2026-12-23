@@ -8,6 +8,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -109,7 +110,7 @@ void Game::loadElements()
                          (unsigned char)( Clamp( m_level.m_skyColor.z, 0.0f, 1.0f ) * 255 ), 255 };
         const bool clouds = m_level.m_below == "clouds";
         Image      img = clouds ? cloudPicture() : GenImageColor( 4, 4, c );
-        m_skyColorTex = LoadTextureFromImage( img );
+        m_skyColorTex = ownTexture( LoadTextureFromImage( img ) );
         UnloadImage( img );
         if ( clouds )
         {
@@ -312,7 +313,7 @@ void Game::loadElements()
 
 void Game::rebuildGlass()
 {
-    if ( m_glassMesh.vertexCount > 0 ) UnloadMesh( m_glassMesh );
+    if ( m_glassMesh.vertexCount > 0 ) Ledger::book().free( m_glassMesh );
     m_glassMesh = {};
     if ( m_level.m_glass.empty() ) return;
     MeshBuilder glass;
@@ -332,7 +333,7 @@ void Game::rebuildGlass()
     if ( crust ) m_level.shadeOcclusion( glass );
     m_glassMesh = glass.build().front();
     // The open water: under every cell without a floor, a wide margin round the place.
-    for ( Mesh &m : m_seaMeshes ) UnloadMesh( m );
+    for ( Mesh &m : m_seaMeshes ) Ledger::book().free( m );
     m_seaMeshes.clear();
     if ( !m_level.m_ice || m_level.m_keys.count( "crust" ) ) return;
     MeshBuilder     sea;
