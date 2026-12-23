@@ -698,6 +698,15 @@ void Game::hunt( const std::string &kinds )
         // Ten metres north in a row across (a camera from the east sees them come from the side).
         float   t = list.size() > 1 ? (float)i / ( list.size() - 1 ) : 0.5f;
         Vector3 at = { m_pos.x - 4.0f + 8.0f * t, m_pos.y, m_pos.z - ( slain ? 1.8f : 10.0f ) };
+        // (In a small room nearer: on its floor and in sight, not behind the wall.)
+        for ( float far = 9.0f; far > 2.0f && !slain; far -= 1.0f )
+        {
+            int r, c;
+            m_level.cellOf( at, r, c );
+            if ( m_level.walkable( r, c ) && los( Vector3Add( m_pos, { 0.0f, 1.2f, 0.0f } ), Vector3Add( at, { 0.0f, 1.2f, 0.0f } ) ) )
+                break;
+            at.x = m_pos.x + ( at.x - m_pos.x ) * 0.85f, at.z = m_pos.z - far;
+        }
         bool    made = false;
         for ( const auto &[n, kind] : named )
             if ( name == n )
