@@ -1271,6 +1271,11 @@ private:
      */
     void planWays();
     /**
+     * @brief Takes out blocks that shut a way: along the route and to every larger floor (LevelWays.cpp). Once the place
+     *        is built; says in the log what it opened ("WAYS: ").
+     */
+    void keepWays();
+    /**
      * @brief The ground's shapes out in the open at a point (LevelFloors.cpp): how trodden (along the ways) and how
      *        much scree (at the foot of the rock), each 0 .. 1, fading over a metre and more.
      * @param[in] p  the point

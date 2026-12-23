@@ -882,6 +882,10 @@ and is flat on top, so what stands in the way is what one sees and the fights st
 under it. The level key `cover <kind>` sets one kind for the whole place (`cover exchanger` keeps the old ones); drawn
 places keep theirs. The six boss halls that had no role of their own borrowed other rooms' things; they have one each
 now.
+- **No place without a way through** (`LevelWays.cpp`, `Level::keepWays`): a set keeps its cells clear of the ways, but its pieces reach beyond them, and on about one seed in twenty two large
+  ones shut a way between them. Once the place is built, a search on squares of a quarter metre goes from the start along the route and then to every larger floor that blocks alone cut off;
+  where only blocks stand in the way, the fewest of them lose their collision (nearly always one circle; the piece itself stays). Breakables are no obstacle. The log says "WAYS: ...";
+  `work/look_plan/wege.py LEVEL:1-12 ...` counts them per place.
 
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
