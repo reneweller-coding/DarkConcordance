@@ -84,17 +84,17 @@ genroom  taxatorhalle vault t
 gentheme      deck deck cargo coldstore works service
 genarenatheme vault
 genarena      taxator
-genpack       $$T     3
-genpack       ETT     3
-genpack       EET     2
-genpack       $E      2
-genpack       %T      1.2
-genpack       ^^^     2
-genpack       ^^T     1.5
-genpack       *****   1.5
-genpack       ***?    1
-genpack       ??E     0.6
-genpack       $%      0.7
+# Die Leute des Taxators (Schildwache, Schlagstock, Karabiner) halten den Markt; die Zerleger arbeiten mit ihren Sägebots,
+# wo zerlegt und gewartet wird. Gast: Zünder. Keine Wachdrohnen: hier bezahlt niemand welche.
+genpack       $EE     2.5
+genpack       EET     1.2
+genpack       ETT     1.6
+genpack       $TT     1.4
+genpack       %E      0.8
+genpack       ??E     1
+genpack       E***    4  works service coldstore clinic
+genpack       *****   2  works coldstore clinic
+genpack       ***?    1  works cargo
 gendensity    1.1
 genelite      0.25
 gennote       note.ledger note.appraisal note.guards note.birds note.receipt

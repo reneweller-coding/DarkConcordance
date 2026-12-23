@@ -3547,7 +3547,7 @@ void Game::plan()
     bool aside = false;
     if ( !m_level.walkable( sr, sc ) )
     {
-        float near = 1.6f;
+        float near = 3.0f;   // (from the middle of this cell the next one's is two metres off)
         int   nr = -1, nc = -1;
         for ( int r = sr - 1; r <= sr + 1; ++r )
             for ( int c = sc - 1; c <= sc + 1; ++c )
@@ -3556,6 +3556,7 @@ void Game::plan()
                 const float   d = Vector2Distance( { p.x, p.z }, { m_pos.x, m_pos.z } );
                 if ( m_level.walkable( r, c ) && d < near ) near = d, nr = r, nc = c;
             }
+        m_planNote = TextFormat( "from %d,%d no floor beside", sr, sc );
         if ( nr < 0 ) return;
         sr = nr, sc = nc, aside = true;
     }
@@ -3621,6 +3622,8 @@ void Game::plan()
         if ( goal >= 0 && prev[goal] != -2 ) break;
     }
     m_path.clear();
+    m_planNote = TextFormat( "from %d,%d to %d wished %d want %d reached %d of %d", sr, sc, goal, wished, (int)(bool)want,
+                             (int)( prev.size() - std::count( prev.begin(), prev.end(), -2 ) ), rows * cols );
     // The suit's needs and nothing in reach to meet them: on along the way, and a look again in ten seconds.
     if ( goal < 0 && want && m_seekAir )
     {
@@ -3686,10 +3689,35 @@ void Game::autoSwap( int immune )
     if ( pick >= 0 ) equip( pick );
 }
 
+void Game::standReport()
+{
+    int r, c;
+    m_level.cellOf( m_pos, r, c );
+    std::string about, near;
+    for ( int y = r - 2; y <= r + 2; ++y, about += "/" )
+        for ( int x = c - 3; x <= c + 3; ++x )
+        {
+            const int k = y * m_level.cols() + x;
+            about += !m_level.walkable( y, x ) ? '#' : m_blocked.count( k ) ? 'x' : '.';
+        }
+    for ( const Prop &q : m_level.m_props )
+        if ( const float d = Vector2Distance( { q.m_pos.x, q.m_pos.z }, { m_pos.x, m_pos.z } ) - q.m_radius;
+             d < 1.0f && q.m_pos.y > -100.0f )
+            near += TextFormat( " %.1f,%.1f(%.1f)", q.m_pos.x, q.m_pos.z, q.m_radius );
+    TraceLog( LOG_WARNING, "STANDS: %s at %.1f,%.1f cell %d,%d t=%.0f waypoint %d/%d talk %d menu %d use %d move %.1f,%.1f"
+                           " plan[%s] path %d:%d cells %s blocks%s",
+              m_levelFile.c_str(), m_pos.x, m_pos.z, r, c, m_time, (int)m_waypoint, (int)m_level.m_route.size(),
+              (int)( m_talk != nullptr ), m_menu, m_talkGoal, m_rawMove.x, m_rawMove.y, m_planNote.c_str(),
+              (int)m_path.size(), m_path.empty() ? -1 : m_path.front(), about.c_str(), near.c_str() );
+}
+
 void Game::autopilot( float dt, GameInput &in )
 {
     in = GameInput();
     if ( m_dead || m_finished || m_scene > 0 ) return;
+    if ( Vector3Distance( m_pos, m_standAt ) > 2.0f ) m_standAt = m_pos, m_standTime = 0.0f;
+    m_standTime += dt;
+    if ( m_standTime > 60.0f && m_standTime - dt <= 60.0f ) standReport();
     // In a hub: read every conversation through (the first answer each time), close the menus, talk to whom it names.
     if ( m_talk )
     {

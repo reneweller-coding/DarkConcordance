@@ -73,15 +73,18 @@ genarenatheme hull
 genarena      tug
 genvoid       1
 genoxygen     0.6
-genpack       ETT     3
-genpack       EET     2
-genpack       TT      1.5
-genpack       $T      1.5
-genpack       %T      1
-genpack       ^^^     2
-genpack       ^^T     1.5
-genpack       ****    1.2
-genpack       **?     1
+# Wachdrohnen des Frachtrings und Abschöpfer im Anzug, die weit sehen und weit schießen. Gast: Zünder, vor allem an den
+# Tanks. Sägebots nur drinnen in der Werkstatt, Schwere nur in den Schleusen.
+genpack       ^^^     1.8  hull
+genpack       ^^T     1.8  hull
+genpack       ETT     2.6
+genpack       EE^     2
+genpack       TT      1.2  hull
+genpack       $TE     1
+genpack       ??E     0.7
+genpack       ??T     2  works cargo pods
+genpack       ***     1.2  works
+genpack       %T      1  gangway station
 gendensity    1.15
 genelite      0.25
 gennote       note.tuglog note.berth note.weather note.welder

@@ -60,14 +60,16 @@ genroom  siebenhalle vault n
 gentheme      vault vault vault service gangway
 genarenatheme vault
 genarena      mother
-genpack       ,,,,    3
-genpack       ,,,T    2
-genpack       ,,,,,,  1.5
-genpack       $$%     1.5
+# Hüllen in den Gewölben, Schildwachen an Schaltern und Tresoren. Gast: ein Schwerer. Keine Drohnen, Sägebots, Zünder: jeder
+# Fehlschuss träfe die Ware.
+genpack       ,,,,    2.6
+genpack       ,,,,,,  1.2
+genpack       $,,,    1.1
+genpack       T,,,    1
+genpack       $$T     1  hall service gangway
+genpack       $TT     2.6  hall service gangway
+genpack       %$      1
 genpack       %T      1.2
-genpack       $<      1
-genpack       ^^^     1.5
-genpack       **?     0.8
 gendensity    1.2
 genelite      0.4
 gennote       note.register note.mother note.ilka note.shell

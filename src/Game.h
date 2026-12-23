@@ -785,6 +785,8 @@ private:
      * @param[in] dt  seconds
      */
     void unstall( float dt );
+    /** @brief The autopilot's log: where it has stood for a minute, what it wants there and what is about it. */
+    void standReport();
     void plan();
     float rnd();
     float hpMax() const;
@@ -1886,6 +1888,9 @@ private:
     size_t            m_waypoint = 0;     ///< the next of the level's route
     float             m_wpClose = 0.0f;   ///< seconds the autopilot has been close to its waypoint without reaching it
     float             m_stallTime = 0.0f;   ///< seconds without progress (tests, m_unstall)
+    float             m_standTime = 0.0f;   ///< seconds at one place (the autopilot's log)
+    Vector3           m_standAt = { 0, 0, 0 };
+    std::string       m_planNote;           ///< what the planner last looked for, and how far it got (its log)
     float             m_seekCool = 0.0f;    ///< the suit's needs found nothing in reach: seconds before looking again
     float             m_swapCool = 0.0f;    ///< seconds before the autopilot looks for another weapon again
     Vector3           m_stuckAt = { 0, 0, 0 };   ///< where the autopilot last had to free itself

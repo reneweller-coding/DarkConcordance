@@ -64,20 +64,18 @@ genstarttheme gangway
 genarenatheme works
 genarena      hydraulic
 genwater      0.65
-genpack       <<T     3
-genpack       <E      2
-genpack       $<      1.5
-genpack       %<      1
-genpack       ^^<     1.5
-genpack       ****    1.2
-genpack       LLLL    1
-genpack       **?     0.8
-genpack       $$T     1
+# Abschöpfer mit Schockgewehren und was im Wasser wohnt: Kabelaale (1) und Taucher (2). Gast: Rostläuse an den Maschinen.
+# Weder Wachdrohnen noch Sägebots: beides verträgt das Wasser nicht.
+genpack       <<E     2.5
+genpack       E<<<    1.2
+genpack       $<<     1
+genpack       %<      0.5
+genpack       LLLLL   2  works exchanger coldstore
 natives       eel diver
-genpack       111     2.5
-genpack       11T     1.5
+genpack       111     3
+genpack       11<     1.5
 genpack       22      1.5
-genpack       12<     1.2
+genpack       12E     1.2
 gendensity    1.15
 genelite      0.25
 gennote       note.flood1 note.flood2 note.pump note.child

@@ -1010,6 +1010,19 @@ After each level Ysolde has the next job (the lift lists every place already ope
 Core Bank she learns where Ilka went – sold to the Mill – and names a ship in the dock below the bank: the lift takes
 the hero there, and Act II begins.
 
+**Who stands where** (23.12.2026). Two groups make up three quarters or more of a place's enemies and come from its
+story, one more is its surprise, and what does not belong there is gone: guard drones only where somebody pays for
+guards, saw bots only where things are built or taken apart. `genpack` ties a group to the rooms it works in.
+
+| Level | Main groups | Surprise | Gone |
+|---|---|---|---|
+| 2 The Bone Market | the Taxator's people (batons, carbines, shields); the dismantlers with their saw bots, in workshop, cold rooms and appraisal | bombers | drones |
+| 3 The Hull | the freight ring's drones; Skimmers in suits | bombers, most of them at the tanks | saw bots in the open |
+| 4 The Drowned Quarter | cable eels and divers; Skimmers with shock rifles | rust lice at the machines | drones, saw bots, bombers |
+| 5 The Core Bank | shells in the vaults; shield guards at counters and safes | heavies | drones, saw bots, bombers |
+
+`work/klein/zaehlen.py LEVEL,... SEEDS` counts them per kind from the generator alone, without a graphics card.
+
 ![Back on Velm after the Core Bank](docs/screenshots/hub_act1.jpg)
 
 ## Act II: the Harvest
