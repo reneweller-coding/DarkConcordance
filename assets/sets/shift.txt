@@ -20,25 +20,27 @@ set shfire wall 2 2
   piece shfill 0 0.1 0 6
 
 # What each room is known by from its door.
-set shdesk middle 7 4
+set shdesk free 7 4
   piece shdesk 0 0
-set shcrates middle 8 4
+set shcrates free 6 3
   piece shcrates 0 0
-set shracks middle 8 4
+set shcrates_eng free 4 2
+  piece shcrates 0 0
+set shracks free 8 4
   piece shracks 0 0
-set shcradles middle 10 4
+set shcradles free 6 2
   piece shcradles 0 0
-set shwelder middle 8 4
+set shwelder free 8 4
   piece shwelder 0 0
-set shmanual middle 8 4
+set shmanual free 6 2
   piece shmanual 0 0
-set shdose middle 8 4
+set shdose free 8 4
   piece shdose 0 0
-set shrest middle 10 4
+set shrest free 8 4
   piece shrest 0 0
-set shline middle 10 4
+set shline free 8 4
   piece shline 0 0
-set shrelay middle 8 8
+set shrelay free 8 8
   piece shrelay 0 0
 
 role nachtpult works 26 500
@@ -49,8 +51,12 @@ role nachtpult works 26 500
   fill shcart shoveralls
   centre cabintable
 role kistenlager works 26 500
-  light white 0.55
+  light white 1.2
   use shcrates 1 at 0.5 0.4
+  or shcrates_eng
+  use pallet 2
+  use pallet 2
+  use crates 2
   use shboxes 3
   use shtools 1
   fill shboxes shtools
@@ -63,7 +69,7 @@ role kernracks server 40 500
   use shfire 2
   fill shboxes shfire
 role ladebuchten works 26 500
-  light amber 0.55
+  light amber 1.2
   use shcradles 1 at 0.5 0.25
   use shcable 3
   use shgas 1
