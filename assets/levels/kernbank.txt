@@ -67,9 +67,11 @@ genpack       ,,,,,,  1.2
 genpack       $,,,    1.1
 genpack       T,,,    1
 genpack       $$T     1  hall service gangway
-genpack       $TT     2.6  hall service gangway
+genpack       $TT     1.8  hall service gangway
 genpack       %$      1
-genpack       %T      1.2
+genpack       %T      0.8
+natives       medic
+genpack       TT1     1.2
 gendensity    1.2
 genelite      0.4
 gennote       note.register note.mother note.ilka note.shell
@@ -102,3 +104,4 @@ h_stim      | hurt
 h_mother    | bossstart
 h_unlinked  | unlinked
 h_lift      | bossdead
+h_medic     | medic

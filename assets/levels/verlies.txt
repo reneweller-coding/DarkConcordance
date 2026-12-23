@@ -87,11 +87,14 @@ genarenatheme prison
 genarena      guardian
 genguard      $
 genvoid       1
-genpack       ETT     2
-genpack       $TT     1.5
+genpack       ETT     1.4
+genpack       $TT     1
 genpack       ''T     1.3
 genpack       %T      1
-genpack       ^^      1
+genpack       ^^      0.5
+natives       driver pledged lampeater
+genpack       12222   1.4
+genpack       3       0.8
 gendensity    1.1
 genelite      0.33
 gennote       note.prison19 note.ruul19 note.shield19 note.letter19 note.sorge19
@@ -133,3 +136,5 @@ h_sniper     | sniper
 h_shield     | shieldguard
 h_champion   | champion
 h_stim       | hurt
+h_driver    | driver
+h_lampeater | lampeater

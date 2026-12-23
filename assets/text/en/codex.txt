@@ -51,6 +51,13 @@ codex.foe.pumpdrone = Pump drones of the Drowned Quarter, rebuilt as guards. The
 codex.foe.swarmling = The Collegium's drones, small alone, together a cloud.
 codex.foe.hive = Swarm carriers build new swarm drones. First the carriers, then the swarm.
 codex.foe.mender = Maintenance robots of the Computing Moon: they repair what you break. First them, then the rest.
+codex.foe.driver = Drovers hold the bondhands' collars through a sender on their back. When the goad goes up the collars bite, and everyone runs. The drover stays eight metres behind. Take the drover first: after that nobody else has to die.
+codex.foe.pledged = Bondhands paid their debts with themselves: a collar, a number, a tool in the hand. They do not want to fight and do it slowly, until the collar bites. When their drover falls they sit down.
+codex.foe.medic = Field surgeons carry the operating lamp on an arm over their head and two tanks on their back. Three seconds by the fallen and they stand again – once, at half strength. One hit and the surgeon starts over.
+codex.foe.loader = A docker in a frame that lifts half a ton. It picks up whatever stands about and throws it; its own people in the way are out of luck. It turns slowly, and the battery sits at the back.
+codex.foe.sealer = Leak crew: two tanks of two-part foam and a lance. They seal more than cracks, they seal ways. The foam lasts twelve seconds and not a single hit.
+codex.foe.lampeater = Nobody knows where they come from; they arrived with the first cargo from outside. A bell of thin glass, eight threads and a hunger for light. The darker the room, the brighter the lamp eater. Heat hardly bothers it, shock does.
+codex.foe.tether = They used to weld hull seams in pairs: one left, one right, the arc between. Now they take you in the middle. Alone each is only a drone.
 
 # The bosses.
 codex.boss.press = The drone press in the Cooling Guts' drone works: a ram on an anvil, hatches dropping new lice. Two coolant tanks are its weak points; behind them lies the core.

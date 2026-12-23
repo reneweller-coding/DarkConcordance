@@ -77,12 +77,15 @@ genarenatheme deck
 genarena      bell
 genvoid       1
 genhover      {  0.9
-genpack       ETT     3
-genpack       $TT     2
+genpack       ETT     2.1
+genpack       $TT     1.5
 genpack       %T      1.5
-genpack       ^^^     2
+genpack       ^^^     1
 genpack       ''T     1
 genpack       **?     1
+natives       tether medic
+genpack       11      1.4
+genpack       ET2     1
 gendensity    1.1
 genelite      0.3
 gennote       note.balloon17 note.refinery note.workers note.relay7
@@ -124,3 +127,5 @@ h_bomber    | bomber
 h_stim      | hurt
 h_bell      | bossstart
 h_core7      | appear.kern
+h_tether    | tether
+h_medic     | medic

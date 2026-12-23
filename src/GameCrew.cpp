@@ -477,6 +477,7 @@ void Game::updateShots( float dt )
             return true;
         };
         if ( !done ) done = strikes() || asPartner( strikes );
+        if ( !done ) done = newShot( s, prev );   // foam in the way; an echo's strikes anyone
         if ( !done && m_level.raycast( prev, s.m_pos, hit, n ) )
         {
             sparks( hit, n, 6, { 255, 140, 80, 255 }, 2.0f );
@@ -525,6 +526,7 @@ void Game::poseCrew( std::vector<Drawable> &out )
             p.m_block = 1.0f;   // the shield up while it walks
         if ( f.m_kind == FoeE::HEAVY || f.m_kind == FoeE::TAXATOR )
             p.m_recoil = f.m_burst > 0 && f.m_timer > 0.0f ? 0.6f : 0.0f;
+        if ( newcomer( f ) ) newPose( f, p );
         // The visor: red (a guard's white, a champion's gold), white when hit; the Taxator's burns before a charge.
         Vector4 visor = { 3.5f, 0.25f, 0.15f, 0.0f };
         if ( f.m_kind == FoeE::SHIELD ) visor = { 2.4f, 2.6f, 3.0f, 0.0f };

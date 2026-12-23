@@ -66,15 +66,16 @@ gentheme      server server cryo server
 genstarttheme server
 genarenatheme server
 genarena      taxator
-genpack       ETT     2.2
-genpack       $TT     1.5
+genpack       ETT     1.4
+genpack       $TT     1.1
 genpack       ''T     1.3
 genpack       ""E     1.2
 genpack       %T      1
-natives       phantom glitch
+natives       phantom glitch medic
 genpack       11T     1.5
 genpack       222     1.5
 genpack       12      1.0
+genpack       ET3     1.2
 gendensity    0.88
 genelite      0.26
 gennote       note.lullaby24 note.racks24 note.order24 note.ruul24 note.shift24
@@ -105,3 +106,4 @@ h_cutter     | cutter
 h_shield     | shieldguard
 h_champion   | champion
 h_stim       | hurt
+h_medic     | medic

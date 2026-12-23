@@ -77,15 +77,18 @@ gentheme      hold hold cargo gangway hold
 genarenatheme bridge
 genarena      guardian
 genguard      %$
-genpack       ETT     2.5
-genpack       $TT     2
-genpack       %T      1.5
+genpack       ETT     1.7
+genpack       $TT     1.4
+genpack       %T      0.8
 genpack       `T      1.2
 genpack       ""E     1.2
 genpack       ''T     1
-natives       spider
-genpack       111     2.0  hold cargo
+natives       spider loader medic
+genpack       111     1.5  hold cargo
 genpack       1$T     1.2  hold cargo
+genpack       2T      1.6  hold cargo
+genpack       2       0.6
+genpack       ET3     1.3
 gendensity    1.15
 genelite      0.35
 gennote       note.manifest13 note.ilka13 note.awake note.route13 note.collegium
@@ -111,3 +114,5 @@ h_sniper    | sniper
 h_shield    | shieldguard
 h_champion  | champion
 h_stim      | hurt
+h_loader    | loader
+h_medic     | medic

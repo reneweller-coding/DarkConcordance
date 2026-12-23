@@ -66,16 +66,18 @@ genarena      hydraulic
 genwater      0.65
 # Abschöpfer mit Schockgewehren und was im Wasser wohnt: Kabelaale (1) und Taucher (2). Gast: Rostläuse an den Maschinen.
 # Weder Wachdrohnen noch Sägebots: beides verträgt das Wasser nicht.
-genpack       <<E     2.5
+genpack       <<E     2
 genpack       E<<<    1.2
 genpack       $<<     1
 genpack       %<      0.5
 genpack       LLLLL   2  works exchanger coldstore
-natives       eel diver
-genpack       111     3
+natives       eel diver lampeater
+genpack       111     2.2
 genpack       11<     1.5
-genpack       22      1.5
+genpack       22      1
 genpack       12E     1.2
+genpack       3       1.2
+genpack       3<      0.6
 gendensity    1.15
 genelite      0.25
 gennote       note.flood1 note.flood2 note.pump note.child
@@ -106,3 +108,4 @@ h_bomber    | bomber
 h_stim      | hurt
 h_hydra     | bossstart
 h_lift      | bossdead
+h_lampeater | lampeater

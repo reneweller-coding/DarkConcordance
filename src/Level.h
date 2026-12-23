@@ -258,6 +258,7 @@ enum class BreakE : int
     SACKS,       ///< sacks piled up
     POT,         ///< a plant in a pot
     VIALS,       ///< a rack of glowing sample vials
+    FOAM,        ///< a lump of sealing foam, sprayed there (GameFoes4.cpp; no level places it)
     COUNT
 };
 

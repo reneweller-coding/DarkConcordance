@@ -76,6 +76,7 @@ bool Game::hackable( int i ) const
     // Machines without a person in them; never a guardian, a carrier of a swarm or what is already hers.
     const Foe &f = m_foes[i];
     if ( human( f ) || f.m_kind == FoeE::TAXATOR || f.m_kind == FoeE::SHELL || f.m_elite == 2 ) return false;
+    if ( newcomer( f ) && !newMachine( f ) ) return false;   // an eater of lamps, an echo
     if ( f.m_kind == FoeE::CREATURE && f.m_family != 3 && f.m_family != 11 ) return false;   // only divers, glitches
     return std::find( m_hives.begin(), m_hives.end(), i ) == m_hives.end();
 }

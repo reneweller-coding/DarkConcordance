@@ -27,6 +27,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <queue>
 #include <sstream>
 
 namespace spaceopera
@@ -1074,6 +1075,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
     lap( "foes" );
     loadSkins( gfx );
     bodyFigures();
+    buildNewcomers();
     lap( "skins" );
     loadShip( gfx, assets );
     loadHub( gfx, assets );
@@ -1457,6 +1459,7 @@ void Game::poseBlobs( std::vector<Drawable> &out )
 
 float Game::foeRadius( const Foe &f ) const
 {
+    if ( newcomer( f ) ) return newRadius( f );
     switch ( f.m_kind )
     {
     case FoeE::WELDER: return 0.85f;
@@ -1473,6 +1476,7 @@ float Game::foeRadius( const Foe &f ) const
 
 float Game::foeHeight( const Foe &f ) const
 {
+    if ( newcomer( f ) && !human( f ) ) return newHeight( f );
     if ( f.m_kind == FoeE::DRONE ) return 0.0f;   // its position is its body, in the air
     if ( human( f ) ) return foeTall( f ) * 0.62f;
     if ( f.m_kind == FoeE::SHELL ) return 1.05f;
@@ -1783,6 +1787,7 @@ void Game::killFoe( Foe &f, bool drops )
     if ( ( f.m_kind == FoeE::TAXATOR || f.m_elite == 2 ) && f.m_kind != FoeE::SHELL ) bossDown( f );
     if ( f.m_kind == FoeE::BOMBER ) detonate( f, 32.0f, 3.2f );
     if ( hasGift( f, 2 ) ) detonate( f, 26.0f, 3.5f );   // volatile
+    if ( newcomer( f ) && newDown( f, drops ) ) return;
     if ( f.m_kind == FoeE::CREATURE )
     {
         creatureDown( f, drops );
@@ -1828,6 +1833,7 @@ void Game::hurtFoe( Foe &f, float amount, Vector3 dir, DamageE kind )
     m_bled = false;
     if ( !f.m_alive ) return;
     amount *= damageScale( f, kind, dir );
+    if ( newcomer( f ) ) newHurt( f, amount, dir );
     bool    held = false;   // on its shield: no blood
     Vector3 face = { sinf( f.m_yaw ), 0.0f, cosf( f.m_yaw ) };
     if ( f.m_kind == FoeE::SHIELD && f.m_swingT < 0.0f && f.m_stun <= 0.0f &&
@@ -2696,7 +2702,9 @@ void Game::updateFoes( float dt )
             Vector3 path = ( f.m_los && dist < 9.0f ) ? dir : flowDir( f.m_pos );
             if ( Vector3Length( path ) < 0.5f ) path = dir;
             tactics( f, dt, dir, dist, path );
-            if ( f.m_kind == FoeE::SHIELD )
+            if ( newcomer( f ) )
+                updateNew( f, dt, dir, dist, path, want, faceYaw );
+            else if ( f.m_kind == FoeE::SHIELD )
                 updateGuard( f, dt, dir, dist, path, want, faceYaw );
             else if ( f.m_kind == FoeE::HEAVY )
                 updateHeavy( f, dt, dir, dist, path, want, faceYaw );
@@ -2947,6 +2955,7 @@ void Game::updateFoes( float dt )
         Vector3 o = m_pressModel.m_origin;
         if ( o.x != 0.0f ) pushOutRect( f.m_pos, 0.4f, o.x - 8.0f, o.x + 8.0f, o.z - 4.4f, o.z + 0.25f );
         float turn = f.m_kind == FoeE::SHIELD ? 2.6f : ( f.m_kind == FoeE::TAXATOR ? 3.0f : 8.0f );
+        if ( newcomer( f ) && f.m_kind == FoeE::HEAVY ) turn = 2.0f;   // a loader turns slowly: round it, to its back
         f.m_yaw += Clamp( angleTo( f.m_yaw, faceYaw ), -turn * dt, turn * dt );
         f.m_flash = fmaxf( 0.0f, f.m_flash - dt * 5.0f );
         f.m_knock = fmaxf( 0.0f, f.m_knock - dt * 2.2f );
@@ -3489,10 +3498,15 @@ void Game::plan()
                         near = ( gr + dr ) * cols + gc + dc;
         if ( near >= 0 ) goal = near;
     }
-    // Cells with a crate or a stall in them: round them if there is a way, through them if not.
+    // Cells with a crate or a stall in them (1), in a pull or on a track (2): round them if the way is not much longer.
     if ( m_propCells.empty() )
     {
         m_propCells.assign( (size_t)rows * cols, 0 );
+        auto mark = [&]( int r, int c )
+        {
+            char &k = m_propCells[(size_t)r * cols + c];
+            if ( !k ) k = 2;
+        };
         for ( const Prop &p : m_level.m_props )
         {
             int pr, pc;
@@ -3505,7 +3519,7 @@ void Game::plan()
             for ( int r = 0; r < rows; ++r )
                 for ( int c = 0; c < cols; ++c )
                     if ( Vector3Distance( m_level.centre( r, c ), { sp.x, m_level.centre( r, c ).y, sp.z } ) < 5.0f )
-                        m_propCells[(size_t)r * cols + c] = 1;
+                        mark( r, c );
         // A wandering component's track as well: behind one the hero only creeps at its pace.
         for ( const Mover &mv : m_movers )
         {
@@ -3514,7 +3528,7 @@ void Game::plan()
             m_level.cellOf( mv.m_b, br, bc );
             for ( int r = std::max( 0, std::min( ar, br ) ); r <= std::min( rows - 1, std::max( ar, br ) ); ++r )
                 for ( int c = std::max( 0, std::min( ac, bc ) ); c <= std::min( cols - 1, std::max( ac, bc ) ); ++c )
-                    m_propCells[(size_t)r * cols + c] = 1;
+                    mark( r, c );
         }
     }
     // Out of air: to the nearest hut or air post first (until the suit is full); in a storm into the lee of something.
@@ -3541,8 +3555,9 @@ void Game::plan()
     }
     if ( m_flareState >= 1 && exposed( m_pos ) )
         want = [&]( int r, int c ) { return !exposed( m_level.centre( r, c ) ); };
-    std::vector<int> prev;
-    std::deque<int>  q;
+    std::vector<int>                                                                                    prev;
+    std::vector<float>                                                                                  cost;
+    std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<>> q;
     // Close against a block its cell reaches past it: the way starts in the nearest open cell beside.
     bool aside = false;
     if ( !m_level.walkable( sr, sc ) )
@@ -3561,65 +3576,67 @@ void Game::plan()
         sr = nr, sc = nc, aside = true;
     }
     if ( want ) goal = -1;   // what is wanted is found by the search, not where the route goes
-    for ( int pass = 0; pass < 2; ++pass )
+    prev.assign( (size_t)rows * cols, -2 );
+    cost.assign( (size_t)rows * cols, 1e9f );
+    prev[(size_t)sr * cols + sc] = -1;
+    cost[(size_t)sr * cols + sc] = 0.0f;
+    q.push( { 0.0f, sr * cols + sc } );
+    const int DR[4] = { -1, 0, 1, 0 }, DC[4] = { 0, 1, 0, -1 };
+    // How many cells of shaft a running jump clears in this gravity (three at most).
+    float jump = m_heroKind == HeroE::DORRA ? DorraJump : JumpSpeed;
+    int   maxGap = std::clamp( (int)( ( runSpeed() * 2.0f * jump / m_level.m_gravity - 0.8f ) / CellSize ), 0, 3 );
+    if ( m_level.m_space && m_level.m_below != "ocean" && m_level.m_below != "magma" )
+        maxGap = 0;   // over open space the catwalks lead
+                      // everywhere (a jump short of a floe
+                      // only means cold water)
+    // A shut door is a way through (the autopilot opens it), unless it is locked.
+    auto passable = [&]( int r, int c )
     {
-        prev.assign( (size_t)rows * cols, -2 );
-        q.clear();
-        prev[(size_t)sr * cols + sc] = -1;
-        q.push_back( sr * cols + sc );
-        const int DR[4] = { -1, 0, 1, 0 }, DC[4] = { 0, 1, 0, -1 };
-        // How many cells of shaft a running jump clears in this gravity (three at most).
-        float jump = m_heroKind == HeroE::DORRA ? DorraJump : JumpSpeed;
-        int   maxGap = std::clamp( (int)( ( runSpeed() * 2.0f * jump / m_level.m_gravity - 0.8f ) / CellSize ), 0, 3 );
-        if ( m_level.m_space && m_level.m_below != "ocean" && m_level.m_below != "magma" )
-            maxGap = 0;   // over open space the catwalks lead
-                          // everywhere (a jump short of a floe
-                          // only means cold water)
-        // A shut door is a way through (the autopilot opens it), unless it is locked.
-        auto passable = [&]( int r, int c )
+        if ( m_level.walkable( r, c ) ) return true;
+        if ( m_level.cell( r, c ).m_kind != CellE::DOOR ) return false;
+        // A door the ark's power runs to opens with E (a cell, or the sleepers' power).
+        auto lock = m_level.m_locks.find( r * 1000 + c );
+        return lock == m_level.m_locks.end() || m_fired.count( lock->second ) > 0 ||
+               lock->second.compare( 0, 5, "power" ) == 0;
+    };
+    while ( !q.empty() )
+    {
+        const auto [spent, cur] = q.top();
+        q.pop();
+        if ( spent > cost[cur] ) continue;
+        if ( want && want( cur / cols, cur % cols ) )
         {
-            if ( m_level.walkable( r, c ) ) return true;
-            if ( m_level.cell( r, c ).m_kind != CellE::DOOR ) return false;
-            // A door the ark's power runs to opens with E (a cell, or the sleepers' power).
-            auto lock = m_level.m_locks.find( r * 1000 + c );
-            return lock == m_level.m_locks.end() || m_fired.count( lock->second ) > 0 ||
-                   lock->second.compare( 0, 5, "power" ) == 0;
-        };
-        while ( !q.empty() )
-        {
-            int cur = q.front();
-            q.pop_front();
-            if ( want && want( cur / cols, cur % cols ) )
-            {
-                goal = cur;
-                break;
-            }
-            if ( !want && cur == goal ) break;
-            int   cr = cur / cols, cc = cur % cols;
-            float h = m_level.centre( cr, cc ).y;
-            for ( int d = 0; d < 4; ++d )
-            {
-                int  nr = cr + DR[d], nc = cc + DC[d];
-                int  n = -1;
-                auto stuck = m_stuckCells.find( nr * cols + nc );
-                if ( passable( nr, nc ) && !m_blocked.count( nr * cols + nc ) &&
-                     ( stuck == m_stuckCells.end() || stuck->second < m_time ) &&
-                     m_level.centre( nr, nc ).y - h <= StepUp && ( pass == 1 || !m_propCells[(size_t)nr * cols + nc] ) )
-                    n = nr * cols + nc;
-                else if ( m_level.cell( nr, nc ).m_kind == CellE::VOID && !m_noJump.count( cur ) )
-                    for ( int k = 2; k <= 1 + maxGap; ++k )
-                    {
-                        int jr = cr + DR[d] * k, jc = cc + DC[d] * k;
-                        if ( m_level.cell( jr, jc ).m_kind == CellE::VOID ) continue;
-                        if ( m_level.walkable( jr, jc ) && m_level.centre( jr, jc ).y - h <= 0.6f ) n = jr * cols + jc;
-                        break;
-                    }
-                if ( n < 0 || prev[n] != -2 ) continue;
-                prev[n] = cur;
-                q.push_back( n );
-            }
+            goal = cur;
+            break;
         }
-        if ( goal >= 0 && prev[goal] != -2 ) break;
+        if ( !want && cur == goal ) break;
+        int   cr = cur / cols, cc = cur % cols;
+        float h = m_level.centre( cr, cc ).y;
+        for ( int d = 0; d < 4; ++d )
+        {
+            int  nr = cr + DR[d], nc = cc + DC[d];
+            int  n = -1;
+            auto stuck = m_stuckCells.find( nr * cols + nc );
+            if ( passable( nr, nc ) && !m_blocked.count( nr * cols + nc ) &&
+                 ( stuck == m_stuckCells.end() || stuck->second < m_time ) &&
+                 m_level.centre( nr, nc ).y - h <= StepUp )
+                n = nr * cols + nc;
+            else if ( m_level.cell( nr, nc ).m_kind == CellE::VOID && !m_noJump.count( cur ) )
+                for ( int k = 2; k <= 1 + maxGap; ++k )
+                {
+                    int jr = cr + DR[d] * k, jc = cc + DC[d] * k;
+                    if ( m_level.cell( jr, jc ).m_kind == CellE::VOID ) continue;
+                    if ( m_level.walkable( jr, jc ) && m_level.centre( jr, jc ).y - h <= 0.6f ) n = jr * cols + jc;
+                    break;
+                }
+            if ( n < 0 ) continue;
+            const char  what = m_propCells[n];
+            const float total = spent + 1.0f + ( what == 1 ? 40.0f : ( what == 2 ? 15.0f : 0.0f ) );
+            if ( total >= cost[n] ) continue;
+            cost[n] = total;
+            prev[n] = cur;
+            q.push( { total, n } );
+        }
     }
     m_path.clear();
     m_planNote = TextFormat( "from %d,%d to %d wished %d want %d reached %d of %d", sr, sc, goal, wished, (int)(bool)want,
@@ -3707,7 +3724,7 @@ void Game::standReport()
     TraceLog( LOG_WARNING, "STANDS: %s at %.1f,%.1f cell %d,%d t=%.0f waypoint %d/%d talk %d menu %d use %d move %.1f,%.1f"
                            " plan[%s] path %d:%d cells %s blocks%s",
               m_levelFile.c_str(), m_pos.x, m_pos.z, r, c, m_time, (int)m_waypoint, (int)m_level.m_route.size(),
-              (int)( m_talk != nullptr ), m_menu, m_talkGoal, m_rawMove.x, m_rawMove.y, m_planNote.c_str(),
+              (int)( m_talk != nullptr ), m_menu, m_talkGoal, m_vel.x, m_vel.z, m_planNote.c_str(),
               (int)m_path.size(), m_path.empty() ? -1 : m_path.front(), about.c_str(), near.c_str() );
 }
 
@@ -3756,9 +3773,10 @@ void Game::autopilot( float dt, GameInput &in )
             bool seen = los( Vector3Add( m_pos, { 0, 1.5f, 0 } ), Vector3Add( n.m_pos, { 0, 1.5f, 0 } ) );
             // (A channel of metal or a shaft between them: seen, but no way straight across.)
             seen = seen && !gapBetween( m_pos, n.m_pos );
-            if ( dist > 1.8f && !m_level.m_peaceful && ( !seen || dist > 8.0f ) )
+            if ( dist > 1.8f && !m_level.m_peaceful && ( !seen || dist > 8.0f || ( dist > 3.0f && m_standTime < 20.0f ) ) )
             {
-                // Out of sight or far: the way there like any other (the planner goes to them).
+                // Out of sight or far: the way there like any other (the planner goes to them, and round what stands
+                // between); straight on only over the last steps, or where that way led nowhere.
                 int nr, nc;
                 m_level.cellOf( n.m_pos, nr, nc );
                 if ( m_talkGoal != nr * m_level.cols() + nc ) m_planTimer = 0.0f;
@@ -4152,6 +4170,7 @@ void Game::update( float dt, const GameInput &inRaw )
     updateTug( dt );
     updateVault( dt );
     updateBreakables( dt );
+    updateNewcomers( dt );
     updatePress( dt );
     updateEffects( dt );
     updateWorld( dt );
@@ -4230,7 +4249,7 @@ void Game::update( float dt, const GameInput &inRaw )
         {
             m_hint = m_hintQueue.front();
             m_hintQueue.erase( m_hintQueue.begin() );
-            m_hintTimer = 6.5f;
+            m_hintTimer = fmaxf( 6.5f, 2.5f + 0.045f * (float)strlen( trAs( m_hint->m_id, heroKey( m_heroKind ) ) ) );
         }
     }
 
@@ -4405,6 +4424,7 @@ Lighting Game::lighting() const
                                          : Vector3{ 8.0f, 2.0f, 0.6f },
                          1.0f } );
     for ( const Bolt &b : m_bolts ) all.push_back( { b.m_pos, 3.0f, { 9.0f, 4.0f, 1.0f }, 1.0f } );
+    newLights( all );
     // The lift: red while the gate is shut, green when it waits.
     if ( m_liftMax.x > m_liftMin.x )
         all.push_back( { { m_lift.x, m_liftY + 3.0f, m_lift.z },
@@ -4426,6 +4446,7 @@ Lighting Game::lighting() const
             f *= 1.0f + 0.07f * b;
             reach *= 1.0f + 0.04f * b;
         }
+        if ( i < m_lampDrain.size() ) f *= 1.0f - m_lampDrain[i];   // drunk by a lamp eater
         all.push_back( { l.m_pos, reach, Vector3Scale( l.m_color, f ), 1.0f, (int)i } );   // its mask: its index
     }
     for ( const Capsule &c : m_capsules )
@@ -4581,6 +4602,7 @@ void Game::drawParticles( Gfx &gfx )
     gfx.beginParticles( 6.0f, false );
     rlSetTexture( m_dot.id );
     rlBegin( RL_QUADS );
+    drawArcs( streak );
     for ( const Particle &p : m_particles )
     {
         float f = p.m_life / p.m_max;
@@ -4688,6 +4710,7 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     poseGear( m_dynamic );
     poseFoes( m_dynamic );
     poseVariants( m_dynamic );
+    poseNewcomers( m_dynamic );
     poseCreatures( m_dynamic );
     poseHazards( m_dynamic );
     poseWorld( m_dynamic );
@@ -5041,11 +5064,25 @@ void Game::drawHud( int w, int h )
         float       a = Clamp( m_hintTimer * 2.0f, 0.0f, 1.0f );
         bool        bar = ( m_pressActive && !m_pressDead ) || ( boss() >= 0 && m_foes[boss()].m_awake ) || partsLive();
         float       hy = ( bar ? 125.0f : 50.0f ) * s;
-        const char *hint = trAs( m_hint->m_id, heroKey( m_heroKind ) );
-        Vector2     m = MeasureTextEx( m_font, hint, 24 * s, 1.0f );
-        DrawRectangle( (int)( w * 0.5f - m.x * 0.5f - 18 * s ), (int)( hy - 10 * s ), (int)( m.x + 36 * s ),
-                       (int)( m.y + 20 * s ), { 0, 0, 0, (unsigned char)( 150 * a ) } );
-        text( hint, w * 0.5f, hy, 24, { 230, 235, 240, (unsigned char)( 255 * a ) }, true );
+        // Over as many lines as it needs at half the screen's width (long ones ran off both sides).
+        std::stringstream        words( trAs( m_hint->m_id, heroKey( m_heroKind ) ) );
+        std::vector<std::string> lines( 1 );
+        float                    wide = 0.0f;
+        auto                     width = [&]( const std::string &l ) { return MeasureTextEx( m_font, l.c_str(), 24 * s, 1.0f ).x; };
+        for ( std::string word; words >> word; )
+        {
+            const std::string longer = lines.back().empty() ? word : lines.back() + " " + word;
+            if ( !lines.back().empty() && width( longer ) > w * 0.5f )
+                lines.push_back( word );
+            else
+                lines.back() = longer;
+        }
+        for ( const std::string &l : lines ) wide = fmaxf( wide, width( l ) );
+        const float high = 30.0f * s;
+        DrawRectangle( (int)( w * 0.5f - wide * 0.5f - 18 * s ), (int)( hy - 10 * s ), (int)( wide + 36 * s ),
+                       (int)( high * (float)lines.size() + 14 * s ), { 0, 0, 0, (unsigned char)( 150 * a ) } );
+        for ( size_t i = 0; i < lines.size(); ++i )
+            text( lines[i].c_str(), w * 0.5f, hy + high * (float)i, 24, { 230, 235, 240, (unsigned char)( 255 * a ) }, true );
     }
     if ( m_titleTimer > 0.0f )
     {
@@ -5166,6 +5203,10 @@ std::string Game::report() const
     std::string parts;
     for ( const BossPart &q : m_parts ) parts += TextFormat( "%.0f/", fmaxf( 0.0f, q.m_hp ) );
     // Things broken of those that break.
+    if ( m_newStats[0] + m_newStats[2] + m_newStats[3] + m_newStats[4] + m_newStats[5] + m_freedCount )
+        parts += TextFormat( " new=thrown:%d,onfoes:%d,foam:%d,lamps:%d,arc:%d,echo:%d,freed:%d,raised:%d", m_newStats[0],
+                             m_newStats[1], m_newStats[2], m_newStats[3], m_newStats[4], m_newStats[5], m_freedCount,
+                             m_newStats[6] );
     if ( !m_breakables.empty() )
     {
         int broken = 0;

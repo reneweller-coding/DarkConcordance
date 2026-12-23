@@ -85,16 +85,18 @@ genarena      rig
 genvoid       1
 genoxygen     0.7
 genfeature    (  1.3
-genpack       ETT     3
-genpack       $TT     2
+genpack       ETT     2
+genpack       $TT     1.4
 genpack       %T      1.5
-genpack       ^^T     1.5
+genpack       ^^T     0.8
 genpack       ''T     1.1
 genpack       ""E     1.2
 genpack       $$E     1
-natives       spider
+natives       spider medic tether
 genpack       111     2.0
 genpack       1TT     1.5
+genpack       ET2     1.4
+genpack       33      0.9
 gendensity    1.0
 genelite      0.3
 gennote       note.pump6 note.colony note.settler note.miner note.relay6
@@ -143,3 +145,5 @@ h_stim      | hurt
 h_lowwarmth | lowmeter
 h_rig       | bossstart
 h_core6     | appear.rigcore
+h_medic     | medic
+h_tether    | tether

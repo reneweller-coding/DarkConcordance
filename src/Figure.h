@@ -15,6 +15,7 @@
 #include <raylib.h>
 
 #include <functional>
+#include <memory>
 #include <vector>
 
 namespace spaceopera
@@ -68,6 +69,46 @@ struct FigureSurfaces
     int     m_tier = 1;                              ///< the weapon's tier: more metal, more light
     int     m_heft = 1;                              ///< the suit: 0 light, 1 plated, 2 an exoskeleton
     Vector4 m_trim = { -1.0f, 0.0f, 0.0f, 0.0f };    ///< a glowing line on chest and weapon (the gear's rarity)
+};
+
+/** @brief A rigid piece of gear on a bone (FigureKinds.h). */
+struct FigurePiece
+{
+    Mesh    m_mesh;                                     ///< in the bone's frame
+    int     m_surface = 0;                              ///< its surface
+    BoneE   m_bone = BoneE::SPINE;                      ///< the bone it sits on
+    Vector4 m_tint = { 1.0f, 1.0f, 1.0f, 0.0f };        ///< its cloth's colour
+    Vector4 m_emissive = { -1.0f, 0.0f, 0.0f, 0.0f };   ///< its glow (x < 0: the surface's)
+};
+
+/** @brief The bones a drape hangs on. */
+enum class DrapeBoneE : int
+{
+    PELVIS,    ///< hips
+    SPINE,     ///< chest
+    THIGH_L,   ///< left thigh
+    THIGH_R,   ///< right thigh
+    SHIN_L,    ///< left shin
+    SHIN_R,    ///< right shin
+    COUNT      ///< how many
+};
+
+/** @brief Cloth that hangs on the body and swings with it (skinned to the DrapeBoneE bones). */
+struct FigureDrape
+{
+    Mesh    m_mesh;                                ///< as the figure stands (its bone ids are DrapeBoneE)
+    int     m_surface = 0;                         ///< its surface
+    Vector4 m_tint = { 1.0f, 1.0f, 1.0f, 0.0f };   ///< its colour
+};
+
+/** @brief What a figure wears and carries of its own. */
+struct FigureGear
+{
+    std::vector<FigurePiece> m_pieces;           ///< rigid pieces
+    std::vector<FigureDrape> m_drapes;           ///< hanging cloth
+    bool                     m_plates = false;   ///< the figure's own plates shown (without a dressed body)
+    bool                     m_weapon = true;    ///< its own weapon shown (false: the gear brings one)
+    bool                     m_shield = true;    ///< a hammer's shield shown (false: the gear brings one, or none)
 };
 
 /** @brief A skinned body under the figure's plates (Quaternius' base body, CC0, dressed by the shader). */
@@ -147,6 +188,12 @@ public:
      * @param[in] body  the body and its looks (no model: the boxes alone again)
      */
     void body( const FigureBody &body );
+
+    /**
+     * @brief Puts gear on the figure (its own from now on; the helmet and the plates give way to it).
+     * @param[in] gear  the gear (shared between figures that look alike)
+     */
+    void wear( std::shared_ptr<const FigureGear> gear ) { m_gear = std::move( gear ); }
 
     /** @return whether a skinned body moves the figure */
     bool skinned() const { return m_body.m_model != nullptr; }
@@ -256,6 +303,9 @@ private:
     /** @brief The weapon's frame in the root's space: carried, or along the blow. */
     Matrix weaponFrame( const FigurePose &p, float amp, float bob, float ph ) const;
 
+    /** @brief Adds the gear in the solved pose. */
+    void emitGear( std::vector<Drawable> &out );
+
     FigureSurfaces    m_look;
     std::vector<Part> m_parts;
     Matrix            m_bones[(int)BoneE::COUNT];
@@ -266,19 +316,22 @@ private:
     Vector3           m_lampDir = { 0.0f, 0.0f, 1.0f };
     Vector3           m_muzzle = { 0.0f, 0.0f, 0.0f };
 
-    FigureBody             m_body;                          ///< the skinned body, if any
-    float                  m_bodyScale = 1.0f;              ///< the body's size to the boxes' (hips at the same height)
-    Matrix                 m_offset[(int)BoneE::COUNT];     ///< each part's bone against the body's bone
-    int                    m_map[(int)BoneE::COUNT] = {};   ///< the body's bone for each of the figure's
-    Matrix                 m_grip = {};                     ///< the weapon against the right forearm
-    std::vector<int>       m_clips;                         ///< the clips the figure plays (see Figure.cpp)
-    std::vector<Transform> m_skinPose;                      ///< the body's pose this time
-    int                    m_handL = -1;                    ///< the body's left hand (it holds the rifle's fore end)
-    int                    m_handR = -1;                    ///< the body's right hand (on the rifle's grip)
-    int                    m_knuckleL = -1, m_knuckleR = -1;   ///< the middle fingers' roots (which way a hand points)
-    int                    m_spine = -1, m_neck = -1;          ///< the chest turns about the first, the head the second
-    float                  m_cycle[3] = { 2.0f, 2.0f, 2.0f };   ///< metres a walk, a jog, a sprint cycle covers
-    Matrix                 m_place = {};                        ///< the body's place in the world
+    std::shared_ptr<const FigureGear> m_gear;               ///< its own gear, if any
+    Matrix                            m_root = {};          ///< where it stands (for the drapes)
+    float                             m_lit = 1.0f;         ///< how bright the gear's lamps burn (falls with it)
+    FigureBody                        m_body;               ///< the skinned body, if any
+    float                             m_bodyScale = 1.0f;   ///< the body's size to the boxes' (hips at the same height)
+    Matrix                            m_offset[(int)BoneE::COUNT];     ///< each part's bone against the body's bone
+    int                               m_map[(int)BoneE::COUNT] = {};   ///< the body's bone for each of the figure's
+    Matrix                            m_grip = {};                     ///< the weapon against the right forearm
+    std::vector<int>                  m_clips;                         ///< the clips the figure plays (see Figure.cpp)
+    std::vector<Transform>            m_skinPose;                      ///< the body's pose this time
+    int                               m_handL = -1;   ///< the body's left hand (it holds the rifle's fore end)
+    int                               m_handR = -1;   ///< the body's right hand (on the rifle's grip)
+    int    m_knuckleL = -1, m_knuckleR = -1;          ///< the middle fingers' roots (which way a hand points)
+    int    m_spine = -1, m_neck = -1;                 ///< the chest turns about the first, the head the second
+    float  m_cycle[3] = { 2.0f, 2.0f, 2.0f };         ///< metres a walk, a jog, a sprint cycle covers
+    Matrix m_place = {};                              ///< the body's place in the world
 };
 
 }   // namespace spaceopera

@@ -84,13 +84,16 @@ genarena      lance
 genvoid       1
 genoxygen     0.6
 genfeature    [  2 spulenring
-genpack       ETT     2.5
+genpack       ETT     1.7
 genpack       `T      1.5
-genpack       $TT     1.5
+genpack       $TT     1
 genpack       %T      1.2
-genpack       ^^^     1.5
+genpack       ^^^     0.7
 genpack       ''T     1
 genpack       ""E     1
+natives       tether medic
+genpack       11      1
+genpack       ET2     0.8
 gendensity    1.15
 genelite      0.32
 gennote       note.dose note.debt note.ione note.relay11 note.install
@@ -134,3 +137,5 @@ h_stim      | hurt
 h_lowdose   | lowmeter
 h_lance     | bossstart
 h_core11    | appear.lancecore
+h_tether    | tether
+h_medic     | medic

@@ -152,3 +152,27 @@ elite.10.f = Icy
 elite.10.n = Icy
 elite.11.f = Summoning
 elite.11.n = Summoning
+
+# The newcomers (GameFoes4.cpp): names, hints, callouts.
+foe.driver     = Drover
+foe.pledged    = Bondhand
+foe.medic      = Field surgeon
+foe.loader     = Loader suit
+foe.sealer     = Sealer
+foe.lampeater  = Lamp eater
+foe.tether     = Tether drone
+h_driver       = Drovers send bondhands ahead. When the drover falls their collars spring open: whoever still stands gives up – worth more than a fight.
+h_medic        = A field surgeon kneels by the fallen (green light) and brings them back. Any hit interrupts it. Best taken out first.
+h_loader       = Loader suits throw crates: get out of the ring on the floor. From behind every hit goes into the battery, for double damage.
+h_sealer       = Sealers spray walls of foam. There is always a gap, and one hit breaks any lump.
+h_lampeater    = Lamp eaters drink lamps dry and grow stronger. A hit tears them loose. When one swells up: get away!
+h_tether       = Tether drones draw an arc between them. Shoot one down: the arc is gone, and the other one reels.
+callout.raised  = BACK ON THEIR FEET
+callout.broken  = INTERRUPTED
+callout.back    = BATTERY
+callout.freed.0 = Thank you. I'll just sit down.
+callout.freed.1 = It's open. It's open!
+callout.freed.2 = I never wanted this.
+callout.freed.3 = I have my own name again.
+callout.freed.4 = Tell my daughter.
+callout.freed.5 = Eleven years. Eleven.

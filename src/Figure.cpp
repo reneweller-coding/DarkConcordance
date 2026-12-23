@@ -1157,6 +1157,8 @@ void Figure::pose( const FigurePose &p, Vector4 glow, std::vector<Drawable> &out
         solveSkin( p );
     else
         solve( p );
+    m_root = MatrixMultiply( MatrixRotateY( p.m_yaw ), MatrixTranslate( p.m_pos.x, p.m_pos.y, p.m_pos.z ) );
+    m_lit = 1.0f - 0.95f * Clamp( p.m_down * 1.5f, 0.0f, 1.0f );   // the gear's lamps die with their bearer
     emit( glow, true, out );
 }
 
@@ -1166,6 +1168,14 @@ void Figure::emit( Vector4 glow, bool body, std::vector<Drawable> &out )
     // On a body the clothes are the shader's and a bare head is the body's own: those boxes stay away.
     for ( const Part &part : m_parts )
     {
+        if ( m_gear )
+        {
+            // Under its own gear: of the boxes only the weapon and the shield (and a frame's plates if it keeps them).
+            const bool weapon = part.m_bone == BoneE::WEAPON;
+            if ( weapon && !m_gear->m_weapon ) continue;
+            if ( part.m_gear && !m_gear->m_shield ) continue;
+            if ( !weapon && !part.m_gear && !m_gear->m_plates ) continue;
+        }
         if ( skinned && m_body.m_dressed && part.m_bone != BoneE::WEAPON && !part.m_gear &&
              !( m_body.m_helmet && part.m_bone == BoneE::HEAD ) )
             continue;
@@ -1179,6 +1189,7 @@ void Figure::emit( Vector4 glow, bool body, std::vector<Drawable> &out )
         d.m_spotShadow = false;   // the lamp sits on the figure: no shadow of itself
         out.push_back( d );
     }
+    if ( m_gear ) emitGear( out );
     if ( !skinned || !body || !m_body.m_shown ) return;
     // The body under the plates: skinned meshes on their bones, rigid ones (eyes) and the hair on the head.
     const SkinModel     &m = *m_body.m_model;
@@ -1217,6 +1228,56 @@ void Figure::emit( Vector4 glow, bool body, std::vector<Drawable> &out )
             d.m_spotShadow = false;
             out.push_back( d );
         }
+    }
+}
+
+void Figure::emitGear( std::vector<Drawable> &out )
+{
+    for ( const FigurePiece &piece : m_gear->m_pieces )
+    {
+        Drawable d;
+        d.m_mesh = piece.m_mesh;
+        d.m_surface = piece.m_surface;
+        d.m_transform = m_bones[(int)piece.m_bone];
+        d.m_tint = piece.m_tint;
+        d.m_emissive = piece.m_emissive;
+        if ( d.m_emissive.x > 0.0f )
+        {
+            d.m_emissive.x *= m_lit;
+            d.m_emissive.y *= m_lit;
+            d.m_emissive.z *= m_lit;
+        }
+        d.m_spotShadow = false;
+        out.push_back( d );
+    }
+    if ( m_gear->m_drapes.empty() ) return;
+    // The drapes' skin: from the figure as it stands (each bone at its joint, unturned) to the solved bones. They are
+    // made in the figure's own space and drawn where it stands, so that the renderer knows where they are.
+    const Vector3        joint[(int)DrapeBoneE::COUNT] = { { 0.0f, HipHeight, 0.0f },
+                                                           { 0.0f, HipHeight + 0.1f, 0.0f },
+                                                           { 0.11f, HipHeight - 0.04f, 0.0f },
+                                                           { -0.11f, HipHeight - 0.04f, 0.0f },
+                                                           { 0.11f, HipHeight - 0.04f - Thigh, 0.0f },
+                                                           { -0.11f, HipHeight - 0.04f - Thigh, 0.0f } };
+    const BoneE          bone[(int)DrapeBoneE::COUNT] = { BoneE::PELVIS,  BoneE::SPINE,  BoneE::THIGH_L,
+                                                          BoneE::THIGH_R, BoneE::SHIN_L, BoneE::SHIN_R };
+    std::vector<Matrix> &skin = nextBones();
+    skin.resize( (int)DrapeBoneE::COUNT );
+    const Matrix back = MatrixInvert( m_root );
+    for ( int k = 0; k < (int)DrapeBoneE::COUNT; ++k )
+        skin[k] = MatrixMultiply(
+            MatrixMultiply( MatrixTranslate( -joint[k].x, -joint[k].y, -joint[k].z ), m_bones[(int)bone[k]] ), back );
+    for ( const FigureDrape &drape : m_gear->m_drapes )
+    {
+        Drawable d;
+        d.m_mesh = drape.m_mesh;
+        d.m_surface = drape.m_surface;
+        d.m_transform = m_root;
+        d.m_tint = drape.m_tint;
+        d.m_bones = skin.data();
+        d.m_boneCount = (int)skin.size();
+        d.m_spotShadow = false;
+        out.push_back( d );
     }
 }
 

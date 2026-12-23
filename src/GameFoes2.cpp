@@ -398,6 +398,7 @@ void Game::poseVariants( std::vector<Drawable> &out )
 
 const char *Game::foeNoun( const Foe &f ) const
 {
+    if ( newcomer( f ) ) return newNoun( f );
     if ( f.m_kind == FoeE::GUNNER && f.m_variant )
         return f.m_variant == 1   ? "foe.shocker"
                : f.m_variant == 2 ? "foe.flamer"

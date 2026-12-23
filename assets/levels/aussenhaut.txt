@@ -75,16 +75,21 @@ genvoid       1
 genoxygen     0.6
 # Wachdrohnen des Frachtrings und Abschöpfer im Anzug, die weit sehen und weit schießen. Gast: Zünder, vor allem an den
 # Tanks. Sägebots nur drinnen in der Werkstatt, Schwere nur in den Schleusen.
-genpack       ^^^     1.8  hull
-genpack       ^^T     1.8  hull
-genpack       ETT     2.6
-genpack       EE^     2
+genpack       ^^^     0.5  hull
+genpack       ^TT     1.2  hull
+genpack       ETT     1.8
+genpack       EE^     1.5
 genpack       TT      1.2  hull
 genpack       $TE     1
 genpack       ??E     0.7
-genpack       ??T     2  works cargo pods
-genpack       ***     1.2  works
+genpack       ??T     1.2  works cargo pods
+genpack       ***     0.9  works
 genpack       %T      1  gangway station
+natives       loader tether sealer
+genpack       1E      5  works cargo pods
+genpack       22      1.4  hull
+genpack       3T      0.9
+genpack       3E      0.6  hull
 gendensity    1.15
 genelite      0.25
 gennote       note.tuglog note.berth note.weather note.welder
@@ -115,3 +120,6 @@ h_bomber    | bomber
 h_stim      | hurt
 h_tug       | bossstart
 h_lift      | bossdead
+h_loader    | loader
+h_tether    | tether
+h_sealer    | sealer

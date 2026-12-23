@@ -166,6 +166,7 @@ int Game::xpFor( const Foe &f ) const
     case FoeE::CREATURE: base = creatureXp( f ); break;
     default: break;
     }
+    base = newXp( f, base );
     // A champion is worth four, the guardian of a level's end ten.
     if ( f.m_elite ) base *= f.m_elite == 2 ? 10 : ( f.m_elite == 3 ? 7 : 4 );
     // (Rooms as small as aboard hold a sixth fewer of them: what a place teaches stays the same.)

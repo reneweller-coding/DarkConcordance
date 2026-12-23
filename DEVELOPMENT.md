@@ -1239,6 +1239,37 @@ against or all but immune to; a hit on a weakness calls it out, one that barely 
 slow the hero (shown under the stock line). `--creatures 0|1` with `--shot` lines them all up
 (`--level ../../tools/creatures.txt`, a plain hall for that).
 
+## The newcomers
+
+Kinds of foe that act on the room and on each other instead of only coming nearer (GameFoes4.cpp, their figures in
+FigureNew.cpp; both files are the same in all three parts). A level names them on its `natives` line, together with the
+creature families, and its packs place them by that line's digits: `natives driver pledged medic`, `genpack 12222 2.2`.
+Each is a variant from `Game::NewFirst` (20) on of a kind that moves as it does, so physics, figures, blood and rewards are
+that kind's; `Game::newcomer( f )` tells them. They replace a share of a place's groups: the number of foes stays.
+
+| Name | What it does | What helps |
+|---|---|---|
+| `driver`, `pledged` | The pledged carry a tool and a collar and come slowly (0.45 of a boarder's health and blow). Every five to seven seconds the driver's goad makes them run for 2.4 s; the driver stays 8 to 12 m back. | With the driver dead every collar opens; whoever stands sits down and is worth 12 instead of 5 experience. A driver with nobody left fights as a boarder. |
+| `medic` | Walks to a fallen one within 13 m, kneels 2.8 s, brings them back at half health; nobody twice, no heavy, champion or pledged. Otherwise a weak shot now and then. | Any hit starts the kneeling anew. The second death gives half the experience. |
+| `loader` | Takes a breakable within 9 m onto its fork and throws it; the ring on the floor stands still for the last third of the aim. It hits everyone there (its own lose 55 % of their health); drums and canisters burn on. No crate: the claws. `stockLoaders()` puts crates and drums round each one when the level starts, up to five within 8 m, never in a passage. | From behind 2.2 times the damage (the battery), from the front 0.65; it turns at 2 rad/s. |
+| `sealer` | Sprays a row of nine lumps across the way, two neighbours left out; they are breakables (`BreakE::FOAM`) that stand 12 s, at most 28 at once. In between gobs that slow. | One hit, any shot and any foe running into it breaks a lump. |
+| `lampeater` | Drinks the level's lights (2.3 s each, up to five): the light goes dark (`m_lampDrain`), it gets 20 % more health and brighter. Near the hero it swells for 0.95 s and lets go of one lamp's worth. | A hit while it drinks tears it off and the lamp comes back; so do all of them when it dies. |
+| `tether` | Two drones hold the hero between them and draw an arc across (10 damage, once a second at most). | One shot down, no arc; the other reels low over the floor for 4 s, then it is an ordinary drone. |
+| `echo` | Walks the hero's trail again five seconds later (`m_traces`, twenty samples a second), fires where the hero fired, strikes where they struck. | Its shots and blows hurt the other foes. Shock (-50). |
+
+The first one met of each fires its name as an event (`h_medic | medic` in the level's hints). `--hunt driver,pledged,medic`
+sets them on an untouchable hero, `--figures 40` stands them all in a row; the autopilot's report counts what they did
+(`new=thrown:3,onfoes:1,foam:14,lamps:5,arc:2,echo:0,freed:4,raised:2`).
+
+Found by their first runs (23.12.2026): a swarm's last unit caught behind a wall kept the place from ever ending, so once
+the carriers are down a unit out of sight for eight seconds falls; hints longer than half the screen now break into lines;
+and the autopilot's way weighs what stands about (a prop's cell 40 steps, a centrifuge's pull or a mover's track 15)
+instead of ignoring all of it as soon as one place on the way is narrow.
+
+Where: driver knochenmarkt, verlies; medic knochenmarkt, kernbank, kuehltransport, halden, seren, hesper, werft, kael,
+leitwerk; loader aussenhaut, kuehltransport, werft; sealer aussenhaut, halden, arche; lamp eater ertrunken, arche, verlies;
+tether aussenhaut, seren, hesper, kael, erzstrom. The echo is part 3's.
+
 ## Items, levels, skills
 
 Kills, champions, lockers and bosses drop gear with a beam, a label and its painted picture: common, magic, rare, set

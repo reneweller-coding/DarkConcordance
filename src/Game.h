@@ -542,6 +542,13 @@ private:
         Vector3 m_rush = { 0, 0, 0 };                 ///< the Taxator's charge (its direction)
         Vector3 m_home = { 0, 0, 0 };                 ///< where it was put (a boss keeps to its hall)
         Vector3 m_safe = { 0, 0, 0 };                 ///< where it last stood in the open (never left in rock)
+        // The newcomers (GameFoes4.cpp).
+        int     m_mate = -1;             ///< a pledged one's driver, whom a medic goes to, a tethered drone's other
+        float   m_job = 0.0f;            ///< how far on it is with what it does
+        Vector3 m_jobAt = { 0, 0, 0 };   ///< ... and where
+        int     m_load = -1;             ///< a loader's crate, the lamp being drunk, the gap in a wall of foam
+        bool    m_freed = false;         ///< a pledged one whose collar has opened: out of the fight
+        bool    m_again = false;         ///< brought back by a medic (nobody is a second time)
     };
     struct Blob
     {
@@ -624,6 +631,7 @@ private:
         float   m_life;
         float   m_hurt = 0.0f;   ///< what it does (0: a carbine's)
         int     m_kind = 0;      ///< 0 a bolt, 1 crystal shard, 2 frost, 3 acid, 4 torpedo (bursts), 5 web, 6 memory
+        bool    m_all = false;   ///< it strikes anyone in its way (an echo's)
     };
     /** @brief Burning, corroding or freezing ground (a magma crawler's trail, a fiery champion's steps). */
     struct Hazard
@@ -794,7 +802,7 @@ private:
     bool human( const Foe &f ) const
     {
         return f.m_kind == FoeE::BATON || f.m_kind == FoeE::GUNNER || f.m_kind == FoeE::SHIELD ||
-               ( f.m_kind == FoeE::HEAVY && f.m_variant == 0 ) || f.m_kind == FoeE::TAXATOR;
+               ( f.m_kind == FoeE::HEAVY && ( f.m_variant == 0 || newcomer( f ) ) ) || f.m_kind == FoeE::TAXATOR;
     }
     // The places' own creatures, kinds of damage and resistances, the champions' gifts, the leaders
     // (GameFamilies.cpp).
@@ -1100,6 +1108,132 @@ private:
     void loadBreakables();
     void updateBreakables( float dt );
     void poseBreakables( std::vector<Drawable> &out );
+    void buildBreakMeshes();
+    void stockLoaders();   ///< crates and drums round every loader suit
+    /**
+     * @brief One of the things that break, drawn anywhere (on a loader's fork, in flight, foam as it swells).
+     * @param[in]     kind  what it is
+     * @param[in]     at    where, its foot in the middle
+     * @param[in]     glow  how bright its light is
+     * @param[in,out] out   what is drawn
+     */
+    void poseBreak( BreakE kind, const Matrix &at, float glow, std::vector<Drawable> &out );
+
+    // The newcomers among the foes (GameFoes4.cpp): a driver and those pledged to them, a medic, a loader, a sealer, a
+    // lamp eater, tethered drones, an echo. Each is a variant from NewFirst on of a kind that moves as it does.
+    static constexpr int NewFirst = 20;
+    static bool          newcomer( const Foe &f ) { return f.m_variant >= NewFirst && f.m_kind != FoeE::TAXATOR; }
+    /**
+     * @brief Put one of them there.
+     * @param[in] name  as a level's natives line calls it ("driver", "pledged", "medic" ...)
+     * @param[in] at    where, on the floor
+     * @return false if there is none of that name
+     */
+    bool        newNative( const std::string &name, Vector3 at );
+    const char *newNoun( const Foe &f ) const;
+    float       newRadius( const Foe &f ) const;
+    float       newHeight( const Foe &f ) const;
+    bool        newMachine( const Foe &f ) const;   ///< Ione's swarm can take it over
+    void        newResist( const Foe &f, int r[4] ) const;
+    int         newXp( const Foe &f, int base ) const;
+    Figure     &newFigure( const Foe &f );
+    void        buildNewcomers();
+    void        buildEater();
+    void        buildTether();
+    void        newcomerSheet();
+    void updateNew( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateDriver( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updatePledged( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateMedic( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateLoader( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateSealer( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateEater( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateTether( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateEcho( Foe &f, float dt, Vector3 &want, float &faceYaw );
+    /**
+     * @brief Walk so as to stay between two distances from the hero, seeing them.
+     * @param[in]  dir      the way to the hero
+     * @param[in]  dist     how far they are
+     * @param[in]  path     the way there round the walls
+     * @param[in]  sees     whether it sees them
+     * @param[in]  id       whose it is (to which side it goes)
+     * @param[in]  between  the two distances
+     * @param[in]  speed    how fast it walks
+     * @param[out] want     the walk
+     * @param[out] faceYaw  where it looks
+     */
+    void keepOff( Vector3 dir, float dist, Vector3 path, bool sees, int id, Vector2 between, float speed, Vector3 &want,
+                  float &faceYaw ) const;
+    void freePledged( Foe &f );
+    bool canRaise( const Foe &o ) const;   ///< a medic may bring this one back
+    void newHurt( Foe &f, float &amount, Vector3 dir );
+    bool newDown( Foe &f, bool drops );    ///< @return true if that is all there is to its death
+    void updateNewcomers( float dt );
+    void poseNewcomers( std::vector<Drawable> &out );
+    void newPose( const Foe &f, FigurePose &p ) const;
+    void newLights( std::vector<PointLight> &all ) const;
+    void drawArcs( const std::function<void( Vector3, Vector3, float, Color )> &streak ) const;
+    bool newShot( Shot &s, Vector3 from );   ///< @return true if it struck foam (or, an echo's, anyone)
+
+    /** @brief A crate a loader has thrown. */
+    struct Thrown
+    {
+        int     m_break = -1;   ///< which of m_breakables
+        Vector3 m_pos = { 0, 0, 0 };
+        Vector3 m_vel = { 0, 0, 0 };
+        float   m_yaw = 0.0f;
+        float   m_hurt = 0.0f;
+        float   m_age = 0.0f;
+        int     m_by = -1;      ///< who threw it
+    };
+    std::vector<Thrown> m_thrown;
+    Vector3             loadAt( const Foe &f ) const;
+    void                crateLands( const Thrown &t );
+    void                updateThrown( float dt );
+
+    /** @brief A lump of foam: one of m_breakables (its place there is used again once it is gone). */
+    struct Foam
+    {
+        int   m_slot = -1;    ///< its place among m_breakables
+        int   m_break = -1;   ///< the same while it stands, else -1
+        float m_age = 0.0f;
+        float m_size = 1.0f;
+    };
+    std::vector<Foam> m_foam;
+    bool              putFoam( Vector3 p, float level );
+    void              updateFoam( float dt );
+
+    std::vector<float> m_lampDrain;   ///< how much of each of the level's lights is drunk (0 .. 1; empty: none is)
+    std::vector<int>   m_lampBy;      ///< ... and by whom (-1 nobody)
+    void               updateLamps( float dt );
+    void               discharge( Foe &f );
+    void               updateArcs( float dt );
+
+    /** @brief Where the hero was and what they did, for the echoes. */
+    struct Trace
+    {
+        Vector3 m_pos;
+        Vector2 m_vel;
+        float   m_yaw;
+        int     m_swing;
+        float   m_swingT;
+        float   m_roll;
+        bool    m_shoots;   ///< firing just then
+        bool    m_blow;     ///< a blow fell just then
+    };
+    std::deque<Trace> m_traces;
+    bool              m_echoes = false;   ///< one of them is about: the trail is kept
+    float             m_traceT = 0.0f, m_traceSwing = 0.0f;
+    bool              m_traceBlow = false;
+    void              writeTrace( float dt );
+
+    float                                          m_linkT = 0.0f;
+    int                                            m_freedCount = 0;
+    int                                            m_newStats[7] = {};   ///< what they did (the autopilot's report)
+    std::map<std::string, std::unique_ptr<Figure>> m_newFigures;
+    Mesh m_eaterBell = {}, m_eaterCrown = {}, m_eaterHeart = {}, m_eaterThread = {};
+    Mesh m_tetherBody = {}, m_tetherCoil = {}, m_tetherCore = {};
+
     int breakableOnRay( Vector3 from, Vector3 dir, float &t ) const;
     void hitBreakable( int i, float damage, Vector3 at, Vector3 dir );
     void breakablesInRadius( Vector3 p, float radius, float damage );

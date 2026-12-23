@@ -51,6 +51,13 @@ codex.foe.pumpdrone = Pumpendrohnen des Ertrunkenen Viertels, umgebaut zur Wache
 codex.foe.swarmling = Drohnen des Kollegiums, einzeln klein, zusammen eine Wolke.
 codex.foe.hive = Schwarmträger bauen neue Schwarmdrohnen. Zuerst die Träger, dann der Schwarm.
 codex.foe.mender = Wartungsroboter des Rechenmonds: sie reparieren, was du zerschlägst. Erst sie, dann der Rest.
+codex.foe.driver = Treiber halten die Halsreife der Pfandkräfte über einen Sender auf dem Rücken. Hebt der Treiber den Stab, beißen die Reife zu, und alle rennen los. Er selbst bleibt acht Meter dahinter. Zuerst den Treiber: Danach muss niemand mehr sterben.
+codex.foe.pledged = Pfandkräfte haben ihre Schulden mit sich selbst bezahlt: ein Halsreif, eine Nummer, ein Werkzeug in der Hand. Sie wollen nicht kämpfen und tun es langsam, bis der Reif zubeißt. Fällt ihr Treiber, setzen sie sich hin.
+codex.foe.medic = Feldschere tragen die Operationslampe am Arm über dem Kopf und zwei Tanks auf dem Rücken. Drei Sekunden bei einem Gefallenen, und er steht wieder – einmal, mit halber Kraft. Ein Treffer, und sie fangen von vorn an.
+codex.foe.loader = Ein Hafenarbeiter in einem Rahmen, der eine halbe Tonne stemmt. Er hebt auf, was herumsteht, und wirft es; wer von den eigenen Leuten im Weg ist, hat Pech. Er dreht sich langsam, und die Batterie sitzt hinten.
+codex.foe.sealer = Leckdienst: zwei Tanks Zweikomponentenschaum, eine Lanze. Sie dichten nicht nur Risse, sondern auch Wege. Der Schaum hält zwölf Sekunden und keinen einzigen Treffer.
+codex.foe.lampeater = Niemand weiß, wo sie herkommen; sie kamen mit der ersten Fracht von draußen. Eine Glocke aus dünnem Glas, acht Fäden, und Hunger auf Licht. Je dunkler der Raum, desto heller der Lampenfresser. Hitze stört ihn wenig, Schock sehr.
+codex.foe.tether = Früher schweißten sie zu zweit Nähte in Schiffsrümpfe: eine links, eine rechts, dazwischen der Bogen. Jetzt nehmen sie dich in die Mitte. Allein ist jede nur eine Drohne.
 
 # Die Bosse.
 codex.boss.press = Die Drohnenpresse im Drohnenwerk der Kühlgedärme: ein Rammbock auf einem Amboss, Klappen, aus denen neue Läuse fallen. Zwei Kühltanks sind ihre Schwachstellen, dahinter liegt der Kern.

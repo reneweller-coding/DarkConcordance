@@ -86,15 +86,18 @@ genarenatheme vault
 genarena      taxator
 # Die Leute des Taxators (Schildwache, Schlagstock, Karabiner) halten den Markt; die Zerleger arbeiten mit ihren Sägebots,
 # wo zerlegt und gewartet wird. Gast: Zünder. Keine Wachdrohnen: hier bezahlt niemand welche.
-genpack       $EE     2.5
-genpack       EET     1.2
-genpack       ETT     1.6
+genpack       $EE     1.5
+genpack       EET     0.8
+genpack       ETT     1
 genpack       $TT     1.4
 genpack       %E      0.8
 genpack       ??E     1
-genpack       E***    4  works service coldstore clinic
+genpack       E***    3.2  works service coldstore clinic
 genpack       *****   2  works coldstore clinic
 genpack       ***?    1  works cargo
+natives       driver pledged medic
+genpack       12222   2.2
+genpack       EE3     0.9
 gendensity    1.1
 genelite      0.25
 gennote       note.ledger note.appraisal note.guards note.birds note.receipt
@@ -124,3 +127,5 @@ h_stim      | hurt
 h_taxator   | bossstart
 h_rush      | taxator3
 h_lift      | bossdead
+h_driver    | driver
+h_medic     | medic

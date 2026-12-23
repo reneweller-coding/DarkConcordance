@@ -34,7 +34,9 @@ const char *const Families[] = { "foe.crystal", "foe.shade",  "foe.eel",    "foe
 const char *const Foes[] = { "foe.louse",     "foe.welder",    "foe.baton",   "foe.gunner", "foe.shocker", "foe.shield",
                              "foe.heavy",     "foe.drone",     "foe.saw",     "foe.bomber", "foe.taxator", "foe.shell",
                              "foe.flamer",    "foe.sniper",    "foe.balloon", "foe.cutter", "foe.turret",  "foe.hound",
-                             "foe.pumpdrone", "foe.swarmling", "foe.hive",    "foe.mender" };
+                             "foe.pumpdrone", "foe.swarmling", "foe.hive",    "foe.mender",
+                             "foe.driver", "foe.pledged", "foe.medic", "foe.loader", "foe.sealer",
+                             "foe.lampeater", "foe.tether" };
 const char *const Bosses[] = { "boss.press",    "boss.taxator",      "boss.tug",           "boss.hydraulic",
                                "boss.mother",   "boss.rig",          "boss.bell",          "boss.okafor",
                                "boss.leader",   "boss.salvager",     "boss.lance",         "boss.lamm",
