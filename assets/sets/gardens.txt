@@ -1,0 +1,199 @@
+# The Dying Gardens: the gate with its price list of deaths, the cloakroom for bodies; the sculpted tree, the
+# bandstand, the pond with its bridge; the jump tower, the ring of blades, the beast's pen, the shooting stand; the
+# statues, the body printer, the photo wall; behind the hedges the carts, the cleaning station, the lockers.
+# Pieces: src/LevelGardens.cpp. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set sggate middle 6 4
+  piece sggate 0 -0.4
+set sggate1 free 8 2
+  piece sggate 0 -0.6
+set sgcloak free 6 2
+  piece sgcloak 0 -0.8
+set sgtree middle 6 4
+  piece sgtree 0 0
+set sgstand middle 6 6
+  piece sgstand 0 0
+set sgpond free 8 4
+  piece sgpond 0 0
+set sgtower middle 4 4
+  piece sgtower 0 0
+set sgblades middle 6 6
+  piece sgblades 0 0
+set sgpen middle 6 4
+  piece sgpen 0 0
+set sgrange free 6 4
+  piece sgrange 0 -0.4
+set sgstatues free 8 6
+  piece sgstatues 0 0
+set sgstatues1 middle 8 6
+  piece sgstatues 0 0
+set sgprinter free 8 4
+  piece sgprinter 0 0
+set sgphotos wall 8 2
+  piece sgphotos 0 0
+set sgphotos1 free 8 2
+  piece sgphotos 0 -0.8
+set sgcarts free 8 2
+  piece sgcarts 0 0
+set sgwash free 6 2
+  piece sgwash 0 -0.6
+set sglockers wall 6 2
+  piece sglockers 0 0
+
+set sgpicnic middle 2 2
+  piece sgpicnic 0 0
+set sgpicnic_wall wall 2 2
+  piece sgpicnic 0 0
+set sgflowers middle 2 2
+  piece sgflowers 0 0
+set sgflowers_wall wall 2 2
+  piece sgflowers 0 0
+set sgballoons middle 2 2
+  piece sgballoons 0 0
+set sgballoons_wall wall 2 2
+  piece sgballoons 0 0.5
+set sgbench middle 4 2
+  piece sgbench 0 0
+set sgbench_wall wall 4 2
+  piece sgbench 0 0.6
+set sgcones middle 4 2
+  piece sgcones 0 0
+set sgcones_wall wall 4 2
+  piece sgcones 0 0.4
+set sgcandy middle 2 2
+  piece sgcandy 0 0
+set sgcandy_wall wall 2 2
+  piece sgcandy 0 0.5
+set sgsignpost middle 2 2
+  piece sgsignpost 0 0
+set sgsignpost_wall wall 2 2
+  piece sgsignpost 0 0.4
+set sgspikes middle 4 2
+  piece sgspikes 0 0
+set sgspikes_wall wall 4 2
+  piece sgspikes 0 0.5
+set sgurns middle 2 2
+  piece sgurns 0 0
+set sgurns_wall wall 2 2
+  piece sgurns 0 0.5
+set sgbuckets middle 2 2
+  piece sgbuckets 0 0
+set sgbuckets_wall wall 2 2
+  piece sgbuckets 0 0.6
+set sghedge wall 4 1
+  piece sghedge 0 0
+
+role parkeinlass park 40 500
+  camera 1.45
+  use sggate 1 at 0.5 0.5
+  or sggate1
+  use sgflowers 2
+  use sgcones 2
+  fill sghedge sgcones_wall
+  centre sgflowers
+role leibergarderobe clinic,works 26 200
+  light soft 0.9
+  use sgcloak 1 at 0.5 0.45
+  use s_bench 1
+  use sgballoons_wall 1
+  fill s_shelf s_bench s_rail
+  centre sgurns
+role picknickbaum park 40 500
+  camera 1.15
+  use sgtree 1 at 0.5 0.4
+  use sgpicnic 3
+  use sgflowers 2
+  fill sghedge sgpicnic_wall
+  centre sgpicnic sgflowers
+role musikpavillon park 40 500
+  camera 1.15
+  use sgstand 1 at 0.5 0.4
+  use sgpicnic 2
+  use sgcandy 2
+  fill sgcandy_wall sgbench_wall
+  centre sgpicnic
+role teich park 40 500
+  camera 1.15
+  use sgpond 1 at 0.5 0.45
+  use sgbench 2
+  use sgcandy 1
+  fill sgbench_wall sgcandy_wall
+  centre sgbench
+role sprungturm park 40 500
+  camera 1.3
+  use sgtower 1 at 0.5 0.45
+  use sgballoons 2
+  use sgcones 2
+  fill sgcones_wall sgballoons_wall
+  centre sgballoons
+role klingenrad park 40 500
+  camera 1.2
+  use sgblades 1 at 0.5 0.45
+  use sgsignpost 2
+  use sgspikes 2
+  fill sgspikes_wall sgsignpost_wall
+  centre sgsignpost
+role bestiengehege park 40 500
+  camera 1.15
+  use sgpen 1 at 0.5 0.45
+  use sgspikes 1
+  use barrels 2
+  fill sgspikes_wall barrels
+  centre barrels
+role schiessbude park 40 500
+  camera 1.15
+  use sgrange 1 at 0.5 0.4
+  use sgballoons 2
+  use sgsignpost 1
+  fill sgballoons_wall sgsignpost_wall
+  centre sgballoons
+role todesgalerie hall 40 400
+  light soft 1.0
+  camera 1.2
+  use sgstatues 1 at 0.5 0.45
+  or sgstatues1
+  use sgurns 2
+  fill sgurns_wall s_bench
+  centre sgurns
+role koerperdruck clinic 26 300
+  light soft 0.9
+  use sgprinter 1 at 0.5 0.45
+  use s_shelf 1
+  use s_board 1
+  fill s_shelf s_board s_rail
+  centre s_counter
+role fotowand hall 26 300
+  light soft 0.8
+  use sgphotos 1 at 0.5 0
+  or sgphotos1
+  use s_bench 1
+  use sgurns 1
+  fill sgurns_wall s_bench
+  centre sgurns
+role karrenhof works 40 400
+  light cold 0.5
+  camera 1.1
+  use sgcarts 1 at 0.5 0.45
+  use sgbuckets 2
+  use barrels 1
+  use s_shelf 1
+  use partspallet 2
+  fill s_shelf barrels s_rail
+  centre partspallet
+role waschplatz works 26 300
+  light cold 0.7
+  use sgwash 1 at 0.5 0.4
+  use sgbuckets 2
+  use s_pump 1
+  fill sgbuckets_wall s_shelf s_rail
+  centre partspallet
+role spindraum works 26 300
+  light soft 0.8
+  use sglockers 1 at 0.5 0
+  use s_bench 1
+  use s_shelf 1
+  fill s_shelf s_bench s_lockers
+  centre s_bench
+role gang_gaerten park,arena,clinic,hall,works 6 80 corridor
+  fill sghedge s_rail sghedge

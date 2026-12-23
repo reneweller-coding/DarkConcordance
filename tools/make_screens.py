@@ -1359,6 +1359,34 @@ def more_signs():
         sign( role, draw, k )
 
 
+def hall_signs():
+    """The signs before the four halls where the fights end."""
+    def scales( d ):
+        d.rectangle( ( 244, 96, 268, 410 ), fill=255 )
+        d.rectangle( ( 172, 404, 340, 434 ), fill=255 )
+        d.line( ( 104, 150, 408, 150 ), fill=255, width=24 )
+        for x in ( 112, 400 ):
+            d.chord( ( x - 66, 200, x + 66, 308 ), 0, 180, fill=255 )
+            d.line( ( x, 150, x, 254 ), fill=255, width=10 )
+
+    def ring( d ):
+        d.ellipse( ( 90, 90, 422, 422 ), outline=255, width=36 )
+        poly( d, [( 256, 150 ), ( 350, 340 ), ( 162, 340 )] )
+
+    def column( d ):
+        for x, y in ( ( 130, 180 ), ( 256, 120 ), ( 382, 180 ) ):
+            d.ellipse( ( x - 46, y - 46, x + 46, y + 46 ), fill=255 )
+            d.line( ( x, y, x, 420 ), fill=255, width=22 )
+
+    def core( d ):
+        poly( d, [( 256, 80 ), ( 408, 256 ), ( 256, 432 ), ( 104, 256 )] )
+        d.ellipse( ( 196, 196, 316, 316 ), fill=0 )
+
+    for role, draw, k in ( ( "taxatorplatz", scales, ( 240, 176, 72 ) ), ( "gartenarena", ring, ( 232, 104, 78 ) ),
+                           ( "kolonnenhalle", column, ( 240, 186, 78 ) ), ( "kernkammer", core, ( 128, 224, 208 ) ) ):
+        sign( role, draw, k )
+
+
 def inner_signs():
     """At the doors of the hearing, of the core, of the Mill, of the moon."""
     def star( d, x, y, r, n=8, inner=0.5, fill=255 ):
@@ -2278,6 +2306,114 @@ def lines():
     return out
 
 
+def night_places():
+    """Halden's clearing order and the camp's count."""
+    s = Screen( 520, 328, 0, ( 190, 184, 168 ) )
+    ink = ( 40, 30, 44 )
+    s.box( 6, 6, 514, 322, line=ink, width=4, r=6 )
+    s.box( 22, 22, 498, 76, fill=( 168, 68, 40 ) )
+    s.text( 260, 50, "14", ( 240, 232, 214 ), 50, True )
+    for i in range( 7 ):
+        y, x = 98 + i * 25, 30
+        while x < 450 - ( i % 3 ) * 40:
+            w = s.rng.randint( 18, 52 )
+            s.box( x, y, x + w, y + 11, fill=ink )
+            x += w + 9
+    s.ring( 434, 272, 36, line=( 168, 68, 40 ), width=8 )
+    s.line( [( 410, 296 ), ( 458, 248 )], ( 168, 68, 40 ), 6 )
+    s.save( "display_hdboard" )
+
+    s = Screen( 320, 224, 32, ( 8, 22, 26 ) )
+    s.text( 160, 66, "214", CYAN, 90, True )
+    for i in range( 3 ):
+        s.box( 24, 130 + i * 28, 296, 146 + i * 28, line=DIM, width=2 )
+        s.box( 24, 130 + i * 28, 24 + ( 200, 140, 252 )[i], 146 + i * 28, fill=( DIM, AMBER, CYAN )[i] )
+    s.box( 3, 3, 316, 220, line=DIM, width=3, r=6 )
+    s.save( "display_hdcount" )
+
+    s = Screen( 480, 420, 0, ( 250, 232, 236 ) )   # the gardens' price list: what each death costs
+    ink, rose = ( 60, 30, 56 ), ( 226, 88, 140 )
+    s.box( 6, 6, 474, 414, line=rose, width=8, r=16 )
+    s.text( 240, 44, "1  2  3 ...", rose, 40, True )
+    for i in range( 6 ):
+        y = 96 + i * 50
+        x, k = 40, i % 6
+        if k == 0:     # a fall
+            s.line( [( x, y - 12 ), ( x + 18, y + 14 ), ( x + 30, y - 4 )], ink, 4 )
+        elif k == 1:   # a blade
+            s.ring( x + 16, y, 16, line=ink, width=4 )
+            s.line( [( x + 16, y - 22 ), ( x + 16, y + 22 )], ink, 4 )
+        elif k == 2:   # a worm
+            s.line( [( x + j * 6, y + 8 * math.sin( j * 1.2 ) ) for j in range( 7 )], ink, 7 )
+        elif k == 3:   # a shot
+            s.ring( x + 16, y, 16, line=ink, width=4 )
+            s.ring( x + 16, y, 6, fill=ink )
+        elif k == 4:   # fire
+            s.d.polygon( [( ( x + 16 ) * 2, ( y - 20 ) * 2 ), ( ( x + 32 ) * 2, ( y + 14 ) * 2 ), ( x * 2, ( y + 14 ) * 2 )], fill=ink )
+        else:          # water
+            for j in range( 3 ):
+                s.line( [( x + t * 5, y - 10 + j * 11 + 4 * math.sin( t ) ) for t in range( 8 )], ink, 3 )
+        for j in range( 5 ):
+            s.ring( 130 + j * 20, y, 2, fill=rose )
+        s.text( 260, y - 18, "%d,-" % ( ( 3, 5, 9, 2, 4, 1 )[i] * 10 ), ink, 36 )
+        if i == 2:
+            s.ring( 410, y, 20, fill=rose )
+            s.text( 410, y, "!", ( 250, 232, 236 ), 28, True )
+    s.save( "display_sgprices" )
+
+    s = Screen( 320, 244, 32, ( 6, 22, 30 ) )   # the printer: a body from below up, the time left
+    for i in range( 14 ):
+        k = CYAN if i > 5 else DIM
+        s.box( 60 - ( 16 if 5 < i < 9 else 0 ), 24 + i * 14, 110 + ( 16 if 5 < i < 9 else 0 ), 34 + i * 14, fill=k if i > 3 else GRID )
+    s.text( 214, 60, "52'", PALE, 56, True )
+    s.bars( 150, 120, 296, 210, 9, CYAN )
+    s.box( 3, 3, 316, 240, line=DIM, width=3, r=6 )
+    s.save( "display_sgprinter" )
+
+    s = Screen( 720, 170, 0, ( 40, 26, 46 ) )   # the name over the park's gate
+    s.text( 360, 84, "STERBEGÄRTEN", ( 255, 236, 190 ), 82, True )
+    for i in range( 24 ):
+        k = ( ( 226, 88, 140 ), ( 240, 196, 72 ), ( 108, 180, 206 ) )[i % 3]
+        s.ring( 24 + i * 29, 16, 7, fill=k )
+        s.ring( 24 + i * 29, 154, 7, fill=k )
+    s.save( "display_sgtitle" )
+
+    s = Screen( 448, 300, 32, ( 6, 20, 26 ) )   # the cutting head: how far into the sector, the mine in its way
+    s.box( 20, 20, 428, 200, line=DIM, width=2 )
+    for i in range( 5 ):
+        s.box( 30 + i * 62, 30, 82 + i * 62, 190, fill=( 96, 62, 16 ) if i < 3 else None, line=AMBER, width=2 )
+    s.ring( 350, 150, 24, line=RED, width=5 )
+    s.text( 350, 150, "3", RED, 26, True )
+    s.text( 24, 228, "4,2 s", RED, 44 )
+    s.bars( 220, 220, 424, 284, 12, CYAN, RED )
+    s.box( 3, 3, 444, 296, line=DIM, width=3, r=6 )
+    s.save( "display_bncut" )
+
+    s = Screen( 512, 320, 0, ( 208, 202, 186 ) )   # the cutting plan: sector nine, the old mine on the line
+    ink = ( 44, 40, 40 )
+    for i in range( 1, 7 ):
+        s.line( [( i * 73, 16 ), ( i * 73, 304 )], ( 150, 144, 132 ), 1.5 )
+    for i in range( 1, 4 ):
+        s.line( [( 16, i * 80 ), ( 496, i * 80 )], ( 150, 144, 132 ), 1.5 )
+    for x, y, r in ( ( 90, 90, 40 ), ( 180, 210, 56 ), ( 400, 70, 34 ) ):
+        s.ring( x, y, r, line=ink, width=3 )
+    s.line( [( 20, 270 ), ( 150, 190 ), ( 300, 165 ), ( 496, 60 )], ( 200, 40, 24 ), 7 )
+    s.box( 268, 128, 340, 196, line=ink, width=5 )
+    s.text( 304, 162, "3", ink, 44, True )
+    s.text( 24, 20, "S-9", ( 200, 40, 24 ), 40 )
+    s.box( 4, 4, 508, 316, line=ink, width=4, r=4 )
+    s.save( "display_bnplan" )
+
+    s = Screen( 320, 204, 0, ( 24, 20, 10 ) )   # the salvage crew's weight tally: a section, twenty tonnes, its price
+    s.text( 160, 56, "20,0 t", AMBER, 68, True )
+    s.text( 24, 104, "41", PALE, 40 )
+    s.text( 188, 104, "140", PALE, 40 )
+    for i in range( 14 ):
+        s.box( 24 + i * 20, 162, 38 + i * 20, 184, fill=AMBER if i < 9 else None, line=AMBER, width=1.5 )
+    s.box( 3, 3, 316, 200, line=( 120, 92, 44 ), width=3, r=6 )
+    s.save( "display_tsweight" )
+
+
 def main():
     main_nav()
     main_ship()
@@ -2292,9 +2428,11 @@ def main():
     inner_places()
     signs()
     more_signs()
+    hall_signs()
     inner_signs()
     open_places()
     open_signs()
+    night_places()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

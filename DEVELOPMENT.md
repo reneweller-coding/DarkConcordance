@@ -803,6 +803,31 @@ platforms, floes or plains.
   tipped plates of ice, the colonies lobes with arms and beads of light. Ice under a set piece never breaks (`Level::m_firm`),
   and the figures' shades on clear ice are drawn after it (`Game::drawIceShades`).
 
+**Halden** ([assets/sets/halden.txt](assets/sets/halden.txt), [src/LevelHalden.cpp](src/LevelHalden.cpp)) is built to a
+plan in five sections (landing ground, Greywillow settlement, the clearance, transit quarters, night side), 16 rooms on
+the way and in side huts and Okafor's arena. Each is known by one thing: the lander with its ramp, the freight scale,
+the wind pump, the sealed farmhouse, the garden under foil, the well, the crawler trailer of confiscated goods, the
+burnt-out house, the notice board, the hound kennels, the camp gate with its counting desk, the numbered containers,
+the delousing tent, the roll-call mast, the frozen tanks, the transmitter and the flamethrowers' fuel.
+
+**Die Sterbegärten:** level 15 built to a plan (assets/sets/gardens.txt, src/LevelGardens.cpp): entrance (the arch with two towers, name board,
+turnstiles on a paved forecourt with queue rails and ticket booths; the body cloakroom), picnic meadow (sculpted tree,
+bandstand, pond with bridge), death course (jump tower, ring of blades, beast pen, shooting stand), hall of fame (six
+statues of 2.5 m on plinths both sides of the way, body printer, photo wall), back yard behind the hedges (carts, washing
+place, lockers). Each filler set in two rooms at most. Inner rooms keep their own surface colours (new level key
+`neutral <surface...>`, Game::leanSurfaces); the role `einlass` of the court's sets had shadowed the entrance, hence
+`parkeinlass`.
+
+**Brannt:** level 21 built to a plan (assets/sets/brannt.txt, src/LevelBrannt.cpp): pit station (ore train, lamp room), empty town
+(dome house with a laid table, climbing frame, town clock), cutting field (glowing edge, cutting head on its gantry,
+survey, lifted block over its hole), old mine (winding engine, steel props, the refusers' camp, chapel niche), mass
+driver (coil mouth, loading cradle). Fillers belong to their section, each kind in two rooms at most.
+
+**Tesh:** level 10 built to a plan (assets/sets/tesh.txt, src/LevelTesh.cpp): salvage camp (air dome, sample crates, cutting rig),
+halls with one large form each (pendulum between two mouths, leaning ribs, sphere in a sphere, stair of 1.7 m steps,
+well of light upside down), cutting ground (opened wall, conveyor, foreman's desk), inner rooms (counting wall, cradle,
+listening funnel). No signs in the alien rooms.
+
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,

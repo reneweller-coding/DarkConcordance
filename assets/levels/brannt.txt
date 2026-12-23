@@ -13,6 +13,11 @@ fog      0.0015 0.005 0.4 0.7
 fogcolor 0.0016 0.001 0.0006
 ambient  0.06 0.055 0.05 0.03 0.02 0.016
 walls    3.2
+sets     brannt
+camera   0.85
+walltex  works heavyplate
+floortex works foundryplate
+bare     works
 sky      nebula
 space    1
 vacuum   1
@@ -22,7 +27,7 @@ view     planet
 planet   mill 0.9
 star     -900 3000 -7000 2600
 sundir   0.4 -0.7 0.4
-suncolor 2.2 1.9 1.6
+suncolor 0.55 0.48 0.41
 faction  concession
 area     23
 next     unzu4.txt
@@ -33,9 +38,28 @@ bossmusic boss2
 npcafter zoegernd bossdead
 autotalk zoegernd
 
-genrooms      15
+genrooms      16
 genside       6
 gensize       12 18 10 14
+# Nach Plan: Grubenbahnhof, leere Stadt, Schnittfeld, alte Mine, Massetreiber (assets/sets/brannt.txt).
+gensection 1  sec.l21_bahnhof
+genroom  grubenbahnhof moon l  : lampenstube works s
+gensection 2  sec.l21_stadt
+genroom  kuppelhaus moon l
+genroom  schulhof moon l
+genroom  stadtuhr moon l
+gensection 3  sec.l21_schnitt
+genroom  schnittkante moon l
+genroom  schneidkopf moon l @d
+genroom  vermessung moon m
+genroom  schwebeblock moon l @b
+gensection 4  sec.l21_mine
+genroom  foerdermaschine works l @c  : kapelle works m
+genroom  stollen works l
+genroom  verweigerer works l
+gensection 5  sec.l21_treiber
+genroom  spulenmund moon l  : ladewiege moon l
+genroom  kolonnenhalle works b
 gentheme      moon moon moon works
 genwild       moon
 genoutdoor    moon

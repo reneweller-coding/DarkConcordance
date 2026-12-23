@@ -255,6 +255,36 @@ public:
     /** @return true if nothing has been added */
     bool empty() const { return m_pos.empty() && m_done.empty(); }
 
+    /**
+     * @brief How many vertices have been added so far.
+     * @return the count
+     */
+    size_t count() const
+    {
+        size_t n = m_pos.size();
+        for ( const Chunk &c : m_done ) n += c.m_pos.size();
+        return n;
+    }
+    /**
+     * @brief Grows everything added since there were `from` vertices, about a point.
+     * @param[in] from   the count() before
+     * @param[in] about  what stays where it is
+     * @param[in] k      the factor
+     */
+    void grow( size_t from, Vector3 about, float k )
+    {
+        size_t at = 0;
+        auto   one = [&]( std::vector<Vector3> &pos )
+        {
+            for ( Vector3 &p : pos )
+                if ( at++ >= from )
+                    p = { about.x + ( p.x - about.x ) * k, about.y + ( p.y - about.y ) * k,
+                          about.z + ( p.z - about.z ) * k };
+        };
+        for ( Chunk &c : m_done ) one( c.m_pos );
+        one( m_pos );
+    }
+
 private:
     struct Chunk
     {

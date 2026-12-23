@@ -15,6 +15,13 @@ fog      0.002 0.007 0.5 0.85
 fogcolor 0.0007 0.0009 0.0014
 ambient  0.03 0.035 0.05 0.015 0.018 0.03
 walls    3.2
+sets     tesh
+camera   0.85
+walltex  works heavyplate
+walltex  alien obsidian
+floortex works foundryplate
+floortex alien alienslab
+bare     works alien
 meter    warmth 150 1
 faction  concession
 bossvariant 4
@@ -26,9 +33,28 @@ music    tesh
 bossmusic boss2
 npcafter pell bossdead
 
-genrooms      16
+genrooms      17
 genside       6
 gensize       12 18 10 15
+# Nach Plan: Bergungslager, die Hallen, die tiefen Hallen, Zerlegeplatz, die inneren Räume (assets/sets/tesh.txt).
+gensection 1  sec.l10_lager
+genroom  bergungslager works l
+genroom  probenlager works m  : schneidgeraet works l
+gensection 2  sec.l10_hallen
+genroom  pendelhalle alien l @b
+genroom  rippenfeld alien l @d
+gensection 3  sec.l10_tief
+genroom  kugelhalle alien l @e
+genroom  stufenhalle alien l @c
+genroom  lichtschacht alien l
+gensection 4  sec.l10_zerlege
+genroom  anschnitt alien l  : meistertisch works m
+genroom  foerderband alien l
+gensection 5  sec.l10_innen
+genroom  zaehlwand alien l
+genroom  wiege alien l
+genroom  horchtrichter alien l
+genroom  kernkammer alien b @g
 gentheme      alien alien alien works alien
 genstarttheme works
 genarenatheme alien

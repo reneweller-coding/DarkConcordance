@@ -148,6 +148,34 @@ public:
      * @return false if there is no such piece
      */
     bool rogue( const std::string &name, unsigned v );
+    /**
+     * @brief What Halden's settlement and transit camp are known by (LevelHalden.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool halden( const std::string &name, unsigned v );
+    /**
+     * @brief What the Dying Gardens are known by (LevelGardens.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool gardens( const std::string &name, unsigned v );
+    /**
+     * @brief What Brannt, the mining moon, is known by (LevelBrannt.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool brannt( const std::string &name, unsigned v );
+    /**
+     * @brief What the object of Tesh is known by (LevelTesh.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool tesh( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
@@ -309,6 +337,46 @@ private:
             corner[i] = Vector3Transform( q, m );
         }
         m_level.display( what, corner );
+    }
+    /** @brief What a piece had built at a moment (mark). */
+    struct Mark
+    {
+        size_t m_metal, m_enamel, m_cloth, m_hazard, m_rust, m_glows, m_lights, m_props;
+    };
+    /** @return where the builders stand now */
+    Mark mark() const
+    {
+        return { m_kit.m_metal.count(), m_kit.m_enamel.count(), m_kit.m_cloth.count(),   m_kit.m_hazard.count(),
+                 m_kit.m_rust.count(),  m_kit.m_glows.size(),   m_level.m_lights.size(), m_level.m_props.size() };
+    }
+    /**
+     * @brief Makes everything built since `from` larger about the piece's place (lamps and blocks with it).
+     * @param[in] from  the mark before
+     * @param[in] k     the factor
+     */
+    void grow( const Mark &from, float k )
+    {
+        auto at = [&]( Vector3 p ) { return Vector3Add( m_at, Vector3Scale( Vector3Subtract( p, m_at ), k ) ); };
+        m_kit.m_metal.grow( from.m_metal, m_at, k );
+        m_kit.m_enamel.grow( from.m_enamel, m_at, k );
+        m_kit.m_cloth.grow( from.m_cloth, m_at, k );
+        m_kit.m_hazard.grow( from.m_hazard, m_at, k );
+        m_kit.m_rust.grow( from.m_rust, m_at, k );
+        for ( size_t i = from.m_glows; i < m_kit.m_glows.size(); ++i )
+        {
+            m_kit.m_glows[i].m_at = at( m_kit.m_glows[i].m_at );
+            m_kit.m_glows[i].m_half = Vector3Scale( m_kit.m_glows[i].m_half, k );
+        }
+        for ( size_t i = from.m_lights; i < m_level.m_lights.size(); ++i )
+        {
+            m_level.m_lights[i].m_pos = at( m_level.m_lights[i].m_pos );
+            m_level.m_lights[i].m_radius *= k;
+        }
+        for ( size_t i = from.m_props; i < m_level.m_props.size(); ++i )
+        {
+            m_level.m_props[i].m_pos = at( m_level.m_props[i].m_pos );
+            m_level.m_props[i].m_radius *= k;
+        }
     }
     static std::string board( unsigned n ) { return "b" + std::to_string( 1 + n % 5 ); }
     /** @brief A couch one is strapped into, looking towards -z (LevelShip.cpp). */

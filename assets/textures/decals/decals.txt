@@ -175,6 +175,8 @@ decal display_b3 floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_b4 floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_b5 floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_ballon17 floor 1.00 0.708 1.60 0.25 0.5 a 0.60 0.60 0.60
+decal display_bncut floor 1.00 0.670 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_bnplan floor 1.00 0.625 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_bulkheads floor 1.00 0.476 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_cams floor 1.00 0.531 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_cargo floor 1.00 0.500 1.60 0.25 1.4 a 0.60 0.60 0.60
@@ -183,6 +185,8 @@ decal display_dial floor 1.00 1.000 1.60 0.25 1.1 a 0.60 0.60 0.60
 decal display_evidence floor 1.00 0.644 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_fortieth floor 1.00 0.631 1.60 0.25 1.0 a 0.60 0.60 0.60
 decal display_grauweide floor 1.00 0.500 1.60 0.25 0.8 a 0.60 0.60 0.60
+decal display_hdboard floor 1.00 0.631 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_hdcount floor 1.00 0.700 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_helium3 floor 1.00 1.000 1.60 0.25 0.6 a 0.60 0.60 0.60
 decal display_holo floor 1.00 1.000 1.60 0.25 2.2 a 0.60 0.60 0.60
 decal display_liste12 floor 1.00 0.312 1.60 0.25 1.6 a 0.60 0.60 0.60
@@ -207,6 +211,9 @@ decal display_replay floor 1.00 0.602 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_scan floor 1.00 0.656 1.60 0.25 1.6 a 0.60 0.60 0.60
 decal display_schicht16 floor 1.00 0.372 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_scratch floor 1.00 1.021 1.60 0.25 0.2 a 0.60 0.60 0.60
+decal display_sgprices floor 1.00 0.875 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_sgprinter floor 1.00 0.762 1.60 0.25 1.4 a 0.60 0.60 0.60
+decal display_sgtitle floor 1.00 0.236 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_shift floor 1.00 0.250 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_ship floor 1.00 0.656 1.60 0.25 1.5 a 0.60 0.60 0.60
 decal display_siegel12 floor 1.00 1.000 1.60 0.25 1.1 a 0.60 0.60 0.60
@@ -215,6 +222,7 @@ decal display_sturm7 floor 1.00 0.551 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_survey floor 1.00 1.000 1.60 0.25 1.0 a 0.60 0.60 0.60
 decal display_tally floor 1.00 0.460 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_tor16 floor 1.00 0.330 1.60 0.25 1.6 a 0.60 0.60 0.60
+decal display_tsweight floor 1.00 0.637 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_vertrag12 floor 1.00 0.479 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_voice floor 1.00 0.391 1.60 0.25 1.4 a 0.60 0.60 0.60
 decal display_vote floor 1.00 0.631 1.60 0.25 1.4 a 0.60 0.60 0.60
@@ -266,6 +274,7 @@ decal sign_flugleitung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_foerderbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_frachtbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_garkueche floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_gartenarena floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_gedenkraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_geraetedeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_geschuetzgasse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -284,6 +293,7 @@ decal sign_kabine floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kaelteschleuse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kaeltezentrale floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_kernkammer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernlager floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernsaal floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernwerkstatt floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -291,6 +301,7 @@ decal sign_kinderdeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kojen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kokillen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kolonnen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_kolonnenhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kombuese floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kopfstueck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kranbahn floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -356,6 +367,7 @@ decal sign_stromverteilung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_taktraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_tauschleuse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_taxatorhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_taxatorplatz floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_torsegment floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_traegerlager floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_tresor floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
