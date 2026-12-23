@@ -10,9 +10,9 @@ set kvbarrels wall 2 1
   piece kvfill 0 0 0 1
 set kvpots wall 2 1
   piece kvfill 0 0 0 2
-set kvwash middle 2 1
+set kvwash free 2 1
   piece kvfill 0 0 0 3
-set kvcart middle 2 2
+set kvcart free 2 2
   piece kvfill 0 0 0 4
 set kvwood wall 2 1
   piece kvfill 0 0 0 5
@@ -20,25 +20,27 @@ set kvjars wall 2 1
   piece kvfill 0 0 0 6
 
 # What each room is known by from its door.
-set kvvan middle 8 4
+set kvvan free 8 4
   piece kvvan 0 0
-set kvfronts middle 10 3
+set kvfronts free 8 3
   piece kvfronts 0 0
-set kvboat middle 6 4
+set kvboat free 6 4
   piece kvboat 0 0
-set kvposter middle 8 3
+set kvposter free 6 3
   piece kvposter 0 0
-set kvtable middle 6 4
+set kvtable free 6 4
   piece kvtable 0 0
-set kvcrane middle 8 4
+set kvcrane free 8 4
   piece kvcrane 0 0
-set kvdevice middle 8 4
+set kvdevice free 6 3
   piece kvdevice 0 0
-set kvdoor33 middle 6 3
+set kvdevice_eng free 4 2
+  piece kvdevice 0 0
+set kvdoor33 free 6 3
   piece kvdoor33 0 0
-set kvbins middle 8 3
+set kvbins free 6 2
   piece kvbins 0 0
-set kvpump middle 8 4
+set kvpump free 8 4
   piece kvpump 0 0
 
 role ankunft_gasse street 26 500
@@ -88,6 +90,9 @@ role verladeplatz yard 40 500
 role geraeteraum street 26 500
   light cold 0.6
   use kvdevice 1 at 0.5 0.4
+  or kvdevice_eng
+  use pallet 2
+  use crates 2
   use g_locker 2
   use kvjars 1
   fill g_locker trays

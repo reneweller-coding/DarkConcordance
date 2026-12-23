@@ -1721,7 +1721,9 @@ void main()
     c *= 1.0 - 0.45 * pow( length( d ) * 1.25, 2.4 );
     c = pow( clamp( c, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) );
     float g = dot( c, vec3( 0.299, 0.587, 0.114 ) );
-    c = clamp( ( mix( vec3( g ), c, grade.x ) * gradeTint - 0.5 ) * grade.y + 0.5, 0.0, 1.0 );
+    // (A memory in black and white keeps what is warm and strong: a lit window, a yellow coat.)
+    float keep = grade.x < 0.3 ? smoothstep( 0.22, 0.45, c.r - c.b ) : 0.0;
+    c = clamp( ( mix( vec3( g ), c, max( grade.x, keep ) ) * gradeTint - 0.5 ) * grade.y + 0.5, 0.0, 1.0 );
     c *= 1.0 - grade.w * pow( length( d ) * 1.3, 2.0 );
     c += ( hash( uv * resolution + fract( time ) * 91.7 ) - 0.5 ) * ( 0.035 + grade.z );
     if( colourVision > 0 ) c = daltonize( c, colourVision );
