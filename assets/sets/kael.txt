@@ -181,5 +181,13 @@ role spektrometer gangway 26 200
   use s_desk 1
   fill s_scrub
   centre fkl_screens
+role lanzenhalle station 40 2000
+  light cold 1.0
+  camera 1.25
+  use kaelcoil 1 at 0.5 0.08
+  use fkl_windings 4
+  use fkl_tubes 4
+  use o_beacon 2
+  fill o_lash o_bottles
 role gang_kael gangway,works,hall,service,cargo,pods,clinic 6 80 corridor
   fill s_rail s_board s_rail

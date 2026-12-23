@@ -195,5 +195,13 @@ role spindraum works 26 300
   use s_shelf 1
   fill s_shelf s_bench s_lockers
   centre s_bench
+role gartenarena arena 40 2000
+  light soft 1.0
+  camera 1.2
+  use sggate1 1 at 0.5 0.08
+  use sgspikes 5
+  use sgballoons 4
+  use sgsignpost 2
+  fill sgspikes_wall sgballoons_wall
 role gang_gaerten park,arena,clinic,hall,works 6 80 corridor
   fill sghedge s_rail sghedge

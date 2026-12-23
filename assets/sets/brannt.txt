@@ -210,5 +210,13 @@ role ladewiege moon 40 500
   use bncaps 2
   fill bncans_wall bncaps_wall
   centre bncans bncaps
+role kolonnenhalle works 40 2000
+  light soft 1.6
+  camera 1.2
+  use bncut 1 at 0.5 0.1
+  use bndrill 4
+  use bncable 3
+  use bntubs 4
+  fill bntubs_wall bndrill_wall
 role gang_brannt moon,works 6 80 corridor
   fill s_rail

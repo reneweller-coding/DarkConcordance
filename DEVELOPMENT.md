@@ -873,6 +873,16 @@ once, with its own floor sign) and tools/make_net_walls.py, which colours netwal
 
 **Unzu's Talgrund** (`tale_unzu`, src/LevelTalgrund.cpp, assets/sets/talgrund.txt): village sign, pump square, cow shed, tea table, barn with the counter, registration desk, container 61, the examination; 9 rooms instead of the old 15.
 
+**Cover of its own.** The blocks one takes cover behind (`F` in a map, 2.5 m high) were the Cooling Guts' heat
+exchangers in every place, in each boss's hall the same four. A place built to a plan now has its own
+(`src/LevelCover.cpp`), after the room's theme: containers, lying tanks, pump sets, switch cabinets, racks of lights,
+steel slabs with one still hot, boulders, a show's podiums, a council's upholstered blocks, holding cells, smooth
+bodies with a seam of light, lashed cargo. A block's cells are taken as one rectangle and built once; it fills them
+and is flat on top, so what stands in the way is what one sees and the fights stay as they were. The floor goes on
+under it. The level key `cover <kind>` sets one kind for the whole place (`cover exchanger` keeps the old ones); drawn
+places keep theirs. The six boss halls that had no role of their own borrowed other rooms' things; they have one each
+now.
+
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,

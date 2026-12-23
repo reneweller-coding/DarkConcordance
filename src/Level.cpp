@@ -675,6 +675,8 @@ bool Level::loadText( const std::string &text )
         }
         else if ( key == "ownsigns" )
             m_ownSigns = true;
+        else if ( key == "cover" )
+            kv >> m_cover;
         else if ( key == "whiteout" )
             kv >> m_whiteout;
         else if ( key == "endcard" )
@@ -1332,6 +1334,27 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
     MeshBuilder       enamel;
     DressKit          kit{ metal, rust, crate, box, cloth, hazard, grate, rock, hull, enamel, drape, glows };
     m_faces.clear();
+    // The blocks one takes cover behind, whole, where the place has its own (LevelCover.cpp).
+    std::vector<char> covered( (size_t)m_rows * m_cols, 0 );
+    for ( int r = 0; r < m_rows; ++r )
+        for ( int c = 0; c < m_cols; ++c )
+        {
+            auto free = [&]( int y, int x )
+            { return y < m_rows && x < m_cols && cell( y, x ).m_kind == CellE::FIN && !covered[(size_t)y * m_cols + x]; };
+            if ( !free( r, c ) ) continue;
+            int r1 = r, c1 = c;
+            while ( c1 - c < 3 && free( r, c1 + 1 ) ) ++c1;
+            auto row = [&]( int y )
+            {
+                for ( int x = c; x <= c1; ++x )
+                    if ( !free( y, x ) ) return false;
+                return true;
+            };
+            while ( r1 - r < 3 && row( r1 + 1 ) ) ++r1;
+            if ( !cover( r, c, r1, c1, kit ) ) continue;
+            for ( int y = r; y <= r1; ++y )
+                for ( int x = c; x <= c1; ++x ) covered[(size_t)y * m_cols + x] = 1;
+        }
     // A wall's or a floor's variants as a patchwork: floors in ragged patches of a few cells, walls in short runs; the
     // plain one is laid most.
     auto variant = [&]( int surface, int r, int c, bool wall ) -> int
@@ -2267,7 +2290,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
                     metal.box( place( { edge.x, 0.5f, edge.z } ), { 0.03f, 0.5f, 0.03f } );
                 }
             }
-            else if ( k.m_kind == CellE::FIN )
+            else if ( k.m_kind == CellE::FIN && !covered[(size_t)r * m_cols + c] )
             {
                 // A heat exchanger: plates between a base and a grating top, pipes through them.
                 metal.m_color = look.m_lining;
@@ -2284,8 +2307,9 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
             }
             else
             {
-                // Out in nature the ground is stone, dust or snow; a refinery's or a station's deck is hull plating.
-                float  h = k.m_height;
+                // Out in nature the ground is stone, dust or snow; a refinery's or a station's deck is hull plating. Under
+                // a block of the place's own (LevelCover.cpp) it goes on.
+                float  h = k.m_kind == CellE::FIN ? 0.0f : k.m_height;
                 ThemeE th = theme( r, c );
                 bool   natural = th == ThemeE::DUSK || th == ThemeE::SNOW || th == ThemeE::ICE || th == ThemeE::ALIEN ||
                                  th == ThemeE::PARK || th == ThemeE::ARENA || th == ThemeE::MOON || th == ThemeE::HALL;

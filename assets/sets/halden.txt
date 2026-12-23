@@ -265,5 +265,13 @@ role flammerlager dusk 26 500
   use hdfrost 2
   fill hdice_wall hdfrost_wall
   centre hdice hdfrost
+role taxatorplatz dusk 40 2000
+  light white 1.0
+  camera 1.2
+  use hdscale 1 at 0.5 0.1
+  use hdnumbers 4
+  use hdbenches 4
+  use hdcrates 3
+  fill hdnumbers_wall hdbenches_wall hdfence
 role gang_halden dusk,street,cargo,works,gangway 6 80 corridor
   fill s_rail

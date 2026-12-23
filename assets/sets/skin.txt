@@ -195,5 +195,13 @@ role wartekai hull 40 500
   use o_lash 2
   use o_vent 2
   centre fsk_lines
+role liegeplatz hull 40 2000
+  camera 1.2
+  use skinclamps 1 at 0.5 0.1
+  use fsk_lines 4
+  use fsk_bales 4
+  use o_beacon 3
+  use o_davit 2
+  fill o_davit o_bottles
 role gang_skin gangway,works,station,cargo,pods,service 6 80 corridor
   fill s_rail s_board s_rail
