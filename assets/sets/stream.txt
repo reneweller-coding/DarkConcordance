@@ -1,0 +1,186 @@
+# The ore stream (level 22): containers in free flight, each one a room. The jump rig in the hijacked one, ore in the
+# first, a cleared settlement's household in the next ones, the guidance mirror, the catcher's arms at the end.
+# Pieces: src/LevelStream.cpp, by the edges src/LevelOpen.cpp. Format: LevelSets.cpp, loadSets.
+
+# The sides of a container: corrugated walls with their castings along the open edge.
+set ezside edge 4 2
+  piece ez_side 0 0
+
+# What each container is known by from its door.
+set ezrig free 8 4
+  piece ez_rig 0 0
+set ezraw free 8 4
+  piece ez_raw 0 0
+set eznet free 8 4
+  piece ez_net 0 0
+set ezslag free 8 4
+  piece ez_slag 0 0
+set eztipped free 8 4
+  piece ez_tipped 0 0
+  decal debris_2 1.8 0.4 2.0
+set ezliving free 8 4
+  piece ez_living 0 0
+set ezworkshop free 8 4
+  piece ez_workshop 0 0.2
+  decal oil_1 0.5 0.8 1.4
+set ezplay free 8 4
+  piece ez_play 0 0
+set ezschool free 8 4
+  piece ez_school 0 0
+set ezmirror free 8 4
+  piece ez_mirror 0 0
+set ezmass free 4 2
+  piece ez_mass 0 0
+set ezcamp free 6 2
+  piece ez_camp 0 0
+set ezarms free 8 3
+  piece ez_arms 0 0
+set ezgate free 8 4
+  piece ez_gate 0 0
+
+# What lies about: each in two rooms at most.
+set fez_chunks free 4 2
+  piece ez_f_chunks 0 0
+set fez_picks free 4 2
+  piece ez_f_picks 0 0
+set fez_boxes free 4 2
+  piece ez_f_boxes 0 0
+set fez_bedding free 4 2
+  piece ez_f_bedding 0 0
+set fez_kitchen free 4 2
+  piece ez_f_kitchen 0 0
+set fez_toys free 4 2
+  piece ez_f_toys 0 0
+set fez_cases free 4 2
+  piece ez_f_cases 0 0
+set fez_segments free 4 2
+  piece ez_f_segments 0 0
+set fez_cells free 4 2
+  piece ez_f_cells 0 0
+set fez_plates free 4 2
+  piece ez_f_plates 0 0
+set fez_chains free 4 2
+  piece ez_f_chains 0 0
+set fez_gear free 4 2
+  piece ez_f_gear 0 0
+
+role kapercontainer container 40 500
+  camera 1.12
+  light cold 0.9
+  use ezrig 1 at 0.5 0.4
+  use ezside 4
+  use fez_gear 4
+  use fez_cells 3
+  centre fez_gear
+role rohblockbehaelter cargo 40 500
+  camera 1.12
+  light key 0.45
+  use ezraw 1 at 0.5 0.4
+  use ezside 4
+  use fez_chunks 3
+  use fez_picks 2
+  centre fez_chunks
+role netzbehaelter cargo 40 500
+  camera 1.12
+  use eznet 1 at 0.5 0.2
+  use ezside 4
+  use fez_picks 2
+  use fez_chains 2
+  centre fez_picks
+role schlackebehaelter cargo 40 500
+  camera 1.1
+  light fire 0.5
+  use ezslag 1 at 0.5 0.2
+  use ezside 4
+  use fez_chunks 3
+  use o_davit 2
+  centre fez_chunks
+role kippbehaelter cargo 40 500
+  camera 1.12
+  use eztipped 1 at 0.45 0.2
+  use ezside 4
+  use fez_plates 3
+  use o_winch 2
+  centre fez_plates
+role wohnbehaelter pods 40 500
+  camera 1.12
+  light amber 1.0
+  use ezliving 1 at 0.5 0.4
+  use ezside 2
+  use fez_boxes 2
+  use fez_bedding 2
+  use fez_kitchen 1
+  centre fez_boxes
+role werkstattbehaelter pods 40 500
+  camera 1.1
+  light key 0.9
+  use ezworkshop 1 at 0.5 0.4
+  use ezside 2
+  use fez_boxes 3
+  use s_work 3
+  centre fez_boxes
+role spielbehaelter pods 40 500
+  camera 1.12
+  light amber 0.9
+  use ezplay 1 at 0.5 0.45
+  use ezside 2
+  use fez_toys 3
+  use fez_bedding 2
+  centre fez_toys
+role schulbehaelter pods 40 500
+  camera 1.15
+  light soft 0.9
+  use ezschool 1 at 0.5 0.4
+  use ezside 2
+  use fez_toys 2
+  use fez_cases 3
+  centre fez_toys
+role leitspiegel hull 40 500
+  camera 1.15
+  light red 0.8
+  use ezmirror 1 at 0.5 0.4
+  use fez_segments 3
+  use o_beacon 2
+  use o_bottles 2
+  centre fez_segments
+role massewaage hull 40 500
+  camera 1.12
+  use ezmass 1 at 0.5 0.4
+  use fez_segments 2
+  use fez_chains 2
+  use o_davit 2
+  centre fez_chains
+role blinderbehaelter container 40 500
+  camera 1.08
+  light amber 0.7
+  use ezcamp 1 at 0.5 0.35
+  use ezside 4
+  use fez_kitchen 2
+  use fez_gear 3
+  use fez_cases 3
+  use o_bottles 3
+  centre fez_kitchen
+role fangarme station 40 500
+  camera 1.25
+  light amber 0.8
+  use ezarms 1 at 0.5 0.25
+  use fez_cells 2
+  use o_beacon 2
+  use o_winch 2
+  use o_vent 2
+  centre fez_cells
+role sortiertor station 40 500
+  camera 1.12
+  light key 0.8
+  use ezgate 1 at 0.5 0.4
+  use fez_plates 3
+  use o_vent 2
+  use o_rail 2
+  use o_locker 2
+  centre o_vent
+role fangstation container 40 2000
+  camera 1.15
+  light amber 0.7
+  use ezside 6
+role gang_stream container,cargo,pods,station,hull 6 80 corridor
+  fill s_rail

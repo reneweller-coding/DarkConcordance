@@ -828,6 +828,28 @@ halls with one large form each (pendulum between two mouths, leaning ribs, spher
 well of light upside down), cutting ground (opened wall, conveyor, foreman's desk), inner rooms (counting wall, cradle,
 listening funnel). No signs in the alien rooms.
 
+**The outer skin of Velm** (`aussenhaut`, sets `skin`, src/LevelSkin.cpp) is built to a plan of four sections before the
+berth of the "Gnadenfrist": the lock (suit chamber, the round outer lock, the tool issue), the radiator field (radiator
+panels in rows, coolant valve station, welder's hut, cable store), the antenna forest (dish and mast, relay hut, air
+filling, the crawler on its rail) and the freight ring (docking clamps with a can, crane, harbour watch, waiting berth with
+its warning mast). Each section has fillers of its own (helmet racks, spare fins, coolant drums, cable trenches, track
+sleepers, bales, mooring lines), no filler set in more than two rooms. Tall pieces register a lee (`Level::m_shelters`,
+`PieceFrame::lee`), so that `Game::exposed` counts the new radiators, masts and screens as shelter from flares.
+
+**Kael's star lifter** (`kael`, sets `kael`, src/LevelKael.cpp) is built to a plan of five sections before the lance's hall:
+the landing and decontamination (dose gate with the badge wall, suit wash, shielding store), the shift's quarters (bunks
+behind lead shutters, mess hatch, the infirmary where doses are read), the ring of coils (one great open coil, capacitor
+bank, coil control), the laser deck (lifting lasers over the edge, mirror workshop, cooling plant, core workshop) and the
+collected stream (funnel with the river of plasma, spectrometer hut). The hall itself is a plan room of its own
+(`lanzenhalle station b`, the original arena's size). Each section has its own fillers, no filler set in more than two
+rooms. The recipe's coil hazard is now two coils in the coil ring (`genfeature [ 2 spulenring`) instead of 0.7 anywhere.
+
+**The ore stream** (`erzstrom`, sets `stream`, src/LevelStream.cpp) is built to a plan: the boarded container with the jump
+rig, the ore containers (raw blocks, crushed ore under a net, slag, a tipped load), the household containers (a living room,
+a workshop, a playground with a child's bicycle, school lockers), the guidance chain (laser mirror, mass meter, a
+stowaway's camp) and the catch basket (catcher arms, sorting gate) before the catcher's station (`fangstation container b`).
+Container floors are tread plate; the former container floor washed out to white under the lamps.
+
 **What a station is made of:** deck plates, tread plate, gratings, rubber matting and grey polymer panels underfoot;
 corrugated bulkheads, padded or riveted panels as walls; furniture of pressed metal and moulded shells, bolted down;
 belts, cargo nets, foil bales, stencils and light strips. No wood, carpet, marble, terrazzo, brick, plaster, straw,

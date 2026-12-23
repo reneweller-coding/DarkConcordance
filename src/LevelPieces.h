@@ -176,6 +176,27 @@ public:
      * @return false if there is no such piece
      */
     bool tesh( const std::string &name, unsigned v );
+    /**
+     * @brief What the station's outer skin is known by (LevelSkin.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool outerSkin( const std::string &name, unsigned v );
+    /**
+     * @brief What the rooms of Kael's star lifter are known by (LevelKael.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool starLifter( const std::string &name, unsigned v );
+    /**
+     * @brief What the containers of the ore stream are known by (LevelStream.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool oreStream( const std::string &name, unsigned v );
 
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
@@ -325,6 +346,8 @@ private:
             { spot( x, y, z ), Vector3Scale( m_level.lampColour( colour ), strength ), reach, flicker } );
     }
     void block( float x, float z, float radius ) { m_level.m_props.push_back( { spot( x, 0.0f, z ), radius } ); }
+    /** @brief Something tall here: its lee shelters from the star's storms and its radiation (Game::exposed). */
+    void lee( float x, float z, float radius ) { m_level.m_shelters.push_back( { spot( x, 0.0f, z ), radius } ); }
     /** @brief A picture on a frame's face: standing (its front is +z) or lying (its top, the upper edge away from +z). */
     void show( const std::string &what, const Matrix &m, float x, float hw, float hh, float lift, bool lies )
     {

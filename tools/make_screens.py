@@ -2287,12 +2287,475 @@ def open_signs():
         sign( role, draw, k )
 
 
+def skin_places():
+    """On the outer skin of Velm: the minutes to the next outburst, the issue list, the relay's line, the can's
+    number, the berths of the freight ring (nine full, one unnamed in amber)."""
+    s = Screen( 384, 256, 0, ( 28, 12, 6 ) )
+    s.ring( 92, 128, 44, fill=( 236, 88, 40 ) )
+    for i in range( 14 ):
+        a = i * 6.2832 / 14
+        s.line( [( 92 + 52 * math.cos( a ), 128 + 52 * math.sin( a ) ), ( 92 + ( 74 + 14 * ( i % 3 ) ) * math.cos( a ), 128 + ( 74 + 14 * ( i % 3 ) ) * math.sin( a ) )], AMBER, 5 )
+    s.text( 276, 100, "01:12", PALE, 64, True )
+    s.bars( 190, 150, 368, 226, 12, AMBER, RED )
+    s.box( 3, 3, 380, 252, line=( 140, 70, 30 ), width=3, r=6 )
+    s.save( "display_flare3" )
+
+    s = Screen( 320, 220, 0, ( 198, 196, 184 ) )
+    for i in range( 8 ):
+        y = 18 + i * 24
+        s.box( 16, y, 32, y + 16, line=( 70, 68, 62 ), width=2 )
+        if i < 5:
+            s.line( [( 19, y + 8 ), ( 24, y + 13 ), ( 34, y - 2 )], ( 30, 60, 40 ), 3 )
+        s.box( 46, y + 4, 46 + s.rng.randint( 110, 250 ), y + 12, fill=( 98, 96, 88 ) )
+    s.save( "display_list3", 4 )
+
+    s = Screen( 384, 272, 32 )
+    pts = [( 36, 214 ), ( 112, 150 ), ( 192, 190 ), ( 270, 96 ), ( 348, 130 )]
+    s.line( pts, CYAN, 4 )
+    for i, ( x, y ) in enumerate( pts ):
+        s.ring( x, y, 12, fill=RED if i == 4 else GREEN )
+    s.rows( 30, 24, 230, 96, 4, DIM )
+    s.text( 280, 24, "7-12", AMBER, 40 )
+    s.box( 3, 3, 380, 268, line=DIM, width=3, r=6 )
+    s.save( "display_relay3" )
+
+    s = Screen( 384, 192, 0, ( 24, 30, 40 ) )
+    s.text( 192, 76, "K-61", PALE, 88, True )
+    s.bars( 40, 130, 344, 176, 24, PALE )
+    s.save( "display_can3", 6 )
+
+    s = Screen( 1024, 460, 0, ( 8, 18, 28 ) )
+    s.ring( 512, 700, 560, 560, line=DIM, width=10 )
+    for i in range( 12 ):
+        a = math.radians( 238 + i * 5.8 )
+        x, y = 512 + 560 * math.cos( a ), 700 + 560 * math.sin( a )
+        k = AMBER if i == 9 else ( CYAN if i < 6 else DIM )
+        s.line( [( x, y ), ( x + 60 * math.cos( a ), y + 60 * math.sin( a ) )], k, 8 )
+        s.text( x + 92 * math.cos( a ), y + 92 * math.sin( a ), "%d" % ( i + 1 ), k, 34, True )
+        if i == 9:
+            s.ring( x + 30 * math.cos( a ), y + 30 * math.sin( a ), 34, line=RED, width=5 )
+    s.text( 34, 30, "14:20", PALE, 72 )
+    s.rows( 620, 340, 990, 430, 4, DIM )
+    s.box( 3, 3, 1020, 456, line=DIM, width=3, r=8 )
+    s.save( "display_berth3" )
+
+
+def skin_signs():
+    """At the doors on Velm's skin."""
+    def hall( d ):
+        d.rounded_rectangle( ( 96, 200, 380, 312 ), 40, fill=255 )
+        poly( d, [( 380, 214 ), ( 438, 256 ), ( 380, 298 )] )
+        for y in ( 150, 362 ):
+            d.line( ( 90, y, 422, y ), fill=255, width=26 )
+
+    def suits( d ):
+        for x in ( 150, 256, 362 ):
+            d.ellipse( ( x - 40, 96, x + 40, 176 ), fill=255 )
+            d.rounded_rectangle( ( x - 44, 190, x + 44, 330 ), 24, fill=255 )
+            for s in ( -20, 20 ):
+                d.rounded_rectangle( ( x + s - 14, 336, x + s + 14, 424 ), 8, fill=255 )
+
+    def hatch( d ):
+        d.ellipse( ( 90, 90, 422, 422 ), outline=255, width=32 )
+        for i in range( 8 ):
+            a = i * math.pi / 4
+            d.line( ( 256 + 66 * math.cos( a ), 256 + 66 * math.sin( a ), 256 + 138 * math.cos( a ), 256 + 138 * math.sin( a ) ), fill=255, width=22 )
+        d.ellipse( ( 196, 196, 316, 316 ), outline=255, width=30 )
+
+    def spanner( d ):
+        d.line( ( 140, 372, 340, 172 ), fill=255, width=52 )
+        d.ellipse( ( 280, 90, 420, 230 ), fill=255 )
+        d.line( ( 360, 160, 444, 76 ), fill=0, width=52 )
+        d.ellipse( ( 100, 332, 180, 412 ), fill=255 )
+
+    def fins( d ):
+        for i in range( 6 ):
+            d.rounded_rectangle( ( 96 + i * 56, 96, 126 + i * 56, 372 ), 8, fill=255 )
+        d.rectangle( ( 80, 384, 432, 420 ), fill=255 )
+
+    def valve( d ):
+        d.ellipse( ( 106, 86, 406, 386 ), outline=255, width=40 )
+        for i in range( 3 ):
+            a = i * math.pi / 3
+            d.line( ( 256 - 140 * math.cos( a ), 236 - 140 * math.sin( a ), 256 + 140 * math.cos( a ), 236 + 140 * math.sin( a ) ), fill=255, width=22 )
+        d.rectangle( ( 226, 380, 286, 440 ), fill=255 )
+
+    def torch( d ):
+        poly( d, [( 96, 110 ), ( 190, 90 ), ( 300, 236 ), ( 260, 266 )] )
+        for i in range( 9 ):
+            a = -0.4 + i * 0.42
+            d.line( ( 310, 300, 310 + ( 90 + 30 * ( i % 2 ) ) * math.cos( a ), 300 + ( 90 + 30 * ( i % 2 ) ) * math.sin( a ) ), fill=255, width=14 )
+        d.ellipse( ( 280, 270, 340, 330 ), fill=255 )
+
+    def drum_( d ):
+        d.ellipse( ( 96, 96, 416, 416 ), outline=255, width=40 )
+        d.ellipse( ( 176, 176, 336, 336 ), outline=255, width=40 )
+        d.line( ( 256, 376, 440, 440 ), fill=255, width=30 )
+
+    def dishsign( d ):
+        d.pieslice( ( 90, 30, 390, 330 ), 45, 225, fill=255 )
+        d.line( ( 240, 180, 360, 90 ), fill=255, width=22 )
+        d.ellipse( ( 342, 66, 394, 118 ), fill=255 )
+        poly( d, [( 200, 300 ), ( 270, 320 ), ( 320, 430 ), ( 140, 430 )] )
+
+    def waves( d ):
+        d.rectangle( ( 240, 200, 272, 430 ), fill=255 )
+        d.ellipse( ( 226, 166, 286, 226 ), fill=255 )
+        for r in ( 80, 140 ):
+            d.arc( ( 256 - r, 196 - r, 256 + r, 196 + r ), 140, 220, fill=255, width=26 )
+            d.arc( ( 256 - r, 196 - r, 256 + r, 196 + r ), -40, 40, fill=255, width=26 )
+
+    def bottle( d ):
+        for x in ( 130, 226, 322 ):
+            d.rounded_rectangle( ( x, 160, x + 62, 420 ), 30, fill=255 )
+            d.rectangle( ( x + 20, 104, x + 42, 164 ), fill=255 )
+        d.rectangle( ( 112, 96, 402, 118 ), fill=255 )
+
+    def railcar( d ):
+        d.rounded_rectangle( ( 100, 210, 330, 310 ), 24, fill=255 )
+        for x in ( 140, 215, 290 ):
+            d.ellipse( ( x - 36, 310, x + 36, 382 ), fill=255 )
+        d.line( ( 300, 220, 370, 100, 440, 220 ), fill=255, width=28, joint="curve" )
+        d.rectangle( ( 70, 392, 442, 414 ), fill=255 )
+
+    def clamp( d ):
+        d.rounded_rectangle( ( 150, 176, 362, 336 ), 16, fill=255 )
+        for y, s in ( ( 110, 1 ), ( 402, -1 ) ):
+            d.line( ( 90, y, 250, y, 250, y + s * 54 ), fill=255, width=34 )
+        d.rectangle( ( 80, 100, 114, 412 ), fill=255 )
+
+    def cranearm( d ):
+        d.rectangle( ( 96, 376, 236, 430 ), fill=255 )
+        d.line( ( 160, 376, 200, 180, 400, 90 ), fill=255, width=34, joint="curve" )
+        d.line( ( 390, 100, 390, 250 ), fill=255, width=14 )
+        d.rectangle( ( 340, 250, 440, 330 ), fill=255 )
+
+    def anchorsign( d ):
+        d.ellipse( ( 220, 70, 292, 142 ), outline=255, width=20 )
+        d.rectangle( ( 242, 140, 270, 420 ), fill=255 )
+        d.rectangle( ( 170, 184, 342, 212 ), fill=255 )
+        d.arc( ( 110, 220, 402, 428 ), 10, 170, fill=255, width=32 )
+
+    def warnmast( d ):
+        poly( d, [( 256, 80 ), ( 434, 390 ), ( 78, 390 )] )
+        d.rectangle( ( 236, 180, 276, 300 ), fill=0 )
+        d.ellipse( ( 232, 322, 280, 370 ), fill=0 )
+
+    ivory, ochre, red, blue, green = ( 236, 232, 214 ), ( 240, 140, 52 ), ( 232, 104, 78 ), ( 140, 196, 236 ), ( 150, 206, 112 )
+    for role, draw, k in ( ( "druckkammer", suits, ivory ), ( "hautschleuse", hatch, ochre ), ( "werkzeugausgabe", spanner, ivory ),
+                           ( "kuehlerfeld", fins, ochre ), ( "kuehlstand", valve, blue ), ( "schweisserhuette", torch, red ),
+                           ( "kabellager", drum_, ivory ), ( "antennenwald", dishsign, ivory ), ( "funkrelais", waves, green ),
+                           ( "fuellstand", bottle, blue ), ( "raupengleis", railcar, ochre ), ( "klammerplatz", clamp, ochre ),
+                           ( "kranausleger", cranearm, ochre ), ( "hafenwacht", anchorsign, blue ), ( "wartekai", warnmast, red ) ):
+        sign( role, draw, k )
+    sign( "liegeplatz", hall )
+
+
+def kael_places():
+    """At Kael: the dose counter (the account one may not read), the portions, the ring of coils with one dead, the
+    spectrum of what flows."""
+    s = Screen( 384, 256, 0, ( 8, 22, 14 ) )
+    s.text( 192, 62, "4471", PALE, 62, True )
+    s.bars( 30, 110, 354, 190, 16, GREEN, RED )
+    s.box( 30, 204, 354, 232, fill=( 70, 16, 12 ), line=RED, width=3, r=4 )
+    for i in range( 6 ):
+        s.box( 46 + i * 50, 212, 78 + i * 50, 224, fill=( 160, 50, 36 ) )
+    s.box( 3, 3, 380, 252, line=( 34, 92, 70 ), width=3, r=6 )
+    s.save( "display_dose11" )
+
+    s = Screen( 320, 180, 0, ( 30, 22, 10 ) )
+    for i in range( 3 ):
+        y = 22 + i * 52
+        s.ring( 40, y + 18, 18, line=AMBER, width=3 )
+        s.text( 76, y, "%d" % ( 3 - i ), PALE, 34 )
+        s.bars( 130, y, 296, y + 36, 8, AMBER, RED )
+    s.save( "display_portion11" )
+
+    s = Screen( 768, 400, 32 )
+    s.ring( 384, 200, 170, 150, line=DIM, width=4 )
+    for i in range( 14 ):
+        a = i * 6.2832 / 14
+        x, y = 384 + 170 * math.cos( a ), 200 + 150 * math.sin( a )
+        k = RED if i == 4 else ( AMBER if i == 5 else CYAN )
+        s.ring( x, y, 22, line=k, width=6 )
+        if i != 4:
+            s.line( [( x, y ), ( 384 + 36 * math.cos( a ), 200 + 32 * math.sin( a ) )], ( 140, 70, 30 ), 2 )
+    s.ring( 384, 200, 32, fill=( 250, 110, 40 ) )
+    s.rows( 30, 30, 160, 130, 6, DIM )
+    s.bars( 620, 250, 740, 370, 6, CYAN, RED )
+    s.box( 3, 3, 764, 396, line=DIM, width=3, r=8 )
+    s.save( "display_coils11" )
+
+    s = Screen( 384, 232, 32 )
+    pts = []
+    for i in range( 120 ):
+        v = 0.18 + 0.05 * s.rng.random()
+        for c, h, w in ( ( 24, 0.8, 4 ), ( 56, 0.45, 3 ), ( 92, 0.62, 5 ) ):
+            v += h * math.exp( -( ( i - c ) / w ) ** 2 )
+        pts.append( ( 14 + i * 3, 214 - 190 * min( v, 1.0 ) ) )
+    s.line( pts, AMBER, 3 )
+    s.text( 262, 24, "T-1207", PALE, 28 )
+    s.box( 3, 3, 380, 228, line=DIM, width=3, r=6 )
+    s.save( "display_spek11" )
+
+
+def kael_signs():
+    """At the doors of the star lifter."""
+    def hall( d ):
+        d.line( ( 110, 402, 380, 132 ), fill=255, width=46 )
+        poly( d, [( 350, 100 ), ( 428, 84 ), ( 412, 162 )] )
+        for c in ( ( 170, 210 ), ( 302, 342 ) ):
+            d.ellipse( ( c[0] - 52, c[1] - 52, c[0] + 52, c[1] + 52 ), outline=255, width=26 )
+
+    def badgegate( d ):
+        d.rectangle( ( 92, 100, 132, 430 ), fill=255 )
+        d.rectangle( ( 380, 100, 420, 430 ), fill=255 )
+        d.rectangle( ( 92, 84, 420, 124 ), fill=255 )
+        d.rounded_rectangle( ( 190, 190, 322, 360 ), 14, outline=255, width=22 )
+        d.rectangle( ( 220, 270, 292, 330 ), fill=255 )
+
+    def shower( d ):
+        d.arc( ( 130, 90, 382, 300 ), 180, 360, fill=255, width=34 )
+        for i in range( 5 ):
+            for j in range( 3 ):
+                d.ellipse( ( 146 + i * 50, 240 + j * 64 + ( i % 2 ) * 20, 174 + i * 50, 278 + j * 64 + ( i % 2 ) * 20 ), fill=255 )
+
+    def slats( d ):
+        for y in ( 100, 164, 228 ):
+            d.rectangle( ( 100, y, 412, y + 40 ), fill=255 )
+        d.rounded_rectangle( ( 100, 310, 412, 420 ), 20, outline=255, width=24 )
+        d.ellipse( ( 130, 336, 190, 396 ), fill=255 )
+
+    def trayhatch( d ):
+        d.rectangle( ( 110, 100, 402, 270 ), outline=255, width=28 )
+        d.rectangle( ( 82, 300, 430, 340 ), fill=255 )
+        for x in ( 130, 226, 322 ):
+            d.rounded_rectangle( ( x, 366, x + 66, 410 ), 8, fill=255 )
+
+    def doseread( d ):
+        d.arc( ( 110, 80, 402, 372 ), 180, 360, fill=255, width=46 )
+        d.rounded_rectangle( ( 84, 290, 428, 340 ), 20, fill=255 )
+        d.rectangle( ( 130, 340, 166, 430 ), fill=255 )
+        d.rectangle( ( 346, 340, 382, 430 ), fill=255 )
+
+    def bigcoil( d ):
+        d.arc( ( 80, 110, 432, 462 ), 180, 360, fill=255, width=70 )
+        for i in range( 7 ):
+            a = math.pi * ( 1 + ( i + 0.5 ) / 7 )
+            d.line( ( 256 + 100 * math.cos( a ), 286 + 100 * math.sin( a ), 256 + 184 * math.cos( a ), 286 + 184 * math.sin( a ) ), fill=0, width=14 )
+        d.rectangle( ( 60, 310, 452, 350 ), fill=255 )
+
+    def cans( d ):
+        for x in ( 112, 222, 332 ):
+            d.rounded_rectangle( ( x, 150, x + 70, 420 ), 16, fill=255 )
+            d.rectangle( ( x + 26, 92, x + 44, 156 ), fill=255 )
+        d.rectangle( ( 138, 84, 376, 104 ), fill=255 )
+
+    def coilctl( d ):
+        d.ellipse( ( 96, 96, 416, 416 ), outline=255, width=20 )
+        for i in range( 8 ):
+            a = i * math.pi / 4
+            x, y = 256 + 160 * math.cos( a ), 256 + 160 * math.sin( a )
+            d.ellipse( ( x - 36, y - 36, x + 36, y + 36 ), fill=255 )
+        d.ellipse( ( 206, 206, 306, 306 ), fill=255 )
+
+    def beams( d ):
+        for x in ( 120, 226, 332 ):
+            d.rounded_rectangle( ( x, 270, x + 60, 430 ), 14, fill=255 )
+            d.line( ( x + 30, 270, x + 30, 80 ), fill=255, width=16 )
+
+    def hexmirror( d ):
+        poly( d, [( 256 + 170 * math.cos( i * math.pi / 3 ), 256 + 170 * math.sin( i * math.pi / 3 ) ) for i in range( 6 )] )
+        d.line( ( 170, 320, 300, 150 ), fill=0, width=34 )
+        d.line( ( 232, 350, 330, 220 ), fill=0, width=16 )
+
+    def fan( d ):
+        d.ellipse( ( 90, 90, 422, 422 ), outline=255, width=28 )
+        for i in range( 4 ):
+            d.pieslice( ( 134, 134, 378, 378 ), i * 90 + 10, i * 90 + 56, fill=255 )
+        d.ellipse( ( 226, 226, 286, 286 ), fill=255 )
+
+    def corebench( d ):
+        d.ellipse( ( 196, 110, 316, 230 ), fill=255 )
+        d.rectangle( ( 196, 220, 316, 280 ), fill=255 )
+        d.rectangle( ( 80, 300, 432, 340 ), fill=255 )
+        for x in ( 110, 376 ):
+            d.rectangle( ( x, 340, x + 30, 430 ), fill=255 )
+        d.line( ( 100, 280, 150, 130, 220, 100 ), fill=255, width=18, joint="curve" )
+
+    def funnelsign( d ):
+        poly( d, [( 84, 90 ), ( 300, 216 ), ( 300, 296 ), ( 84, 422 )] )
+        poly( d, [( 130, 160 ), ( 270, 240 ), ( 270, 272 ), ( 130, 352 )], 0 )
+        d.rectangle( ( 290, 232, 446, 280 ), fill=255 )
+        d.rectangle( ( 40, 240, 230, 272 ), fill=255 )
+
+    def prism( d ):
+        poly( d, [( 200, 130 ), ( 300, 320 ), ( 100, 320 )] )
+        d.line( ( 40, 270, 170, 230 ), fill=255, width=18 )
+        for y in ( 180, 250, 320, 390 ):
+            d.line( ( 260, 230, 452, y ), fill=255, width=18 )
+
+    def slabs( d ):
+        for x in ( 100, 180, 260, 340 ):
+            d.rounded_rectangle( ( x, 120, x + 58, 400 ), 8, fill=255 )
+        d.rectangle( ( 80, 404, 432, 436 ), fill=255 )
+
+    ivory, ochre, red, blue, green = ( 236, 232, 214 ), ( 240, 140, 52 ), ( 232, 104, 78 ), ( 140, 196, 236 ), ( 150, 206, 112 )
+    for role, draw, k in ( ( "dosisschleuse", badgegate, green ), ( "anzugwaesche", shower, blue ), ( "abschirmlager", slabs, ivory ),
+                           ( "bleikojen", slats, ivory ), ( "durchreiche", trayhatch, ivory ), ( "dosisrevier", doseread, green ),
+                           ( "spulenring", bigcoil, ochre ), ( "kondensatorbank", cans, blue ), ( "spulensteuerung", coilctl, blue ),
+                           ( "laserdeck", beams, red ), ( "spiegelwerkstatt", hexmirror, ivory ), ( "kuehlanlage", fan, blue ),
+                           ( "einbauwerk", corebench, ochre ), ( "sammeltrichter", funnelsign, red ), ( "spektrometer", prism, ivory ) ):
+        sign( role, draw, k )
+    sign( "lanzenhalle", hall )
+
+
+def stream_places():
+    """In the ore stream: the container's plate (its number), the class's last board, the mass read, the gate's verdict."""
+    s = Screen( 384, 180, 0, ( 40, 42, 46 ) )
+    s.text( 192, 64, "88 412", ( 236, 232, 214 ), 74, True )
+    s.bars( 30, 116, 354, 162, 30, ( 220, 214, 190 ) )
+    s.save( "display_cont22", 4 )
+
+    s = Screen( 512, 208, 0, ( 24, 60, 48 ) )
+    chalk = ( 222, 224, 210 )
+    for i in range( 4 ):
+        s.line( [( 26 + j * 12, 36 + i * 42 + s.rng.uniform( -3, 3 ) ) for j in range( s.rng.randint( 12, 20 ) )], chalk, 3 )
+    s.ring( 390, 92, 46, line=( 246, 200, 90 ), width=4 )
+    for i in range( 10 ):
+        a = i * 0.628
+        s.line( [( 390 + 56 * math.cos( a ), 92 + 56 * math.sin( a ) ), ( 390 + 74 * math.cos( a ), 92 + 74 * math.sin( a ) )], ( 246, 200, 90 ), 4 )
+    s.line( [( 300, 190 ), ( 340, 156 ), ( 382, 190 ), ( 300, 190 )], chalk, 3 )
+    s.line( [( 420, 190 ), ( 420, 156 ), ( 460, 156 ), ( 460, 190 )], chalk, 3 )
+    s.box( 3, 3, 508, 204, line=( 130, 128, 116 ), width=5 )
+    s.save( "display_class22", 4 )
+
+    s = Screen( 384, 170, 0, ( 14, 20, 26 ) )
+    s.text( 192, 66, "31,4 t", AMBER, 72, True )
+    s.bars( 24, 112, 360, 156, 20, CYAN, RED )
+    s.save( "display_mass22" )
+
+    s = Screen( 640, 128, 0, ( 20, 18, 14 ) )
+    for i in range( 8 ):
+        x = 30 + i * 74
+        k = RED if i == 5 else ( 245, 208, 74 )
+        s.d.polygon( [( px * 2, py * 2 ) for px, py in ( ( x, 30 ), ( x + 40, 64 ), ( x, 98 ), ( x + 14, 64 ) )], fill=k )
+    s.save( "display_sort22" )
+
+
+def stream_signs():
+    """At the containers of the stream."""
+    def hall( d ):
+        d.arc( ( 90, 80, 422, 412 ), 20, 160, fill=255, width=44 )
+        for x in ( 110, 402 ):
+            d.line( ( x, 300, x, 140 ), fill=255, width=40 )
+        d.rounded_rectangle( ( 200, 170, 312, 282 ), 16, fill=255 )
+
+    def rig( d ):
+        d.rounded_rectangle( ( 190, 100, 322, 300 ), 40, fill=255 )
+        for x in ( 130, 340 ):
+            d.rounded_rectangle( ( x, 140, x + 42, 280 ), 18, fill=255 )
+            poly( d, [( x, 300 ), ( x + 42, 300 ), ( x + 21, 420 )] )
+
+    def blocks( d ):
+        for x, y in ( ( 90, 270 ), ( 262, 270 ), ( 176, 110 ) ):
+            poly( d, [( x, y + 40 ), ( x + 40, y ), ( x + 160, y ), ( x + 160, y + 110 ), ( x + 120, y + 150 ), ( x, y + 150 )] )
+            d.line( ( x, y + 40, x + 120, y + 40, x + 160, y ), fill=0, width=10 )
+
+    def netted( d ):
+        poly( d, [( 80, 400 ), ( 180, 180 ), ( 256, 130 ), ( 340, 190 ), ( 432, 400 )] )
+        for x in range( 100, 430, 64 ):
+            d.line( ( x, 120, x + 40, 400 ), fill=0, width=10 )
+        for y in ( 240, 320 ):
+            d.line( ( 60, y, 450, y ), fill=0, width=10 )
+
+    def embers( d ):
+        poly( d, [( 100, 290 ), ( 412, 290 ), ( 370, 420 ), ( 142, 420 )] )
+        for x, h in ( ( 150, 90 ), ( 256, 190 ), ( 362, 120 ) ):
+            poly( d, [( x - 40, 270 ), ( x, 270 - h ), ( x + 40, 270 )] )
+
+    def spill( d ):
+        poly( d, [( 90, 150 ), ( 250, 90 ), ( 310, 260 ), ( 150, 320 )] )
+        for i, ( x, y ) in enumerate( ( ( 300, 320 ), ( 360, 350 ), ( 410, 400 ), ( 310, 400 ), ( 240, 390 ) ) ):
+            r = 24 + i % 3 * 8
+            d.ellipse( ( x - r, y - r, x + r, y + r ), fill=255 )
+
+    def sofa( d ):
+        d.rounded_rectangle( ( 110, 170, 402, 300 ), 40, fill=255 )
+        d.rounded_rectangle( ( 80, 270, 432, 370 ), 30, fill=255 )
+        for x in ( 110, 380 ):
+            d.rectangle( ( x, 370, x + 22, 420 ), fill=255 )
+
+    def vice( d ):
+        d.line( ( 140, 372, 310, 202 ), fill=255, width=46 )
+        d.ellipse( ( 260, 120, 390, 250 ), outline=255, width=42 )
+        d.rounded_rectangle( ( 100, 90, 250, 150 ), 14, fill=255 )
+        d.line( ( 174, 140, 390, 420 ), fill=255, width=34 )
+
+    def bike( d ):
+        for x in ( 150, 362 ):
+            d.ellipse( ( x - 78, 252, x + 78, 408 ), outline=255, width=24 )
+        d.line( ( 150, 330, 220, 190, 340, 200, 256, 330, 150, 330 ), fill=255, width=22, joint="curve" )
+        d.line( ( 362, 330, 325, 140, 380, 130 ), fill=255, width=22, joint="curve" )
+        d.line( ( 185, 180, 255, 180 ), fill=255, width=26 )
+        d.line( ( 220, 190, 256, 330 ), fill=255, width=22 )
+
+    def lockers( d ):
+        for x in ( 100, 210, 320 ):
+            d.rectangle( ( x, 90, x + 92, 420 ), fill=255 )
+            for y in ( 130, 160 ):
+                d.rectangle( ( x + 20, y, x + 72, y + 14 ), fill=0 )
+            d.ellipse( ( x + 62, 260, x + 78, 276 ), fill=0 )
+
+    def mirrorsign( d ):
+        d.arc( ( 90, 60, 422, 392 ), 20, 160, fill=255, width=44 )
+        d.line( ( 256, 376, 256, 90 ), fill=255, width=16 )
+        d.rectangle( ( 196, 400, 316, 440 ), fill=255 )
+        d.line( ( 256, 92, 400, 150 ), fill=255, width=16 )
+
+    def scales_( d ):
+        d.ellipse( ( 136, 80, 376, 320 ), outline=255, width=28 )
+        d.line( ( 256, 200, 320, 140 ), fill=255, width=20 )
+        for y in ( 344, 380, 416 ):
+            d.line( ( 160, y, 352, y - 18 ), fill=255, width=18 )
+
+    def tent( d ):
+        poly( d, [( 256, 100 ), ( 440, 390 ), ( 72, 390 )] )
+        poly( d, [( 256, 230 ), ( 330, 390 ), ( 182, 390 )], 0 )
+        d.ellipse( ( 236, 330, 276, 380 ), fill=255 )
+
+    def claws( d ):
+        for s in ( -1, 1 ):
+            d.line( ( 256 + s * 200, 420, 256 + s * 190, 140, 256 + s * 60, 130 ), fill=255, width=36, joint="curve" )
+            d.line( ( 256 + s * 66, 130, 256 + s * 40, 220 ), fill=255, width=26 )
+        d.rectangle( ( 196, 220, 316, 300 ), fill=255 )
+
+    def arch( d ):
+        d.rectangle( ( 90, 90, 140, 420 ), fill=255 )
+        d.rectangle( ( 372, 90, 422, 420 ), fill=255 )
+        d.rectangle( ( 90, 90, 422, 150 ), fill=255 )
+        poly( d, [( 180, 220 ), ( 300, 290 ), ( 180, 360 )] )
+        d.rectangle( ( 316, 270, 350, 310 ), fill=255 )
+
+    ivory, ochre, red, blue, green = ( 236, 232, 214 ), ( 245, 208, 74 ), ( 232, 104, 78 ), ( 140, 196, 236 ), ( 150, 206, 112 )
+    for role, draw, k in ( ( "kapercontainer", rig, ochre ), ( "rohblockbehaelter", blocks, ivory ), ( "netzbehaelter", netted, ivory ),
+                           ( "schlackebehaelter", embers, red ), ( "kippbehaelter", spill, ochre ), ( "wohnbehaelter", sofa, ivory ),
+                           ( "werkstattbehaelter", vice, ivory ), ( "spielbehaelter", bike, red ), ( "schulbehaelter", lockers, blue ),
+                           ( "leitspiegel", mirrorsign, red ), ( "massewaage", scales_, ochre ), ( "blinderbehaelter", tent, green ),
+                           ( "fangarme", claws, red ), ( "sortiertor", arch, ochre ) ):
+        sign( role, draw, k )
+    sign( "fangstation", hall )
+
+
 GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_ship": 1.5, "display_scan": 1.6, "display_lots": 1.6, "display_dial": 1.1,
          "display_scratch": 0.22, "display_world": 1.0, "display_offer": 1.2, "display_offerno": 1.0,
          "display_survey": 1.0, "display_fortieth": 1.0, "display_penalty": 1.6,
          "display_origin_seren": 0.55, "display_origin_halden": 0.55, "display_origin_kael": 0.55, "display_ytug": 0.6,
          "display_ballon17": 0.5, "display_helium3": 0.6, "display_deuterium": 0.6, "display_tor16": 1.6, "display_grauweide": 0.8,
-         "display_siegel12": 1.1, "display_liste12": 1.6 }
+         "display_siegel12": 1.1, "display_liste12": 1.6,
+         "display_flare3": 1.3, "display_list3": 0.3, "display_relay3": 1.4, "display_can3": 0.5, "display_berth3": 1.6,
+         "display_dose11": 1.4, "display_portion11": 1.2, "display_coils11": 1.6, "display_spek11": 1.6,
+         "display_cont22": 0.4, "display_class22": 0.4, "display_mass22": 1.4, "display_sort22": 1.6 }
 
 
 def lines():
@@ -2433,6 +2896,12 @@ def main():
     open_places()
     open_signs()
     night_places()
+    skin_places()
+    skin_signs()
+    kael_places()
+    kael_signs()
+    stream_places()
+    stream_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

@@ -1,0 +1,199 @@
+# The outer skin of Velm (level 3): the suit chamber and the round lock, huts with air, radiator panels against the
+# flares, the dishes, the maintenance crawler, the freight ring's clamps, its crane and the berth of the tug.
+# Pieces: src/LevelSkin.cpp, by the edges src/LevelOpen.cpp. Format: LevelSets.cpp, loadSets.
+
+# What each room is known by from its door.
+set skinsuits middle 6 2
+  piece sk_suits 0 0
+set skinlock wall 6 2
+  piece sk_lock 0 0
+set skintools wall 6 2
+  piece sk_tools 0 0
+set skinradiator middle 8 4
+  piece sk_radiator 0 0
+set skinvalve middle 6 2
+  piece sk_valve 0 -1.0
+set skinweld free 4 2
+  piece sk_weld 0 -0.8
+  decal scorch_1 0.3 1.7 1.5
+set skindish middle 6 4
+  piece sk_dish 0 0
+set skinrelay free 6 2
+  piece sk_relay 0 -0.3
+set skincrawler middle 8 2
+  piece sk_crawler 0 0
+  decal scorch_2 3.2 0.5 1.4
+set skinclamps middle 8 4
+  piece sk_clamps 0 0
+set skincrane middle 6 2
+  piece sk_crane 0 0
+set skinwatch wall 6 2
+  piece sk_watch 0 0
+set skinmast middle 10 4
+  piece sk_mast 0 0
+set skinspools free 8 2
+  piece sk_spools 0 0
+set skinair wall 4 2
+  piece sk_air 0 0
+
+# What lies about: each in two rooms at most.
+set fsk_helmets wall 4 2
+  piece sk_f_helmets 0 0
+set fsk_hoses free 4 2
+  piece sk_f_hoses 0 0
+set fsk_bins free 2 2
+  piece sk_f_bins 0 0
+set fsk_fins free 4 2
+  piece sk_f_fins 0 0
+set fsk_coolant free 4 2
+  piece sk_f_coolant 0 0
+set fsk_cot wall 4 2
+  piece sk_f_cot 0 0
+set fsk_cables free 4 2
+  piece sk_f_cables 0 0
+set fsk_panels free 4 2
+  piece sk_f_panels 0 0
+set fsk_trench free 6 2
+  piece sk_f_trench 0 0
+set fsk_sleepers free 4 2
+  piece sk_f_sleepers 0 0
+set fsk_bales free 4 2
+  piece sk_f_bales 0 0
+set fsk_lines free 4 2
+  piece sk_f_lines 0 0
+set fsk_bags free 4 2
+  piece sk_f_bags 0 0
+
+role druckkammer gangway 26 200
+  light cold 0.9
+  use skinsuits 1 at 0.5 0.35
+  use fsk_helmets 2
+  use fsk_hoses 1
+  use s_bench 1
+  fill s_rail fsk_helmets
+  centre fsk_hoses
+role hautschleuse gangway 26 200
+  light amber 1.0
+  use skinlock 1 at 0.5 0
+  use s_suits 2
+  use fsk_hoses 2
+  use s_bench 1
+  fill s_rail s_suits
+  centre suitrail
+role werkzeugausgabe station,gangway 8 200
+  light key 1.0
+  use skintools 1 at 0.5 0
+  use fsk_bins 2
+  use s_shelf 2
+  fill s_shelf
+  centre partspallet
+role kuehlerfeld hull 40 500
+  camera 1.15
+  use skinradiator 1 at 0.5 0.45
+  use fsk_fins 2
+  use fsk_coolant 1
+  use o_beacon 1
+  use o_rail 2
+  fill o_rail o_pipes
+  centre fsk_fins
+role kuehlstand hull 40 500
+  camera 1.12
+  use skinvalve 1 at 0.5 0.3
+  use fsk_coolant 4
+  use fsk_fins 1
+  use o_pipes 2
+  use o_rail 2
+  fill o_rail o_pipes
+  centre fsk_coolant
+role schweisserhuette works 8 200
+  camera 1.05
+  light fire 0.7
+  use skinweld 1 at 0.5 0.3
+  use fsk_cot 1
+  use fsk_bins 2
+  use s_tank 2
+  use s_lathe 1
+  use s_work 1
+  use barrels 1
+  use s_shelf 2
+  fill s_lathe barrels s_power
+  centre s_work
+role kabellager cargo,station 8 200
+  light amber 0.8
+  use skinspools 1 at 0.5 0.3
+  use fsk_cables 2
+  use barrels 1
+  fill barrels
+  centre fsk_cables
+role antennenwald hull 40 500
+  camera 1.15
+  use skindish 1 at 0.45 0.4
+  use fsk_panels 2
+  use fsk_trench 2
+  use fsk_cables 2
+  use o_vent 1
+  use o_locker 2
+  fill o_lash o_locker
+  centre fsk_panels
+role funkrelais station 26 200
+  camera 1.12
+  light cold 0.8
+  use skinrelay 1 at 0.5 0.3
+  use s_desk 1
+  use fsk_trench 2
+  use s_cores 2
+  fill s_board s_cores
+  centre s_counter
+role fuellstand pods,station 8 200
+  light cold 0.9
+  use skinair 1 at 0.5 0
+  use s_basin 1
+  use s_tank 1
+  fill s_lockers
+  centre s_med
+role raupengleis hull 40 500
+  camera 1.15
+  use skincrawler 1 at 0.5 0.4
+  use fsk_sleepers 3
+  use fsk_panels 1
+  use o_locker 1
+  use o_bottles 2
+  fill o_locker o_bottles
+  centre fsk_sleepers
+role klammerplatz hull 40 500
+  camera 1.18
+  use skinclamps 1 at 0.5 0.4
+  use fsk_bales 3
+  use fsk_lines 1
+  use o_davit 2
+  use o_winch 1
+  fill o_davit o_bottles
+  centre fsk_bales
+role kranausleger hull 40 500
+  camera 1.18
+  use skincrane 1 at 0.5 0.4
+  use fsk_bales 3
+  use o_davit 1
+  use o_winch 2
+  fill o_winch o_lash_mid
+  centre fsk_bales
+role hafenwacht gangway 26 200
+  camera 1.12
+  light cold 0.7
+  use skinwatch 1 at 0.5 0
+  use fsk_bags 3
+  use s_board 2
+  use s_desk 1
+  fill s_board s_lockers
+  centre fsk_bags
+role wartekai hull 40 500
+  camera 1.12
+  use skinmast 1 at 0.5 0.45
+  use fsk_lines 4
+  use fsk_bags 3
+  use o_beacon 2
+  use o_lash 2
+  use o_vent 2
+  centre fsk_lines
+role gang_skin gangway,works,station,cargo,pods,service 6 80 corridor
+  fill s_rail s_board s_rail

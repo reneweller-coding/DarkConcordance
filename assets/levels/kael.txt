@@ -14,6 +14,25 @@ fog      0.002 0.007 0.45 0.8
 fogcolor 0.008 0.003 0.0015
 ambient  0.08 0.05 0.04 0.035 0.02 0.02
 walls    3.2
+walltex  gangway heavyplate
+walltex  works heavyplate
+walltex  service toolwall
+walltex  cargo container
+walltex  pods podwall
+walltex  hall podwall
+walltex  clinic podwall
+floortex station hulldeck
+floortex hull hulldeck
+floortex gangway rubbermat
+floortex works foundryplate
+floortex service treadplate
+floortex cargo treadplate
+floortex pods rubbermat
+floortex hall composite
+floortex clinic composite
+bare     station hull gangway hall pods clinic service
+sets     kael
+camera   0.85
 sky      nebula
 space    1
 plasma   1
@@ -35,6 +54,27 @@ autotalk lancecore
 genrooms      15
 genside       6
 gensize       11 17 9 14
+gensection 1  sec.l11_anleger lamp cold 0.8
+genroom  dosisschleuse gangway m @a
+genroom  anzugwaesche service m  + abschirmlager cargo s
+gensection 2  sec.l11_schicht lamp soft 0.9
+genroom  bleikojen pods m @d
+genroom  durchreiche hall m
+genroom  dosisrevier clinic m
+gensection 3  sec.l11_spulen lamp cold 1.0
+genroom  spulenring station l @c
+genroom  kondensatorbank station l
+genroom  spulensteuerung gangway m
+gensection 4  sec.l11_laser lamp accent 0.8
+genroom  laserdeck station l =^
+genroom  spiegelwerkstatt works m
+genroom  kuehlanlage works m
+genroom  einbauwerk works m @e
+gensection 5  sec.l11_strom lamp fire 0.9
+genroom  sammeltrichter station l @b =^
+genroom  spektrometer gangway m
+genroom  lanzenhalle station b @g
+genshape station hull
 gentheme      station station hull gangway works
 genoutdoor    station hull
 genstarttheme gangway
@@ -42,7 +82,7 @@ genarenatheme station
 genarena      lance
 genvoid       1
 genoxygen     0.6
-genfeature    [  0.7
+genfeature    [  2 spulenring
 genpack       ETT     2.5
 genpack       `T      1.5
 genpack       $TT     1.5

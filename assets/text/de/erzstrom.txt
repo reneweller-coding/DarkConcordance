@@ -3,6 +3,12 @@
 l22.name  = Der Erzstrom
 l22.intro = Der einzige unbemerkte Weg in die Mühle: im Strom der Erzcontainer mitfliegen. | Eine Kette aus Containern, alle gleich schnell, relativ zueinander fast still. Man springt mit Steuerdüsen von einem zum nächsten. Unter euch dreht sich der halb zerlegte Mond, über euch wächst die Mühle. | In manchen Containern liegt nicht nur Erz. Möbel, Rohre, ein Kinderfahrrad. Alles wird gemahlen.
 
+sec.l22_einstieg   = Einstieg
+sec.l22_erz        = Das Erz
+sec.l22_hausrat    = Hausrat
+sec.l22_leitkette  = Die Leitkette
+sec.l22_fang       = Der Fangkorb
+
 l22_start        = Der Strom. Kein Geräusch, nur mein Atem. Und die Mühle wird größer.
 l22_start.dorra  = Ein Container voller Fels. Wie auf Kalvar, nur ohne Boden darunter.
 l22_jet          = Die Düsen tragen. Drei Stöße, dann muss ich landen.

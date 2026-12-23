@@ -3,6 +3,11 @@
 l3.name        = Die Außenhaut
 l3.intro       = Die Quittung des Taxators nennt einen Schlepper: die »Gnadenfrist«, festgemacht am Frachtring draußen auf Velms Haut. Einundsechzig Körper aus Talgrund liegen in seinem Container. | Draußen gibt es keine Luft, nur Funk und den eigenen Atem. Unter den Platten der offene Raum, darin der rote Zwerg – und wenn er ausbricht, brennt seine Strahlung über die Haut. | In drei Stunden öffnet sich das Startfenster.
 
+sec.l3_schleuse    = Die Schleuse
+sec.l3_kuehler     = Das Radiatorfeld
+sec.l3_antennen    = Der Antennenwald
+sec.l3_fracht      = Der Frachtring
+
 l3_start       = Die Schleuse. Dahinter keine Luft, nur Funk und mein eigener Atem.
 l3_out         = Draußen. Unter den Platten nichts als der Zwerg. Nicht runtersehen.
 l3_flare       = Er bricht aus! In Deckung – hinter irgendwas Großes!

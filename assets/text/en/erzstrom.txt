@@ -3,6 +3,12 @@
 l22.name  = The Ore Stream
 l22.intro = The only unnoticed way into the Mill: ride along in the stream of ore containers. | A chain of containers, all at the same speed, almost motionless relative to each other. You jump with thrusters from one to the next. Below you the half-dismantled moon turns; above you the Mill grows. | Some containers hold more than ore. Furniture, pipes, a child's bicycle. Everything gets ground.
 
+sec.l22_einstieg   = Boarding
+sec.l22_erz        = The Ore
+sec.l22_hausrat    = Household Goods
+sec.l22_leitkette  = The Guide Chain
+sec.l22_fang       = The Catching Basket
+
 l22_start        = The stream. No sound, only my breath. And the Mill keeps getting bigger.
 l22_start.dorra  = A container full of rock. Like Kalvar, only without ground beneath.
 l22_jet          = The thrusters hold. Three bursts, then I have to land.

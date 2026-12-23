@@ -14,6 +14,19 @@ fog      0.0012 0.004 0.4 0.7
 fogcolor 0.0008 0.0008 0.0011
 ambient  0.06 0.06 0.07 0.03 0.03 0.035
 walls    3.2
+walltex  container container
+walltex  hull container
+walltex  cargo container
+walltex  pods container
+walltex  station container
+floortex container treadplate
+floortex hull hulldeck
+floortex cargo deckrust
+floortex pods composite
+floortex station heavyplate
+bare     container hull cargo pods station
+sets     stream
+camera   0.85
 sky      nebula
 space    1
 vacuum   1
@@ -36,8 +49,29 @@ bossmusic boss2
 genrooms      18
 genside       6
 gensize       10 15 8 12
+gensection 1  sec.l22_einstieg lamp cold 0.9
+genroom  kapercontainer container m @a
+gensection 2  sec.l22_erz lamp amber 0.45
+genroom  rohblockbehaelter cargo m
+genroom  netzbehaelter cargo m
+genroom  schlackebehaelter cargo m
+genroom  kippbehaelter cargo m
+gensection 3  sec.l22_hausrat lamp soft 1.0
+genroom  wohnbehaelter pods m @c
+genroom  werkstattbehaelter pods m
+genroom  spielbehaelter pods m @b
+genroom  schulbehaelter pods m
+gensection 4  sec.l22_leitkette lamp cold 0.9
+genroom  leitspiegel hull m
+genroom  massewaage hull s
+genroom  blinderbehaelter container s
+gensection 5  sec.l22_fang lamp amber 1.0
+genroom  fangarme station m @d =^
+genroom  sortiertor station m
+genroom  fangstation container b
 gentheme      container container container hull
-genoutdoor    container hull
+genshape      container cargo pods station hull
+genoutdoor    container hull cargo pods station
 genstarttheme container
 genarenatheme container
 genarena      catcher
