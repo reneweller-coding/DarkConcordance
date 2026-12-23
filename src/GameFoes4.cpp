@@ -904,7 +904,7 @@ void Game::updateEater( Foe &f, float dt, Vector3 dir, float dist, Vector3 path,
     if ( ( f.m_spin -= dt ) <= 0.0f && f.m_stage < MostLamps && dist > 2.4f )
     {
         f.m_spin = 0.6f;
-        float best = f.m_stage == 0 ? 12.0f : ( f.m_stage < 3 ? 7.0f : 4.0f );
+        float best = f.m_stage == 0 ? 14.0f : ( f.m_stage < 3 ? 11.0f : 7.0f );
         for ( int i = 0; i < (int)lamps.size(); ++i )
         {
             const LevelLight &l = lamps[i];
@@ -1340,7 +1340,7 @@ void Game::newLights( std::vector<PointLight> &all ) const
         if ( f.m_kind == FoeE::DRONE && f.m_variant == Eater )
         {
             const float swell = f.m_fuse >= 0.0f ? 2.6f * ( 1.0f - f.m_fuse / ChargeTime ) : 0.0f;
-            const float k = 0.35f + 0.95f * f.m_stage + 3.0f * swell + ( f.m_load >= 0 ? f.m_job : 0.0f );
+            const float k = 0.3f + 0.4f * f.m_stage + 3.0f * swell + ( f.m_load >= 0 ? f.m_job : 0.0f );
             all.push_back( { f.m_pos, 3.5f + 0.9f * f.m_stage + swell, { 5.0f * k, 4.0f * k, 2.1f * k }, 0.8f } );
         }
         if ( f.m_kind == FoeE::DRONE && f.m_variant == Tether && f.m_mate > (int)( &f - m_foes.data() ) && f.m_job >= 1.0f )
