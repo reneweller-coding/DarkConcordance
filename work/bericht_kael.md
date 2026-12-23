@@ -11,3 +11,10 @@ autopilot normal seed 7 (251 s, 0 deaths), seed 8 (556 s, 1 death), hard seed 9 
 
 Not managed / unsure: several rooms stay just under 25 % furnished; the funnel's ribs are hard to see against the stream's
 glow; the core workshop's bench reads weakly and that room is the darkest (37); no `genmix` line.
+
+Second round: the plasma stream is five braided threads of short lights, no longer square blocks, at about a tenth of the
+former strength. Measured again: 96 of 96 rooms with their landmark; autopilot hard seeds 9, 10, 11 finished in 207, 335,
+184 s with 0, 1, 0 deaths, normal seeds 7 and 8 in 251 and 190 s with 0 deaths.
+
+Not managed / unsure: the stream is still the brightest thing in the funnel room; whether it now stays behind the funnel
+is a matter of judgement.

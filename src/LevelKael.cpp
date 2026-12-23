@@ -20,7 +20,7 @@ bool Level::PieceFrame::starLifter( const std::string &name, unsigned v )
                   Oxide = { 150, 66, 40, 255 }, Signal = { 255, 96, 34, 255 }, Copper = { 198, 110, 58, 255 },
                   Glass = { 24, 30, 40, 255 }, Leaf = { 96, 160, 110, 255 };
     const Vector4 Warm = { 4.6f, 2.0f, 0.5f, 0.0f }, Lit = { 4.4f, 4.3f, 4.0f, 0.0f },
-                  Plasma = { 4.2f, 1.2f, 0.2f, 0.0f }, Core = { 5.5f, 3.0f, 1.0f, 0.0f },
+                  Plasma = { 0.3f, 0.065f, 0.01f, 0.0f }, Core = { 0.55f, 0.2f, 0.04f, 0.0f },
                   Beam = { 8.0f, 1.0f, 0.5f, 0.0f }, Coil = { 1.0f, 3.0f, 6.0f, 0.0f };
     MeshBuilder  &metal = m_kit.m_metal, &enamel = m_kit.m_enamel, &cloth = m_kit.m_cloth;
     m_painted = true;
@@ -48,14 +48,21 @@ bool Level::PieceFrame::starLifter( const std::string &name, unsigned v )
     // A column of plasma: hot core in a paler glow.
     auto flow = [&]( Vector3 a, Vector3 b, float r, unsigned seed )
     {
-        const int n = 14;
-        for ( int i = 0; i <= n; ++i )
+        // Braided threads, each of many short lights: round and without steps from the camera's height.
+        const int n = (int)( Vector3Distance( a, b ) * 16.0f );
+        for ( int strand = 0; strand < 5; ++strand )
         {
-            const float   t = (float)i / n, w = r * ( 0.75f + 0.4f * rnd( seed + i ) );
-            const Vector3 q = Vector3Lerp( a, b, t );
-            const float   wob = sinf( t * 9.0f + seed ) * r * 0.6f;
-            glow( q.x, q.y + wob, q.z, { fabsf( b.x - a.x ) / n * 0.55f + 0.03f, w, w * 0.7f }, Plasma );
-            glow( q.x, q.y + wob, q.z + w * 0.75f, { fabsf( b.x - a.x ) / n * 0.55f + 0.02f, w * 0.35f, 0.02f }, Core );
+            const float   turn = strand * 1.2566f, thick = strand ? 0.035f : 0.075f;
+            const Vector4 colour = strand ? Plasma : Core;
+            for ( int i = 0; i <= n; ++i )
+            {
+                const float   t = (float)i / n;
+                const Vector3 q = Vector3Lerp( a, b, t );
+                const float   wob = sinf( t * 9.0f + seed ) * r * 0.6f, phase = t * 13.0f + turn + seed;
+                const float   swell = strand ? r * ( 0.8f + 0.25f * sinf( t * 23.0f + turn ) ) : 0.0f;
+                glow( q.x, q.y + wob + swell * sinf( phase ), q.z + swell * cosf( phase ), { 0.04f, thick, thick },
+                      colour );
+            }
         }
     };
 
