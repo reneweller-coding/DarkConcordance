@@ -1920,7 +1920,19 @@ private:
         // The start, with its trigger round it.
         const Rect &s = m_rooms[0].m_r;
         int         pr = 0, pc = 0;
-        nearest( s, ( s.m_r0 + s.m_r1 ) * 0.5f, ( s.m_c0 + s.m_c1 ) * 0.5f, pr, pc, []( int, int ) { return true; } );
+        if ( !nearest( s, ( s.m_r0 + s.m_r1 ) * 0.5f, ( s.m_c0 + s.m_c1 ) * 0.5f, pr, pc,
+                       []( int, int ) { return true; } ) )
+        {
+            // A small first room with two ways out: every cell of it is kept clear for them. The start stands in one.
+            float best = 1e9f;
+            for ( int y = s.m_r0; y <= s.m_r1; ++y )
+                for ( int x = s.m_c0; x <= s.m_c1; ++x )
+                {
+                    const float dy = y - ( s.m_r0 + s.m_r1 ) * 0.5f, dx = x - ( s.m_c0 + s.m_c1 ) * 0.5f;
+                    if ( m_g[y][x] == '.' && dy * dy + dx * dx < best ) best = dy * dy + dx * dx, pr = y, pc = x;
+                }
+            if ( pr == 0 ) pr = ( s.m_r0 + s.m_r1 ) / 2, pc = ( s.m_c0 + s.m_c1 ) / 2;
+        }
         m_g[pr][pc] = 'P';
         for ( int dr = -1; dr <= 1; ++dr )
             for ( int dc = -1; dc <= 1; ++dc )
