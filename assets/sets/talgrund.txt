@@ -18,21 +18,23 @@ set tgtags wall 2 2
   piece tgfill 0 0.1 0 5
 
 # What each room is known by from its door.
-set tgwelcome middle 8 3
+set tgwelcome free 8 3
   piece tgwelcome 0 0
-set tgpump middle 8 4
+set tgpump free 8 4
   piece tgpump 0 0
-set tgbyre middle 10 4
+set tgbyre free 8 4
   piece tgbyre 0 0
-set tgtea middle 8 4
+set tgtea free 8 4
   piece tgtea 0 0
-set tgbarn middle 8 3
+set tgbarn free 6 3
   piece tgbarn 0 0
-set tgcontainer middle 10 4
+set tgbarn_eng free 4 2
+  piece tgbarn 0 0
+set tgcontainer free 8 4
   piece tgcontainer 0 0
-set tgdesk middle 8 5
+set tgdesk free 8 5
   piece tgdesk 0 0
-set tgexamine middle 10 4
+set tgexamine free 8 4
   piece tgexamine 0 0
 
 role willkommen yard 26 500
@@ -66,6 +68,10 @@ role teetisch park 26 500
 role scheune yard 26 500
   light amber 0.6
   use tgbarn 1 at 0.5 0.25
+  or tgbarn_eng
+  use pallet 2
+  use pallet 2
+  use g_sacks 2
   use tgtoys 2
   use tgcrates 2
   fill tgtoys tgcrates

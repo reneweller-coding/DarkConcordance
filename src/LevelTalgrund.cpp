@@ -140,9 +140,9 @@ bool Level::PieceFrame::talgrund( const std::string &name, unsigned v )
     else if ( name == "tgtea" )
     {
         // The tea table under a string of lamps: five cups for the family, a sixth for the survey drone, on a saucer.
-        soft( enamel, Timber, place( 0.0f, 0.74f, 0.0f ), 2.1f, 0.05f, 0.75f, 0.025f );
-        soft( cloth, Teal, place( 0.0f, 0.8f, 0.0f ), 1.9f, 0.008f, 0.32f, 0.004f );
-        for ( float x : { -1.9f, 1.9f } )
+        soft( enamel, Timber, place( 0.0f, 0.74f, 0.0f ), 3.1f, 0.05f, 0.75f, 0.025f );
+        soft( cloth, Teal, place( 0.0f, 0.8f, 0.0f ), 2.9f, 0.008f, 0.32f, 0.004f );
+        for ( float x : { -2.9f, 0.0f, 2.9f } )
             for ( float z : { -0.6f, 0.6f } ) box( enamel, Plank, place( x, 0.36f, z ), 0.07f, 0.36f, 0.07f );
         lathe( enamel, Color{ 176, 72, 56, 255 }, 0.0f, 0.8f, 0.0f,
                { { 0.0f, 0.0f }, { 0.2f, 0.02f }, { 0.26f, 0.18f }, { 0.14f, 0.34f }, { 0.06f, 0.4f } }, 18 );
@@ -154,22 +154,27 @@ bool Level::PieceFrame::talgrund( const std::string &name, unsigned v )
             cyl( enamel, Cream, cx[i], 0.8f, cz[i], 0.14f, 0.015f, 16 );
             cyl( enamel, i == 5 ? Color{ 232, 190, 60, 255 } : White2, cx[i], 0.815f, cz[i], 0.075f, 0.11f, 12 );
         }
-        for ( float x : { -1.2f, 0.0f, 1.2f } )
+        // Ten chairs, five to a side, their backs away from the table.
+        for ( int i = 0; i < 10; ++i )
         {
-            soft( enamel, Plank, place( x, 0.42f, 1.3f ), 0.3f, 0.04f, 0.25f, 0.02f );
-            box( enamel, Plank, place( x, 0.2f, 1.3f ), 0.05f, 0.2f, 0.05f );
+            const float x = -2.6f + ( i % 5 ) * 1.3f, z = i < 5 ? 1.3f : -1.3f, back = i < 5 ? 0.27f : -0.27f;
+            soft( enamel, Plank, place( x, 0.44f, z ), 0.3f, 0.04f, 0.27f, 0.02f );
+            soft( enamel, i % 3 ? Plank : Teal, place( x, 0.9f, z + back ), 0.3f, 0.24f, 0.035f, 0.015f );
+            for ( float sx : { -0.24f, 0.24f } )
+            {
+                box( enamel, Plank, place( x + sx, 0.22f, z - back * 0.8f ), 0.035f, 0.22f, 0.035f );
+                box( enamel, Plank, place( x + sx, 0.57f, z + back ), 0.035f, 0.57f, 0.035f );
+            }
         }
-        soft( enamel, Plank, place( 0.0f, 0.44f, -1.3f ), 1.8f, 0.05f, 0.24f, 0.02f );
-        for ( float x : { -1.6f, 1.6f } ) box( enamel, Plank, place( x, 0.2f, -1.3f ), 0.06f, 0.2f, 0.2f );
-        for ( float x : { -3.0f, 3.0f } )
+        for ( float x : { -3.8f, 3.8f } )
         {
             box( enamel, Plank, place( x, 1.5f, -1.0f ), 0.07f, 1.5f, 0.07f );
             block( x, -1.0f, 0.3f );
         }
-        pipe( cloth, Night, { { -3.0f, 2.95f, -1.0f }, { 0.0f, 2.45f, 0.0f }, { 3.0f, 2.95f, -1.0f } }, 0.012f );
-        for ( int i = 1; i < 10; ++i )
+        pipe( cloth, Night, { { -3.8f, 2.95f, -1.0f }, { 0.0f, 2.45f, 0.0f }, { 3.8f, 2.95f, -1.0f } }, 0.012f );
+        for ( int i = 1; i < 12; ++i )
         {
-            const float t = i / 10.0f, x = -3.0f + 6.0f * t, sag = 4.0f * t * ( 1.0f - t );
+            const float t = i / 12.0f, x = -3.8f + 7.6f * t, sag = 4.0f * t * ( 1.0f - t );
             glow( x, 2.88f - 0.5f * sag, -1.0f + sag, { 0.06f, 0.08f, 0.06f }, Lamp );
         }
         // The drone, hovering at its place, its eye on the cup.
@@ -179,8 +184,8 @@ bool Level::PieceFrame::talgrund( const std::string &name, unsigned v )
         light( 0.0f, 2.3f, 0.3f, "amber", 5.0f, 6.0f );
         light( 1.9f, 1.6f, 0.4f, "cold", 1.8f, 2.6f );
         block( 0.0f, 0.0f, 1.2f );
-        block( -1.3f, 0.0f, 0.9f );
-        block( 1.3f, 0.0f, 0.9f );
+        block( -2.0f, 0.0f, 1.2f );
+        block( 2.0f, 0.0f, 1.2f );
     }
     else if ( name == "tgbarn" )
     {
