@@ -48,12 +48,12 @@ genrooms      12
 genside       4
 gensize       11 17 9 14
 gensection 1  sec.l3_schleuse lamp cold 0.9
-genroom  druckkammer gangway m @a
+genroom  druckkammer gangway s @a
 genroom  hautschleuse gangway m  + werkzeugausgabe station s
 gensection 2  sec.l3_kuehler lamp fire 0.8
 genroom  kuehlerfeld hull l @b
 genroom  kuehlstand hull l
-genroom  schweisserhuette works s  : kabellager cargo s
+genroom  schweisserhuette works s  : kabellager cargo m
 gensection 3  sec.l3_antennen lamp white 0.9
 genroom  antennenwald hull l
 genroom  funkrelais station m  + fuellstand pods k

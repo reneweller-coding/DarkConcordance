@@ -31,7 +31,7 @@ set skinwatch wall 6 2
   piece sk_watch 0 0
 set skinmast middle 10 4
   piece sk_mast 0 0
-set skinspools free 6 2
+set skinspools free 8 2
   piece sk_spools 0 0
 set skinair wall 4 2
   piece sk_air 0 0

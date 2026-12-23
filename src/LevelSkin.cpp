@@ -495,23 +495,36 @@ bool Level::PieceFrame::outerSkin( const std::string &name, unsigned v )
     }
     else if ( name == "sk_spools" )
     {
-        // Cable drums on their stand, one with its end run out over the floor.
-        for ( int i = 0; i < 3; ++i )
+        // Four cable drums taller than a man, standing on their rims in a rack, their faces to the aisle, one with its
+        // end run out over the floor.
+        for ( int i = 0; i < 4; ++i )
         {
-            const float x = -1.45f + i * 1.45f, r = i == 1 ? 0.72f : 0.6f;
-            for ( float s : { -0.32f, 0.32f } )
+            const float x = -3.15f + i * 2.1f, r = 1.0f;
+            auto        disc = [&]( MeshBuilder &mb, Color k, float z, float radius, float depth, int sides )
             {
-                drum( enamel, i == 1 ? Hazard : Grey, x, r + 0.1f, 0.65f + s, r, 0.07f, 0.0f, 28 );
-                drum( metal, Dark, x, r + 0.1f, 0.65f + s * 1.12f, 0.12f, 0.06f, 0.0f, 12 );
+                mb.m_color = tone( mb, k );
+                mb.cylinder( lieZ( x, r + 0.15f, z ), radius, depth, sides );
+            };
+            disc( enamel, i % 2 ? Hazard : Grey, -0.1f, r, 0.14f, 28 );
+            disc( cloth, i % 2 ? Color{ 66, 92, 134, 255 } : Color{ 170, 104, 62, 255 }, 0.04f, r * 0.8f, 0.9f, 24 );
+            disc( enamel, i % 2 ? Hazard : Grey, 0.94f, r, 0.14f, 28 );
+            disc( metal, Dark, 1.11f, 0.24f, 0.12f, 14 );
+            for ( int k = 0; k < 6; ++k )
+            {
+                const float t = k * PI / 3.0f + i;
+                pipe( metal, Steel,
+                      { { x, r + 0.15f, 1.13f }, { x + cosf( t ) * 0.62f, r + 0.15f + sinf( t ) * 0.62f, 1.13f } },
+                      0.045f );
             }
-            drum( cloth, i == 2 ? Navy : Black, x, r + 0.1f, 0.65f, r * 0.68f, 0.54f, 0.0f, 24 );
-            for ( float s : { -0.45f, 0.45f } )
-                box( metal, Iron, place( x + s * r, 0.09f, 0.65f ), 0.07f, 0.09f, 0.42f );
-            block( x, 0.65f, r + 0.08f );
+            block( x, 0.5f, 0.8f );
         }
+        for ( float x : { -4.2f, -2.1f, 0.0f, 2.1f, 4.2f } )
+            for ( float z : { -0.25f, 1.2f } ) pipe( metal, Iron, { { x, 0.0f, z }, { x, 1.25f, z } }, 0.07f );
+        for ( float z : { -0.25f, 1.2f } ) rod( metal, Iron, 0.0f, 1.25f, z, 0.06f, 8.4f, 10 );
         pipe( cloth, Black,
-              { { 0.0f, 0.34f, 0.95f }, { 0.3f, 0.05f, 1.45f }, { 1.2f, 0.05f, 1.7f }, { 2.0f, 0.05f, 1.4f } }, 0.05f );
-        light( 0.0f, 2.4f, 1.8f, "key", 3.6f, 5.0f );
+              { { 1.05f, 0.5f, 0.6f }, { 1.2f, 0.06f, 1.9f }, { 2.6f, 0.06f, 2.3f }, { 3.8f, 0.06f, 1.9f } }, 0.07f );
+        light( -1.5f, 3.2f, 2.4f, "key", 3.6f, 6.0f );
+        light( 1.8f, 3.2f, 2.4f, "amber", 3.0f, 5.0f );
     }
     else if ( name == "sk_air" )
     {

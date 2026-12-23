@@ -9,9 +9,13 @@ sleepers, bales, mooring lines), no filler set in more than two rooms. Tall piec
 The tug's deck is the last plan room of its own (`liegeplatz hull b`): in a plan the last `genroom` IS the set piece's hall,
 which the first commit of this place had missed (the warning mast stood in the boss's arena).
 
-Measured (seeds 22-27 and 22-24): 96 of 96 rooms with their landmark; furnished 17 (welder's hut; waiting berth 23) to 40 %; room medians
-36 to 116 of 255; autopilot normal seeds 7, 8 and hard seed 9 finished (197-206 s) with 0 deaths; gcc build shows only the expected errors.
+Second round: the suit chamber is a small room, the cable store holds four drums taller than a man in a rack
+(class m).
 
-Not managed / unsure: the welder's hut stays below the 25 % mark; the cable store's and welder's landmarks are small (3-5 m)
-and in small rooms for that reason; no `genmix` line (enemy mix unchanged); the lee of the new pieces is only checked by the
-autopilot finishing, not by eye.
+Measured (seeds 22-27): 96 of 96 rooms with their landmark; the two changed rooms 33 % (suit chamber) and 32 % (cable
+store) furnished, seed 22; autopilot hard seeds 9, 10, 11 finished in 201-203 s with 0 deaths, normal seeds 7 and 8 in
+201 and 289 s with 0 deaths.
+
+Not managed / unsure: the welder's hut stayed below the 25 % mark when last measured (17 %); the drums' wound cable shows
+only between the flanges and they may read as discs; no `genmix` line (enemy mix unchanged); the lee of the new pieces is
+only checked by the autopilot finishing, not by eye.
