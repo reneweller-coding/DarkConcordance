@@ -4,10 +4,18 @@ a workshop, a playground with a child's bicycle, school lockers), the guidance c
 stowaway's camp) and the catch basket (catcher arms, sorting gate) before the catcher's station (`fangstation container b`).
 Container floors are tread plate; the former container floor washed out to white under the lamps.
 
-Measured (seeds 22-27, 22-24): 90 of 90 rooms with their landmark; furnished 18 to 34 %; room medians 80 to 122 of 255;
-autopilot normal seeds 7 and 8 and hard seed 9 finished (213-265 s, 0 deaths; seed 7 again after the last set change).
+Second round: every section has a theme of its own (`cargo`, `pods`, `station`, all in `genshape`, so the generator sets
+no platform blocks into the planned rooms), floors by section (rusted deck plate for the ore, composite with painted,
+worn patches for the household rooms, heavy plate with yellow-black marks at the catcher) and landmarks of 7-9 m: the
+one-room home with bunks, kitchen line, table and curtain, rows of desks before the board, slide, net and bicycle track,
+ore heaps running out over the edge, mirror, catcher arms and sorting gate. The boss's hall has a role entry of its own
+(`fangstation`), so it no longer borrows the stowaway's camp.
 
-Not managed / unsure: the rooms read as open platforms rather than containers (side walls are a set along the edges, the
-large blue boxes standing in them are the generator's own platform blocks); the four open platforms of the last two
-sections stay at 18-24 % furnished and their landmarks are small for 14 x 10 m; the container side set is in ten rooms on
-purpose (it is the room's wall); no `genmix` line.
+Measured (seeds 22-27, 22-24): 90 of 90 rooms with their landmark; furnished 26 to 39 %, the mass meter 22 %, the
+catcher's hall 4 % (last hall); room medians 92 to 181 of 255; autopilot hard seeds 9, 10, 11 finished in 259, 139,
+217 s with 1, 0, 0 deaths, normal seeds 7 and 8 in 198 and 192 s with 0 deaths; gcc shows the expected errors and one
+format warning in src/Crash.cpp, which these commits do not touch.
+
+Not managed / unsure: the mass meter stays under the 25 % mark in the smallest class; the ore floor looks more salmon than
+rust-brown under the lamps; the household rooms are bright; the four blocks of the boss's arena are the engine's own and
+stay; the container side set is in ten rooms on purpose (it is the room's wall); no `genmix` line.
