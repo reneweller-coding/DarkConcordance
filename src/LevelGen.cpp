@@ -97,6 +97,7 @@ struct PlanRoom
 {
     std::string           m_role, m_theme;
     char                  m_size = 'm';        ///< its class
+    int                   m_w = 0, m_h = 0;    ///< its own size (cells; written in metres, "14x12"), 0: its class's
     float                 m_chance = 1.0f;     ///< how likely it is there at all
     char                  m_trigger = 0;       ///< a trigger in the corridor into it
     bool                  m_window = false;    ///< a window in its floor
@@ -128,9 +129,20 @@ struct HallPlan
     std::vector<std::pair<Rect, char>> m_cover;    ///< blocks to take cover behind, and of what
 };
 
-/** @return the plan of a hall of this class, or null if it is an ordinary room's */
-const HallPlan *hallPlan( char size )
+/** @return the plan of a hall of this class, or null if it is an ordinary room's; compact: the smaller one if there is */
+const HallPlan *hallPlan( char size, bool compact = false )
 {
+    static const std::vector<HallPlan> smaller = {
+        // A bridge one crosses in a few steps: twenty metres by sixteen.
+        { 'c',
+          10,
+          8,
+          { { 0, 2, 0, 7 }, { 1, 3, 2, 6 }, { 4, 4, 5, 5 }, { 1, 0, 2, 1 }, { 1, 8, 2, 9 }, { 4, 1, 4, 2 }, { 4, 7, 4, 8 } },
+          {} },
+    };
+    if ( compact )
+        for ( const HallPlan &h : smaller )
+            if ( h.m_size == size ) return &h;
     static const std::vector<HallPlan> halls = {
         // A bridge: its screens over the north wall, the desks, the captain's step.
         { 'c',
@@ -296,6 +308,12 @@ struct Recipe
     float                 m_mixSmall = -1.0f, m_mixLarge = 0.0f;
     std::vector<PlanRoom> m_plan;   ///< the rooms on the way by name, in their order; none: by the dice
     bool mixed() const { return m_mixSmall >= 0.0f; }
+    /// "genwealth 1 | 2 | 3": a plan's rooms as large as the place can afford aboard: 1 a poor one (a mining station),
+    /// 2 an ordinary one (a freighter: a chamber 6-8 m, a room 10-12 m, a hall 16-20 m long, ways four metres wide),
+    /// 3 a rich one (rooms and ways half as wide again). Rooms out in the open stay as they are. Class d is the
+    /// exception with a reason: a dock, a dome. 0: the old, large rooms.
+    int m_wealth = 0;
+    bool compact() const { return m_wealth > 0; }
     /** @return a plan's room of this theme lies out in the open and has its own outline (genshape, genwild) */
     bool open( const std::string &theme ) const
     {
@@ -365,6 +383,8 @@ void planRoom( std::istream &in, int section, std::vector<PlanRoom> &plan )
             at->m_chance = (float)atof( word.c_str() + 1 );
         else if ( word[0] == '@' && word.size() > 1 )
             at->m_trigger = word[1];
+        else if ( isdigit( (unsigned char)word[0] ) && word.find( 'x' ) != std::string::npos )
+            at->m_w = atoi( word.c_str() ) / 2, at->m_h = atoi( word.c_str() + word.find( 'x' ) + 1 ) / 2;
         else if ( word == "=_" )
             at->m_window = true;
         else if ( word == "=+" )
@@ -449,6 +469,8 @@ Recipe parse( const std::string &text, std::string &head, std::string &tail )
             kv >> r.m_rooms;
         else if ( key == "genside" )
             kv >> r.m_side;
+        else if ( key == "genwealth" )
+            kv >> r.m_wealth;
         else if ( key == "gensize" )
             kv >> r.m_wMin >> r.m_wMax >> r.m_hMin >> r.m_hMax;
         else if ( key == "genmix" )
@@ -830,9 +852,48 @@ private:
     bool layoutPlan()
     {
         const std::vector<PlanRoom> &plan = m_rc.m_plan;
-        auto                         size = [&]( char kind, int dir, int &w, int &h )
+        auto                         size = [&]( const PlanRoom &p, int dir, int &w, int &h )
         {
-            if ( kind == 'k' )
+            const char kind = p.m_size;
+            const bool tight = m_rc.compact() && !m_rc.open( p.m_theme );   // (a landing field stays one)
+            const HallPlan *own = hallPlan( kind, tight );
+            if ( p.m_w > 0 && p.m_h > 0 )
+            {
+                w = p.m_w, h = p.m_h;
+                return;
+            }
+            if ( tight && !own )
+            {
+                // {least width, most, least depth, most} (cells), by wealth.
+                struct Span
+                {
+                    int m_w0, m_w1, m_h0, m_h1;
+                };
+                const int  rich = std::clamp( m_rc.m_wealth, 1, 3 ) - 1;
+                const Span chamber[] = { { 3, 3, 3, 3 }, { 3, 4, 3, 3 }, { 4, 5, 4, 4 } };
+                const Span small[] = { { 4, 4, 3, 3 }, { 4, 5, 3, 4 }, { 5, 6, 4, 5 } };
+                const Span middling[] = { { 4, 5, 4, 4 }, { 5, 6, 4, 5 }, { 7, 8, 5, 7 } };
+                const Span large[] = { { 7, 8, 6, 7 }, { 8, 10, 7, 9 }, { 10, 13, 8, 11 } };
+                const Span boss[] = { { 12, 13, 10, 11 }, { 13, 15, 10, 13 }, { 15, 18, 12, 14 } };
+                const Span dock = { 16, 20, 11, 14 };
+                if ( kind == 'g' || kind == 'a' )
+                {
+                    const int len = kind == 'g' ? m_rng.range( 9, 13 ) : m_rng.range( 10, 14 );
+                    const int wide = ( kind == 'g' ? 2 : 4 ) + ( rich == 2 ? 1 : 0 );
+                    w = dir % 2 ? len : wide, h = dir % 2 ? wide : len;
+                }
+                else
+                {
+                    const Span &a = kind == 'k'   ? chamber[rich]
+                                    : kind == 's' ? small[rich]
+                                    : kind == 'l' ? large[rich]
+                                    : kind == 'b' ? boss[rich]
+                                    : kind == 'd' ? dock
+                                                  : middling[rich];
+                    w = m_rng.range( a.m_w0, a.m_w1 ), h = m_rng.range( a.m_h0, a.m_h1 );
+                }
+            }
+            else if ( kind == 'k' )
                 w = m_rng.range( 5, 6 ), h = 5;
             else if ( kind == 's' )
                 w = m_rng.range( 6, 8 ), h = m_rng.range( 5, 7 );
@@ -840,7 +901,7 @@ private:
                 w = m_rng.range( 12, 15 ), h = m_rng.range( 9, 12 );
             else if ( kind == 'b' )
                 w = m_rng.range( 20, 24 ), h = m_rng.range( 15, 18 );
-            else if ( const HallPlan *own = hallPlan( kind ) )
+            else if ( own )
                 w = own->m_w, h = own->m_h;
             else if ( kind == 'g' || kind == 'a' )
             {
@@ -859,11 +920,16 @@ private:
             room.m_window = p.m_window, room.m_rows = p.m_rows, room.m_channel = p.m_channel;
             room.m_over = p.m_over;
         };
+        auto             wayWidth = [&]( const PlanRoom &a, const PlanRoom &b )
+        {
+            bool outside = m_rc.open( a.m_theme ) && m_rc.open( b.m_theme );
+            return m_rc.compact() && !outside && m_rc.m_wealth < 3 ? 2 : 3;
+        };
         int              prev = m_rng.range( 0, 3 ), cur = 0;
         std::vector<int> way = { 0 };   // the rooms on the way, by their place in m_rooms
         Room             start;
         int              w = 0, h = 0;
-        size( plan[0].m_size, prev, w, h );
+        size( plan[0], prev, w, h );
         start.m_r = { 0, 0, h - 1, w - 1 };
         start.m_kind = START;
         named( start, plan[0] );
@@ -883,8 +949,9 @@ private:
                     if ( hallPlan( p.m_size ) && dir == 2 ) continue;
                     // (Nor over what a room keeps open north of it.)
                     if ( ( p.m_over && dir == 2 ) || ( plan[i - 1].m_over && dir == 0 ) ) continue;
-                    size( p.m_size, dir, w, h );
+                    size( p, dir, w, h );
                     int len = ahead || arena || m_rc.m_power ? m_rng.range( 4, 6 ) : m_rng.range( 2, 4 );
+                    if ( m_rc.compact() ) len = std::max( 2, len - 1 );
                     // Out of a long room by its far end: one walks its whole length.
                     float along0 = 0.0f, along1 = 1.0f;
                     if ( plan[i - 1].long_() && i > 1 )
@@ -901,7 +968,9 @@ private:
                     }
                     Room room;
                     Hall hall;
-                    if ( !place( cur, dir, w, h, len, 3, room, hall, true, along0, along1, p.m_over ) ) continue;
+                    if ( !place( cur, dir, w, h, len, wayWidth( plan[i - 1], p ), room, hall, true, along0, along1,
+                                 p.m_over ) )
+                        continue;
                     if ( arena )
                     {
                         // Its way out leaves by the south wall.
@@ -946,10 +1015,10 @@ private:
                     int         dir = m_rng.range( 0, 3 );
                     if ( plan[i].long_() ) dir = ( a.width() > a.height() ? 0 : 1 ) + 2 * m_rng.range( 0, 1 );
                     if ( plan[i].m_over && dir == 0 ) continue;
-                    size( s.m_size, dir, w, h );
+                    size( s, dir, w, h );
                     Room room;
                     Hall hall;
-                    if ( !place( cur, dir, w, h, 2, 3, room, hall, true ) ) continue;
+                    if ( !place( cur, dir, w, h, 2, wayWidth( plan[i], s ), room, hall, true ) ) continue;
                     room.m_kind = SIDE;
                     room.m_plain = !s.m_shut;
                     named( room, s );
@@ -1094,7 +1163,7 @@ private:
         }
         // What a hall's furniture needs: nothing else is put there.
         const Room &last = m_rooms[std::max( 0, m_rc.m_rooms - 1 )];
-        if ( const HallPlan *own = hallPlan( last.m_size ) )
+        if ( const HallPlan *own = hallPlan( last.m_size, m_rc.compact() ) )
             for ( const Rect &f : own->m_holds )
                 for ( int r = f.m_r0; r <= f.m_r1; ++r )
                     for ( int c = f.m_c0; c <= f.m_c1; ++c )
@@ -1109,7 +1178,7 @@ private:
         for ( const Hall &h : m_halls )
             for ( bool atTo : { false, true } )
             {
-                Rect m = mouth( h, atTo, 3 );
+                Rect m = mouth( h, atTo, m_rc.compact() ? 1 : 3 );
                 for ( int r = m.m_r0; r <= m.m_r1; ++r )
                     for ( int c = m.m_c0; c <= m.m_c1; ++c ) m_reserved.insert( key( r, c ) );
             }
@@ -1474,7 +1543,7 @@ private:
             for ( int k : ours ) m_reserved.erase( k );
             return;
         }
-        if ( const HallPlan *own = room.m_kind == ARENA ? hallPlan( room.m_size ) : nullptr )
+        if ( const HallPlan *own = room.m_kind == ARENA ? hallPlan( room.m_size, m_rc.compact() ) : nullptr )
         {
             for ( const auto &[f, ch] : own->m_cover )
                 block( r, { r.m_r0 + f.m_r0, r.m_c0 + f.m_c0, r.m_r0 + f.m_r1, r.m_c0 + f.m_c1 }, ch );
@@ -2061,18 +2130,25 @@ private:
                                   : ( area < 115 ? 1 + ( m_rng.f() < 0.8f * m_rc.m_density ? 1 : 0 )
                                                  : 2 + ( m_rng.f() < 0.5f * m_rc.m_density ? 1 : 0 ) );
             }
+            if ( m_rc.compact() && !m_rc.open( room.m_theme ) )
+                packs = room.m_size == 'd'                         ? 3
+                        : room.m_size == 'l' || room.m_size == 'b' ? 2
+                                                                 : 1 + ( m_rng.f() < 0.4f * m_rc.m_density ? 1 : 0 );
             if ( room.m_kind == SIDE ) packs = 1;
             if ( room.m_plain ) packs = m_rng.chance( 0.45f ) ? 1 : 0;
             for ( int k = 0; k < packs; ++k )
             {
                 // Somewhere not right at the door one came in by.
                 float cr = ir, cc = ic;
-                for ( int t = 0; t < 20 && fabsf( cr - ir ) + fabsf( cc - ic ) < 5.0f; ++t )
+                const float off = m_rc.compact() ? std::min( 5.0f, ( r.width() + r.height() ) * 0.33f ) : 5.0f;
+                for ( int t = 0; t < 20 && fabsf( cr - ir ) + fabsf( cc - ic ) < off; ++t )
                     cr = (float)m_rng.range( r.m_r0, r.m_r1 ), cc = (float)m_rng.range( r.m_c0, r.m_c1 );
                 bool elite = ( room.m_kind == SIDE && !room.m_plain ) || m_rng.chance( m_rc.m_elite );
                 pack( r, somePack( room.m_theme ).m_letters, cr, cc, elite );
             }
             int lockers = room.m_kind == SIDE && !room.m_plain ? m_rng.range( 2, 3 ) : ( m_rng.chance( 0.3f ) ? 1 : 0 );
+            if ( m_rc.compact() && room.m_size != 'l' && room.m_size != 'd' )
+                lockers = std::min( lockers, room.m_size == 'k' ? 1 : 2 );   // (what the room is for needs its walls)
             for ( int k = 0; k < lockers; ++k )
             {
                 int y = 0, x = 0;
@@ -2192,6 +2268,7 @@ private:
                         m_extra.push_back( "lock " + cellText( y, x ) + " power" + std::to_string( k++ ) );
         }
         put( m_rooms[0].m_r, 'H' );
+        if ( m_rc.compact() ) m_extra.push_back( "tightrooms 1" );   // (its sets stand closer: Level::placeSets)
         // Corridors on the way: now and then one or two waiting in a long one.
         for ( int h = 1; h < n - 1; ++h )
         {

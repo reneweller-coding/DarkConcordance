@@ -288,7 +288,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     // (Enemies, scrap and stims on a level floor make way: a set may take their cell, they stand beside it then.)
     auto yields = [&]( const Marker &m )
     {
-        return std::string( "$%^*?LWETYUSH," ).find( m.m_kind ) != std::string::npos &&
+        // (Aboard, where it is tight, so do the other shooters, and a lamp hangs over what stands below it.)
+        return std::string( m_tight ? "$%^*?LWETYUSH,\"'`-}AR" : "$%^*?LWETYUSH," ).find( m.m_kind ) !=
+                   std::string::npos &&
                cell( m.m_row, m.m_col ).m_height == 0.0f;
     };
     for ( const Marker &m : m_markers )
@@ -345,8 +347,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
         }
         for ( auto [mr, mc] : room.m_mouths )
         {
-            keep( mr, mc, 1 );
-            for ( int d = 0; d < 4; ++d )
+            // (In a room as small as aboard only the doorway itself: the way in is kept by open() below.)
+            keep( mr, mc, m_tight ? 0 : 1 );
+            for ( int d = 0; d < 4 && !m_tight; ++d )
                 if ( walkable( mr + DR[d], mc + DC[d] ) ) at( mr + DR[d], mc + DC[d] ) |= 4;
         }
         int top = r0, bottom = r0, left = c0, right = c0;
@@ -401,8 +404,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                     float                            m_yaw, m_score;
                 };
                 std::vector<Spot> spots;
-                int               wide = std::max( 1, (int)ceilf( def.m_width / CellSize - 0.05f ) );
-                int               deep = std::max( 1, (int)ceilf( def.m_depth / CellSize - 0.05f ) );
+                const float       slack = m_tight ? 0.11f : 0.05f;   // (aboard a bunk of 2.2 m stands in two metres)
+                int               wide = std::max( 1, (int)ceilf( def.m_width / CellSize - slack ) );
+                int               deep = std::max( 1, (int)ceilf( def.m_depth / CellSize - slack ) );
                 int               over = (int)ceilf( def.m_over / CellSize - 0.05f );
                 const bool        edge = def.m_anchor == SetDef::EDGE;
                 for ( auto [r, c] : room.m_cells )
@@ -410,13 +414,24 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                     if ( def.m_anchor == SetDef::MIDDLE || def.m_anchor == SetDef::FREE )
                     {
                         // Its cells free and (in the middle) one more all round walkable.
+                        // (Aboard it may stand with one side to a wall.)
                         Spot spot;
                         bool fine = true;
+                        int  walls = 0;
+                        if ( m_tight )
+                            for ( int d = 0; d < 4; ++d )
+                                walls |= !own.count( { d == 0 ? r - 1 : d == 2 ? r + deep : r,
+                                                       d == 3 ? c - 1 : d == 1 ? c + wide : c } )
+                                         << d;
+                        const bool oneWall = walls == 1 || walls == 2 || walls == 4 || walls == 8;
                         for ( int i = -1; i <= deep && fine; ++i )
                             for ( int j = -1; j <= wide && fine; ++j )
                             {
                                 bool inside = i >= 0 && j >= 0 && i < deep && j < wide;
                                 if ( !inside && def.m_anchor == SetDef::FREE ) continue;
+                                if ( oneWall && ( ( ( walls & 1 ) && i < 0 ) || ( ( walls & 4 ) && i == deep ) ||
+                                                  ( ( walls & 8 ) && j < 0 ) || ( ( walls & 2 ) && j == wide ) ) )
+                                    continue;
                                 fine = inside ? freeCell( r + i, c + j )
                                               : own.count( { r + i, c + j } ) && !( at( r + i, c + j ) & 2 );
                                 if ( inside ) spot.m_cells.push_back( { r + i, c + j } );
@@ -603,6 +618,7 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     for ( Marker &m : m_markers )
     {
         int br = -1, bc = -1;
+        if ( m.m_kind == 'A' || m.m_kind == 'R' ) continue;   // (a lamp stays on its wall)
         if ( !yields( m ) || !( at( m.m_row, m.m_col ) & 2 ) || !aside( m.m_row, m.m_col, br, bc ) ) continue;
         auto elite = m_elites.find( m.m_row * 1000 + m.m_col );
         if ( elite != m_elites.end() )

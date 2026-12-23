@@ -160,10 +160,12 @@ role ausruestung station 20 60
   centre suitrail
 role laderaum hold 24 400
   use s_canrow 2
+  or s_can_mid
   use s_can 3
   fill s_can s_rail s_cores
 role kernlager hold 24 400
   use s_corerow 2
+  or s_cores
   use s_cores 3
   use s_tally 1
   fill s_cores s_rail
@@ -262,16 +264,15 @@ role bruecke bridge 100 999
   camera 1.35
   use s_mainscreen 1 at 0.5 0
   use s_pilots 1 at 0.5 0.25
-  use s_plot 1 at 0.5 0.5
-  use s_captain 1 at 0.5 0.667
-  use s_watchleft 1 at 0.214 0.25
-  use s_watchright 1 at 0.786 0.25
-  use s_watchleft 1 at 0.214 0.5
-  use s_watchright 1 at 0.786 0.5
-  use s_console 1 at 0 0.6
-  use s_console 1 at 1 0.6
-  use s_console 1 at 0 0.75
-  use s_console 1 at 1 0.75
+  use s_captain 1 at 0.5 0.625
+  use s_watchleft 1 at 0.13 0.25
+  use s_watchright 1 at 0.87 0.25
+  use s_watchleft 1 at 0.2 0.56
+  use s_watchright 1 at 0.8 0.56
+  use s_console 1 at 0 0.7
+  use s_console 1 at 1 0.7
+  use s_console 1 at 0 0.85
+  use s_console 1 at 1 0.85
   fill s_rail
 role s_gang gangway,hold,cargo,station,bridge,clinic,server,vault,pods 6 80 corridor
   fill s_rail s_rail s_board

@@ -711,6 +711,13 @@ differs with every game, the order and the neighbours do not.
   metres north of a platform open for what hangs beside it. After it the rooms that open off it: `+` behind
   a door, with a champion and lockers, `:` plain. `role|role` takes one of them. `@c` fires the line of trigger c on the
   way in, so what a line speaks of is there.
+- `genwealth 1 | 2 | 3` builds the rooms as large as a ship or a station would (23.12.2026; the cold-chain transport is
+  the first): 1 a poor place (a mining station), 2 an ordinary one, 3 a rich one with room to spare. A cabin is then
+  6 by 8 m instead of 10 by 12, a gangway two cells wide, the bridge 20 by 16 m; places under the open sky keep their
+  sizes. Two things go with it in a `genroom` line: the class `d`, the one deliberately huge hall of a place (32 to 40
+  by 22 to 28 m), and a size of the room's own in metres, `14x12`. In a compact plan the packs are smaller, there are
+  fewer lockers, and the generator writes `tightrooms 1` into the level: `Level::placeSets` then keeps only the doorway
+  cell itself free, and shooters and wall lamps make way for a room's furniture. Without the line nothing changes.
 - `sets ship` takes the roles from [assets/sets/ship.txt](assets/sets/ship.txt) only; each room of a plan has the role
   its line says. `bare <themes>`: walls without pipes. `genpack 111 2.0 hold cargo`: that pack in rooms of these themes
   only.

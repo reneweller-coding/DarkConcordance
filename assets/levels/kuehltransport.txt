@@ -51,23 +51,24 @@ endfilm  act2
 bossmusic boss2
 
 genrooms      16
+genwealth     2
 genside       6
 gensize       12 18 10 14
 gensection 1  sec.l13_fracht gravity 3.0 lamp cold 0.8
 genroom  schleuse hold m  : ausruestung station s
 genroom  laderaum hold l
 genroom  kernlager hold l @c =+  + kernlager hold s
-genroom  umschlagraum hold m  : laderaum hold s ?0.6
-genroom  laderaum hold l @d =_
+genroom  umschlagraum hold m 14x12  : laderaum hold s ?0.6
+genroom  laderaum hold d @d =_
 gensection 2  sec.l13_verbindung gravity 6.0
 genroom  verbindung station g
 gensection 3  sec.l13_technik lamp key 0.8
 genroom  lebenserhaltung server m
-genroom  maschinenraum station m  + bordwerkstatt station s
+genroom  maschinenraum station m 14x12  + bordwerkstatt station s
 gensection 4  sec.l13_ring lamp soft 0.8
 genroom  frachtbuero gangway s @e
 genroom  ringgang gangway g  : kabine pods k  + kabine pods k  : krankenstation clinic s
-genroom  messe vault m  : kombuese vault k
+genroom  messe vault m 12x10  : kombuese vault k
 genroom  ringgang gangway g  : kabine pods k  + waffenkammer gangway k
 gensection 5  sec.l13_bruecke lamp key 0.8
 genroom  bordwache gangway m

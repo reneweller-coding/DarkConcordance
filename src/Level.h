@@ -602,6 +602,7 @@ public:
         int m_from, m_to;   ///< the sections before and behind it
     };
     std::map<int, Section>       m_sections;         ///< by number (none: a place without)
+    bool                         m_tight = false;    ///< its rooms are as small as rooms aboard ("tightrooms": the generator says so)
     std::vector<RoleRect>        m_roles;            ///< its rooms and corridors by what they are for (a plan's)
     std::vector<Bulkhead>        m_bulkheads;        ///< the doors between its sections
     unsigned long long           m_bare = 0;         ///< themes whose walls run no pipes here ("bare gangway clinic")
