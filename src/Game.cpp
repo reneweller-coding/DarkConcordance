@@ -1125,6 +1125,13 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
         }
     lap( "rest" );
     m_loadMs = (float)( ( GetTime() - start ) * 1000.0 );
+    // Who waits here, by name (for the tests; the later squads are not in it, a boss by its variant's number).
+    std::map<std::string, int> who;
+    for ( const Foe &f : m_foes )
+        ++who[f.m_kind == FoeE::TAXATOR ? "boss." + std::to_string( f.m_variant ) : std::string( foeNoun( f ) )];
+    std::string names;
+    for ( const auto &w : who ) names += " " + w.first + "=" + std::to_string( w.second );
+    TraceLog( LOG_WARNING, "FOES: %d%s", (int)m_foes.size(), names.c_str() );
     TraceLog( LOG_WARNING, "LOAD: %s in %.0f ms:%s", level.c_str(), m_loadMs, laps.c_str() );
     return true;
 }
