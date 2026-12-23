@@ -18,9 +18,13 @@ set hdfarm1 middle 12 2
   piece hdfarm 0 -1
 set hdtunnel middle 8 4
   piece hdtunnel 0 0
+set hdtunnel1 free 6 2
+  piece hdtunnel 0 0
 set hdwell middle 6 4
   piece hdwell 0 0
 set hdtrailer middle 8 4
+  piece hdtrailer 0 0
+set hdtrailer1 free 6 2
   piece hdtrailer 0 0
 set hdburnt middle 8 4
   piece hdburnt 0 0
@@ -37,6 +41,8 @@ set hdtent middle 8 4
 set hdmast middle 6 6
   piece hdmast 0 0
 set hdtank middle 8 4
+  piece hdtank 0 0
+set hdtank1 free 6 2
   piece hdtank 0 0
 set hdradio middle 6 4
   piece hdradio 0 0
@@ -156,6 +162,7 @@ role bauernhaus dusk 26 500
 role folientunnel dusk 26 500
   camera 1.1
   use hdtunnel 1 at 0.5 0.45
+  or hdtunnel1
   use hdtools 2
   use hdline 2
   fill hdtools_wall hdline_wall
@@ -170,6 +177,7 @@ role brunnen dusk 26 500
 role hausrat dusk 26 500
   camera 1.1
   use hdtrailer 1 at 0.5 0.45
+  or hdtrailer1
   use hdcrates 3
   use hdheap 2
   fill hdcrates_wall hdheap_wall
@@ -235,6 +243,7 @@ role wassertanks dusk 26 500
   light cold 0.5
   camera 1.12
   use hdtank 1 at 0.5 0.45
+  or hdtank1
   use hdfrost 3
   use hdsnow 2
   fill hdfrost_wall hdsnow_wall

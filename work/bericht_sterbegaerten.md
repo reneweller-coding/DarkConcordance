@@ -12,3 +12,6 @@ Measured: plancheck 200 seeds 0 failed (15 rooms); leitstueck 22-27: 90 rooms, n
 share 22-36 %; median brightness 76-133 of 255; normal seeds 7/8 finished, 0/1 deaths; hard seed 9 finished, 1 death.
 Open: waterfalls stand beyond the north wall only and are not part of this work; the parcours rooms have bare squares up
 to 9 m; the price board reads small from the camera.
+
+
+**Later round (23.12).** The forecourt is one paving of pale slabs with thin joints and a pink line through the gate. The last entry is now a hall of its own (`gartenarena arena b @g`, with a floor sign), so the changing room is an ordinary room again. Autopilot, deaths: normal 7/8 0/0, hard 9/10/11 2/0/1. plancheck 200 seeds: 0 failed. Furnished share under 25 %: spindraum 22, karrenhof 24.

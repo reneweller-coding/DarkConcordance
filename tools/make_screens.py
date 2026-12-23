@@ -1359,6 +1359,34 @@ def more_signs():
         sign( role, draw, k )
 
 
+def hall_signs():
+    """The signs before the four halls where the fights end."""
+    def scales( d ):
+        d.rectangle( ( 244, 96, 268, 410 ), fill=255 )
+        d.rectangle( ( 172, 404, 340, 434 ), fill=255 )
+        d.line( ( 104, 150, 408, 150 ), fill=255, width=24 )
+        for x in ( 112, 400 ):
+            d.chord( ( x - 66, 200, x + 66, 308 ), 0, 180, fill=255 )
+            d.line( ( x, 150, x, 254 ), fill=255, width=10 )
+
+    def ring( d ):
+        d.ellipse( ( 90, 90, 422, 422 ), outline=255, width=36 )
+        poly( d, [( 256, 150 ), ( 350, 340 ), ( 162, 340 )] )
+
+    def column( d ):
+        for x, y in ( ( 130, 180 ), ( 256, 120 ), ( 382, 180 ) ):
+            d.ellipse( ( x - 46, y - 46, x + 46, y + 46 ), fill=255 )
+            d.line( ( x, y, x, 420 ), fill=255, width=22 )
+
+    def core( d ):
+        poly( d, [( 256, 80 ), ( 408, 256 ), ( 256, 432 ), ( 104, 256 )] )
+        d.ellipse( ( 196, 196, 316, 316 ), fill=0 )
+
+    for role, draw, k in ( ( "taxatorplatz", scales, ( 240, 176, 72 ) ), ( "gartenarena", ring, ( 232, 104, 78 ) ),
+                           ( "kolonnenhalle", column, ( 240, 186, 78 ) ), ( "kernkammer", core, ( 128, 224, 208 ) ) ):
+        sign( role, draw, k )
+
+
 def inner_signs():
     """At the doors of the hearing, of the core, of the Mill, of the moon."""
     def star( d, x, y, r, n=8, inner=0.5, fill=255 ):
@@ -2400,6 +2428,7 @@ def main():
     inner_places()
     signs()
     more_signs()
+    hall_signs()
     inner_signs()
     open_places()
     open_signs()

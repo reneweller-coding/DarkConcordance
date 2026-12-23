@@ -22,3 +22,6 @@ kennels a run, the well a trough and a hand cart. Camp floods are white. New sec
 (Game::lighting): the night side takes a quarter of it, the ambient light and haze turn blue.
 Open: on the night side the ground still shows its red hue under the lamps; in one seed the notice board's room shows the
 board badly from the hero's place in the middle.
+
+
+**Later round (23.12).** The recipe's last entry is now a hall of its own for the Taxator (`taxatorplatz dusk b @g`, with a floor sign before it), so the fuel depot is an ordinary room again. Smaller free variants of the tunnel, trailer and tank sets back up three rooms that lost their landmark in 3 of 384 (seeds 22, 23, 26; 0 after the fix). Autopilot, deaths: normal 7/8 0/0, hard 9/10/11 0/0/4. plancheck 200 seeds: 0 failed.

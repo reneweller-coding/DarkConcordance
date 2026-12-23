@@ -6,10 +6,10 @@
 # What each room is known by from its door.
 set bnore free 10 4
   piece bnore 0 -0.3
-set bnlamp wall 8 2
+set bnlamp wall 6 2
   piece bnlamp 0 0
-set bnlamp1 free 8 2
-  piece bnlamp 0 -0.6
+set bnlamp1 free 6 2
+  piece bnlamp 0 -0.4
 set bndome middle 6 6
   piece bndome 0 0
 set bnclimb free 8 6
@@ -107,14 +107,12 @@ role grubenbahnhof moon 40 500
   use bnbins 2
   fill bnsleepers_wall bnbins_wall
   centre bnsleepers bnbins
-role lampenstube works 26 200
-  light amber 0.7
+role lampenstube works 12 200
+  light amber 0.8
+  camera 1.3
   use bnlamp 1 at 0.5 0
   or bnlamp1
-  use s_bench 1
-  use s_lockers 1
-  fill s_lockers s_bench s_shelf
-  centre s_counter
+  fill s_lockers s_shelf
 role kuppelhaus moon 40 500
   camera 1.15
   use bndome 1 at 0.5 0.4
@@ -182,7 +180,7 @@ role stollen works,moon 40 500
   fill bntubs_wall bnrubble_wall
   centre bntubs bnrubble
 role verweigerer works,moon 40 500
-  light soft 1.6
+  light soft 2.2
   camera 1.1
   use bncamp 1 at 0.5 0.45
   use s_bunk 2

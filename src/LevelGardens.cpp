@@ -65,10 +65,20 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
         // The entrance: two striped towers with pennants, an arch six metres wide between them with the park's lit name
         // across it, three turnstiles under it, a paved forecourt with queue rails, a ticket booth to the left and one
         // to the right with the price list of deaths.
-        for ( int i = 0; i < 9; ++i )
-            for ( int k = 0; k < 4; ++k )
-                box( enamel, ( i + k ) % 2 ? Gravel : Snow, place( -3.6f + i * 0.9f, 0.015f, -0.4f + k * 0.9f ), 0.43f,
-                     0.012f, 0.43f );
+        // The forecourt: pale slabs in running bond with thin joints, a pink line inlaid leading through the gate.
+        box( enamel, { 150, 144, 136, 255 }, place( 0.0f, 0.008f, 0.95f ), 4.1f, 0.006f, 1.82f );
+        for ( int k = 0; k < 4; ++k )
+        {
+            const float z = -0.42f + k * 0.91f, shift = ( k % 2 ) ? 0.68f : 0.0f;
+            for ( float x = -4.08f - shift; x < 4.08f; x += 1.36f )
+            {
+                const float lo = std::max( x, -4.08f ), hi = std::min( x + 1.34f, 4.08f );
+                if ( hi - lo > 0.1f )
+                    box( enamel, { 200, 194, 182, 255 }, place( ( lo + hi ) * 0.5f, 0.018f, z ), ( hi - lo ) * 0.5f,
+                         0.008f, 0.445f );
+            }
+        }
+        box( enamel, Rose, place( 0.0f, 0.03f, 0.95f ), 0.09f, 0.006f, 1.82f );
         for ( float s : { -1.0f, 1.0f } )
         {
             const float x = s * 3.5f;

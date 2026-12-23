@@ -27,7 +27,7 @@ view     planet
 planet   mill 0.9
 star     -900 3000 -7000 2600
 sundir   0.4 -0.7 0.4
-suncolor 2.2 1.9 1.6
+suncolor 0.55 0.48 0.41
 faction  concession
 area     23
 next     unzu4.txt
@@ -38,12 +38,12 @@ bossmusic boss2
 npcafter zoegernd bossdead
 autotalk zoegernd
 
-genrooms      15
+genrooms      16
 genside       6
 gensize       12 18 10 14
 # Nach Plan: Grubenbahnhof, leere Stadt, Schnittfeld, alte Mine, Massetreiber (assets/sets/brannt.txt).
 gensection 1  sec.l21_bahnhof
-genroom  grubenbahnhof moon l  : lampenstube works m
+genroom  grubenbahnhof moon l  : lampenstube works s
 gensection 2  sec.l21_stadt
 genroom  kuppelhaus moon l
 genroom  schulhof moon l
@@ -59,6 +59,7 @@ genroom  stollen works l
 genroom  verweigerer works l
 gensection 5  sec.l21_treiber
 genroom  spulenmund moon l  : ladewiege moon l
+genroom  kolonnenhalle works b
 gentheme      moon moon moon works
 genwild       moon
 genoutdoor    moon

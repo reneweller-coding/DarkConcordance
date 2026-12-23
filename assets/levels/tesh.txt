@@ -33,7 +33,7 @@ music    tesh
 bossmusic boss2
 npcafter pell bossdead
 
-genrooms      16
+genrooms      17
 genside       6
 gensize       12 18 10 15
 # Nach Plan: Bergungslager, die Hallen, die tiefen Hallen, Zerlegeplatz, die inneren Räume (assets/sets/tesh.txt).
@@ -53,7 +53,8 @@ genroom  foerderband alien l
 gensection 5  sec.l10_innen
 genroom  zaehlwand alien l
 genroom  wiege alien l
-genroom  horchtrichter alien l @g
+genroom  horchtrichter alien l
+genroom  kernkammer alien b @g
 gentheme      alien alien alien works alien
 genstarttheme works
 genarenatheme alien

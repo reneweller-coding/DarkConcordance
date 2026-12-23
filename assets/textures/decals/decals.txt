@@ -274,6 +274,7 @@ decal sign_flugleitung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_foerderbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_frachtbuero floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_garkueche floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_gartenarena floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_gedenkraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_geraetedeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_geschuetzgasse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -292,6 +293,7 @@ decal sign_kabine floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kaelteschleuse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kaeltezentrale floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_kernkammer floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernlager floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernsaal floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kernwerkstatt floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -299,6 +301,7 @@ decal sign_kinderdeck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kojen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kokillen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kolonnen floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_kolonnenhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kombuese floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kopfstueck floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_kranbahn floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
@@ -364,6 +367,7 @@ decal sign_stromverteilung floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_taktraum floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_tauschleuse floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_taxatorhalle floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
+decal sign_taxatorplatz floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_torsegment floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_traegerlager floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60
 decal sign_tresor floor 1.00 1.000 1.60 0.70 0.0 a 0.60 0.60 0.60

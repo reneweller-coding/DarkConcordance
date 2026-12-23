@@ -20,6 +20,8 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
     const Vector4 Teal = { 0.9f, 5.0f, 4.4f, 0.0f }, Violet = { 3.0f, 1.8f, 6.0f, 0.0f },
                   White = { 6.0f, 6.2f, 6.8f, 0.0f }, Warm = { 6.0f, 3.4f, 1.2f, 0.0f },
                   Cut = { 9.0f, 2.6f, 0.4f, 0.0f };
+    // (The small things give a third of the light: the one large thing of a hall is the brightest.)
+    const Vector4 Teal3 = { 0.3f, 1.65f, 1.47f, 0.0f }, Violet3 = { 1.0f, 0.6f, 2.0f, 0.0f };
     MeshBuilder  &metal = m_kit.m_metal, &enamel = m_kit.m_enamel, &cloth = m_kit.m_cloth;
     m_painted = true;
 
@@ -518,7 +520,7 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
         {
             const float x = -0.7f + i * 0.7f, h = 0.9f + 0.45f * i;
             soft( enamel, i == 1 ? Deep : Void, place( x, h * 0.9f, 0.0f, 0.3f, -0.0f ), 0.1f, h, 0.42f, 0.09f );
-            vein( { { x + 0.11f, 0.15f, 0.2f }, { x + 0.11f, 1.7f * h, 0.1f } }, i % 2 ? Violet : Teal, 0.022f, 14 );
+            vein( { { x + 0.11f, 0.15f, 0.2f }, { x + 0.11f, 1.7f * h, 0.1f } }, i % 2 ? Violet3 : Teal3, 0.022f, 14 );
         }
         block( 0.0f, 0.0f, 0.95f );
     }
@@ -534,7 +536,7 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
             for ( int k = 0; k <= 22; ++k )
                 ring.push_back( { d[i][0] + d[i][2] * 0.66f * cosf( k * PI / 11.0f ), 0.15f,
                                   d[i][1] + d[i][2] * 0.66f * sinf( k * PI / 11.0f ) } );
-            vein( ring, ( i + v ) % 2 ? Violet : Teal, 0.022f, 1 );
+            vein( ring, ( i + v ) % 2 ? Violet3 : Teal3, 0.022f, 1 );
         }
     }
     else if ( name == "tsarch" )
@@ -544,7 +546,7 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
         std::vector<Vector3> in;
         for ( int k = 0; k <= 20; ++k )
             in.push_back( { 0.98f * cosf( k * PI / 20.0f ), 0.98f * sinf( k * PI / 20.0f ), 0.0f } );
-        vein( in, v % 2 ? Teal : Violet, 0.025f, 2 );
+        vein( in, v % 2 ? Teal3 : Violet3, 0.025f, 2 );
         for ( float x : { -1.25f, 1.25f } )
         {
             lathe( enamel, Deep, x, 0.0f, 0.0f, { { 0.42f, 0.0f }, { 0.28f, 0.14f }, { 0.0f, 0.2f } }, 18 );
@@ -559,7 +561,7 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
         {
             const float r = 0.5f - 0.08f * i;
             ball( enamel, i % 2 ? Deep : Void, x, r + 0.22f, 0.0f, { r, r, r }, 0.0f, 14 );
-            glow( x, 0.02f, 0.0f, { r * 0.6f, 0.008f, r * 0.6f }, i % 2 ? Violet : Teal );
+            glow( x, 0.02f, 0.0f, { r * 0.6f, 0.008f, r * 0.6f }, i % 2 ? Violet3 : Teal3 );
             x += r + 0.38f - 0.03f * i;
         }
         block( -0.5f, 0.0f, 0.7f );
@@ -603,8 +605,8 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
         std::vector<Vector3> ring;
         for ( int i = 0; i <= 20; ++i )
             ring.push_back( { 0.33f * s * cosf( i * PI / 10.0f ), 0.72f * s, 0.33f * s * sinf( i * PI / 10.0f ) } );
-        vein( ring, v % 3 ? Teal : Violet, 0.022f, 2 );
-        light( 0.0f, 1.6f * s, 0.4f, "key", 2.6f, 3.6f );
+        vein( ring, v % 3 ? Teal3 : Violet3, 0.022f, 2 );
+        light( 0.0f, 1.6f * s, 0.4f, "key", 0.9f, 3.6f );
         block( 0.0f, 0.0f, 0.65f * s );
     }
     else if ( name == "tsworklamp" )

@@ -44,8 +44,41 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
         glow( x, high - 0.08f, z + 0.2f, { 0.13f, 0.04f, 0.09f }, White );
     };
 
+    // Two wheel tracks pressed into the dust, winding from one point to another.
+    auto tracks = [&]( float x0, float z0, float x1, float z1 )
+    {
+        const float len = sqrtf( ( x1 - x0 ) * ( x1 - x0 ) + ( z1 - z0 ) * ( z1 - z0 ) );
+        const float dx = ( x1 - x0 ) / len, dz = ( z1 - z0 ) / len;
+        for ( int i = 0; i * 0.3f < len; ++i )
+        {
+            const float t = i * 0.3f, bend = 0.35f * sinf( t * 0.55f );
+            for ( float side : { -0.55f, 0.55f } )
+                box( enamel, { 74, 70, 68, 255 },
+                     place( x0 + dx * t - dz * ( side + bend ), 0.012f, z0 + dz * t + dx * ( side + bend ),
+                            atan2f( dx, dz ) - 0.19f * cosf( t * 0.55f ) ),
+                     0.14f, 0.006f, 0.1f );
+        }
+    };
+    // Ground burnt black round a cut, crumbs still glowing in it.
+    auto scorch = [&]( float x, float z, float rx, float rz )
+    {
+        for ( int i = 0; i < 70; ++i )
+        {
+            const float a = i * 2.39996f, d = 0.75f + 0.45f * rnd( i + 300 ), r = 0.22f + 0.3f * rnd( i + 370 );
+            ball( enamel, i % 3 ? Color{ 46, 40, 38, 255 } : Color{ 66, 52, 44, 255 }, x + rx * d * cosf( a ), 0.0f,
+                  z + rz * d * sinf( a ), { r, 0.014f, r * 0.8f }, 0.8f, 6 );
+            if ( i % 9 == 0 )
+                glow( x + rx * d * cosf( a ), 0.02f, z + rz * d * sinf( a ), { 0.05f, 0.008f, 0.05f }, Melt );
+        }
+    };
+
     if ( name == "bnore" )
     {
+        tracks( -7.0f, 2.6f, 7.0f, 3.4f );
+        tracks( -1.5f, 2.4f, -3.5f, 7.0f );
+        for ( float z : { -0.7f, 0.1f } ) box( metal, Iron, place( 0.0f, 0.03f, z ), 9.0f, 0.02f, 0.05f );
+        for ( int i = 0; i < 24; ++i )
+            if ( i < 6 || i > 17 ) box( metal, Dark, place( -9.0f + i * 0.78f, 0.015f, -0.3f ), 0.16f, 0.012f, 0.75f );
         // The ore train: three hoppers full of glittering rock on rails, at a platform of treadplate with a signal.
         for ( float z : { -0.7f, 0.1f } ) box( metal, Steel, place( 0.0f, 0.06f, z ), 4.6f, 0.05f, 0.05f );
         for ( int i = 0; i < 12; ++i )
@@ -85,45 +118,31 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bnlamp" )
     {
-        // The lamp room: racks of miners' lamps charging in rows, the tally board with its brass discs.
-        soft( metal, Dark, place( -1.6f, 1.3f, 0.2f ), 2.0f, 1.3f, 0.15f, 0.04f );
+        // The lamp room's wall: six metres of board, the miners' lamps charging in four rows, many hooks empty.
+        soft( metal, Iron, place( 0.0f, 1.45f, 0.0f ), 3.1f, 1.45f, 0.12f, 0.04f );
+        soft( enamel, Ochre, place( 0.0f, 2.98f, 0.1f ), 3.2f, 0.09f, 0.2f, 0.03f );
         for ( int r = 0; r < 4; ++r )
         {
-            box( metal, Steel, place( -1.6f, 0.45f + r * 0.6f, 0.5f ), 1.95f, 0.025f, 0.2f );
-            for ( int i = 0; i < 9; ++i )
+            box( metal, Steel, place( 0.0f, 0.5f + r * 0.62f, 0.2f ), 2.95f, 0.025f, 0.1f );
+            for ( int i = 0; i < 11; ++i )
             {
-                if ( rnd( r * 9 + i ) > 0.82f ) continue;
-                const float x = -3.35f + i * 0.44f, y = 0.6f + r * 0.6f;
-                cyl( enamel, Ochre, x, y - 0.1f, 0.5f, 0.13f, 0.2f, 14 );
-                drum( metal, Steel, x, y, 0.64f, 0.1f, 0.05f, 0.0f, 14 );
-                glow( x, y, 0.68f, { 0.06f, 0.06f, 0.012f },
-                      rnd( r + i * 13 ) > 0.4f ? Warm : Vector4{ 1.0f, 0.6f, 0.3f, 0.0f } );
+                const float x = -2.7f + i * 0.54f, y = 0.72f + r * 0.62f;
+                cyl( metal, Steel, x, y + 0.13f, 0.2f, 0.014f, 0.1f, 6 );
+                if ( rnd( r * 11 + i ) > 0.74f ) continue;
+                cyl( enamel, Ochre, x, y - 0.14f, 0.25f, 0.13f, 0.22f, 14 );
+                drum( metal, Dark, x, y, 0.38f, 0.11f, 0.05f, 0.0f, 14 );
+                glow( x, y, 0.42f, { 0.075f, 0.075f, 0.012f }, Warm );
+                pipe( cloth, Black, { { x, y - 0.14f, 0.3f }, { x + 0.1f, y - 0.3f, 0.24f } }, 0.018f );
             }
         }
-        soft( metal, Iron, place( 2.0f, 1.55f, 0.14f ), 1.35f, 1.0f, 0.06f, 0.03f );
-        for ( int r = 0; r < 5; ++r )
-            for ( int i = 0; i < 8; ++i )
-            {
-                const float x = 0.95f + i * 0.3f, y = 0.85f + r * 0.36f;
-                cyl( metal, Steel, x, y, 0.22f, 0.012f, 0.1f, 6 );
-                if ( rnd( 100 + r * 8 + i ) > 0.45f )
-                    drum( enamel, Ochre, x, y - 0.02f, 0.27f, 0.095f, 0.02f, 0.0f, 14 );
-            }
-        soft( enamel, Green2, place( 2.0f, 0.42f, 0.75f ), 1.2f, 0.42f, 0.38f, 0.04f );
-        soft( metal, Steel, place( 2.0f, 0.87f, 0.75f ), 1.27f, 0.03f, 0.44f, 0.015f );
-        for ( int i = 0; i < 3; ++i )
-        {
-            ball( enamel, i == 1 ? Red2 : Ochre, 1.3f + i * 0.6f, 1.06f, 0.75f, { 0.2f, 0.15f, 0.22f } );
-            drum( metal, Steel, 1.3f + i * 0.6f, 1.06f, 0.98f, 0.06f, 0.05f, 0.0f, 10 );
-        }
-        light( -1.6f, 1.4f, 1.6f, "amber", 5.0f, 5.0f );
-        light( 2.0f, 2.6f, 1.6f, "cold", 3.8f, 5.0f );
-        for ( int i = 0; i < 4; ++i ) block( -3.0f + i * 1.0f, 0.3f, 0.55f );
-        block( 1.4f, 0.75f, 0.55f );
-        block( 2.6f, 0.75f, 0.55f );
+        light( -1.8f, 2.4f, 1.4f, "amber", 5.0f, 4.6f );
+        light( 1.8f, 2.4f, 1.4f, "amber", 5.0f, 4.6f );
+        light( 0.0f, 3.2f, 2.2f, "soft", 4.0f, 6.0f );
+        for ( int i = 0; i < 6; ++i ) block( -2.5f + i * 1.0f, 0.1f, 0.5f );
     }
     else if ( name == "bndome" )
     {
+        tracks( 0.4f, 2.4f, 4.5f, 6.0f );
         const Mark from = mark();
         // A dome house, its front half gone so one sees the table still set: cups, a pot, chairs pushed back.
         cyl( enamel, Ash, 0.0f, 0.0f, 0.0f, 2.6f, 0.12f, 40 );
@@ -276,6 +295,7 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bncut" )
     {
+        scorch( 0.0f, 0.0f, 4.4f, 1.9f );
         // The cut: a slot through the crust, its walls glowing down into the fire, the fresh edge with its hot lip, a
         // warning fence along the near side.
         for ( int i = 0; i < 16; ++i )
@@ -313,6 +333,8 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bngantry" )
     {
+        tracks( -6.0f, 2.2f, 6.0f, 3.0f );
+        scorch( 0.0f, 0.4f, 1.5f, 1.1f );
         const Mark from = mark();
         // The cutting head on its gantry: two legs on tracks, a bridge with the laser head, its red beam into a glowing
         // bite, cables in loops.
@@ -351,6 +373,7 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bnpegs" )
     {
+        tracks( -6.0f, 3.0f, 6.0f, 1.6f );
         const Mark from = mark();
         // The survey: a field of red and white poles with strings between them, a theodolite on its tripod, the plan on
         // a folding table: the line that runs through the mine.
@@ -388,6 +411,7 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bnblock" )
     {
+        scorch( 0.0f, 0.0f, 3.1f, 2.4f );
         const Mark from = mark();
         // The lifted block: a piece of the moon as large as a house, hanging over the hole it left, the hole glowing.
         for ( int i = 0; i < 26; ++i )
@@ -555,7 +579,9 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
         for ( int i = 0; i < 4; ++i )
             soft( cloth, i % 2 ? Green2 : Ash, place( -2.4f + i * 1.15f, 0.1f, 1.45f, 0.2f * i ), 0.46f, 0.08f, 0.28f,
                   0.06f );
-        light( 1.9f, 0.9f, 1.4f, "fire", 6.0f, 5.0f, 0.2f );
+        light( 1.9f, 0.9f, 1.4f, "fire", 10.0f, 6.0f, 0.2f );
+        light( -2.0f, 1.7f, 0.6f, "amber", 6.0f, 4.6f );
+        light( 0.0f, 1.7f, 1.6f, "amber", 5.0f, 4.6f );
         light( -1.4f, 2.6f, 0.6f, "amber", 4.0f, 5.0f );
         light( 0.0f, 3.0f, 2.2f, "cold", 2.4f, 5.4f );
         for ( int i = 0; i < 3; ++i ) block( -2.6f + i * 1.45f, -0.85f, 0.65f );
@@ -604,6 +630,7 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bncoils" )
     {
+        tracks( 0.5f, 1.8f, -2.0f, 7.0f );
         // The mass driver's mouth: coils in a row, one behind the other, over a rail, a slug waiting in the first.
         soft( metal, Dark, place( 0.0f, 0.18f, 0.0f ), 4.1f, 0.18f, 1.0f, 0.04f );
         for ( float z : { -0.34f, 0.34f } ) box( metal, Steel, place( 0.0f, 0.42f, z ), 4.1f, 0.07f, 0.07f );
@@ -642,6 +669,7 @@ bool Level::PieceFrame::brannt( const std::string &name, unsigned v )
     }
     else if ( name == "bncradle" )
     {
+        tracks( -5.5f, 2.6f, 5.5f, 2.2f );
         const Mark from = mark();
         // The loading cradle: a block of crust in the arms of a tipping trough, its pistons, the warning lamps.
         soft( metal, Dark, place( 0.0f, 0.2f, 0.0f ), 2.5f, 0.2f, 1.4f, 0.05f );

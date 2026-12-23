@@ -37,7 +37,7 @@ music    halden
 bossmusic boss2
 npcafter okafor bossdead
 
-genrooms      15
+genrooms      16
 genside       6
 gensize       12 18 10 15
 # Der Ort ist nach Plan gebaut: Landefeld, Siedlung, Räumung, Lager, Nachtseite (assets/sets/halden.txt).
@@ -58,7 +58,8 @@ genroom  wohncontainer dusk l  : sanizelt dusk m
 genroom  appellhof dusk l
 gensection 5  sec.l8_nacht lamp cold 0.55 sun 0.25
 genroom  wassertanks dusk m  : sendemast dusk m
-genroom  flammerlager dusk m @g
+genroom  flammerlager dusk m
+genroom  taxatorplatz dusk b @g
 gentheme      dusk dusk street street cargo dusk
 genwild       dusk
 genoutdoor    dusk street
