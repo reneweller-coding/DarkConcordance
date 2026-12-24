@@ -102,7 +102,7 @@ Erfahrung bringt Stufen bis 40 und mit jeder Stufe einen Fähigkeitspunkt. Jeder
 
 # Kampf
 
-Die Gegner kommen in Familien: Bewohner der Orte, Maschinen, Truppen der Konzession, des Kollegiums und anderer. Jede Familie hat drei Stufen; dazu kommen Champions mit eigener Gabe, Anführer, Wächter und am Ende vieler Orte ein Boss.
+Die Gegner kommen in Familien: Bewohner der Orte, Maschinen, Truppen der Konzession, des Kollegiums und anderer. Jede Familie hat drei Stufen; dazu kommen Champions mit eigener Gabe, Anführer, Wächter und am Ende vieler Orte ein Boss. Manche wirken aufeinander und auf den Raum: Feldscher holen Gefallene zurück, Zielweiser markieren dich für die Schützen, Abdichter schäumen den Weg zu, Lampenfresser trinken das Licht; beim ersten jeder Art sagt ein Hinweis, was gegen sie hilft.
 
 [shot fight] Corvin unter der Außenhaut, im Vakuum.
 

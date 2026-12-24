@@ -102,7 +102,7 @@ Experience brings levels up to 40 and a skill point with each. Every hero has fi
 
 # Combat
 
-Foes come in families: the places' own creatures, machines, the troops of the Concession, of the Collegium and others. Every family has three grades; then there are champions with a gift of their own, leaders, guardians and at the end of many places a boss.
+Foes come in families: the places' own creatures, machines, the troops of the Concession, of the Collegium and others. Every family has three grades; then there are champions with a gift of their own, leaders, guardians and at the end of many places a boss. Some act on each other and on the room: field surgeons bring the fallen back, spotters mark you for the shooters, sealers foam up the way, lamp eaters drink the light; the first of each comes with a hint how to deal with it.
 
 [shot fight] Corvin under the outer hull, in vacuum.
 

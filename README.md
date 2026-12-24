@@ -18,13 +18,13 @@ the stations between the missions, gather gear, rise in rank and decide in the e
 **Windows, Linux and the Steam Deck**, free and open source under the AGPL-3.0. English and German: menus, subtitles
 and voices.
 
-![Dorra on the Outer Skin, a red dwarf below](docs/screenshots/en/outer_hull.jpg)
+![Dorra at the coolant station on the Outer Skin, a red dwarf below](docs/screenshots/en/outer_hull.jpg)
 
 ## Download
 
-**[DarkConcordance-1.2.1-windows-x64.zip](https://github.com/reneweller-coding/DarkConcordance/releases/download/v1.2.1/DarkConcordance-1.2.1-windows-x64.zip)**
+**[DarkConcordance-2.0.0-windows-x64.zip](https://github.com/reneweller-coding/DarkConcordance/releases/download/v2.0.0/DarkConcordance-2.0.0-windows-x64.zip)**
 (about 1 GB) for Windows 10 and 11: unpack it anywhere and start `DarkConcordance.exe`, nothing to install. The
-**[Linux archive](https://github.com/reneweller-coding/DarkConcordance/releases/download/v1.2.1/DarkConcordance-1.2.1-linux-x86_64.tar.gz)**
+**[Linux archive](https://github.com/reneweller-coding/DarkConcordance/releases/download/v2.0.0/DarkConcordance-2.0.0-linux-x86_64.tar.gz)**
 runs on any x86-64 distribution with glibc 2.35 or newer, SteamOS included (add `DarkConcordance` to Steam as a
 non-Steam game). Both carry the manual (English and German PDF), the player's readme, the credits and the licence.
 The same packages are on **[itch.io](https://reneweller-coding.itch.io/dark-concordance)**.
@@ -44,12 +44,14 @@ with at most 40 frames a second. The program is not code-signed: Windows' SmartS
 
 | | |
 |:---:|:---:|
-| ![The Drowned Quarter](docs/screenshots/en/drowned.jpg) | ![Seren, the Glass Sea](docs/screenshots/en/glass_sea.jpg) |
-| The Drowned Quarter: Dorra's shield against the guards | Seren, the Glass Sea: ice that breaks |
-| ![The star lifter of Kael](docs/screenshots/en/star_lifter.jpg) | ![The Ore Stream](docs/screenshots/en/ore_stream.jpg) |
-| The star lifter of Kael | The Ore Stream: containers in open space |
-| ![The Wanderer](docs/screenshots/en/wanderer.jpg) | ![Ione in the Depths](docs/screenshots/en/depths.jpg) |
-| The Wanderer: a sniper's laser in the dark | Ione and her drones in the Depths |
+| ![The Marrow Market](docs/screenshots/en/marrow_market.jpg) | ![The Drowned Quarter](docs/screenshots/en/drowned.jpg) |
+| The Marrow Market: a cookshop, and those who came to collect | The Drowned Quarter: Dorra by the water bar |
+| ![Seren, the Glass Sea](docs/screenshots/en/glass_sea.jpg) | ![The star lifter of Kael](docs/screenshots/en/star_lifter.jpg) |
+| Seren, the Glass Sea: ice that breaks | The star lifter of Kael |
+| ![The Ore Stream](docs/screenshots/en/ore_stream.jpg) | ![The Wanderer](docs/screenshots/en/wanderer.jpg) |
+| The Ore Stream: decks in open space | The Wanderer: a sniper's laser in the dark |
+| ![The Dying Gardens](docs/screenshots/en/gardens.jpg) | ![Ione in the Depths](docs/screenshots/en/depths.jpg) |
+| The Dying Gardens: Ione and the war beasts | Ione and her drones in the Depths |
 | ![Ysolde Varn](docs/screenshots/en/talk.jpg) | ![The inventory](docs/screenshots/en/inventory.jpg) |
 | Velm, the Third Drum: Ysolde Varn | The inventory |
 
@@ -59,7 +61,11 @@ with at most 40 frames a second. The program is not code-signed: Windows' SmartS
   Ione Sarrath (drones), each with their own skills, gear and tale.
 - **A prologue and four acts** with three endings; stations between the missions with people to talk to, traders,
   a workshop and jobs.
-- **Places put together anew** on most visits, each with its own wonder and danger: vacuum, water, heat and frost.
+- **Places put together anew** on most visits, each built to a plan of its own – airlocks, bunks, galleys, workshops,
+  holds and bridges where a ship or a station would have them – with its own wonder and danger: vacuum, water, heat
+  and frost.
+- **Enemies that work together:** field surgeons bring the fallen back, spotters mark you for the others, sealers foam
+  up the way, lamp eaters drink the light. People bleed and cry out when they are hit; the game is meant for adults.
 - **After the credits:** the endless Depths, New Game+ with everything gained, and Nightmare.
 - **Two players on one screen** (a second gamepad), **one life** (hardcore) and a **daily challenge** the same for
   everyone.

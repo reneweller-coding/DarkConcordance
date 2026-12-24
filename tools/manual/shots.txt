@@ -12,11 +12,11 @@ inventory   | --level velm.txt --hero corvin --herolevel 9 --loot 14 --warm 3 --
 skills      | --level velm.txt --hero corvin --herolevel 9 --warm 3 --panel 4
 character   | --level velm.txt --hero corvin --herolevel 9 --loot 14 --warm 3 --panel 5
 map         | --level knochenmarkt.txt --hero corvin --herolevel 5 --autoplay --warm 120 --panel 7
-hub         | --level velm.txt --hero dorra --warm 8 --photo 1.2,-0.7,-0.3
+hub         | --level velm.txt --hero dorra --warm 14
 talk        | --level velm.txt --hero dorra --warm 9 --talk ysolde
 trader      | --level velm.txt --hero corvin --warm 9 --shop 1
 workshop    | --level velm.txt --hero corvin --herolevel 9 --loot 14 --warm 9 --shop 2
 lift        | --level velm.txt --hero corvin --warm 9 --flags job1,job2,job3,done.kuehlgedaerme --shop 3
 depths      | --level tiefen.txt --hero ione --herolevel 12 --tier 3 --autoplay --warm 40
 controls    | --level velm.txt --hero corvin --warm 9 --controls
-photo       | --level velm.txt --hero ione --warm 8 --photo 0.6,-0.8,-0.5
+photo       | --level velm.txt --hero ione --warm 8 --photo 2.4,-0.8,-0.5
