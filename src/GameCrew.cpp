@@ -127,6 +127,7 @@ void Game::updateMelee( float dt, const GameInput &in, Vector2 move )
         // Bolzenmeisterin: harder bolts, sooner again.
         int r = rank( activeSkill( 1, 1 ) );
         throwBolt( BoltDamage * weaponBoost() * ( 1.0f + 0.15f * r ) * skillPower() );
+        m_bolts.back().m_grow = true;
         m_boltTimer =
             BoltCooldown *
             ( 1.0f - 0.1f * std::min( m_progress.m_weapon, 3 ) - 0.025f * std::max( 0, m_progress.m_weapon - 3 ) ) *
@@ -275,7 +276,14 @@ void Game::throwBolt( float damage, float radius )
     m_audio.play( SfxE::THROW, from, m_camTarget, 0.7f );
 }
 
-void Game::blast( Vector3 p, float damage, float radius )
+float Game::weaponGrowth() const
+{
+    if ( !m_progress.m_worn[0] ) return 1.0f;
+    const Item &weapon = m_progress.m_gear[0];
+    return itemDamage( weapon ) / itemBases()[weapon.m_base].m_damage * ( 1.0f + 0.02f * ( m_progress.m_heroLevel - 1 ) );
+}
+
+void Game::blast( Vector3 p, float damage, float radius, float plate )
 {
     if ( damage <= 0.0f ) damage = BoltDamage * weaponBoost();
     if ( radius <= 0.0f ) radius = BlastRadius;
@@ -304,7 +312,7 @@ void Game::blast( Vector3 p, float damage, float radius )
         {
             float d = Vector3Distance( p, m_parts[i].m_pos ) - m_parts[i].m_radius;
             if ( m_parts[i].m_hp > 0.0f && d < radius )
-                hitPart( i, damage * 2.0f * ( 1.0f - 0.5f * fmaxf( 0.0f, d ) / radius ), p );   // charges on plating
+                hitPart( i, damage * 2.0f * plate * ( 1.0f - 0.5f * fmaxf( 0.0f, d ) / radius ), p );   // charges on plating
         }
     // The press's parts take more: it is what the bolts are for.
     Vector3 o = m_pressModel.m_origin;
@@ -450,7 +458,7 @@ void Game::updateShots( float dt )
             m_particles.push_back( { b.m_pos, { 0.0f, 0.3f, 0.0f }, 0.3f, 0.3f, 0.025f, { 255, 160, 60, 255 }, 3 } );
         if ( done )
         {
-            blast( b.m_pos, b.m_damage, b.m_radius );
+            blast( b.m_pos, b.m_damage, b.m_radius, b.m_grow ? weaponGrowth() : 1.0f );
             m_bolts[i] = m_bolts.back();
             m_bolts.pop_back();
         }

@@ -1371,6 +1371,13 @@ shield: shots and blows from the front are stopped, a boarder's baton is thrown 
 arc at what the auto-aim picks: for gunners far off, and for the drone press's core, which hangs too high for the
 hammer; its tanks she smashes at the base. 140 health, a little slower than Corvin.
 
+**A hammer against a machine off the deck** (24.12.2026): the end machines of GameTug.cpp hang out of a hammer's
+reach, so Dorra has only the bolts there. A bolt's own damage knows the workshop but not the weapon's level, while the parts hold
+a quarter more with every area. `blast()` takes a factor for the parts, `weaponGrowth()` (the weapon's and the hero's level), and
+only the thrown bolts pass it; against people, the drone press and with every other charge nothing changed.
+Autopilot, Dorra, normal, seed 22: velm2 275 s, kael 328, erzstrom 543 (3 deaths), brannt 880 (she had not finished it in 900 before;
+the end hall is reached at 760 s, so the way is long, not the fight).
+
 ## Ione
 
 Ione Sarrath, a Concession maintenance technician until a core asked her for help, with forty micro-drones round her

@@ -625,6 +625,7 @@ private:
         float   m_life;
         float   m_damage = 0.0f;   ///< at the middle of the blast (0: a blast bolt's own)
         float   m_radius = 0.0f;   ///< the blast's reach (0: a blast bolt's own)
+        bool    m_grow = false;    ///< a hammer's bolt: on a machine's parts it grows with the weapon (weaponGrowth)
     };
     /** @brief A carbine's bolt in flight. */
     struct Shot
@@ -907,7 +908,13 @@ private:
         return m_pressModel.m_origin.x != 0.0f ? m_pressDead : m_fired.count( m_level.m_gate ) > 0;
     }
     void throwBolt( float damage = 0.0f, float radius = 0.0f );
-    void blast( Vector3 p, float damage = 0.0f, float radius = 0.0f );
+    void blast( Vector3 p, float damage = 0.0f, float radius = 0.0f, float plate = 1.0f );   ///< plate: more on a machine's parts
+    /**
+     * @brief How much the weapon's level and the hero's have made of a blow (1 with the first weapon).
+     * @details A thrown bolt's own damage does not grow with them. Off the deck's edge a machine hangs out of a hammer's
+     *          reach, its parts holding a quarter more with every area: there the bolts have to grow too.
+     */
+    float weaponGrowth() const;
     void updateBoarder( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
     void updateShots( float dt );
     void poseCrew( std::vector<Drawable> &out );
