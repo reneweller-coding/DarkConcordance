@@ -1290,7 +1290,7 @@ instead of ignoring all of it as soon as one place on the way is narrow.
 
 Where: driver knochenmarkt, verlies; medic halden, hesper, kael, kernbank, knochenmarkt, kuehltransport, leitwerk,
 seren, werft; loader aussenhaut, kuehltransport, werft; sealer arche, aussenhaut, halden; lampeater arche, ertrunken,
-verlies; tether aussenhaut, erzstrom, hesper, kael, seren; spotter halden, hesper, seren, velm2, verlies; domer
+verlies; tether aussenhaut, erzstrom, hesper, seren; spotter halden, hesper, seren, velm2, verlies; domer
 anhoerung, leitwerk, wanderer; rigger erzstrom, kael, velm2; magnet erzstrom, rechenmond, werft; ladle brannt, muehle.
 
 **Each place's own people** (24.12.2026, `work/klein/gegner_alle.py`, the first act `gegner_a1.py`): a place has two main groups

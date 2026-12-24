@@ -84,19 +84,19 @@ genarena      lance
 genvoid       1
 genoxygen     0.6
 genfeature    [  2 spulenring
-# Die Trupps der Konzession und ihre Geschütztürme, viele erst im Kampf aufgestellt. Gast: Brennschneider. Keine
+# Die Geschütztürme der Konzession, viele erst im Kampf aufgestellt, und ihre Schweren. Gast: Brennschneider. Keine
 # Drohnen.
-natives       tether medic rigger
-genpack       ETT     2.2
-genpack       $TT     1.4
-genpack       %T      1
-genpack       `T      1.6
-genpack       `$      0.7
-genpack       3TT     1.9
-genpack       3$      0.8
-genpack       ""E     1.3
-genpack       11      0.8
-genpack       ET2     1
+natives       medic rigger
+genpack       ETT     1.1
+genpack       $TT     0.8
+genpack       %T      1.8
+genpack       %%      0.7
+genpack       `T      2.3
+genpack       `$      1
+genpack       2TT     2.2
+genpack       2$      1
+genpack       ""E     1.2
+genpack       ET1     0.7
 gendensity    1.15
 genelite      0.32
 gennote       note.dose note.debt note.ione note.relay11 note.install
@@ -140,6 +140,5 @@ h_stim      | hurt
 h_lowdose   | lowmeter
 h_lance     | bossstart
 h_core11    | appear.lancecore
-h_tether    | tether
 h_medic     | medic
 h_rigger    | rigger
