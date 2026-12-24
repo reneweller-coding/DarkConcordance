@@ -190,7 +190,8 @@ inline float rayCylinder( Vector3 o, Vector3 d, Vector3 base, float r, float h )
     float disc = b * b - a * c;
     if ( disc < 0.0f ) return -1.0f;
     float t = ( -b - sqrtf( disc ) ) / a;
-    if ( t < 0.0f ) return -1.0f;
+    if ( t < 0.0f && c >= 0.0f ) return -1.0f;
+    t = fmaxf( 0.0f, t );   // (from within it: hit at once, as raySphere has it)
     float y = o.y + d.y * t;
     return ( y >= base.y && y <= base.y + h ) ? t : -1.0f;
 }

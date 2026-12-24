@@ -7,6 +7,7 @@
  * @author Rene Weller
  */
 #include "Files.h"
+#include "Ledger.h"
 #include "Game.h"
 #include "GameShared.h"
 #include "Journal.h"
@@ -115,7 +116,7 @@ const Texture2D *Game::portrait( const std::string &who )
     if ( at != m_portraits.end() ) return &at->second;
     const std::string face = m_assets + "/textures/portrait_" + who + ".png";
     if ( !FileExists( face.c_str() ) ) return nullptr;
-    Texture2D t = LoadTexture( face.c_str() );
+    Texture2D t = ownTexture( LoadTexture( face.c_str() ) );
     SetTextureFilter( t, TEXTURE_FILTER_BILINEAR );
     return &( m_portraits[who] = t );
 }

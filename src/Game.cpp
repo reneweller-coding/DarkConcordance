@@ -4,6 +4,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 
 #include "Crash.h"
 #include "Glyphs.h"
@@ -560,6 +561,7 @@ void Game::loadSurfaces( Gfx &gfx, const std::string &assets )
     m_gfx = &gfx;
     m_ownSurfaces.clear();
     ++LoadRound;
+    Ledger::book().open( true );
     std::string dir = assets + "/textures/";
     m_surfaces.resize( S_COUNT );
     auto tile = [&]( int s, const char *name, float uv, Vector4 params, float variation, Color tint = WHITE )
@@ -701,7 +703,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
     // Signs: each picture its own surface, lit a little from within so it reads in the dark.
     for ( const Sign &sign : m_level.m_signs )
     {
-        Texture2D tex = signTexture( assets, sign.m_texture );
+        Texture2D tex = ownTexture( signTexture( assets, sign.m_texture ) );
         Surface   surf = gfx.surface( tex, m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_METALNESS].texture,
                                       m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_NORMAL].texture, tex );
         surf.m_uvScale = 1.0f;
@@ -781,7 +783,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
     }
 
     Image dot = GenImageGradientRadial( 64, 64, 0.0f, WHITE, BLANK );
-    m_dot = LoadTextureFromImage( dot );
+    m_dot = ownTexture( LoadTextureFromImage( dot ) );
     UnloadImage( dot );
     Image streak = GenImageColor( 8, 64, BLANK );
     for ( int y = 0; y < 64; ++y )
@@ -790,7 +792,7 @@ bool Game::load( Gfx &gfx, const std::string &assets, const std::string &level, 
         for ( int x = 0; x < 8; ++x )
             ImageDrawPixel( &streak, x, y, { 255, 255, 255, (unsigned char)( 255 * expf( -d * d ) ) } );
     }
-    m_streak = LoadTextureFromImage( streak );
+    m_streak = ownTexture( LoadTextureFromImage( streak ) );
     SetTextureFilter( m_streak, TEXTURE_FILTER_BILINEAR );
     UnloadImage( streak );
 
@@ -1040,8 +1042,8 @@ void Game::setLanguage()
     for ( size_t i = 0; i < m_signSurfaces.size() && i < m_level.m_signs.size(); ++i )
     {
         Material &m = m_surfaces[m_signSurfaces[i]].m_material;
-        UnloadTexture( m.maps[MATERIAL_MAP_ALBEDO].texture );
-        Texture2D tex = signTexture( m_assets, m_level.m_signs[i].m_texture );
+        Ledger::book().free( m.maps[MATERIAL_MAP_ALBEDO].texture );
+        Texture2D tex = ownTexture( signTexture( m_assets, m_level.m_signs[i].m_texture ) );
         m.maps[MATERIAL_MAP_ALBEDO].texture = tex;
         m.maps[MATERIAL_MAP_EMISSION].texture = tex;
     }
@@ -1179,6 +1181,8 @@ void Game::shutdown()
     m_audio.shutdown();
     if ( m_ownFont ) UnloadFont( m_font );
     if ( m_heroShot.id ) UnloadRenderTexture( m_heroShot );
+    // Its walls, pieces, figures and pictures (the shared textures and the models stay for the next place).
+    Ledger::book().clear();
 }
 
 const char *difficultyName( DifficultyE d )
@@ -1274,11 +1278,11 @@ void Game::poseBlobs( std::vector<Drawable> &out )
                 float a = Clamp( ( 1.0f - r ) / 0.6f, 0.0f, 1.0f );
                 px[y * S + x] = { 0, 0, 0, (unsigned char)( a * a * ( 3.0f - 2.0f * a ) * 255.0f ) };
             }
-        Texture2D tex = LoadTextureFromImage( img );
+        Texture2D tex = ownTexture( LoadTextureFromImage( img ) );
         UnloadImage( img );
         SetTextureFilter( tex, TEXTURE_FILTER_BILINEAR );
         Image     o = GenImageColor( 4, 4, { 255, 230, 0, 255 } );
-        Texture2D orm = LoadTextureFromImage( o );
+        Texture2D orm = ownTexture( LoadTextureFromImage( o ) );
         UnloadImage( o );
         Surface surf = m_gfx->surface( tex, orm, m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_NORMAL].texture,
                                        Texture2D{} );
@@ -1823,6 +1827,11 @@ void Game::shootPellet( bool first )
     Vector3 right = { -fwd.z, 0.0f, fwd.x };
     Vector3 muzzle = Vector3Add( Vector3Add( m_pos, { 0.0f, 1.3f, 0.0f } ),
                                  Vector3Add( Vector3Scale( fwd, 0.75f ), Vector3Scale( right, 0.06f ) ) );
+    // An enemy closer than the muzzle: the slug starts at the chest, or it began behind the enemy and never hit it.
+    for ( const Foe &f : m_foes )
+        if ( f.m_alive && !f.m_hidden && fabsf( f.m_pos.y - m_pos.y ) < 1.5f &&
+             Vector2Distance( { f.m_pos.x, f.m_pos.z }, { m_pos.x, m_pos.z } ) < 0.75f )
+            muzzle = Vector3Add( m_pos, { fwd.x * 0.1f, 1.3f, fwd.z * 0.1f } );
     Vector3 dir = m_target.m_kind >= 0 ? Vector3Normalize( Vector3Subtract( targetPoint( m_target ), muzzle ) ) : fwd;
     float   spread = m_stats.m_spread * 2.0f + 0.012f;
     dir = Vector3Normalize(
@@ -3859,6 +3868,22 @@ void Game::autopilot( float dt, GameInput &in )
     unstick();
 }
 
+void Game::mindPens( float dt )
+{
+    // Whoever has got in between blocks (thrown there, squeezed past a crate) and pushes for two seconds without getting
+    // out: the smallest of them lets them through.
+    if ( Vector2Distance( { m_pos.x, m_pos.z }, { m_penAt.x, m_penAt.z } ) > 1.1f )
+    {
+        m_penAt = m_pos, m_penT = 0.0f;
+        return;
+    }
+    if ( hypotf( m_vel.x, m_vel.z ) > 1.0f && !m_dead ) m_penT += dt;
+    if ( m_penT < 2.0f ) return;
+    m_penT = 0.0f;
+    if ( m_level.openPen( m_pos, HeroRadius ) )
+        TraceLog( LOG_WARNING, "PENNED: %s at %.1f,%.1f t=%.0f, a block let the hero out", m_levelFile.c_str(), m_pos.x, m_pos.z, m_time );
+}
+
 void Game::update( float dt, const GameInput &inRaw )
 {
     GameInput in = inRaw;
@@ -3891,6 +3916,7 @@ void Game::update( float dt, const GameInput &inRaw )
     m_markT = fmaxf( 0.0f, m_markT - dt );
     m_time += dt;
     m_titleTimer = fmaxf( 0.0f, m_titleTimer - dt );
+    mindPens( dt );
     // The camera turns about Corvin; the sticks and keys move him relative to it (the autopilot thinks in the world).
     m_camYaw += in.m_cameraTurn;
     if ( in.m_cameraReset ) m_camYaw = 0.0f;
@@ -4002,7 +4028,7 @@ void Game::update( float dt, const GameInput &inRaw )
         {
             m_hint = m_hintQueue.front();
             m_hintQueue.erase( m_hintQueue.begin() );
-            m_hintTimer = 6.5f;
+            m_hintTimer = fmaxf( 6.5f, 2.5f + 0.045f * (float)strlen( trAs( m_hint->m_id, heroKey( m_heroKind ) ) ) );
         }
     }
 
@@ -4042,34 +4068,39 @@ void Game::update( float dt, const GameInput &inRaw )
     m_cam.target = Vector3Add( m_camTarget, shake );
     // Kept clear of what stands in the way, as Dark Alliance's engine does: where the line from the hero to the camera
     // passes through a wall, a rock or a crown, the camera rises towards looking straight down -- quickly up, slowly
-    // back -- and keeps its distance. Only where even that does not help (under a crown) the cut-away round the hero
-    // opens, softly; elsewhere nothing of the world is cut.
-    float horizontal = 8.1f * m_zoom * m_camPull, vertical = m_camRise * m_zoom * m_camPull;
-    float dist = sqrtf( horizontal * horizontal + vertical * vertical ), usual = atan2f( vertical, horizontal );
-    auto  eye = [&]( Vector3 at, float pitch )
+    // back -- and keeps its distance, until the hero is seen from the hips up. Where even that does not help (under a
+    // crown, close behind the wall in front) or as long as it is not there yet, the cut-away round the hero opens,
+    // softly; elsewhere nothing of the world is cut.
+    const float zoom = m_zoom * m_camPull;
+    float       horizontal = 8.1f * zoom, vertical = m_camRise * zoom;
+    float       dist = sqrtf( horizontal * horizontal + vertical * vertical ), usual = atan2f( vertical, horizontal );
+    auto        eye = [&]( Vector3 at, float pitch )
     {
         return Vector3Add( at, { sinf( m_camYaw ) * dist * cosf( pitch ), dist * sinf( pitch ),
                                  cosf( m_camYaw ) * dist * cosf( pitch ) } );
     };
-    auto blocked = [&]( float pitch )
+    auto blocked = [&]( float pitch, float height )
     {
-        Vector3 cam = eye( m_camTarget, pitch );
-        bool    hidden = m_level.sightBlocked( Vector3Add( m_pos, { 0.0f, 1.2f, 0.0f } ), cam );
-        if ( m_partner && !m_dead ) hidden = hidden || m_level.sightBlocked( Vector3Add( partnerPos(), { 0.0f, 1.2f, 0.0f } ), cam );
+        // (A little nearer to the camera than the hero stands: pipes and ribs reach so far out of a wall.)
+        Vector3 cam = eye( m_camTarget, pitch ), off = { sinf( m_camYaw ) * 0.4f, height, cosf( m_camYaw ) * 0.4f };
+        bool    hidden = m_level.sightBlocked( Vector3Add( m_pos, off ), cam );
+        if ( m_partner && !m_dead )
+            hidden = hidden || m_level.sightBlocked( Vector3Add( partnerPos(), { 0.0f, 1.2f, 0.0f } ), cam );
         return hidden;
     };
     const float Steepest = 74.0f * DEG2RAD;
-    float       lift = Steepest - usual, cut = 1.0f;
+    float       lift = Steepest - usual;
     for ( int k = 0; k <= 4; ++k )
     {
         float pitch = usual + ( Steepest - usual ) * k / 4.0f;
-        if ( !blocked( pitch ) )
+        if ( !blocked( pitch, 0.55f ) )
         {
-            lift = pitch - usual, cut = 0.0f;
+            lift = pitch - usual;
             break;
         }
     }
     m_camLift += ( lift - m_camLift ) * fminf( 1.0f, dt * ( lift > m_camLift ? 5.0f : 1.2f ) );
+    const float cut = blocked( usual + m_camLift, 0.95f ) ? 1.0f : 0.0f;
     m_cutFade += ( cut - m_cutFade ) * fminf( 1.0f, dt * ( cut > m_cutFade ? 6.0f : 3.0f ) );
     m_cam.position = eye( m_cam.target, usual + m_camLift );
     // A dodge tilts the picture towards where it pushes.
@@ -4774,11 +4805,25 @@ void Game::drawHud( int w, int h )
         float       a = Clamp( m_hintTimer * 2.0f, 0.0f, 1.0f );
         bool        bar = ( m_pressActive && !m_pressDead ) || ( boss() >= 0 && m_foes[boss()].m_awake ) || partsLive();
         float       hy = ( bar ? 125.0f : 50.0f ) * s;
-        const char *hint = trAs( m_hint->m_id, heroKey( m_heroKind ) );
-        Vector2     m = MeasureTextEx( m_font, hint, 24 * s, 1.0f );
-        DrawRectangle( (int)( w * 0.5f - m.x * 0.5f - 18 * s ), (int)( hy - 10 * s ), (int)( m.x + 36 * s ),
-                       (int)( m.y + 20 * s ), { 0, 0, 0, (unsigned char)( 150 * a ) } );
-        text( hint, w * 0.5f, hy, 24, { 230, 235, 240, (unsigned char)( 255 * a ) }, true );
+        // Over as many lines as it needs at half the screen's width (long ones ran off both sides).
+        std::stringstream        words( trAs( m_hint->m_id, heroKey( m_heroKind ) ) );
+        std::vector<std::string> lines( 1 );
+        float                    wide = 0.0f;
+        auto                     width = [&]( const std::string &l ) { return MeasureTextEx( m_font, l.c_str(), 24 * s, 1.0f ).x; };
+        for ( std::string word; words >> word; )
+        {
+            const std::string longer = lines.back().empty() ? word : lines.back() + " " + word;
+            if ( !lines.back().empty() && width( longer ) > w * 0.5f )
+                lines.push_back( word );
+            else
+                lines.back() = longer;
+        }
+        for ( const std::string &l : lines ) wide = fmaxf( wide, width( l ) );
+        const float high = 30.0f * s;
+        DrawRectangle( (int)( w * 0.5f - wide * 0.5f - 18 * s ), (int)( hy - 10 * s ), (int)( wide + 36 * s ),
+                       (int)( high * (float)lines.size() + 14 * s ), { 0, 0, 0, (unsigned char)( 150 * a ) } );
+        for ( size_t i = 0; i < lines.size(); ++i )
+            text( lines[i].c_str(), w * 0.5f, hy + high * (float)i, 24, { 230, 235, 240, (unsigned char)( 255 * a ) }, true );
     }
     if ( m_titleTimer > 0.0f )
     {

@@ -7,6 +7,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 #include "Journal.h"
 
@@ -431,7 +432,7 @@ const Texture2D *Game::pictureOf( const Item &it )
         Texture2D   t = {};
         if ( FileExists( path.c_str() ) )
         {
-            t = LoadTexture( path.c_str() );
+            t = ownTexture( LoadTexture( path.c_str() ) );
             GenTextureMipmaps( &t );
             SetTextureFilter( t, TEXTURE_FILTER_TRILINEAR );
         }

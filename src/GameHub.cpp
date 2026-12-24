@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "PlayLog.h"
 #include "GameShared.h"
 
@@ -152,7 +153,7 @@ void Game::loadHub( Gfx &gfx, const std::string &assets )
         std::string portrait = assets + "/textures/portrait_" + n.m_id + ".png";
         if ( !m_portraits.count( n.m_id ) && FileExists( portrait.c_str() ) )
         {
-            m_portraits[n.m_id] = LoadTexture( portrait.c_str() );
+            m_portraits[n.m_id] = ownTexture( LoadTexture( portrait.c_str() ) );
             SetTextureFilter( m_portraits[n.m_id], TEXTURE_FILTER_BILINEAR );
         }
     }
@@ -178,7 +179,7 @@ void Game::loadHub( Gfx &gfx, const std::string &assets )
     if ( m_level.m_boardRow >= 0 )
     {
         Image     blank = GenImageColor( 4, 4, { 30, 32, 32, 255 } );
-        Texture2D tex = LoadTextureFromImage( blank );
+        Texture2D tex = ownTexture( LoadTextureFromImage( blank ) );
         UnloadImage( blank );
         Surface surf = gfx.surface( tex, m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_METALNESS].texture,
                                     m_surfaces[S_METAL].m_material.maps[MATERIAL_MAP_NORMAL].texture, tex );
@@ -342,13 +343,13 @@ void Game::renderBoard()
     EndTextureMode();
     Image img = LoadImageFromTexture( rt.texture );
     ImageFlipVertical( &img );
-    Texture2D tex = LoadTextureFromImage( img );
+    Texture2D tex = ownTexture( LoadTextureFromImage( img ) );
     UnloadImage( img );
     UnloadRenderTexture( rt );
     GenTextureMipmaps( &tex );
     SetTextureFilter( tex, TEXTURE_FILTER_TRILINEAR );
     Material &mat = m_surfaces[m_boardSurface].m_material;
-    if ( m_boardTex.id > 0 ) UnloadTexture( m_boardTex );
+    if ( m_boardTex.id > 0 ) Ledger::book().free( m_boardTex );
     m_boardTex = tex;
     mat.maps[MATERIAL_MAP_ALBEDO].texture = tex;
     mat.maps[MATERIAL_MAP_EMISSION].texture = tex;

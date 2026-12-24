@@ -5,6 +5,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "Files.h"
 #include "GameShared.h"
 
@@ -194,7 +195,7 @@ void Game::loadPanel()
     std::string portrait = m_assets + "/textures/portrait_" + heroKey( m_heroKind ) + ".png";
     if ( !m_portraits.count( "hero" ) && FileExists( portrait.c_str() ) )
     {
-        m_portraits["hero"] = LoadTexture( portrait.c_str() );
+        m_portraits["hero"] = ownTexture( LoadTexture( portrait.c_str() ) );
         SetTextureFilter( m_portraits["hero"], TEXTURE_FILTER_BILINEAR );
     }
 }

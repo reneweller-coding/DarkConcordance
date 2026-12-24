@@ -1380,6 +1380,7 @@ private:
 
     // GameSwarm.cpp: a boss of many fed by hives (see there).
     void loadSwarm();
+    void mindPens( float dt );   ///< lets the hero out from between blocks (Level::openPen)
     void updateSwarm( float dt );
     bool updateSwarmUnit( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
     void drawSwarmHud( int w, int h, float s );
@@ -1782,6 +1783,8 @@ private:
     std::vector<const Hint *> m_hintQueue;
     const Line               *m_line = nullptr;
     const Hint               *m_hint = nullptr;
+    Vector3                   m_penAt = { 0, 0, 0 };   ///< where the hero has been for m_penT seconds, pushing
+    float                     m_penT = 0.0f;
     float                     m_lineTimer = 0.0f, m_hintTimer = 0.0f, m_titleTimer = 6.0f, m_endTimer = 0.0f;
     static constexpr float    IntroTime = 14.0f;   ///< the opening card, unless read sooner
     float                     m_intro = 0.0f;      ///< how long the opening card still shows

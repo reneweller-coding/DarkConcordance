@@ -8,6 +8,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -48,7 +49,7 @@ void Game::loadElements()
                     (unsigned char)( Clamp( m_level.m_skyColor.y, 0.0f, 1.0f ) * 255 ),
                     (unsigned char)( Clamp( m_level.m_skyColor.z, 0.0f, 1.0f ) * 255 ), 255 };
         Image img = GenImageColor( 4, 4, c );
-        m_skyColorTex = LoadTextureFromImage( img );
+        m_skyColorTex = ownTexture( LoadTextureFromImage( img ) );
         UnloadImage( img );
     }
     // The suit's other need: as long as the level says where it drains.
@@ -166,7 +167,7 @@ void Game::loadElements()
 
 void Game::rebuildGlass()
 {
-    if ( m_glassMesh.vertexCount > 0 ) UnloadMesh( m_glassMesh );
+    if ( m_glassMesh.vertexCount > 0 ) Ledger::book().free( m_glassMesh );
     m_glassMesh = {};
     if ( m_level.m_glass.empty() ) return;
     MeshBuilder glass;

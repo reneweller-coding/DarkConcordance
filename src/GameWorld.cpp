@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -397,6 +398,7 @@ void Game::buildPonds()
         std::copy( nrm.begin(), nrm.end(), m.normals );
         std::copy( idx.begin(), idx.end(), m.indices );
         UploadMesh( &m, false );
+        Ledger::book().enter( m );
         return m;
     };
     m_pondMesh = disc( m_level.m_ponds, 0, PondLevel, 1.1f );

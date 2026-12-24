@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include <raymath.h>
@@ -103,10 +104,10 @@ void Game::loadSkins( Gfx &gfx )
     if ( !FileExists( ( dir + Bodies[0] ).c_str() ) ) return;
     // The figures' own textures by their UVs; rough, not metal; no normal map.
     Image     orm = GenImageColor( 1, 1, { 255, 170, 0, 255 } );
-    Texture2D ormTex = LoadTextureFromImage( orm );
+    Texture2D ormTex = ownTexture( LoadTextureFromImage( orm ) );
     UnloadImage( orm );
     Image     nrm = GenImageColor( 1, 1, { 128, 128, 255, 255 } );
-    Texture2D nrmTex = LoadTextureFromImage( nrm );
+    Texture2D nrmTex = ownTexture( LoadTextureFromImage( nrm ) );
     UnloadImage( nrm );
     m_flatOrm = ormTex, m_flatNrm = nrmTex;
     auto surface = [&]( Texture2D albedo, float mode )
@@ -129,7 +130,7 @@ void Game::loadSkins( Gfx &gfx )
         m.addClips( dir + "anim_library.glb", one );
         m.addClips( dir + "anim_library2.glb", two );
         // The body is clothed by the shader; the eyes and brows on the face use their texture as it is.
-        Texture2D light = LoadTexture( ( dir + LightSkin[b] ).c_str() );
+        Texture2D light = ownTexture( LoadTexture( ( dir + LightSkin[b] ).c_str() ) );
         for ( int i = 0; i < m.m_body.meshCount; ++i )
         {
             Texture2D albedo = m.m_body.materials[m.m_body.meshMaterial[i]].maps[MATERIAL_MAP_ALBEDO].texture;
@@ -157,7 +158,7 @@ void Game::loadSkins( Gfx &gfx )
         }
     }
     Image     white = GenImageColor( 4, 4, WHITE );
-    Texture2D cloth = LoadTextureFromImage( white );
+    Texture2D cloth = ownTexture( LoadTextureFromImage( white ) );
     UnloadImage( white );
     m_garmentSurface = surface( cloth, 5.0f );
     for ( const auto &list : { one, two } )

@@ -1763,6 +1763,7 @@ int runGame( const Options &o, Gfx &gfx )
             game->m_progress = fresh;
             game->m_genSeed = o.m_seed;
             game->setDifficulty( settings.m_difficulty );
+            TraceLog( LOG_WARNING, "TOUR: %s", place.c_str() );
             if ( !game->load( gfx, assetsDir(), place, sound ) )
             {
                 TraceLog( LOG_ERROR, "TOUR: %s not found", place.c_str() );

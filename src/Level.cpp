@@ -3282,6 +3282,7 @@ void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
     dress( s, kit );
     motifs( s );
     bayLines( s );
+    keepWays();
     // Shallow water over the lawn by the ways (only seen; the game draws it, GameWorld.cpp).
     if ( withGardens )
         planShallows();

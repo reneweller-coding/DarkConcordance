@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -133,9 +134,9 @@ void Game::loadShip( Gfx &gfx, const std::string &assets )
     m_scannerMesh = scan.build().front();
 
     if ( m_level.m_sky.empty() ) return;
-    m_skyTex = LoadTexture( ( assets + "/textures/" + m_level.m_sky + ".png" ).c_str() );
-    m_starTex = LoadTexture( ( assets + "/textures/" + m_level.m_planetTex + ".png" ).c_str() );
-    m_cardTex = LoadTexture( ( assets + "/textures/clinic.png" ).c_str() );
+    m_skyTex = ownTexture( LoadTexture( ( assets + "/textures/" + m_level.m_sky + ".png" ).c_str() ) );
+    m_starTex = ownTexture( LoadTexture( ( assets + "/textures/" + m_level.m_planetTex + ".png" ).c_str() ) );
+    m_cardTex = ownTexture( LoadTexture( ( assets + "/textures/clinic.png" ).c_str() ) );
     SetTextureFilter( m_cardTex, TEXTURE_FILTER_BILINEAR );
     m_sphere = GenMeshSphere( 1.0f, 96, 96 );
     // The window's panes, and where it is: the view below is laid out around it.

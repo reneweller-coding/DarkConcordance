@@ -24,6 +24,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Ledger.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -134,7 +135,7 @@ void Game::buildRing()
             }
             px[y * W + x] = c;
         }
-    m_ringTex = LoadTextureFromImage( img );
+    m_ringTex = ownTexture( LoadTextureFromImage( img ) );
     UnloadImage( img );
     GenTextureMipmaps( &m_ringTex );
     SetTextureFilter( m_ringTex, TEXTURE_FILTER_TRILINEAR );
@@ -200,6 +201,7 @@ void Game::buildRing()
     memcpy( mesh.texcoords, uv.data(), uv.size() * sizeof( float ) );
     memcpy( mesh.indices, idx.data(), idx.size() * sizeof( unsigned short ) );
     UploadMesh( &mesh, false );
+    Ledger::book().enter( mesh );
     m_ringMesh = mesh;
 }
 
@@ -634,7 +636,7 @@ void Game::updateAct34( float dt, GameInput &in )
         for ( int dr = -1; dr <= 1 && solid; ++dr )
             for ( int dc = -1; dc <= 1 && solid; ++dc ) solid = m_level.cell( r + dr, c + dc ).m_kind != CellE::VOID;
         if ( solid ) m_lavaSafe = m_pos;
-        if ( m_pos.y < -0.8f )
+        if ( m_pos.y < -0.8f && !m_liftGoing )   // (the lift goes down past it)
         {
             for ( int k = 0; k < 24; ++k )
                 m_particles.push_back(

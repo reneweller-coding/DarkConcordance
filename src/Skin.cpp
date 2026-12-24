@@ -41,6 +41,19 @@ const ModelAnimation *animations( const std::string &file, int &count )
     return it->second.first;
 }
 
+/**
+ * @brief A model file's model, read once and kept for the whole run (every place reads the same people again).
+ * @param[in] file  the file
+ * @return the model (its meshes and textures shared by all who have it)
+ */
+Model model( const std::string &file )
+{
+    static std::map<std::string, Model> files;
+    auto                                it = files.find( file );
+    if ( it == files.end() ) it = files.emplace( file, LoadModel( file.c_str() ) ).first;
+    return it->second;
+}
+
 /** @brief The Rigify name (the first animation library's rig) of a bone of the Unreal-style rig, or "". */
 std::string rigify( const std::string &n )
 {
@@ -100,7 +113,7 @@ Transform blend( const Transform &a, const Transform &b, float w )
 
 bool SkinModel::load( const std::string &body, const std::string &tpose )
 {
-    m_body = LoadModel( body.c_str() );
+    m_body = model( body );
     if ( m_body.meshCount == 0 || m_body.boneCount == 0 ) return false;
     int n = m_body.boneCount;
     m_names.resize( n );
@@ -250,7 +263,7 @@ int SkinModel::clip( const std::string &name ) const
 
 int SkinModel::addHair( const std::string &file )
 {
-    m_hair.push_back( LoadModel( file.c_str() ) );
+    m_hair.push_back( model( file ) );
     return (int)m_hair.size() - 1;
 }
 

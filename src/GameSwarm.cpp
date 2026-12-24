@@ -115,6 +115,19 @@ void Game::updateSwarm( float dt )
                                 ( f.m_kind == FoeE::SAW && f.m_variant == 3 ) )
                      ? 1
                      : 0;
+    // With the last carrier down its units find nobody any more: one out of sight for eight seconds falls (a last one
+    // caught behind a wall kept the place from ever ending).
+    if ( hives == 0 && m_summons.empty() && !m_dead )
+        for ( Foe &f : m_foes )
+        {
+            if ( !f.m_alive || !( ( f.m_kind == FoeE::DRONE && f.m_variant == 5 ) ||
+                                  ( f.m_kind == FoeE::SAW && f.m_variant == 3 ) ) )
+                continue;
+            if ( Vector3Distance( f.m_pos, m_pos ) < 18.0f && los( Vector3Add( m_pos, { 0.0f, 1.25f, 0.0f } ), f.m_pos ) )
+                f.m_waitT = 0.0f;
+            else if ( ( f.m_waitT += dt ) > 8.0f )
+                killFoe( f, false );
+        }
     m_swarmT -= dt;
     if ( hives > 0 && m_swarmT <= 0.0f && units < m_swarmCap && !m_dead )
     {

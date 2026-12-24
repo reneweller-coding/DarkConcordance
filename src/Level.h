@@ -429,6 +429,14 @@ public:
     void shadeOcclusion( MeshBuilder &b ) const;
 
     /**
+     * @brief Lets someone out who stands between blocks they cannot pass: the smallest one that shuts them in goes.
+     * @param[in] p     where they stand
+     * @param[in] body  half their width (m)
+     * @return whether they were shut in and one went
+     */
+    bool openPen( Vector3 p, float body );
+
+    /**
      * @brief Whether a cell can be walked on by something that climbs up to `climb`.
      * @param[in] r      row
      * @param[in] c      column
@@ -1137,6 +1145,11 @@ private:
      *        of the open floor; LevelFloors.cpp): m_way. The gardens' paths and the trodden ground out in the open.
      */
     void planWays();
+    /**
+     * @brief Takes out blocks that shut a way: along the route and to every larger floor (LevelWays.cpp). Once the place
+     *        is built; says in the log what it opened ("WAYS: ").
+     */
+    void keepWays();
     /**
      * @brief The ground's shapes out in the open at a point (LevelFloors.cpp): how trodden (along the ways) and how
      *        much scree (at the foot of the rock), each 0 .. 1, fading over a metre and more.
