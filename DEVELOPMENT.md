@@ -697,7 +697,7 @@ file, so the other places stay as they are):
 - `camera 0.85`: the camera nearer by so much, times the player's own zoom.
 
 `python tools/look_sheet.py OUT.png knochenmarkt:22 --rooms 12` puts pictures of its rooms on one sheet (three games at
-a time, muted).
+a time, muted), `--spots "61,21;39,23"` the hero at these places (x,z in metres).
 
 **Places built to a plan** (the Bone Market, the cold-chain transport, the Ark, the Core Bank, the Dungeon, Velm in its
 last week, the Hearing, the Control Works, the Mill and the Computing Moon, 22.12.2026): a recipe may name its rooms
@@ -1139,12 +1139,13 @@ deaths by way point 9, 10 and 12 of 31 in seven minutes; rectangular 8, 15 and 1
 `open-champions/champions-return-to-arms-re` documents it: no cut-away, no silhouettes, the pitch rises): the build
 leaves per cell what stands there (walls, rocks and bushes from the floor up; crowns and lintels between two heights,
 `Level::m_sight`), and where the line from the hero to the camera passes through any of it the camera rises towards
-looking down (74° at most, quickly up, slowly back) at the same distance. As in that engine the figures (the skinned
+looking down (74° at most, quickly up, slowly back) at the same distance, until the hero is seen from the hips up. As in that engine the figures (the skinned
 ones) get a fill light from the side away from the sun, half as steep (`Gfx::m_fill`, 0.3 of the sun), and every
 figure and foe a soft dark spot on the ground beneath it, smaller as it leaps (`Game::poseBlobs`); warm lamps
-breathe a little, each in its own time (±7 %), the cold ones stay steady. Only where even that does not help (under a
-crown) the old cut-away round the hero opens, faded in. Leaves right at the camera dissolve. **The ring** is drawn
+breathe a little, each in its own time (±7 %), the cold ones stay steady. Where the camera is not there yet or even
+that does not help (under a crown, close behind the wall in front) the old cut-away round the hero opens, faded in. Leaves right at the camera dissolve. **The ring** is drawn
 at 6,000 m (it was 2,400: a kilometre ahead its land stood 200 m up and wider than the view, a ceiling over the level);
+under the windows in a ring's floor there is no land (`Gfx::ring`'s holes, `Game::m_ringHoles`): down is outside;
 it now runs on ahead and climbs into a thin arch, its haze the sky's colour by the air the sight line crosses (thick
 at the horizon, clear towards the arch), its rim walls 140 m; where a place has a sky picture the haze takes its mean colour. Cost, 1920x1080 on the RTX 5090: low 2.8 → 3.1 ms,
 high 7.5 → 5.3-6.6 ms (the camera's pitch changes what is in the picture); loading the level 0.3 s longer.

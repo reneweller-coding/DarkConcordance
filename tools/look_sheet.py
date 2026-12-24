@@ -26,6 +26,7 @@ a.add_argument("--quality", default="high")
 a.add_argument("--size", default="1280x800")
 a.add_argument("--cols", type=int, default=3)
 a.add_argument("--extra", default="")
+a.add_argument("--spots", default="", help="instead: the hero set to these places, x,z;x,z ... (m)")
 a.add_argument("--rooms", type=int, default=0, help="instead of the autopilot's way: the hero set into so many rooms")
 o = a.parse_args()
 work = os.path.join(ROOT, "work", "look_sheet")
@@ -74,7 +75,9 @@ def shot(job):
 
 
 jobs = [(lv, wm) for lv in o.levels for wm in o.warm.split(",")]
-if o.rooms:
+if o.spots:
+    jobs = [(lv, "@" + s) for lv in o.levels for s in o.spots.split(";")]
+elif o.rooms:
     jobs = []
     for lv in o.levels:
         logs = [os.path.join(work, "r%d" % i, "spaceopera.log") for i in range(3)]
