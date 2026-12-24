@@ -13,14 +13,14 @@ intro    gel.intro
 gravity  9.0
 fog      0.0008 0.003 0.4 0.75
 fogcolor 0.004 0.005 0.007
-ambient  0.15 0.16 0.18 0.075 0.08 0.085
+ambient  0.12 0.125 0.14 0.065 0.065 0.075
 walls    3.2
 peaceful 1
 skycolor 0.42 0.58 0.85
 view     ring
 vista    10
 sundir   0.3 -1.0 0.2
-suncolor 2.1 2.0 1.85
+suncolor 1.6 1.53 1.42
 ambience ring
 music    ring
 menutitle tram.title
@@ -57,6 +57,7 @@ zone 10 23 13 27 park
 zone 10 38 13 41 street
 zone 16 8 19 10 clinic
 zone 16 23 19 25 works
+fixed    7 38 0 hb_halt
 roomrole 4 3 9 9 1 ringwohnung
 roomrole 6 10 6 11 1 -
 roomrole 4 12 7 15 1 ringschlafzimmer

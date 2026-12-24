@@ -3,7 +3,7 @@
  * @brief   What the places between the missions are known by (sets/hub.txt): the still of the bar in Velm's Third Drum,
  *          its booths and kegs, the well where a lane warms its hands, the lift to the axis, Kiri's hoist; aboard the old
  *          survey ship its star table, its receivers, its probes; on the rich ring the bed one wakes in, the wall of
- *          parcels, the tram's halt.
+ *          parcels, the tram's halt and the round bench under the hoop of its stops.
  * @details Built with a piece's frame (LevelPieces.h). Nothing here is of wood: the drum's people cut, press and weld what
  *          they need from what a station throws away; on the ring it is white and without a seam.
  * @author  Rene Weller
@@ -368,6 +368,39 @@ bool Level::PieceFrame::hub( const std::string &name, unsigned v )
         soft( cloth, { 176, 148, 108, 255 }, place( 0.35f, 0.93f, 0.8f, 0.3f ), 0.2f, 0.11f, 0.14f, 0.03f );
         light( 0.0f, 2.0f, 1.7f, "soft", 3.4f, 5.0f );
         for ( float x : { -1.8f, -0.9f, 0.0f, 0.9f, 1.8f } ) block( x, 0.5f, 0.55f );
+    }
+    else if ( name == "hb_halt" )
+    {
+        // Where one waits for the ring line: a round bench about a post, over it the ring itself as a hoop with its fourteen
+        // halts, this one lit; what people have put down beside the bench.
+        lathe( enamel, { 58, 74, 82, 255 }, 0.0f, 0.0f, 0.0f, { { 0.62f, 0.0f }, { 0.62f, 0.08f }, { 0.5f, 0.12f }, { 0.46f, 0.36f }, { 0.0f, 0.36f } }, 34 );
+        for ( int i = 0; i < 18; ++i )
+        {
+            const float a = i * PI / 9;
+            soft( enamel, Felt[0], place( 0.98f * cosf( a ), 0.45f, 0.98f * sinf( a ), -a ), 0.28f, 0.025f, 0.155f, 0.018f );
+            if ( i % 3 == 0 ) pipe( metal, Brass, { { 0.55f * cosf( a ), 0.1f, 0.55f * sinf( a ) }, { 1.1f * cosf( a ), 0.08f, 1.1f * sinf( a ) }, { 1.14f * cosf( a ), 0.42f, 1.14f * sinf( a ) } }, 0.024f );
+        }
+        arc( metal, Brass, 0.0f, 0.44f, 0.0f, 1.26f, 0.0f, 2.0f * PI, 0.02f );
+        lathe( enamel, White, 0.0f, 0.36f, 0.0f, { { 0.3f, 0.0f }, { 0.13f, 0.2f }, { 0.1f, 1.0f }, { 0.09f, 2.2f }, { 0.16f, 2.34f }, { 0.0f, 2.42f } }, 24 );
+        for ( float y : { 0.75f, 1.6f } ) arc( metal, Brass, 0.0f, y, 0.0f, 0.13f, 0.0f, 2.0f * PI, 0.02f );
+        // The hoop, a little tilted, so that one reads it from below.
+        auto halt = [&]( float a ) { return Vector3{ 0.95f * cosf( a ), 2.32f - 0.22f * sinf( a ), 0.9f * sinf( a ) }; };
+        std::vector<Vector3> round;
+        for ( int i = 0; i <= 42; ++i ) round.push_back( halt( i * PI / 21 ) );
+        pipe( metal, Brass, round, 0.034f );
+        for ( int i = 0; i < 4; ++i ) pipe( metal, Steel, { { 0.0f, 2.55f, 0.0f }, halt( i * PI * 0.5f + 0.2f ) }, 0.012f );
+        for ( int i = 0; i < 14; ++i )
+        {
+            const Vector3 p = halt( i * PI / 7 );
+            ball( enamel, White, p.x, p.y, p.z, { 0.06f, 0.06f, 0.06f } );
+            glow( p.x, p.y + 0.05f, p.z, i == 3 ? Vector3{ 0.06f, 0.03f, 0.06f } : Vector3{ 0.02f, 0.02f, 0.02f }, i == 3 ? Vector4{ 5.0f, 2.4f, 0.5f, 0.0f } : Vector4{ 1.6f, 1.3f, 0.7f, 0.0f } );
+        }
+        soft( enamel, { 176, 148, 108, 255 }, place( 1.6f, 0.22f, 0.5f, 0.5f ), 0.3f, 0.2f, 0.12f, 0.04f );
+        arc( metal, Dark, 1.6f, 0.43f, 0.5f, 0.07f, 0.0f, 2.0f * PI, 0.012f );
+        soft( enamel, Paint[0], place( 1.45f, 0.13f, -0.55f, -0.3f ), 0.24f, 0.12f, 0.17f, 0.05f );
+        light( 0.0f, 2.1f, 0.7f, "soft", 3.0f, 4.4f );
+        block( 0.0f, 0.0f, 1.2f );
+        block( 1.6f, 0.5f, 0.24f );
     }
     else if ( name == "hb_tram" )
     {

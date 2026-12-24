@@ -45,7 +45,7 @@ role stammnische bar 12 60
   use hbbooth 1 at 0.5 0
   fill g_board
 role fasslager coldstore 9 60
-  light cold 0.6
+  light cold 0.3
   use hbkegs 1 at 0.5 0
   use coldshelf 1
   fill coldshelf g_crates
