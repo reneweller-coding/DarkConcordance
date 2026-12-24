@@ -1257,7 +1257,7 @@ slow the hero (shown under the stock line). `--creatures 0|1` with `--shot` line
 
 Kinds of foe that act on the room and on each other instead of only coming nearer (GameFoes4.cpp and, since 24.12.2026,
 GameFoes5.cpp with the last five of the table, which `Game::later( f )` tells; their figures in
-FigureNew.cpp; both files are the same in all three parts). A level names them on its `natives` line, together with the
+FigureNew.cpp; both files are the same in both parts). A level names them on its `natives` line, together with the
 creature families, and its packs place them by that line's digits: `natives driver pledged medic`, `genpack 12222 2.2`.
 Each is a variant from `Game::NewFirst` (20) on of a kind that moves as it does, so physics, figures, blood and rewards are
 that kind's; `Game::newcomer( f )` tells them. They replace a share of a place's groups: the number of foes stays.
@@ -1514,7 +1514,7 @@ shows only its collar. `--lineup` with `--shot` lines ten of them up round the h
 people; hits, a heavy blow and the roll), best in `--level ../../tools/figures.txt` (`figures_hub.txt`: helmets
 off).
 
-**What a body carries on by itself** (24.12.2026, `FigureMotion`, the same in all three parts): `Figure::step` keeps for each
+**What a body carries on by itself** (24.12.2026, `FigureMotion`, the same in both parts): `Figure::step` keeps for each
 figure how ready it is, how it leans, turns, leaps and lands and where its head looks, so no pose switches hard any more.
 - *Ready and at ease.* `FigurePose::m_alert`: with nobody to shoot at the rifle hangs across the body, two seconds after the
   last shot; it comes up in a quarter of a second and goes down slowly. Foes who know of nobody stand and walk the same way.

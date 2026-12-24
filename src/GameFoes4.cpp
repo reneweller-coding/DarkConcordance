@@ -6,7 +6,7 @@
  * @details Each is a variant (from Game::NewFirst on) of a kind that moves as it does: the driver and the pledged of the
  *          baton men, the medic and the sealer of the gunners, the loader of the heavies, the rest of the drones. A level
  *          names them among its natives ("natives driver pledged"), and its packs place them by that line's digits. The
- *          file is the same in all three parts.
+ *          file is the same in both parts.
  * @author Rene Weller
  */
 #include "FigureNew.h"

@@ -39,7 +39,7 @@ while jobs or running:
         cmd = [exe, '--shot', os.path.join(OUT, lang, name + '.png'), '--mute', '--lang', lang, '--w', '1600',
                '--h', '900'] + args
         p = subprocess.Popen(cmd, cwd=work, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                             creationflags=0x00004000)
+                             creationflags=0x08004000)   # below normal, no console window
         running.append((p, work))
     time.sleep(0.4)
     for p, work in list(running):

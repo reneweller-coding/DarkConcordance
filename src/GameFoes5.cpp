@@ -6,7 +6,7 @@
  * @details Each has an answer for every hero: out of the spotter's sight the mark is gone; a dome can be walked into or
  *          shot down; a rigger's turrets go out with them; the magnet draws nothing but metal, and what it draws hurts
  *          it; the ladle car drives in a straight line. They are variants (GameFoes5.h) of kinds that move as they do;
- *          GameFoes4.cpp asks here for whatever concerns them (Game::later). The file is the same in all three parts.
+ *          GameFoes4.cpp asks here for whatever concerns them (Game::later). The file is the same in both parts.
  * @author Rene Weller
  */
 #include "GameFoes5.h"
