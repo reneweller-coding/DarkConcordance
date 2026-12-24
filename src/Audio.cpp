@@ -586,8 +586,19 @@ void Audio::place( Sound &snd, Vector3 at, Vector3 listener, float volume, float
     PlaySound( snd );
 }
 
+void Audio::note( const char *name, Vector3 at, Vector3 listener, float volume ) const
+{
+    Vector3 d = Vector3Subtract( at, listener );
+    float   v = volume * m_muffle / ( 1.0f + ( d.x * d.x + d.z * d.z + 0.3f * d.y * d.y ) / 90.0f );
+    if ( v < 0.01f ) return;
+    float right = d.x * cosf( m_yaw ) - d.z * sinf( m_yaw );
+    fprintf( s_notes, "%.3f %s %.3f %.3f\n", s_notesAt, name, Clamp( v, 0.0f, 1.0f ),
+             Clamp( 0.5f + right / 30.0f, 0.15f, 0.85f ) );
+}
+
 void Audio::play( SfxE s, Vector3 at, Vector3 listener, float volume )
 {
+    if ( s_notes ) note( TextFormat( "sfx_%02d", (int)s ), at, listener, volume );
     if ( !m_on ) return;
     int    i = (int)s;
     Sound &snd = m_sounds[i][m_next[i]];
@@ -597,6 +608,8 @@ void Audio::play( SfxE s, Vector3 at, Vector3 listener, float volume )
 
 void Audio::cry( int voice, bool death, Vector3 at, Vector3 listener, float volume )
 {
+    if ( s_notes && voice >= 0 && voice < CryVoices )
+        note( TextFormat( "cry_%c_%s", 'a' + voice, death ? "death" : "pain" ), at, listener, volume );
     if ( !m_on || voice < 0 || voice >= CryVoices ) return;
     // The next take that is there and silent; with all of them sounding it is loud enough.
     int &next = m_nextCry[voice][death ? 1 : 0];

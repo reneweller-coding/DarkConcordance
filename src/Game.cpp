@@ -4985,7 +4985,7 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     int w = out ? out->texture.width : GetScreenWidth();
     int h = out ? out->texture.height : GetScreenHeight();
     if ( out ) BeginTextureMode( *out );
-    if ( !m_photo ) drawHud( w, h );   // a photo without it
+    if ( !m_photo && !m_noHud ) drawHud( w, h );   // a photo or a film without it
     if ( out ) EndTextureMode();
 }
 

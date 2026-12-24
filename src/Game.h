@@ -210,6 +210,7 @@ public:
      * @param[in] effects  0..1 (the place's background too)
      */
     float m_subtitleScale = 1.0f;   ///< the spoken lines' subtitles: 0.8 small, 1 normal, 1.3 large
+    bool  m_noHud = false;          ///< no gauges and texts over the picture (--nohud, for films)
     float m_hudScale = 1.0f;        ///< the HUD's size (the options' "HUD-Größe")
     bool  m_minimap = true;         ///< the map round the hero in the HUD
     /**

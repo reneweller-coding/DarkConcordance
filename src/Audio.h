@@ -74,6 +74,13 @@ public:
      * @brief Writes every synthesised effect and background as a WAV (to level recorded sounds against them).
      * @param[in] dir  the folder
      */
+    /**
+     * @brief Notes every effect and cry with its time, loudness and side instead of a device (--raw: the film's sound
+     *        is mixed from it afterwards; works muted).
+     * @param[in] file An open file, null to stop; one line each: seconds, name, volume, pan (0 left, 1 right).
+     */
+    static void notes( FILE *file ) { s_notes = file; }
+    static void notesAt( float seconds ) { s_notesAt = seconds; }   ///< the film's time for the lines to come
     static void dump( const std::string &dir );
 
     /**
@@ -116,6 +123,10 @@ public:
 
 private:
     /** @brief Plays a sound at a place: fainter with the distance, left or right of the camera. */
+    /// Writes one line of the notes: what sounds, as loud and as far to the side as place() would play it.
+    void note( const char *name, Vector3 at, Vector3 listener, float volume ) const;
+    static inline FILE *s_notes = nullptr;     ///< where the notes go (--raw), null without
+    static inline float s_notesAt = 0.0f;      ///< the film's time in seconds
     void place( Sound &snd, Vector3 at, Vector3 listener, float volume, float pitch );
 
     static constexpr int CryVoices = 4;   ///< the persons' voices

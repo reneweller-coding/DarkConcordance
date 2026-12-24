@@ -133,6 +133,9 @@ struct Options
     int                      m_heroLevel = 0;   ///< tests: the hero's level at the start
     float                    m_trace = 0.0f;    ///< tests: log the run's state every so many seconds
     float                    m_clip = 0.0f;     ///< with --shot: the warm-up's last seconds as pictures (15 a second)
+    std::string              m_raw;             ///< with --clip: the pictures as raw RGBA into this file (a pipe to ffmpeg)
+    int                      m_every = 1;       ///< with --raw: every n-th of the 60 frames a second
+    bool                     m_noHud = false;   ///< no gauges and texts over the picture (for films)
     std::string              m_tour;   ///< with --shot: more places after it ("a.txt;b.txt@x,z"), one picture each
 };
 
@@ -318,6 +321,12 @@ Options parse( int argc, char **argv )
             o.m_camRise = (float)atof( next().c_str() );
         else if ( a == "--clip" )
             o.m_clip = (float)atof( next().c_str() );
+        else if ( a == "--raw" )
+            o.m_raw = next();
+        else if ( a == "--every" )
+            o.m_every = std::max( 1, atoi( next().c_str() ) );
+        else if ( a == "--nohud" )
+            o.m_noHud = true;
         else if ( a == "--tour" )
             o.m_tour = next();
     }
@@ -342,6 +351,24 @@ void savePicture( Gfx &gfx, const std::string &path, const std::function<void( c
     ExportImage( img, path.c_str() );
     UnloadImage( img );
     UnloadRenderTexture( rt );
+}
+
+/**
+ * @brief Draws one frame and writes it as raw RGBA, bottom row first, to an open file (a pipe to ffmpeg).
+ * @param[in]     gfx  The renderer, its size is the picture's.
+ * @param[in,out] rt   The target, made by the caller and kept from frame to frame.
+ * @param[in,out] file Where the picture goes.
+ * @param[in]     draw Draws the frame into the target.
+ * @return Whether the whole picture was written.
+ */
+bool rawPicture( Gfx &gfx, RenderTexture2D &rt, FILE *file, const std::function<void( const RenderTexture2D * )> &draw )
+{
+    draw( &rt );
+    Image  img = LoadImageFromTexture( rt.texture );
+    size_t size = (size_t)gfx.m_width * gfx.m_height * 4;
+    bool   ok = img.data && fwrite( img.data, 1, size, file ) == size;
+    UnloadImage( img );
+    return ok;
 }
 
 /**
@@ -1589,6 +1616,7 @@ int runGame( const Options &o, Gfx &gfx )
     if ( !o.m_gear.empty() ) game->testGear( o.m_gear );
     if ( o.m_awake ) game->wakeAll();
     if ( !o.m_film.empty() ) game->startFilm( o.m_film );
+    game->m_noHud = o.m_noHud;
     auto draw = [&]( const RenderTexture2D *rt ) { game->render( gfx, rt ); };
 
     if ( !o.m_shot.empty() && o.m_campaign )
@@ -1667,14 +1695,29 @@ int runGame( const Options &o, Gfx &gfx )
     {
         const float dt = 1.0f / 60.0f;
         int         frames = (int)( o.m_warm * 60.0f );
+        FILE           *raw = o.m_raw.empty() ? nullptr : fopen( o.m_raw.c_str(), "wb" );
+        RenderTexture2D rawTarget = {};
+        if ( raw ) rawTarget = LoadRenderTexture( gfx.m_width, gfx.m_height );
+        // The film's sound: a list beside the last picture, its time counted from the first frame filmed.
+        FILE *notes = raw ? fopen( ( o.m_shot + ".sound.txt" ).c_str(), "w" ) : nullptr;
         for ( int i = 0; i < frames && !( o.m_report && game->finished() ); ++i )
         {
             GameInput in;
             in.m_fire = o.m_fire && i >= frames - 20;
             in.m_move = o.m_move;
             in.m_map = o.m_map && i == 0;
+            if ( notes )
+            {
+                int from = frames - (int)( o.m_clip * 60.0f );
+                Audio::notesAt( ( i - from ) * dt );
+                Audio::notes( i >= from ? notes : nullptr );
+            }
             game->update( dt, in );
-            if ( o.m_clip > 0.0f && i >= frames - (int)( o.m_clip * 60.0f ) && i % 4 == 0 )
+            if ( raw && i >= frames - (int)( o.m_clip * 60.0f ) && i % o.m_every == 0 )
+            {
+                if ( !rawPicture( gfx, rawTarget, raw, draw ) ) break;
+            }
+            else if ( !raw && o.m_clip > 0.0f && i >= frames - (int)( o.m_clip * 60.0f ) && i % 4 == 0 )
             {
                 // A series to watch motion by: <shot>_0000.png on.
                 std::string base = o.m_shot.substr( 0, o.m_shot.rfind( '.' ) );
@@ -1687,6 +1730,9 @@ int runGame( const Options &o, Gfx &gfx )
                 TraceLog( LOG_WARNING, "TRACE: %s music=%s/%.2f", game->report().c_str(), game->musicCue().c_str(),
                           game->musicHeat() );
         }
+        if ( raw ) fclose( raw ), UnloadRenderTexture( rawTarget );
+        Audio::notes( nullptr );
+        if ( notes ) fclose( notes );
         if ( o.m_report ) TraceLog( LOG_WARNING, "RUN: %s", game->report().c_str() );
         if ( !o.m_talk.empty() || o.m_shop ) game->openForPicture( o.m_talk, o.m_shop );
         if ( o.m_bench > 0 ) bench( gfx, o.m_bench, o, draw );
