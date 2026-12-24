@@ -246,6 +246,10 @@ void Game::themeSurfaces( LevelSurfaces &ls )
         ls.m_border[t] = own2( k.m_border );
         ls.m_sill[t] = own2( k.m_sill );
     }
+    // (A pale stone a place lays itself, the ring's street and the clinic's: white in the daylight without its shade.)
+    for ( const auto &ft : m_level.m_floorTex )
+        if ( ft.second == "terrazzo" )
+            if ( const int f = surface( "terrazzo" ); f >= 0 ) m_surfaces[f].m_tint = { 118, 116, 112, 255 };
     // A park with its hedges gets gardens (LevelGarden.cpp): leaves to tint, bark (finer than a wall's texture), gravel.
     bool hedges = used[(int)ThemeE::PARK] && std::none_of( m_level.m_wallTex.begin(), m_level.m_wallTex.end(),
                                                            []( const auto &wt ) { return wt.first == "park"; } );
@@ -4376,8 +4380,9 @@ void Game::update( float dt, const GameInput &inRaw )
     };
     auto blocked = [&]( float pitch, float height )
     {
-        Vector3 cam = eye( m_camTarget, pitch );
-        bool    hidden = m_level.sightBlocked( Vector3Add( m_pos, { 0.0f, height, 0.0f } ), cam );
+        // (A little nearer to the camera than the hero stands: pipes and ribs reach so far out of a wall.)
+        Vector3 cam = eye( m_camTarget, pitch ), off = { sinf( m_camYaw ) * 0.4f, height, cosf( m_camYaw ) * 0.4f };
+        bool    hidden = m_level.sightBlocked( Vector3Add( m_pos, off ), cam );
         if ( m_partner && !m_dead )
             hidden = hidden || m_level.sightBlocked( Vector3Add( partnerPos(), { 0.0f, 1.2f, 0.0f } ), cam );
         return hidden;
