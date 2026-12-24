@@ -431,6 +431,13 @@ public:
     void shadeOcclusion( MeshBuilder &b ) const;
 
     /**
+     * @brief Lets someone out who stands between blocks they cannot pass: the smallest one that shuts them in goes.
+     * @param[in] p     where they stand
+     * @param[in] body  half their width (m)
+     * @return whether they were shut in and one went
+     */
+    bool openPen( Vector3 p, float body );
+    /**
      * @brief Whether a cell can be walked on by something that climbs up to `climb`.
      * @param[in] r      row
      * @param[in] c      column

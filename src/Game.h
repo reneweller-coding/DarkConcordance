@@ -1253,6 +1253,7 @@ private:
     void updateMagnet( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
     void updateLadle( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
     void updateLater( float dt );   ///< the mark, the domes, the turrets put up
+    void mindPens( float dt );      ///< lets the hero out from between blocks (Level::openPen)
     void laterHurt( Foe &f );
     bool laterDown( Foe &f );
     void laterPose( const Foe &f, FigurePose &p ) const;
@@ -1299,7 +1300,9 @@ private:
     };
     std::vector<Rigged> m_rigged;
     float               m_marked = 0.0f;         ///< how surely a spotter's mark lies on the hero (0 .. 1)
-    int                 m_laterStats[5] = {};    ///< marks, slugs drawn, domes shot down, turrets, patches of slag
+    int                 m_laterStats[6] = {};    ///< marks, slugs drawn, domes shot down, turrets, patches of slag, domes put up
+    Vector3             m_penAt = { 0, 0, 0 };   ///< where the hero has been for m_penT seconds, pushing
+    float               m_penT = 0.0f;
     Mesh m_magnetBody = {}, m_magnetIron = {}, m_magnetCoil = {}, m_magnetCore = {};
     Mesh m_ladleFrame = {}, m_ladlePot = {}, m_ladleSlag = {}, m_ladleWheel = {};
     Mesh m_domePost = {}, m_domeLamp = {};

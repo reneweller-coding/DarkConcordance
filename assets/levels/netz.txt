@@ -80,14 +80,14 @@ genarena      guardian
 genguard      ^
 # Phantome und Bitfehler, dazu Schwärme weißer Drohnen. Menschen gibt es hier nicht.
 natives       phantom glitch
-genpack       11      2.6
-genpack       111     1.2
-genpack       222     2.4
-genpack       12      1.8
-genpack       122     1.2
-genpack       ^^^     1.7
-genpack       1^^     1.1
-gendensity    0.9
+genpack       11      2.4
+genpack       1       1.2
+genpack       22      2
+genpack       222     0.8
+genpack       12      2
+genpack       ^^^     1.5
+genpack       1^      1.2
+gendensity    0.82
 genelite      0.3
 gennote       note.canteen25 note.class25 note.kitchen25 note.clock25 note.names25
 

@@ -32,7 +32,7 @@ namespace
 constexpr float MarkTime = 1.1f;       ///< the spotter needs this long until the mark lies (s)
 constexpr float MarkSees = 17.0f;      ///< and sees this far (m)
 constexpr float MastTop = 2.42f;       ///< its lamp over the floor (m)
-constexpr float PlantTime = 1.5f;      ///< a dome's post driven in (s)
+constexpr float PlantTime = 1.0f;      ///< a dome's post driven in (s)
 constexpr float DomeSize = 3.4f;       ///< the dome's radius (m)
 constexpr float DomeLives = 15.0f;     ///< then it goes out by itself (s)
 constexpr float RigTime = 2.7f;        ///< a turret put up (s)
@@ -42,8 +42,8 @@ constexpr float PullTime = 1.0f;       ///< it hums before it pulls (s)
 constexpr float PullReach = 7.5f;      ///< and pulls the hero from this far (m)
 constexpr float PourTime = 0.75f;      ///< the ladle car tips before it drives (s)
 constexpr float PourSpeed = 4.7f;      ///< m/s
-constexpr float SlagStep = 0.8f;       ///< from one patch of slag to the next (m)
-constexpr float SlagLives = 5.0f;      ///< a patch's glow (s)
+constexpr float SlagStep = 1.0f;       ///< from one patch of slag to the next (m)
+constexpr float SlagLives = 3.5f;      ///< a patch's glow (s)
 
 const Color Mark = { 255, 60, 40, 255 };
 const Color DomeBlue = { 120, 195, 255, 255 };
@@ -281,6 +281,7 @@ void Game::updateDomer( Foe &f, float dt, Vector3 dir, float dist, Vector3 path,
         d.m_by = me;
         d.m_end = DomeLives;
         m_domes.push_back( d );
+        ++m_laterStats[5];
         f.m_job = 0.0f;
         f.m_waitT = 11.0f + 3.0f * rnd();
         m_audio.play( SfxE::ZAP, d.m_pos, m_camTarget, 0.9f );
@@ -318,7 +319,7 @@ void Game::updateDomer( Foe &f, float dt, Vector3 dir, float dist, Vector3 path,
             const float far = Vector3Distance( o.m_pos, f.m_pos );
             if ( far < best && los( Vector3Add( f.m_pos, { 0, 1, 0 } ), Vector3Add( o.m_pos, { 0, 1, 0 } ) ) ) best = far, with = i;
         }
-        if ( with >= 0 && best > 2.4f && ( f.m_aim += dt ) < 3.0f )
+        if ( with >= 0 && best > 3.0f && ( f.m_aim += dt ) < 1.0f )
         {
             float   far;
             Vector3 to = flatTo( f.m_pos, m_foes[with].m_pos, far );
@@ -563,7 +564,7 @@ void Game::updateLadle( Foe &f, float dt, Vector3 dir, float dist, Vector3 path,
         if ( f.m_aim > f.m_waitT || ( f.m_aim > 0.35f && speed < 1.2f ) )
         {
             f.m_stage = 3;
-            f.m_spit = 1.5f + 0.8f * rnd();
+            f.m_spit = 3.4f + 0.8f * rnd();   // long enough for a hammer to get there
         }
         return;
     }
@@ -581,7 +582,7 @@ void Game::updateLadle( Foe &f, float dt, Vector3 dir, float dist, Vector3 path,
         f.m_stage = 1;
         f.m_job = 0.0f;
         f.m_rush = dir;
-        f.m_waitT = ( dist + 4.5f ) / PourSpeed;   // through where they stand, and on
+        f.m_waitT = ( dist + 2.5f ) / PourSpeed;   // through where they stand, and on
         m_audio.play( SfxE::KLAXON, f.m_pos, m_camTarget, 0.45f );
         return;
     }
@@ -628,6 +629,22 @@ void Game::hitDome( int i, float damage, Vector3 at )
     for ( Foe &o : m_foes )
         if ( o.m_alive && !o.m_hidden && Vector3Distance( o.m_pos, d.m_pos ) < DomeSize && o.m_kind != FoeE::TAXATOR )
             o.m_stun = fmaxf( o.m_stun, 1.3f );
+}
+
+void Game::mindPens( float dt )
+{
+    // Whoever has got in between blocks (thrown there, squeezed past a crate) and pushes for two seconds without getting
+    // out: the smallest of them lets them through.
+    if ( Vector2Distance( { m_pos.x, m_pos.z }, { m_penAt.x, m_penAt.z } ) > 1.1f )
+    {
+        m_penAt = m_pos, m_penT = 0.0f;
+        return;
+    }
+    if ( hypotf( m_vel.x, m_vel.z ) > 1.0f && !m_dead ) m_penT += dt;
+    if ( m_penT < 2.0f ) return;
+    m_penT = 0.0f;
+    if ( m_level.openPen( m_pos, HeroRadius ) )
+        TraceLog( LOG_WARNING, "PENNED: %s at %.1f,%.1f t=%.0f, a block let the hero out", m_levelFile.c_str(), m_pos.x, m_pos.z, m_time );
 }
 
 void Game::updateLater( float dt )
@@ -701,7 +718,7 @@ void Game::laterHurt( Foe &f )
         f.m_job = 0.0f;
         f.m_waitT = 1.7f;
     }
-    if ( f.m_job > 0.0f ) f.m_job = fmaxf( 0.01f, f.m_job - 0.22f );   // the hands slip
+    if ( f.m_job > 0.0f ) f.m_job = fmaxf( 0.01f, f.m_job - ( f.m_variant == Domer ? 0.12f : 0.22f ) );   // the hands slip
 }
 
 bool Game::laterDown( Foe &f )
@@ -778,7 +795,6 @@ void Game::poseLater( std::vector<Drawable> &out )
         const float k = soft( d.m_age / 0.5f ) * ( 0.8f + 1.8f * d.m_flash );
         add( m_domePost, S_METAL, stand( MatrixIdentity(), d.m_pos ) );
         add( m_domeLamp, S_GLOW, stand( MatrixIdentity(), d.m_pos ), { 1.6f * k, 3.6f * k, 6.5f * k, 0.0f } );
-        ring( d.m_pos, DomeSize * soft( d.m_age / 0.5f ), { 0.5f * k, 1.2f * k, 2.4f * k, 0.0f } );
     }
     for ( const Foe &f : m_foes )
     {
@@ -825,8 +841,6 @@ void Game::poseLater( std::vector<Drawable> &out )
             add( m_magnetCoil, S_FOIL, at );
             add( m_magnetCore, S_GLOW, MatrixMultiply( MatrixMultiply( MatrixScale( s, s, s ), MatrixTranslate( 0.0f, 1.55f, 0.06f ) ), at ),
                  { 1.2f * k + white, 3.0f * k + white, 6.0f * k + white, 0.0f } );
-            if ( f.m_job > 0.0f )
-                ring( f.m_pos, PullReach * ( 1.0f - 0.75f * soft( f.m_job ) ), { 0.7f, 1.8f, 3.6f, 0.0f } );
         }
         else
         {
@@ -869,6 +883,9 @@ void Game::drawLater( const std::function<void( Vector3, Vector3, float, Color )
                 const float a = i * PI / 6.0f, u = k * PI * 0.5f / 7.0f, v = ( k + 1 ) * PI * 0.5f / 7.0f;
                 streak( at( a, u ), at( a, v ), 0.022f, light( u ) );
             }
+        for ( int i = 0; i < 36; ++i )
+            streak( Vector3Add( at( i * PI / 18.0f, 0.0f ), { 0.0f, 0.05f, 0.0f } ),
+                    Vector3Add( at( ( i + 1 ) * PI / 18.0f, 0.0f ), { 0.0f, 0.05f, 0.0f } ), 0.035f, light( 0.0f ) );
         for ( int k = 1; k < 7; k += 2 )
             for ( int i = 0; i < 24; ++i )
                 streak( at( i * PI / 12.0f, k * PI * 0.5f / 7.0f ), at( ( i + 1 ) * PI / 12.0f, k * PI * 0.5f / 7.0f ), 0.018f,
@@ -886,6 +903,17 @@ void Game::drawLater( const std::function<void( Vector3, Vector3, float, Color )
         }
         if ( f.m_kind == FoeE::SAW && f.m_variant == Magnet && f.m_stun <= 0.0f )
         {
+            // How far it pulls, a ring closing on it.
+            if ( f.m_job > 0.0f )
+            {
+                const float size = PullReach * ( 1.0f - 0.75f * soft( f.m_job ) );
+                for ( int i = 0; i < 40; ++i )
+                {
+                    const float a = i * PI / 20.0f, b = ( i + 1 ) * PI / 20.0f;
+                    streak( Vector3Add( f.m_pos, { cosf( a ) * size, 0.06f, sinf( a ) * size } ),
+                            Vector3Add( f.m_pos, { cosf( b ) * size, 0.06f, sinf( b ) * size } ), 0.03f, DomeBlue );
+                }
+            }
             // Lines from pole to pole, restless.
             const Vector3 x = { cosf( f.m_yaw ), 0.0f, -sinf( f.m_yaw ) };
             const int     tick = (int)( m_time * 14.0f );

@@ -243,4 +243,60 @@ void Level::keepWays()
     }
 }
 
+bool Level::openPen( Vector3 p, float body )
+{
+    // The floor round p in squares of a fifth of a metre: can one of that width leave it?
+    constexpr int   Half = 18, N = 2 * Half + 1;
+    constexpr float Size = 0.2f;
+    constexpr int   Room = 260;   // squares (10 m2): that much is no pen
+    std::vector<int> near;
+    for ( size_t i = 0; i < m_props.size(); ++i )
+        if ( m_props[i].m_pos.y > -100.0f && fabsf( m_props[i].m_pos.x - p.x ) < 5.0f + m_props[i].m_radius &&
+             fabsf( m_props[i].m_pos.z - p.z ) < 5.0f + m_props[i].m_radius )
+            near.push_back( (int)i );
+    std::set<int> beside;
+    auto          leaves = [&]( int without )
+    {
+        std::vector<char> seen( (size_t)N * N, 0 );
+        std::vector<int>  todo = { Half * N + Half };
+        seen[(size_t)todo[0]] = 1;
+        for ( size_t k = 0; k < todo.size(); ++k )
+        {
+            const int y = todo[k] / N, x = todo[k] % N;
+            if ( (int)todo.size() > Room || !x || !y || x == N - 1 || y == N - 1 ) return true;
+            for ( auto [dy, dx] : { std::pair{ -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } } )
+            {
+                const int n = ( y + dy ) * N + x + dx;
+                if ( seen[(size_t)n] ) continue;
+                const float px = p.x + ( x + dx - Half ) * Size, pz = p.z + ( y + dy - Half ) * Size;
+                bool        shut = false;
+                for ( auto [sx, sz] : { std::pair{ -body, 0.0f }, { body, 0.0f }, { 0.0f, -body }, { 0.0f, body } } )
+                {
+                    int r, c;
+                    cellOf( { px + sx, 0.0f, pz + sz }, r, c );
+                    shut = shut || !walkable( r, c );
+                }
+                for ( int i : near )
+                    if ( !shut && i != without && hypotf( m_props[(size_t)i].m_pos.x - px, m_props[(size_t)i].m_pos.z - pz ) < m_props[(size_t)i].m_radius + body )
+                        shut = true, beside.insert( i );
+                if ( shut ) continue;
+                seen[(size_t)n] = 1;
+                todo.push_back( n );
+            }
+        }
+        return false;
+    };
+    if ( leaves( -1 ) ) return false;
+    // The smallest of the blocks round it whose going opens it (its piece stays: one squeezes past).
+    std::vector<int> all( beside.begin(), beside.end() );
+    std::sort( all.begin(), all.end(), [&]( int a, int b ) { return m_props[(size_t)a].m_radius < m_props[(size_t)b].m_radius; } );
+    for ( int i : all )
+        if ( leaves( i ) )
+        {
+            m_props[(size_t)i].m_pos.y = -1000.0f;
+            return true;
+        }
+    return false;
+}
+
 }   // namespace spaceopera

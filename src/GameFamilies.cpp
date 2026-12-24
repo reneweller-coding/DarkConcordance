@@ -997,6 +997,14 @@ void Game::updateCreature( Foe &f, float dt, Vector3 dir, float dist, Vector3 pa
         }
         want = !sees || dist > 9.0f ? Vector3Scale( path, speed ) : Vector3{ 0.0f, 0.0f, 0.0f };
         f.m_spit -= dt;
+        if ( f.m_family == PHANTOM && f.m_spit <= 0.0f && sees && dist < 12.0f )
+        {
+            // They take turns: at most two at once step out of nothing, the others wait for theirs.
+            int out = 0;
+            for ( const Foe &o : m_foes )
+                out += o.m_alive && o.m_kind == f.m_kind && o.m_family == PHANTOM && o.m_state == FoeStateE::WINDUP;
+            if ( out >= 2 ) f.m_spit = 0.4f + 0.4f * rnd();
+        }
         if ( f.m_spit <= 0.0f && sees && dist < 12.0f )
         {
             bool near = f.m_family == PHANTOM ? blinkNear( m_pos, 4.5f ) : blinkNear( m_pos, 1.6f );

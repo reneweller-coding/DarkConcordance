@@ -3840,7 +3840,7 @@ void Game::autopilot( float dt, GameInput &in )
             bool seen = los( Vector3Add( m_pos, { 0, 1.5f, 0 } ), Vector3Add( n.m_pos, { 0, 1.5f, 0 } ) );
             // (A channel of metal or a shaft between them: seen, but no way straight across.)
             seen = seen && !gapBetween( m_pos, n.m_pos );
-            if ( dist > 1.8f && !m_level.m_peaceful && ( !seen || dist > 8.0f || ( dist > 3.0f && m_standTime < 20.0f ) ) )
+            if ( dist > 1.8f && !m_level.m_peaceful && ( !seen || dist > 8.0f || ( dist > ( m_path.empty() ? 4.5f : 3.0f ) && m_standTime < 20.0f ) ) )
             {
                 // Out of sight or far: the way there like any other (the planner goes to them, and round what stands
                 // between); straight on only over the last steps, or where that way led nowhere.
@@ -4204,6 +4204,7 @@ void Game::update( float dt, const GameInput &inRaw )
     m_time += dt;
     m_titleTimer = fmaxf( 0.0f, m_titleTimer - dt );
     updateSection( dt );
+    mindPens( dt );
     // The camera turns about Corvin; the sticks and keys move him relative to it (the autopilot thinks in the world).
     m_camYaw += in.m_cameraTurn;
     if ( in.m_cameraReset ) m_camYaw = 0.0f;
@@ -5272,9 +5273,9 @@ std::string Game::report() const
     std::string parts;
     for ( const BossPart &q : m_parts ) parts += TextFormat( "%.0f/", fmaxf( 0.0f, q.m_hp ) );
     // Things broken of those that break.
-    if ( m_laterStats[0] + m_laterStats[1] + m_laterStats[2] + m_laterStats[3] + m_laterStats[4] )
-        parts += TextFormat( " later=marked:%d,drawn:%d,domes:%d,turrets:%d,slag:%d", m_laterStats[0], m_laterStats[1], m_laterStats[2],
-                             m_laterStats[3], m_laterStats[4] );
+    if ( m_laterStats[0] + m_laterStats[1] + m_laterStats[3] + m_laterStats[4] + m_laterStats[5] )
+        parts += TextFormat( " later=marked:%d,drawn:%d,domes:%d,shot:%d,turrets:%d,slag:%d", m_laterStats[0], m_laterStats[1], m_laterStats[5],
+                             m_laterStats[2], m_laterStats[3], m_laterStats[4] );
     if ( m_newStats[0] + m_newStats[2] + m_newStats[3] + m_newStats[4] + m_newStats[5] + m_freedCount )
         parts += TextFormat( " new=thrown:%d,onfoes:%d,foam:%d,lamps:%d,arc:%d,echo:%d,freed:%d,raised:%d", m_newStats[0],
                              m_newStats[1], m_newStats[2], m_newStats[3], m_newStats[4], m_newStats[5], m_freedCount,

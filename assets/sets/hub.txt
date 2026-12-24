@@ -70,6 +70,8 @@ role achsaufzug works 20 120
 role armenklinik clinic 16 100
   light white 0.6
   use hbward 1 at 0.5 0
+  use s_operating 1 at 0.5 0.55
+  use s_curtain 1
   use basin 1
   use g_bench 1
   fill g_shelf g_bench

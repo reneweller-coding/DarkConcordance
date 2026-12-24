@@ -921,6 +921,9 @@ now.
   a place with small rooms "NARROW: n at x,z" names passages of the route under 1.3 m (nothing is changed there);
   a rescue capsule never moves, so the blocks beside it give way;
   `work/look_plan/wege.py LEVEL:1-12 ...` counts them per place.
+- **Nobody stays shut in** (`Level::openPen`, `Game::mindPens`): whoever has got in between blocks (thrown there, or squeezed past a crate) and pushes for two
+  seconds without getting further than 1.1 m is measured round (squares of 0.2 m); if that floor is smaller than 10 m2 and has no way out, the smallest block whose going opens it
+  loses its collision. The log says "PENNED: ...".
 
 **Memory across places** (23.12.2026). raylib's meshes and textures belong to nobody, and until now a place's walls, pieces,
 figures, sky and pictures all stayed when one left it: about 0.6 GB a place, 8.5 GB after ten. `src/Ledger.h` keeps the
@@ -1228,7 +1231,7 @@ ark; cable eels (lunge and shock) and diving drones (torpedoes that burst) in th
 (horned bulls in a leathery hide that trot on jointed legs, charge in a line, dazed when they hit a wall) and strangler vines (whip close, spit acid far) in the dying gardens;
 frost cores (bolts that chill) and ice spiders (leap, spin webs) on the computing moon, Seren, the cold transport and
 the dark world; slag golems (slam the ground) and magma crawlers (a burning trail, they burst) in the Mill and on
-Brannt; memory phantoms (flicker, volleys from beside you) and glitches (split in two when they die) in the net and
+Brannt; memory phantoms (flicker, volleys from beside you, at most two at once) and glitches (split in two when they die) in the net and
 the control room; crust crabs (an armoured front: from the side) on Brannt and the twilight belt. Three of the
 guardians are creatures now (a glacier spider, a nightmare, a zero-point core).
 
@@ -1271,11 +1274,12 @@ that kind's; `Game::newcomer( f )` tells them. They replace a share of a place's
 | `domer` | Plants a post: a dome of 3.4 m stops the hero's shots from outside for 15 s (`m_domes`, `domeOnRay`). | The hero walks in; or shoots it down (1.7 times the setter's health), which stuns everyone under it for 1.3 s. |
 | `rigger` | Carries two light turrets on the back and puts them up (0.28 of a turret's health, half its experience). | A hit while they build sets them back; with the rigger dead the turrets go out. |
 | `magnet` | A walking scrap sorter: slugs meant for anyone within 4.4 m bend to it (`magnetFor`); it pulls the hero near and slams. | The slugs do hurt it. Beams, blows, heat and acid go past it; shock silences the coils. |
-| `ladle` | Tips, lights the way on the floor, then drives straight through the place the hero stood in and leaves glowing slag. Runs over its own as well. | Step aside; then it stands still. |
+| `ladle` | Tips, lights the way on the floor, then drives straight through the place the hero stood in and leaves glowing slag for 3.5 s. Runs over its own as well. | Step aside; then it stands still for about 3.5 s, long enough for a hammer to get there. |
 
 The first one met of each fires its name as an event (`h_medic | medic` in the level's hints). `--hunt driver,pledged,medic`
 sets them on an untouchable hero, `--figures 40` stands them all in a row; the autopilot's report counts what they did
-(`new=thrown:3,onfoes:1,foam:14,lamps:5,arc:2,echo:0,freed:4,raised:2`, `later=marked:2,drawn:31,domes:1,turrets:2,slag:9`).
+(`new=thrown:3,onfoes:1,foam:14,lamps:5,arc:2,echo:0,freed:4,raised:2`, `later=marked:2,drawn:31,domes:3,shot:1,turrets:2,slag:9`;
+`domes` = put up, `shot` = shot down).
 `--figures 41` shows the last five at work.
 
 Found by their first runs (23.12.2026): a swarm's last unit caught behind a wall kept the place from ever ending, so once

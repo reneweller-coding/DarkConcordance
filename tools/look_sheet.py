@@ -44,7 +44,8 @@ def still(name):
     if not re.search(r"(?m)^peaceful\s+1", text):
         return ["--autoplay", "--warm", "2"]
     vista = re.search(r"(?m)^vista\s+(\d+)", text)
-    return ["--warm", str(6 + int(vista[1] if vista else 0))]
+    film = re.search(r"(?m)^film\s+(\S+)", text)   # seen already, else it covers the room
+    return ["--warm", str(8 + (int(vista[1]) + 12 if vista else 0))] + (["--flags", "film." + film[1]] if film else [])
 
 
 def shot(job):
