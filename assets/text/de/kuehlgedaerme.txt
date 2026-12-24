@@ -58,3 +58,14 @@ h_armour.dorra     = Die Panzerung hält. Die blau leuchtenden Tanks am Fuß zer
 h_armour.ione      = Die Panzerung hält. Den Schwarm auf die blau leuchtenden Tanks schicken.
 h_gap.dorra        = Mit Anlauf springen.
 h_gap.ione         = Mit Anlauf springen.
+
+# Die Abschnitte und was dort zu lesen ist.
+sec.l1_zugang      = Wartung K-7
+sec.l1_tauscher    = Wärmetauscher
+sec.l1_schacht     = Kühlschacht
+sec.l1_lager       = Kühllager
+sec.l1_werk        = Drohnenwerk
+note.k7.title      = Wartungsbuch, Kühlsektor K-7
+note.k7            = 14. des Monats. Tauscher 3 läuft, das Kondensat läuft, ich laufe auch noch. Rostläuse im Pumpenraum, mehr als bestellt. | 21. Kühllager B ist vermietet. An wen, steht nirgends. Strom zieht es für drei. | 29. Nachts fährt die Rampe. Ich habe gefragt, wohin. Man hat mir eine Woche Urlaub gegeben, bezahlt. – Jorun, Technik
+note.pickup.title  = Abholliste, Kühllager B
+note.pickup        = Posten 1 bis 4: Körper unversehrt, Kopf geleert. Posten 5: Kopf geleert, ein Goldzahn (verrechnet). Posten 6: noch warm, bitte zuletzt laden. | Ziel: Knochenmarkt, Schätzung. Zahlung bei Übergabe. Fragen sind im Preis nicht enthalten.

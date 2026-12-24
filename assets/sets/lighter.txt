@@ -1,0 +1,95 @@
+# The lighter Good Hope (the prologue): a small freighter with three thousand people aboard. Its own rooms; cabins, office,
+# passage and bridge are the ship family's (ship.txt).
+# Pieces: src/LevelLighter.cpp. Format: LevelSets.cpp, loadSets. Everything stands bolted down: no wood, no sacks.
+
+set lthammocks wall 5 2
+  piece lt_hammocks 0 0
+set ltration middle 6 4
+  piece lt_ration 0 0
+set ltfilter wall 4 2
+  piece lt_filter 0 0
+set ltscope middle 2 2
+  piece lt_scope 0 0
+set ltchain wall 4 1
+  piece lt_chain 0 0
+set lthome wall 6 4
+  piece lt_home 0 0
+set lthome_mid middle 6 4
+  piece lt_home 0 -1.2
+set ltbundles wall 2 1
+  piece lt_bundles 0 0
+set ltdrawings wall 2 0.6
+  piece lt_drawings 0 0
+set ltbreach wall 4 2
+  piece breach 0 0
+set lttables middle 6 2
+  piece longtable -1.45 0 0 1
+  piece longtable 1.45 0 0 1
+  lamp soft 0 2.4 0 3.4 5
+
+# The mess: two rows of tables, the galley, and hammocks wherever a post holds.
+role fluechtlingsmesse vault 24 200
+  light soft 1.0
+  camera 1.1
+  use lttables 1 at 0.5 0.62
+  use s_galley 1 at 0.2 0
+  use lthammocks 1 at 0.85 0
+  use lthammocks 1
+  use ltdrawings 1
+  use ltbundles 1
+  fill ltbundles s_shelf
+# The crew's gangway: two metres of it are lockers, the rest belongs to those who found no other place.
+role mannschaftsgang gangway 12 200
+  light soft 0.7
+  use ltdrawings 1
+  use s_board 1
+  fill s_rail ltbundles s_lockers s_rail
+# Two litres a head: the tank and the queue of cans, behind it the filters.
+role wasserausgabe server 24 200
+  light teal 0.5
+  camera 1.1
+  use ltration 1 at 0.5 0.55
+  use ltfilter 1 at 0.25 0
+  use ltfilter 1 at 0.8 0
+  use s_pump 1
+  use ltbundles 1
+  fill ltbundles s_scrub s_rail
+  centre manifold
+# The freight lock: the hole the raiders burnt, the round lock they did not use, what stood ready to unload.
+role enterschleuse station 24 300
+  light red 0.5
+  camera 1.12
+  use ltbreach 1 at 0.25 0
+  use s_airlock 1 at 0.95 0
+  use s_loading 1
+  use s_tally 1
+  use s_suits 1
+  fill s_rail s_lockers s_can
+# The dome: the window in the floor; a telescope, the names of the ships.
+role aussichtskuppel gangway 20 200
+  light violet 0.35
+  camera 1.1
+  use ltscope 1 at 0.1 0.6
+  use ltchain 1 at 0.55 0
+  use s_bench 1
+  fill ltbundles s_rail
+# Hold four: containers with their doors open, a lane between them, one like the next, each somebody's.
+role wohnfracht cargo 60 400
+  light soft 0.9
+  camera 1.12
+  use lthome 1 at 0.16 0
+  use lthome 1 at 0.84 0
+  use lthome 1 at 0.5 0
+  use lthome_mid 1 at 0.3 0.62
+  use lthome_mid 1 at 0.72 0.62
+  use ltration 1
+  or ltbundles
+  use ltbundles 3
+  use ltdrawings 2
+  fill ltbundles ltdrawings s_rail
+# Ilka's container: her nook at its end.
+role ilkasnische cargo 6 60
+  light soft 0.6
+  use ltdrawings 1
+role lt_gang gangway,vault,pods,server,station,bridge,cargo 1 80 corridor
+  fill s_rail s_rail ltbundles s_board

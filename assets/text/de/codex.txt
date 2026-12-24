@@ -58,6 +58,11 @@ codex.foe.loader = Ein Hafenarbeiter in einem Rahmen, der eine halbe Tonne stemm
 codex.foe.sealer = Leckdienst: zwei Tanks Zweikomponentenschaum, eine Lanze. Sie dichten nicht nur Risse, sondern auch Wege. Der Schaum hält zwölf Sekunden und keinen einzigen Treffer.
 codex.foe.lampeater = Niemand weiß, wo sie herkommen; sie kamen mit der ersten Fracht von draußen. Eine Glocke aus dünnem Glas, acht Fäden, und Hunger auf Licht. Je dunkler der Raum, desto heller der Lampenfresser. Hitze stört ihn wenig, Schock sehr.
 codex.foe.tether = Früher schweißten sie zu zweit Nähte in Schiffsrümpfe: eine links, eine rechts, dazwischen der Bogen. Jetzt nehmen sie dich in die Mitte. Allein ist jede nur eine Drohne.
+codex.foe.spotter = Sie schießen selten selbst. Durch den Entfernungsmesser lesen sie deinen Weg und geben ihn an alle weiter, die eine Waffe tragen. Der Mast überragt jede Kiste, und genau daran erkennst du sie zuerst.
+codex.foe.domer = Im Frachtring spannten sie Druckkuppeln über Lecks. Dieselbe Kuppel hält auch Geschosse auf. Wer hindurchgeht, spürt nur ein Kribbeln.
+codex.foe.rigger = Zwei Geschütze, zerlegt, vierzig Kilo jedes. Aufgestellt hören sie nur auf den Sender am Gürtel ihres Trägers.
+codex.foe.magnet = Ein Schrottsortierer. Er las Nägel aus Asche, bis jemand merkte, dass er auch Kugeln liest. Er stellt sich vor die anderen, weil man es ihm so beigebracht hat.
+codex.foe.ladle = Eine Gießpfanne auf Rädern mit einer Tonne Schlacke darin. Sie kann nicht lenken, solange sie gießt, und nicht bremsen, auch nicht für die eigenen Leute.
 
 # Die Bosse.
 codex.boss.press = Die Drohnenpresse im Drohnenwerk der Kühlgedärme: ein Rammbock auf einem Amboss, Klappen, aus denen neue Läuse fallen. Zwei Kühltanks sind ihre Schwachstellen, dahinter liegt der Kern.

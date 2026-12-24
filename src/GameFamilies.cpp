@@ -1306,7 +1306,7 @@ void Game::poseCreatures( std::vector<Drawable> &out )
         float             swell = 1.0f + f.m_torch * 1.5f;
         Vector4 glow = { d.m_glow[t].x * swell + flash, d.m_glow[t].y * swell + flash, d.m_glow[t].z * swell + flash,
                          0.0f };
-        Matrix  turn = MatrixRotateY( f.m_yaw );
+        Matrix  turn = stance( f );
         auto    at = [&]( float lift )
         {
             return MatrixMultiply( MatrixMultiply( MatrixScale( size, size, size ), turn ),
@@ -1461,10 +1461,12 @@ void Game::poseCreatures( std::vector<Drawable> &out )
             pose.m_air = !f.m_ground;
             pose.m_pitch = f.m_ground ? -0.15f * f.m_crouch : Clamp( f.m_vel.y * 0.15f, -0.5f, 0.5f );
             pose.m_flash = f.m_flash;
+            pose.m_crouch = fmaxf( pose.m_crouch, 0.8f * sinf( PI * f.m_motion.m_dip ) );
+            pose.m_tip = tipped( f );
             pose.m_time = m_time + f.m_id;
             const LouseModel &model = f.m_family == SPIDER ? m_spider : m_crab;
             model.draw( pose, f.m_legs, out );
-            Matrix m = MatrixMultiply( MatrixRotateY( f.m_yaw ),
+            Matrix m = MatrixMultiply( stance( f ),
                                        MatrixTranslate( f.m_pos.x, f.m_pos.y - 0.1f * f.m_crouch, f.m_pos.z ) );
             add( look.m_body, f.m_family == SPIDER ? S_ICE : S_RUST, m );
             add( look.m_glow, S_GLOW, m, glow );

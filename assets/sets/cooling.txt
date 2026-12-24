@@ -1,0 +1,108 @@
+# The Cooling Guts (level 1): the heat's way out of Velm's Third Drum, and what else goes on where nobody looks.
+# Pieces: src/LevelCooling.cpp; pumps, valve wheels and cold drawers from the drowned quarter and the market (the same
+# station). Format: LevelSets.cpp, loadSets.
+
+set kghatch wall 5 2
+  piece kg_hatch 0 0
+set kgcondenser middle 6 4
+  piece kg_condenser 0 0
+set kgexchanger middle 8 3
+  piece kg_exchanger 0 0
+  decal coolant_2 2.4 1.5 1.6
+set kgstretchers middle 3 2
+  piece kg_stretchers 0 0
+set kgstretchers_wall wall 3 2
+  piece kg_stretchers 0 1.0
+set kgshells wall 6 2
+  piece kg_shells 0 0
+set kgscrap middle 8 4
+  piece kg_scrap 0 0
+  decal oil_1 1.4 1.6 1.6
+set kgrack wall 4 2
+  piece kg_rack 0 0
+set kgpump wall 2.8 1.6
+  piece pump 0 0.1
+  piece drain 1.3 1.15
+  decal coolant_1 0.9 1.4 1.4
+set kgpower wall 2.4 1.4
+  piece generator 0 0.1
+  lamp amber 0.3 2.2 1.0 1.8 3.6
+
+set drpumps_k7 middle 10 3
+  piece drpumps 0 0
+
+role wartungszugang service 20 80
+  light amber 0.8
+  use kghatch 1 at 0.5 0
+  or kghatch
+  use s_suits 1
+  use s_work 1
+  fill s_lockers s_shelf s_rail
+role pumpenraum_k7 works 20 140
+  light teal 0.5
+  use drpumps_k7 1 at 0.5 0.35
+  or kgpump
+  use kgpump 1
+  use s_tank 1
+  fill kgpump barrels s_lockers
+role kondensatfang service 24 300
+  light teal 0.45
+  camera 1.1
+  use kgcondenser 1 at 0.5 0.45
+  use kgpump 2
+  use s_tank 1
+  use kgpower 1
+  fill kgpump barrels s_rail s_shelf
+  centre manifold
+role waermetauscher exchanger 60 400
+  light white 0.7
+  camera 1.2
+  use kgexchanger 1 at 0.3 0.22
+  use kgexchanger 1 at 0.75 0.22
+  use kgexchanger 1 at 0.3 0.75
+  use kgexchanger 1 at 0.75 0.75
+  use kgpump 1
+  use kgpower 1
+  fill s_rail kgpump barrels
+role ventilstation works 20 140
+  light amber 0.6
+  use drwheels 1 at 0.5 0
+  use s_work 1
+  fill barrels s_lockers s_shelf
+role kuehlschacht shaft 20 400
+  light cold 0.6
+  camera 1.15
+  fill s_rail
+role kuehllager coldstore 24 300
+  light cold 0.9
+  camera 1.05
+  use drawers 2 at 0.3 0
+  use kgstretchers 1 at 0.4 0.6
+  use kgstretchers 1 at 0.75 0.6
+  use basin 1
+  use freezer 1
+  fill freezer coldshelf
+role abholrampe cargo 20 140
+  light cold 0.7
+  use kgshells 1 at 0.5 0
+  use kgstretchers 1 at 0.5 0.7
+  or kgstretchers_wall
+  fill s_rail s_lockers
+role schrottbunker works 24 300
+  light amber 0.6
+  camera 1.12
+  use kgscrap 1 at 0.5 0.45
+  use scrap 3
+  use barrels 1
+  use kgpower 1
+  fill scrap barrels lathe
+role drohnenwerk works 100 400
+  light red 0.55
+  camera 1.25
+  use kgrack 1 at 0 0.6
+  use kgrack 1 at 1 0.6
+  use scrap 2
+  use barrels 2
+  fill scrap barrels lathe kgpower
+role kg_gang service,exchanger,works,shaft,coldstore,cargo 1 80 corridor
+  fill s_rail g_barrels s_rail s_board

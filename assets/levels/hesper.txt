@@ -77,15 +77,18 @@ genarenatheme deck
 genarena      bell
 genvoid       1
 genhover      {  0.9
-genpack       ETT     2.1
-genpack       $TT     1.5
-genpack       %T      1.5
-genpack       ^^^     1
+# Ballonwachen über dem Abgrund (genhover) und die Trupps der Konzession. Gast: Scharfschützen auf den Plattformen.
+# Keine Sägebots: nichts wird hier zerlegt.
+natives       tether medic spotter
+genpack       ETT     2.3
+genpack       $TT     1.6
+genpack       %T      1.2
+genpack       {T      1.6
 genpack       ''T     1
-genpack       **?     1
-natives       tether medic
 genpack       11      1.4
 genpack       ET2     1
+genpack       3TT     1.6
+genpack       3$T     0.7
 gendensity    1.1
 genelite      0.3
 gennote       note.balloon17 note.refinery note.workers note.relay7
@@ -129,3 +132,4 @@ h_bell      | bossstart
 h_core7      | appear.kern
 h_tether    | tether
 h_medic     | medic
+h_spotter   | spotter

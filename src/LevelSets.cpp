@@ -296,7 +296,12 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
     for ( const Marker &m : m_markers )
         if ( !yields( m ) ) keep( m.m_row, m.m_col, m.m_kind == 'P' || ( m.m_kind == 'C' && !m_tight ) ? 1 : 0 );
     for ( const Npc &n : m_npcs ) keep( n.m_row, n.m_col, 1 );
+    // (And the drone press: its bed, its tanks and its legs take thirteen cells by six.)
+    for ( const Marker &m : m_markers )
+        for ( int dr = -1; m.m_kind == 'B' && !m_roles.empty() && dr <= 4; ++dr )
+            for ( int dc = -6; dc <= 6; ++dc ) keep( m.m_row + dr, m.m_col + dc, 0 );
     for ( const Thing &t : m_things ) keep( t.m_row, t.m_col, 1 );
+    for ( const Fixed &f : m_fixed ) keep( f.m_row, f.m_col, 1 );
     // (So do the creatures that live there, in a place built to a plan.)
     auto moves = [&]( const Native &n ) { return !m_roles.empty() && cell( n.m_row, n.m_col ).m_height == 0.0f; };
     for ( const Native &n : m_natives )
@@ -609,6 +614,9 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
                       filled, bare, centre );
     }
     for ( const Bulkhead &b : m_bulkheads ) bulkhead( b, kit );
+    for ( const Fixed &f : m_fixed )
+        piece( f.m_name, 0, (unsigned)( f.m_row * 131 + f.m_col ), { ( f.m_col + 0.5f ) * CellSize, 0.0f, ( f.m_row + 0.5f ) * CellSize },
+               f.m_yaw * DEG2RAD, kit );
     if ( s.m_decals ) roomSigns( *s.m_decals );
     // Whoever stood where a set stands now: to the nearest free cell of the room (a champion's mark goes along).
     std::set<int> stood;
@@ -2045,7 +2053,8 @@ void Level::piece( const std::string &name, unsigned v, unsigned h, Vector3 at, 
              !large.gardens( name, v ) && !large.brannt( name, v ) && !large.tesh( name, v ) &&
              !large.outerSkin( name, v ) && !large.starLifter( name, v ) && !large.oreStream( name, v ) &&
              !large.drowned( name, v ) && !large.net( name, v ) && !large.kessel( name, v ) &&
-             !large.kalvar( name, v ) && !large.shift( name, v ) && !large.talgrund( name, v ) )
+             !large.kalvar( name, v ) && !large.shift( name, v ) && !large.talgrund( name, v ) &&
+             !large.lighter( name, v ) && !large.cooling( name, v ) && !large.hub( name, v ) )
             TraceLog( LOG_WARNING, "SETS: no piece named %s", name.c_str() );
     }
     for ( MeshBuilder *b : { &kit.m_metal, &kit.m_rust, &kit.m_enamel, &kit.m_box, &kit.m_cloth, &kit.m_enamel,

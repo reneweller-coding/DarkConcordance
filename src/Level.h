@@ -663,6 +663,14 @@ public:
     std::string        m_endFlag = "act2done";   ///< ... what is known afterwards (a flag)
     std::string        m_epilogue;               ///< after this event the endings' and the epilogue's cards
     std::vector<Thing> m_things;                 ///< things by name ("thing r c name")
+    /** @brief A large piece at a place of its own, over a shaft too ("fixed r c yaw name"; LevelPieces.h). */
+    struct Fixed
+    {
+        int         m_row = 0, m_col = 0;   ///< its cell
+        float       m_yaw = 0.0f;           ///< its turn (degrees)
+        std::string m_name;                 ///< which piece
+    };
+    std::vector<Fixed> m_fixed;                  ///< those the level file sets down itself
     std::vector<std::pair<std::string, std::string>> m_wallTex, m_floorTex;   ///< a theme's own surfaces here
     std::vector<std::pair<std::string, std::string>> m_hallTex;   ///< a theme's own halls' floor here ("hallfloor")
     std::map<std::string, std::string> m_keys;   ///< the later places' settings by key (see GameAct34.cpp)

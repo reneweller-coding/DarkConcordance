@@ -77,13 +77,16 @@ genarenatheme container
 genarena      catcher
 genvoid       1
 genoxygen     0.7
-genpack       ^^^     1.6
-genpack       ^^T     1.1
-genpack       `^      1.2
-genpack       ETT     1
-genpack       $T      0.8
-natives       tether
+# Wachdrohnen und die Trupps auf den Containern. Gast: Geschütztürme.
+natives       tether rigger magnet
+genpack       ^^^     1.8
+genpack       ^^T     1.5
+genpack       ETT     1.7
+genpack       $T      1
+genpack       `^      1
 genpack       11      1.3
+genpack       2TT     1.3
+genpack       3TT     1
 gendensity    1.0
 genelite      0.28
 gennote       note.manifest22 note.mass22 note.catcher22 note.letter22 note.route22
@@ -108,3 +111,5 @@ h_turret     | turret
 h_champion   | champion
 h_stim       | hurt
 h_tether    | tether
+h_rigger    | rigger
+h_magnet    | magnet

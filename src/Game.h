@@ -500,6 +500,8 @@ private:
         float m_aim = 0.0f;       ///< the carbine's aim (its laser shows it)
         int   m_burst = 0;        ///< shots left in the burst
         float m_down = 0.0f;      ///< fallen (the body stays)
+        FallE m_fall = FallE::BACK;   ///< how it falls
+        FigureMotion m_motion;        ///< how it leans, turns, looks (Figure::step; machines: follow)
         // People bleed, cry out and fall (GameBlood.cpp).
         float   m_corpse = 0.0f;            ///< seconds its body still lies there (0: none)
         float   m_fallTurn = 0.0f;          ///< how far it still turns as it falls
@@ -681,6 +683,13 @@ private:
         float               m_cut = 0.0f;                      ///< pattern + 10 sleeves rolled up + 20 bare hands
         unsigned            m_wear = 0;                        ///< the garments worn (bits by GarmentE)
         float               m_scale = 1.0f;                    ///< a child is smaller
+        // What they do while they stand about (updateSkins): in a circle they talk in turns, alone now this, now that.
+        int   m_circle = -1;      ///< the circle they stand in (-1 none)
+        int   m_place = 0;        ///< their place in it
+        int   m_circleOf = 1;     ///< how many stand in it
+        bool  m_carry = false;    ///< carries a crate about
+        float m_gaze = 0.0f;      ///< how far the head is turned (radians)
+        float m_nod = 0.0f;       ///< ... and bowed
         int                 m_force = -1;                      ///< a clip played regardless (pictures)
         SkinState           m_skin;
         std::vector<Matrix> m_bones;                              ///< this frame's skin matrices (alive until drawn)
@@ -1123,6 +1132,10 @@ private:
     // lamp eater, tethered drones, an echo. Each is a variant from NewFirst on of a kind that moves as it does.
     static constexpr int NewFirst = 20;
     static bool          newcomer( const Foe &f ) { return f.m_variant >= NewFirst && f.m_kind != FoeE::TAXATOR; }
+    static bool          later( const Foe &f )   ///< one of the second five (GameFoes5.cpp)
+    {
+        return ( f.m_kind == FoeE::GUNNER && f.m_variant >= NewFirst + 2 ) || ( f.m_kind == FoeE::SAW && newcomer( f ) );
+    }
     /**
      * @brief Put one of them there.
      * @param[in] name  as a level's natives line calls it ("driver", "pledged", "medic" ...)
@@ -1226,6 +1239,71 @@ private:
     float             m_traceT = 0.0f, m_traceSwing = 0.0f;
     bool              m_traceBlow = false;
     void              writeTrace( float dt );
+
+    // The second five (GameFoes5.cpp): a spotter, a dome setter, a rigger, a magnet, a ladle car.
+    const char *laterNoun( const Foe &f ) const;
+    int         laterXp( const Foe &f ) const;
+    void        laterResist( const Foe &f, int r[4] ) const;
+    void        buildLater();
+    void        laterSheet();
+    void updateLaterFoe( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateSpotter( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateDomer( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateRigger( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateMagnet( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateLadle( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, Vector3 &want, float &faceYaw );
+    void updateLater( float dt );   ///< the mark, the domes, the turrets put up
+    void laterHurt( Foe &f );
+    bool laterDown( Foe &f );
+    void laterPose( const Foe &f, FigurePose &p ) const;
+    void laterLights( std::vector<PointLight> &all ) const;
+    void poseLater( std::vector<Drawable> &out );
+    void drawLater( const std::function<void( Vector3, Vector3, float, Color )> &streak ) const;
+    void sidearm( Foe &f, float dist, float hurt, float pause );   ///< a single shot of someone who does other things
+    /**
+     * @brief Whether something can be put up there: open floor of the same height, nobody and nothing on it.
+     * @param[in,out] p      where (its height is set)
+     * @param[in]     level  the height it must have
+     * @param[in]     room   how much room it needs round it
+     * @param[in]     me     who puts it up (they may stand there)
+     */
+    bool openSpot( Vector3 &p, float level, float room, int me ) const;
+    /**
+     * @brief How far ahead of the hero to aim.
+     * @param[in] from   the muzzle
+     * @param[in] speed  the shot's
+     * @param[in] usual  the seconds this shooter leads by when nobody has marked the hero
+     */
+    Vector3 leadOn( Vector3 from, float speed, float usual ) const;
+    int     magnetFor( int struck, Vector3 from ) const;   ///< the magnet that draws the slug meant for that foe, or -1
+
+    /** @brief A dome over a post: the hero's shots stop at it, the hero does not. */
+    struct Dome
+    {
+        Vector3 m_pos = { 0, 0, 0 };
+        float   m_hp = 1.0f, m_max = 1.0f;
+        float   m_age = 0.0f, m_end = 15.0f;
+        float   m_flash = 0.0f;
+        int     m_by = -1;   ///< who set it (fallen: it soon goes out)
+    };
+    std::vector<Dome> m_domes;
+    int               domeOnRay( Vector3 from, Vector3 dir, float &t ) const;
+    void              hitDome( int i, float damage, Vector3 at );
+
+    /** @brief A turret just put up, to be set there once the foes have been walked through. */
+    struct Rigged
+    {
+        Vector3 m_pos;
+        int     m_by;
+        float   m_yaw;
+    };
+    std::vector<Rigged> m_rigged;
+    float               m_marked = 0.0f;         ///< how surely a spotter's mark lies on the hero (0 .. 1)
+    int                 m_laterStats[5] = {};    ///< marks, slugs drawn, domes shot down, turrets, patches of slag
+    Mesh m_magnetBody = {}, m_magnetIron = {}, m_magnetCoil = {}, m_magnetCore = {};
+    Mesh m_ladleFrame = {}, m_ladlePot = {}, m_ladleSlag = {}, m_ladleWheel = {};
+    Mesh m_domePost = {}, m_domeLamp = {};
+
 
     float                                          m_linkT = 0.0f;
     int                                            m_freedCount = 0;
@@ -1476,6 +1554,8 @@ private:
     float         m_dashLen = 0.3f;      ///< how long it runs in all
     float         m_dodgeCool = 0.0f;    ///< until the next dodge roll
     float         m_knockT = 0.0f;       ///< thrown back by a heavy blow (1 .. 0)
+    float         m_alertT = 0.0f;       ///< how long the hero keeps the weapon up yet
+    bool          m_gathered = false;    ///< the people's circles found (gatherPeople)
     Vector3       m_dashDir = { 0, 0, 1 };
     std::set<int> m_dashHit;        ///< who the charge has struck already
     int           m_dashKind = 0;   ///< 0 a roll, 1 a charge
@@ -1731,6 +1811,12 @@ private:
     std::vector<std::pair<Figure *, FigurePose>> m_lined;   ///< figures held still for a picture (figureLineup)
     void dressPerson( Person &q, unsigned seed );
     void updateSkins( float dt );
+    void gatherPeople();
+    void motionSheet();
+    void standAbout( Person &q, unsigned h, bool attends, float dt );
+    Matrix stance( const Foe &f ) const;
+    static Vector2 tipped( const Foe &f );
+    static float   hitFrom( const Foe &f );
     void poseSkin( Person &q, std::vector<Drawable> &out );
     /**
      * @brief Whether a figure standing there can show: in the picture or near enough to its edge to lay a shadow
@@ -1911,6 +1997,8 @@ private:
         Person  m_figure;           ///< drawn as a skinned figure when its m_body >= 0
         bool    m_hidden = false;   ///< not there yet (see Level::m_npcAfter)
         bool    m_seated = false;   ///< on a stool at a table (does not turn to the hero)
+        int     m_works = -1;       ///< 1 kneels at a job while nobody is near, 0 not (-1: not yet looked at)
+        float   m_workYaw = 0.0f;   ///< ... facing it
     };
     std::vector<NpcState> m_npcs;
     // GameTales.cpp: the companions at the tables, the tales played as their tellers, Unzu's drone.

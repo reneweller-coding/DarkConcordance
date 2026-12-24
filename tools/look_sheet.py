@@ -38,6 +38,15 @@ for i in range(3):
 w, h = o.size.split("x")
 
 
+def still(name):
+    """In a room: two seconds of a fight; where nobody fights the hero stays put, until the look at the sky is over."""
+    text = open(os.path.join(ROOT, "assets", "levels", name.replace(".txt", "") + ".txt"), encoding="utf-8").read()
+    if not re.search(r"(?m)^peaceful\s+1", text):
+        return ["--autoplay", "--warm", "2"]
+    vista = re.search(r"(?m)^vista\s+(\d+)", text)
+    return ["--warm", str(6 + int(vista[1] if vista else 0))]
+
+
 def shot(job):
     level, warm = job
     name, _, seed = level.partition(":")
@@ -49,7 +58,7 @@ def shot(job):
     try:
         subprocess.run([os.path.join(d, "SpaceOpera.exe"), "--level", name if name.endswith(".txt") else name + ".txt",
                         "--seed", seed or "22", "--herolevel", "20",
-                        *(["--at", at, "--face", "200", "--autoplay", "--warm", "2"] if at else ["--autoplay", "--loot", "12", "--warm", warm]),
+                        *(["--at", at, "--face", "200"] + still(name) if at else ["--autoplay", "--loot", "12", "--warm", warm]),
                         "--hero", o.hero, "--shot", out, "--w", w, "--h", h, "--quality", o.quality, "--zoom", o.zoom,
                         "--mute"] + o.extra.split(), cwd=d, timeout=120, creationflags=0x4000,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

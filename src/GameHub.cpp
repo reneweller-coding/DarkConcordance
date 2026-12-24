@@ -769,7 +769,8 @@ bool Game::updateHub( float dt, GameInput &in )
     {
         if ( n.m_look < 0 || n.m_seated ) continue;
         Vector3 d = Vector3Subtract( m_pos, n.m_pos );
-        float   want = Vector2Length( { d.x, d.z } ) < 6.0f ? atan2f( d.x, d.z ) : 0.0f;
+        // (Who repairs things turns back to the job.)
+        float   want = Vector2Length( { d.x, d.z } ) < 6.0f ? atan2f( d.x, d.z ) : ( n.m_works == 1 ? n.m_workYaw : 0.0f );
         n.m_yaw += Clamp( angleTo( n.m_yaw, want ), -3.0f * dt, 3.0f * dt );
     }
     // Menus: the stick's, the cross's or the arrows' up and down in steps.

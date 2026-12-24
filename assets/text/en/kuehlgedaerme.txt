@@ -58,3 +58,14 @@ h_armour.dorra     = The armour holds. Smash the tanks glowing blue at their bas
 h_armour.ione      = The armour holds. Send the swarm at the tanks glowing blue.
 h_gap.dorra        = Take a run-up and jump.
 h_gap.ione         = Jump with a run-up.
+
+# The sections and what there is to read in them.
+sec.l1_zugang      = Service K-7
+sec.l1_tauscher    = Heat Exchangers
+sec.l1_schacht     = Cooling Shaft
+sec.l1_lager       = Cold Store
+sec.l1_werk        = Drone Works
+note.k7.title      = Service log, cooling sector K-7
+note.k7            = 14th of the month. Exchanger 3 is running, the condensate is running, I am still running too. Rust lice in the pump room, more than we ordered. | 21st. Cold store B has been let. To whom, nobody has written down. It draws power for three. | 29th. The ramp runs at night. I asked where to. They gave me a week's leave, paid. – Jorun, engineering
+note.pickup.title  = Collection list, cold store B
+note.pickup        = Items 1 to 4: bodies intact, heads emptied. Item 5: head emptied, one gold tooth (credited). Item 6: still warm, please load last. | Destination: Bone Market, appraisal. Payment on delivery. Questions are not included in the price.

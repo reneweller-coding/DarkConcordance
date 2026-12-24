@@ -78,15 +78,15 @@ genstarttheme net
 genarenatheme net
 genarena      guardian
 genguard      ^
-genpack       ^^^     2
-genpack       ^^E     1.5
-genpack       ""^     1
-genpack       ETT     1
+# Phantome und Bitfehler, dazu Schwärme weißer Drohnen. Menschen gibt es hier nicht.
 natives       phantom glitch
-genpack       11      2.2
-genpack       222     2.2
-genpack       12      1.5
-genpack       1^^     1.0
+genpack       11      2.6
+genpack       111     1.2
+genpack       222     2.4
+genpack       12      1.8
+genpack       122     1.2
+genpack       ^^^     1.7
+genpack       1^^     1.1
 gendensity    0.9
 genelite      0.3
 gennote       note.canteen25 note.class25 note.kitchen25 note.clock25 note.names25

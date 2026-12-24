@@ -4,6 +4,10 @@
 # der Terrasse fährt zu Ysoldes Wohnung, sobald sie gesprochen hat.
 #   view ring              der Ring um das Level: Land, das zu beiden Seiten in den Himmel steigt
 #   vista s                s Sekunden der Blick hinauf, wenn man ankommt
+#
+# Nach Plan umgebaut (24.12.2026, work/klein/hub1.py): das Zimmer, in dem man aufwacht, der Raum, in dem man sich neu
+# einstellen lassen kann, die Terrasse mit Teich über dem Ring, die Haltestelle. Der Ring ist reich: hier darf Platz sein.
+# Räume und Stücke: sets/hub.txt, src/LevelHub.cpp.
 
 name     l14.name
 act      act.3
@@ -25,28 +29,52 @@ film     act3_start
 menutitle tram.title
 autotalk ysolde
 exit     gelassenheit.txt k14
-zone     0 0 9 12 clinic
-zone     0 13 9 22 clinic
-zone     0 23 9 39 park
-route    6 12  5 20  5 30  5 37
+sets     hub
+tightrooms 1
+camera   0.95
+walltex  bar podwall
+walltex  pods podwall
+walltex  works podwall
+walltex  clinic podwall
+walltex  street composite
+floortex bar composite
+floortex pods carpet
+floortex clinic composite
+floortex works rubbermat
+floortex street terrazzo
+zone 2 2 9 11 clinic
+zone 2 13 9 19 clinic
+zone 1 21 12 37 park
+zone 5 10 7 14 clinic
+zone 5 18 7 22 clinic
+roomrole 3 3 8 10 1 aufwachzimmer
+roomrole 6 11 6 13 1 -
+roomrole 3 14 8 18 1 einstellung
+roomrole 6 19 6 21 1 -
+roomrole 2 22 11 36 1 klinikterrasse
+route    7 7  6 11  6 16  6 21  6 30  6 34
 
 [map]
 ########################################
 ########################################
-##A.........A##########A.............A##
-##.+.+.+.+...##########...............##
-##...........##########...............##
-##.+.+.+.+...........................O##
-##..........P.........................##
-##A.........A##########A.............A##
+######################A.............A###
+###A......A###A...A###...............###
+###........###.....###...............###
+###........###.....###............O..###
+###........./......./................###
+###....P...###.....###...............###
+###A......A###....A###...............###
+######################...............###
+######################...............###
+######################A.............A###
 ########################################
 ########################################
 
 [npcs]
 # Name | Zeile Spalte | Aussehen | erster Knoten | Ereignis:Knoten ...
-ysolde  | 4 31 | ysolde   | c14a | k14:c14d
-berater | 2 6  | terminal | b14a | respec:b14c
-spiegel | 7 7  | terminal | s14a
+ysolde  | 8 31  | ysolde   | c14a | k14:c14d
+berater | 3 15  | terminal | b14a | respec:b14c
+spiegel | 8 5   | terminal | s14a
 
 [talk]
 c14a | ysolde  | -       | c14a_a>c14b

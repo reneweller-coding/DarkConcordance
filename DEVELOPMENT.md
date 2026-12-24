@@ -590,6 +590,10 @@ Enter cuts it short).
 - **Boarders:** with shock batons (they close in and swing) and carbines (they keep their distance, take aim with a red
   laser, fire bursts of slow bolts you can sidestep or catch on Dorra's shield). They are people: hit they bleed and
   cry out, beaten they go down on their back and lie in their blood ("Blood, bodies and cries").
+- **Built as a small long-hauler** (24.12.2026, `sets/lighter.txt`, `src/LevelLighter.cpp`): the bridge at the bow, amidships
+  the cargo lock the skimmers come through and the blister, the crew deck with mess, cabins and the water ration, and
+  astern, behind a long corridor and bulkheads, the holds. In hold four stand the containers the people live in. The
+  short way there from the mess falls shut behind Ilka; the hero goes round by the bow.
 - **The way:** the mess, where Ilka asks whether her aunt will want her; the alarm sends her running back to her
   container. Then the crew corridor with its cabins (doors, lockers, the captain's log on a terminal), the hall with
   heat exchangers for cover and loose cargo, the observation blister with a window in the floor, the bridge, the east
@@ -644,6 +648,12 @@ so the hero goes without a helmet.
   a name, the affixes a sixth stronger, up to three) – not on uniques and set pieces.
 - **HAUSMEISTER**, the station's voice at a terminal; the clinic; the freight lift to the axis, which opens once there
   is a job to go to.
+
+**The places between, to a plan** (24.12.2026, `sets/hub.txt`, `src/LevelHub.cpp`, maps by `work/klein/hub1.py`): Velm is a poor
+drum, warm and narrow (the alley, the square at the heat well, the bar with its still and barrels, the clinic, the
+hostel, the workshop, the lift to the axis); the *Unzureichend Ausgestattet* of acts II and IV a survey ship with one
+corridor (bridge with the star table and the window, probe chamber, radio room, cabins, mess, galley, workshop, probe
+bay with the lock); the ring Gelassenheit and its clinic are rich and may have room (promenade, garden, terrace).
 
 The conversations are in [assets/levels/velm.txt](assets/levels/velm.txt) (`[npcs]`, `[talk]`: nodes, answers,
 events), their words in `assets/text/<language>/velm.txt`.
@@ -1241,7 +1251,8 @@ slow the hero (shown under the stock line). `--creatures 0|1` with `--shot` line
 
 ## The newcomers
 
-Kinds of foe that act on the room and on each other instead of only coming nearer (GameFoes4.cpp, their figures in
+Kinds of foe that act on the room and on each other instead of only coming nearer (GameFoes4.cpp and, since 24.12.2026,
+GameFoes5.cpp with the last five of the table, which `Game::later( f )` tells; their figures in
 FigureNew.cpp; both files are the same in all three parts). A level names them on its `natives` line, together with the
 creature families, and its packs place them by that line's digits: `natives driver pledged medic`, `genpack 12222 2.2`.
 Each is a variant from `Game::NewFirst` (20) on of a kind that moves as it does, so physics, figures, blood and rewards are
@@ -1256,19 +1267,31 @@ that kind's; `Game::newcomer( f )` tells them. They replace a share of a place's
 | `lampeater` | Drinks the level's lights (2.3 s each, up to five): the light goes dark (`m_lampDrain`), it gets 20 % more health and brighter. Near the hero it swells for 0.95 s and lets go of one lamp's worth. | A hit while it drinks tears it off and the lamp comes back; so do all of them when it dies. |
 | `tether` | Two drones hold the hero between them and draw an arc across (10 damage, once a second at most). | One shot down, no arc; the other reels low over the floor for 4 s, then it is an ordinary drone. |
 | `echo` | Walks the hero's trail again five seconds later (`m_traces`, twenty samples a second), fires where the hero fired, strikes where they struck. | Its shots and blows hurt the other foes. Shock (-50). |
+| `spotter` | Holds a rangefinder; after 1.1 s with the hero in sight a red mark lies on them. While it does, every other shooter leads the hero's way and scatters by 70 % less (`Game::leadOn`, `m_marked`). Hardly shoots. | Out of sight or a hit: the mark is gone. The mast's red lamp stands higher than any crate. |
+| `domer` | Plants a post: a dome of 3.4 m stops the hero's shots from outside for 15 s (`m_domes`, `domeOnRay`). | The hero walks in; or shoots it down (1.7 times the setter's health), which stuns everyone under it for 1.3 s. |
+| `rigger` | Carries two light turrets on the back and puts them up (0.28 of a turret's health, half its experience). | A hit while they build sets them back; with the rigger dead the turrets go out. |
+| `magnet` | A walking scrap sorter: slugs meant for anyone within 4.4 m bend to it (`magnetFor`); it pulls the hero near and slams. | The slugs do hurt it. Beams, blows, heat and acid go past it; shock silences the coils. |
+| `ladle` | Tips, lights the way on the floor, then drives straight through the place the hero stood in and leaves glowing slag. Runs over its own as well. | Step aside; then it stands still. |
 
 The first one met of each fires its name as an event (`h_medic | medic` in the level's hints). `--hunt driver,pledged,medic`
 sets them on an untouchable hero, `--figures 40` stands them all in a row; the autopilot's report counts what they did
-(`new=thrown:3,onfoes:1,foam:14,lamps:5,arc:2,echo:0,freed:4,raised:2`).
+(`new=thrown:3,onfoes:1,foam:14,lamps:5,arc:2,echo:0,freed:4,raised:2`, `later=marked:2,drawn:31,domes:1,turrets:2,slag:9`).
+`--figures 41` shows the last five at work.
 
 Found by their first runs (23.12.2026): a swarm's last unit caught behind a wall kept the place from ever ending, so once
 the carriers are down a unit out of sight for eight seconds falls; hints longer than half the screen now break into lines;
 and the autopilot's way weighs what stands about (a prop's cell 40 steps, a centrifuge's pull or a mover's track 15)
 instead of ignoring all of it as soon as one place on the way is narrow.
 
-Where: driver knochenmarkt, verlies; medic knochenmarkt, kernbank, kuehltransport, halden, seren, hesper, werft, kael,
-leitwerk; loader aussenhaut, kuehltransport, werft; sealer aussenhaut, halden, arche; lamp eater ertrunken, arche, verlies;
-tether aussenhaut, seren, hesper, kael, erzstrom. The echo is part 3's.
+Where: driver knochenmarkt, verlies; medic halden, hesper, kael, kernbank, knochenmarkt, kuehltransport, leitwerk,
+seren, werft; loader aussenhaut, kuehltransport, werft; sealer arche, aussenhaut, halden; lampeater arche, ertrunken,
+verlies; tether aussenhaut, erzstrom, hesper, kael, seren; spotter halden, hesper, seren, velm2, verlies; domer
+anhoerung, leitwerk, wanderer; rigger erzstrom, kael, velm2; magnet erzstrom, rechenmond, werft; ladle brannt, muehle.
+
+**Each place's own people** (24.12.2026, `work/klein/gegner_alle.py`, the first act `gegner_a1.py`): a place has two main groups
+(about three quarters of its foes), one guest (about a tenth), and what does not belong there is gone: no drones where
+nobody pays for guards, no saw bots on a sail thinner than a hair, no igniters beside a computer. The comment above each
+level's `genpack` lines says who they are and why.
 
 ## Items, levels, skills
 
@@ -1366,6 +1389,11 @@ shelf, droplet swarms, eleven lice and two welders; a pump gallery off its west 
 up into the hall of exchangers, across a cooling shaft, past the cold store with the empty bodies, to the drone press
 that builds new lice from scrap. The cavern and the gallery came on 28.10.2026: the level had a third of level 2's floor
 and a quarter of its foes.
+
+**Built the way the heat runs** (24.12.2026, `sets/cooling.txt`, `src/LevelCooling.cpp`): access K-7 with its pumps and the
+condensate trap, the hall of exchangers, the shaft with the column of heat; behind it the cold store someone uses for
+something else, with its loading ramp; last the drone works with scrap bunker, press and freight lift. `fixed r c yaw name`
+in a level file sets a large piece down at a cell itself, over a shaft too.
 
 - **Low gravity:** long jumps; every shot pushes Corvin back, on the ground a little, in the air a lot.
 - **Aiming:** the rifle takes the nearest target ahead (as in Brotherhood of Steel); on the gamepad that is all, since
@@ -1473,6 +1501,21 @@ shows only its collar. `--lineup` with `--shot` lines ten of them up round the h
 `--figures 0|1|2` with `--shot` lines figures up in their poses in front of the hero (the hero; the men and the
 people; hits, a heavy blow and the roll), best in `--level ../../tools/figures.txt` (`figures_hub.txt`: helmets
 off).
+
+**What a body carries on by itself** (24.12.2026, `FigureMotion`, the same in all three parts): `Figure::step` keeps for each
+figure how ready it is, how it leans, turns, leaps and lands and where its head looks, so no pose switches hard any more.
+- *Ready and at ease.* `FigurePose::m_alert`: with nobody to shoot at the rifle hangs across the body, two seconds after the
+  last shot; it comes up in a quarter of a second and goes down slowly. Foes who know of nobody stand and walk the same way.
+- *Turning.* Who turns on the spot takes small steps (`m_step`) instead of sliding round; in a run the body leans into the
+  curve, forward when it starts and back when it stops. Machines and beasts lean too (`FigureMotion::follow`).
+- *Leaping and landing.* The leap's pose fades in and out; the knees give by how far one fell (`m_dip`).
+- *Hits and falls.* The chest gives way from where the hit came (`m_hitFrom`); who dies is thrown on their back, sits down
+  and sinks over, or falls to their knees and on their face, hit from behind (`FallE`). Whom a medic brings back gets up.
+- *Blows.* A foe's blows alternate (forehand, backhand, overhead; `m_blows`).
+- *People.* Heads turn: to the hero who comes near, to whoever speaks in a circle, else about. In a circle one speaks and
+  the others listen and nod; alone people shift their weight, one in five strollers carries something, some stop for a call,
+  and who repairs things kneels at the job until someone comes.
+`--figures 50` with `--shot` is the film strip of all this, each pose held still.
 
 ## Blood, bodies and cries
 

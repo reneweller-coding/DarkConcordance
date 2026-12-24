@@ -370,8 +370,10 @@ void Game::updateBoarder( Foe &f, float dt, Vector3 dir, float dist, Vector3 pat
         if ( f.m_timer <= 0.0f )
         {
             Vector3 muzzle = Vector3Add( f.m_pos, { sinf( f.m_yaw ) * 0.7f, 1.35f, cosf( f.m_yaw ) * 0.7f } );
-            Vector3 aim = Vector3Add(
-                m_pos, { m_vel.x * 0.15f + ( rnd() - 0.5f ) * 0.5f, 1.2f, m_vel.z * 0.15f + ( rnd() - 0.5f ) * 0.5f } );
+            // (Whom a spotter has marked is led by the whole way, and hardly missed.)
+            const Vector3 lead = leadOn( muzzle, ShotSpeed, 0.15f );
+            const float   off = 0.5f * ( 1.0f - 0.7f * m_marked );
+            Vector3 aim = Vector3Add( m_pos, { lead.x + ( rnd() - 0.5f ) * off, 1.2f, lead.z + ( rnd() - 0.5f ) * off } );
             Vector3 v = Vector3Scale( Vector3Normalize( Vector3Subtract( aim, muzzle ) ), ShotSpeed );
             v = turnYaw( v, m_level.m_coriolis * Vector3Distance( aim, muzzle ) / ShotSpeed );
             m_shotsInFlight.push_back( { muzzle, v, 1.6f, ShotHurt * m_hitScale } );
@@ -515,11 +517,16 @@ void Game::poseCrew( std::vector<Drawable> &out )
         p.m_down = f.m_down;
         p.m_hit = f.m_flash;
         p.m_knock = f.m_knock;
+        p.m_motion = f.m_motion;
+        p.m_who = f.m_id;
+        p.m_hitFrom = hitFrom( f );
+        p.m_fall = f.m_fall;
+        p.m_rise = f.m_alive;   // brought back by a medic: getting up
         p.m_recoil = f.m_burst > 0 ? 1.0f - f.m_timer / 0.14f : 0.0f;
         if ( !f.m_alive && f.m_corpse < 1.6f ) p.m_pos.y -= ( 1.6f - f.m_corpse ) * 0.45f;   // the body sinks away
         if ( f.m_swingT >= 0.0f )
         {
-            p.m_swing = 0;
+            p.m_swing = f.m_motion.m_blows % 3;   // each blow another than the last
             p.m_swingT = f.m_swingT;
         }
         else if ( f.m_kind == FoeE::SHIELD && f.m_alive )

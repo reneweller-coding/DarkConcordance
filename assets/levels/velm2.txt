@@ -75,12 +75,16 @@ genarenatheme works
 genarena      platform
 genthing      ally 0.6 main
 genfeature    _  0.3
-genpack       ETT     2.5
+# Landetrupps und Brennschneider. Gast: Sägebots. Keine Drohnen.
+natives       spotter rigger
+genpack       ETT     2.4
 genpack       $TT     1.5
-genpack       %T      1.2
-genpack       ""E     1.2
+genpack       %T      1.1
+genpack       ""E     1.8
+genpack       ""T     1.2
 genpack       ***     1
-genpack       ^^T     1
+genpack       1TT     1.5
+genpack       2T      1
 gendensity    1.1
 genelite      0.32
 gennote       note.offer20 note.board20 note.hm20 note.family20 note.cut20
@@ -106,3 +110,5 @@ h_sniper     | sniper
 h_shield     | shieldguard
 h_champion   | champion
 h_stim       | hurt
+h_spotter   | spotter
+h_rigger    | rigger

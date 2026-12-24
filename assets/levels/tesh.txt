@@ -63,17 +63,17 @@ genarena      taxator
 genfeature    ]  0.8
 genfeature    ;  0.6
 genfeature    :  0.5
-genpack       EET     2.5
-genpack       ""E     1.5
-genpack       $TT     1.5
-genpack       ^^^     1.5
-genpack       %T      1
-genpack       ''T     0.8
+# Kristallwächter und Phasenschatten, fast nur sie. Gast: ein Bergungstrupp. Keine Drohnen, keine Scharfschützen.
 natives       crystal shade
-genpack       111     3.0
-genpack       22      2.5
-genpack       112     2.0
-genpack       1222    1.0
+genpack       111     2.8
+genpack       11      1.6
+genpack       22      2.6
+genpack       112     2
+genpack       1222    1.2
+genpack       EET     1.3
+genpack       ""E     0.9
+genpack       $TT     0.9
+genpack       %T      0.6
 gendensity    0.95
 genelite      0.3
 gennote       note.pell note.salvage note.isotope note.motion note.weight

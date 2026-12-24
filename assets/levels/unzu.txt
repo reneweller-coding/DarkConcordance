@@ -4,6 +4,10 @@
 # führt zu den Zielen, die Ysolde nennt (die Navigation fragt, wohin). Kartenzeichen und Abschnitte wie in velm.txt.
 #   view planet           im Fenster ein Planet (planet: seine Textur und sein eigenes Leuchten), keine Flotte
 #   menutitle nav.title   der Name des Ausgangsmenüs
+#
+# Nach Plan umgebaut (24.12.2026, work/klein/hub1.py): ein Vermessungsschiff. Ein Mittelgang; vorn die Brücke mit dem Fenster
+# im Boden und dem Sternentisch, daneben die Sondenkammer und der Funkraum, zwei Kabinen; hinten Messe, Kombüse, Kiris
+# Werkstatt und der Sondenraum mit der Schleuse. Räume und Stücke: sets/hub.txt, src/LevelHub.cpp.
 
 name     unzu.name
 act      act.2hub
@@ -34,48 +38,98 @@ exit     wanderer.txt job12
 exit     kuehltransport.txt job13
 exit     wracks.txt job6 again
 exit     klinik.txt act2done
-zone     2 13 7 28 bridge
-zone     13 4 18 13 bar
-zone     13 27 18 36 works
-zone     19 16 21 24 cargo
-zone     0 0 23 39 gangway
-route    9 21  11 9  13 8  14 7  11 9  11 20  16 20  20 20
+sets     hub
+tightrooms 1
+camera   0.88
+walltex  vault podwall
+walltex  bridge podwall
+walltex  gangway heavyplate
+walltex  server toolwall
+walltex  cargo container
+floortex vault rubbermat
+floortex bridge composite
+floortex pods rubbermat
+floortex station treadplate
+floortex server hulldeck
+floortex cargo deckrust
+floortex gangway treadplate
+zone 2 16 11 25 bridge
+zone 3 27 9 32 station
+zone 6 3 11 8 pods
+zone 6 9 11 14 pods
+zone 6 33 11 39 server
+zone 15 3 21 11 vault
+zone 15 12 20 17 vault
+zone 16 19 24 27 cargo
+zone 15 29 21 36 station
+zone 10 19 12 21 gangway
+zone 11 3 14 38 gangway
+zone 8 28 12 30 gangway
+zone 10 5 12 7 gangway
+zone 10 10 12 12 gangway
+zone 10 35 12 37 gangway
+zone 13 6 16 8 gangway
+zone 13 13 16 15 gangway
+zone 13 22 17 24 cargo
+zone 13 31 16 33 gangway
+roomrole 3 17 10 24 1 sternbruecke
+roomrole 11 20 11 20 1 -
+roomrole 12 4 13 37 1 -
+roomrole 4 28 8 31 1 sondenkammer
+roomrole 9 29 11 29 1 -
+roomrole 7 4 10 7 1 kabine
+roomrole 7 10 10 13 1 kabine
+roomrole 11 6 11 6 1 -
+roomrole 11 11 11 11 1 -
+roomrole 7 34 10 38 1 funkraum
+roomrole 11 36 11 36 1 -
+roomrole 16 4 20 10 1 schiffsmesse
+roomrole 14 7 15 7 1 -
+roomrole 16 13 19 16 1 kombuese
+roomrole 14 14 15 14 1 -
+roomrole 17 20 23 26 1 sondenraum
+roomrole 14 23 16 23 1 -
+roomrole 16 30 20 35 1 kiris_werkstatt
+roomrole 14 32 15 32 1 -
+route    13 21  13 14  13 7  18 9  13 7  13 20  9 20  13 20  13 32  17 33  13 32  13 23  20 23
 
 [map]
-########################################
-########################################
-#############A..............A###########
-#############................###########
-#############...__________...###########
-#############...__________...###########
-#############................###########
-#############................###########
-#####################/##################
-####A................P...............A##
-####.......aaaaa.....................A##
-####..................................##
-########/##########...#########/########
-####A.........#####...#####.........A###
-####..........#####A..#####..........###
-####...++++...#####...#####..........###
-####...++++...#####...#####..........###
-####..........#####..A#####..........###
-####A.........#####...#####.........A###
-################.........###############
-################....O....###############
-################R.......R###############
-########################################
-########################################
+##########################################
+##########################################
+##########################################
+#################A......A#################
+#################........###A...##########
+#################..____..###....##########
+#################..____..###....##########
+####A...##...A###.aaaaaa.###....##A....###
+####....##....###........###...A##.....###
+####....##....###........####.####.....###
+####....##....###A......A####/####....A###
+######/####/########/########.######/#####
+####A..........A.................A...A####
+####.................P....A...........####
+#######.######.########.########.#########
+#######/######/########/########/#########
+####A.....A##A...######.######A....A######
+####.......##....###A.....A###......######
+####.......##....###.......###......######
+####.......##...A###.......###......######
+####......A#########.......###A.....######
+####################...O...###############
+####################.......###############
+####################R.....R###############
+##########################################
+##########################################
 
 [npcs]
 # Name | Zeile Spalte | Aussehen | erster Knoten | Ereignis:Knoten ...  (das letzte zutreffende zählt)
-ysolde | 14 6  | ysolde   | y100 | job6:y102 done.seren:y110 job7:y112 done.hesper:y120 job8:y122 done.halden:y130 job9:y132 done.arche:y140 job11:y142 done.kael:y150 job12:y152 done.wanderer:y160 job13:y162 act2done:y170
+ysolde | 18 9  | ysolde   | y100 | job6:y102 done.seren:y110 job7:y112 done.hesper:y120 job8:y122 done.halden:y130 job9:y132 done.arche:y140 job11:y142 done.kael:y150 job12:y152 done.wanderer:y160 job13:y162 act2done:y170
 unzu   | 3 20  | terminal | u1   | talked.unzu:u4 job6:u5 done.seren:u10 done.hesper:u20 done.halden:u30 done.arche:u40 job10:u42 done.kael:u50 done.wanderer:u60
-kiri   | 16 32 | kiri     | k1
-funk   | 10 35 | terminal | f1
-dorra  | 13 5  | dorra    | cd2a | done.tale_corvin:cd2e done.seren:cd2c done.kael:cd2d done.tale_ione:cd2f
-corvin | 14 4  | corvin   | cc2a | done.tale_corvin:cc2b done.halden:cc2c done.kael:cc2d done.tale_ione:cc2e
-ione   | 14 5  | ione     | ci2a | done.tale_corvin:ci2c done.kael:ci2d done.tale_ione:ci2e
+kiri   | 19 34 | kiri     | k1
+funk   | 7 35  | terminal | f1
+dorra  | 17 5  | dorra    | cd2a | done.tale_corvin:cd2e done.seren:cd2c done.kael:cd2d done.tale_ione:cd2f
+corvin | 19 5  | corvin   | cc2a | done.tale_corvin:cc2b done.halden:cc2c done.kael:cc2d done.tale_ione:cc2e
+ione   | 20 7  | ione     | ci2a | done.tale_corvin:ci2c done.kael:ci2d done.tale_ione:ci2e
 
 [talk]
 # Knoten | Sprecher | Ereignis | Antwort>Knoten ...

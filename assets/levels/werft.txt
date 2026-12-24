@@ -80,15 +80,18 @@ genvoid       1
 genoxygen     0.6
 genthing      evidence 0.55 main
 genfeature    ]  0.35
-genpack       ETT     1.4
-genpack       $TT     1
-genpack       ''T     1.2
-genpack       %T      0.6
-genpack       ^^^     1.2
-genpack       ""E     1
-natives       loader medic
-genpack       1T      1
-genpack       ET2     0.8
+# Säuberer und Brennschneider; dazwischen die Kugelfänge des Schrottplatzes. Gast: Scharfschützen auf dem Gerüst.
+natives       loader medic magnet
+genpack       ETT     1.7
+genpack       $TT     1.4
+genpack       %T      0.7
+genpack       ""E     1.7
+genpack       ""T     1.2
+genpack       ''T     1
+genpack       1T      1.1
+genpack       ET2     0.9
+genpack       3TT     1.7
+genpack       ^^^     0.7
 gendensity    1.05
 genelite      0.3
 gennote       note.yard16 note.freight16 note.song16 note.cleaner16 note.payroll16
@@ -117,3 +120,4 @@ h_champion   | champion
 h_stim       | hurt
 h_loader    | loader
 h_medic     | medic
+h_magnet    | magnet

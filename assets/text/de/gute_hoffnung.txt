@@ -68,3 +68,10 @@ sign_hold4      = FRACHTRAUM 4 | 312 PERSONEN · RUHE BEWAHREN
 sign_blister    = AUSSICHTSKUPPEL | NICHT BETRETEN BEI SCHUB
 sign_bridge     = BRÜCKE | NUR BESATZUNG
 sign_hope       = LEICHTER GUTE HOFFNUNG | HEIMATHAFEN VELM
+
+# Die Abschnitte des Schiffs.
+sec.pro_mannschaft = Mannschaftsdeck
+sec.pro_mitte      = Mittschiffs
+sec.pro_bruecke    = Bug
+sec.pro_achtern    = Der Weg nach achtern
+sec.pro_fracht     = Frachträume

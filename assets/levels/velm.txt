@@ -14,6 +14,10 @@
 #   [npcs]  Name | Zeile Spalte | Aussehen | erster Knoten | Ereignis:Knoten ...  (das letzte zutreffende zählt)
 #   [talk]  Knoten | Sprecher | Ereignis | Antwort>Knoten ...  ("-" beendet; Ereignisse: Merker, scrapN, shop, workshop)
 #   Alle Texte stehen hier als Schlüssel, in assets/text/<sprache>/velm.txt als Text.
+#
+# Nach Plan umgebaut (24.12.2026, work/klein/hub1.py): eine arme Trommel, warm und eng. In der Mitte die Gasse, im Westen der
+# Platz am Wärmebrunnen, im Osten der Aufzug zur Achse. An der Gasse: die Bar mit Destille, Stammnische und Fasslager,
+# Armenklinik, Unterkunft, Kiris Werkstatt. Räume und Stücke: sets/hub.txt, src/LevelHub.cpp.
 
 name     velm.name
 act      act.1hub
@@ -23,7 +27,6 @@ fogcolor 0.004 0.0028 0.0018
 ambient  0.034 0.028 0.025 0.02 0.017 0.016
 lampgain 1.5 0.6
 walls    3.2
-walltex  bar plaster
 peaceful 1
 view     drums
 ambience street
@@ -37,56 +40,94 @@ exit     ertrunken.txt job4
 exit     kernbank.txt job5
 exit     unzu.txt act1done
 exit     tiefen.txt done.kuehlgedaerme again
-board    3 17 10
-zone     2 11 14 34 bar
-zone     0 0 29 43 street
-sign     15 19 sign_bar
-sign     18 4 sign_clinic
-sign     20 30 sign_shop
-sign     15 38 sign_axis
-route    19 6  17 7  17 22  14 22  11 29  14 22  17 23  17 38  16 40
+sets     hub
+tightrooms 1
+camera   0.9
+board    4 17 10
+walltex  street container
+walltex  bar heavyplate
+walltex  works heavyplate
+walltex  pods podwall
+floortex street foundryplate
+floortex bar rubbermat
+floortex works treadplate
+floortex pods rubbermat
+floortex coldstore frostplate
+zone 3 16 11 28 bar
+zone 4 29 10 34 bar
+zone 3 10 8 15 coldstore
+zone 10 1 19 10 street
+zone 13 9 17 42 street
+zone 11 41 19 48 works
+zone 20 2 26 9 clinic
+zone 19 12 24 18 pods
+zone 19 24 26 32 works
+zone 6 27 9 30 bar
+zone 5 14 7 17 coldstore
+zone 10 21 14 24 bar
+zone 18 4 21 6 clinic
+zone 16 14 20 16 pods
+zone 16 27 20 29 works
+roomrole 4 17 10 27 1 trinkhalle
+roomrole 7 28 8 29 1 -
+roomrole 5 30 9 33 1 stammnische
+roomrole 4 11 7 14 1 fasslager
+roomrole 6 15 6 16 1 -
+roomrole 11 22 13 23 1 -
+roomrole 11 2 18 9 1 waermeplatz
+roomrole 14 10 16 41 1 trommelgasse
+roomrole 12 42 18 47 1 achsaufzug
+roomrole 19 5 20 5 1 -
+roomrole 21 3 25 8 1 armenklinik
+roomrole 17 15 19 15 1 -
+roomrole 20 13 23 17 1 unterkunft
+roomrole 17 28 19 28 1 -
+roomrole 20 25 25 31 1 werkstatt_anand
+sign     14 20 sign_bar
+sign     18 3 sign_clinic
+sign     16 26 sign_shop
+sign     12 45 sign_axis
+route    16 7  15 13  15 22  12 22  7 26  8 29  7 26  12 22  15 28  19 28  22 28  15 28  15 40  15 44
 
 [map]
-############################################
-############################################
-############################################
-############..A................A..##########
-############..................Z...##########
-############....+++++++++++++.....##########
-############A.....................##########
-############......wwwwwwwww.......##########
-############......_________.......##########
-############......_________.......##########
-############......_________.......##########
-############..Z...wwwwwwwww.......##########
-############.......J............J.##########
-############....A.............A...##########
-#####################...####################
-##..AM.......M..A.........M...A..........R##
-##..Z.J......J....Z.......J...Z..Z......O.##
-##.......Z............Z..............Z....##
-##........M....JJ...M...A..J.M........A..R##
-######P.########################..##########
-######..####################.A.........#####
-###.A...J...################........J..#####
-###.....J...################...........#####
-###.N.......################...........#####
-###....Z....################........V..#####
-###.......N.################...Z.......#####
-###........A################.........A.#####
-############################################
-############################################
-############################################
+##################################################
+##################################################
+##################################################
+##################################################
+###########...A##A.........A######################
+###########....##..++++++...##A...################
+###########..../.........Z..##....################
+###########....##...wwwwww........################
+#################...______.J......################
+#################...______.J##...A################
+#################A..wwwwww.A######################
+##A......A############..##########################
+##.....JJ.############..##################A....A##
+##N.....Z.############..##################......##
+##.........M.A...M.......A.....M....A..M........##
+##..............Z.............Z......Z.......O..##
+##.....P....JJ....A..M..........A...M...J.......##
+##.N......#####.############.#############.N....##
+##A......A#####/############/#############.....A##
+#####.#########.############.#####################
+#####/#######A....#######A.....A##################
+###A....A####.....#######.......##################
+###......####.....#######..Z....##################
+###......####....A#######.......##################
+###....J.################.......##################
+###..N..A################A......##################
+##################################################
+##################################################
 
 [npcs]
 # Name | Zeile Spalte | Aussehen | erster Knoten | Ereignis:Knoten ...
-ysolde      | 11 30 | ysolde   | ys1 | job1:ys7 done.kuehlgedaerme:ys10 l1told:ys20 job2:ys22 done.knochenmarkt:ys30 l2told:ys40 job3:ys42 done.aussenhaut:ys50 l3told:ys60 job4:ys62 done.ertrunken:ys70 job5:ys72 done.kernbank:ys80 act1done:ys82
-ottla       | 4 22  | ottla    | ot1
-kiri        | 23 33 | kiri     | ki1
-hausmeister | 15 9  | terminal | hm1
-dorra       | 12 16 | dorra    | cd1a | done.kuehlgedaerme:cd1d done.aussenhaut:cd1e done.kernbank:cd1f
-corvin      | 13 17 | corvin   | cc1a | done.knochenmarkt:cc1d done.kernbank:cc1e
-ione        | 12 17 | ione     | ci1a | done.kuehlgedaerme:ci1d done.kernbank:ci1e
+ysolde      | 8 31  | ysolde   | ys1 | job1:ys7 done.kuehlgedaerme:ys10 l1told:ys20 job2:ys22 done.knochenmarkt:ys30 l2told:ys40 job3:ys42 done.aussenhaut:ys50 l3told:ys60 job4:ys62 done.ertrunken:ys70 job5:ys72 done.kernbank:ys80 act1done:ys82
+ottla       | 4 21  | ottla    | ot1
+kiri        | 24 29 | kiri     | ki1
+hausmeister | 14 28 | terminal | hm1
+dorra       | 8 18  | dorra    | cd1a | done.kuehlgedaerme:cd1d done.aussenhaut:cd1e done.kernbank:cd1f
+corvin      | 9 18  | corvin   | cc1a | done.knochenmarkt:cc1d done.kernbank:cc1e
+ione        | 10 19 | ione     | ci1a | done.kuehlgedaerme:ci1d done.kernbank:ci1e
 
 [talk]
 # Knoten | Sprecher | Ereignis | Antwort>Knoten ...

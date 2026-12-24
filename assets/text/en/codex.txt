@@ -58,6 +58,11 @@ codex.foe.loader = A docker in a frame that lifts half a ton. It picks up whatev
 codex.foe.sealer = Leak crew: two tanks of two-part foam and a lance. They seal more than cracks, they seal ways. The foam lasts twelve seconds and not a single hit.
 codex.foe.lampeater = Nobody knows where they come from; they arrived with the first cargo from outside. A bell of thin glass, eight threads and a hunger for light. The darker the room, the brighter the lamp eater. Heat hardly bothers it, shock does.
 codex.foe.tether = They used to weld hull seams in pairs: one left, one right, the arc between. Now they take you in the middle. Alone each is only a drone.
+codex.foe.spotter = They seldom shoot. Through the rangefinder they read your way and pass it on to everyone with a gun. The mast stands higher than any crate, and that is how you see them first.
+codex.foe.domer = In the cargo ring they stretched pressure domes over leaks. The same dome stops slugs. Whoever walks through feels a tingle, no more.
+codex.foe.rigger = Two turrets in pieces, forty kilos each. Put up, they listen only to the sender on their carrier's belt.
+codex.foe.magnet = A scrap sorter. It picked nails from ashes until someone noticed that it picks bullets too. It stands before the others because it was taught to.
+codex.foe.ladle = A ladle on wheels with a ton of slag in it. It cannot steer while it pours, and it cannot brake, not even for its own.
 
 # The bosses.
 codex.boss.press = The drone press in the Cooling Guts' drone works: a ram on an anvil, hatches dropping new lice. Two coolant tanks are its weak points; behind them lies the core.

@@ -1,0 +1,188 @@
+# The places between the missions: Velm's Third Drum, the survey ship Unzureichend Ausgestattet, the ring Gelassenheit
+# and its clinic. What one knows each room by is new (src/LevelHub.cpp), the rest comes from the ship's and the market's
+# sets. Format: LevelSets.cpp, loadSets.
+
+set hbstill wall 4 2
+  piece hb_still 0 0
+set hbbooth wall 4 3.4
+  piece hb_booth 0 0
+set hbkegs wall 3 1.6
+  piece hb_kegs 0 0
+set hbwarm middle 4 4
+  piece hb_warm 0 0
+set hblift wall 6 2
+  piece hb_lift 0 0
+set hbward wall 4 2
+  piece hb_ward 0 0
+set hbhoist middle 4 2
+  piece hb_hoist 0 0
+set hborrery free 4 4
+  piece hb_orrery 0 0
+set hbradio wall 4 2
+  piece hb_radio 0 0
+set hbprobes wall 4 1.4
+  piece hb_probes 0 0
+set hbwake free 2.4 4
+  piece hb_wake 0 0
+set hbwake2 free 2.4 4
+  piece hb_wake 0 0 0 1
+set hbmirror wall 2 1
+  piece hb_mirror 0 0
+set hbparcels wall 6 2
+  piece hb_parcels 0 0
+set hbtram wall 6 2
+  piece hb_tram 0 0
+
+# --- Velm, the Third Drum: poor, crowded, warm.
+role trinkhalle bar 30 200
+  light soft 0.8
+  camera 1.1
+  use hbstill 1 at 0.92 0
+  use eating 2
+  fill g_board g_bench s_shelf
+role stammnische bar 12 60
+  light soft 0.5
+  use hbbooth 1 at 0.5 0
+  fill g_board
+role fasslager coldstore 9 60
+  light cold 0.6
+  use hbkegs 1 at 0.5 0
+  use coldshelf 1
+  fill coldshelf g_crates
+role waermeplatz street 30 200
+  light key 0.5
+  camera 1.1
+  use hbwarm 1 at 0.5 0.5
+  use stall 1
+  fill g_bench g_crates g_board
+role trommelgasse street 30 400
+  light key 0.6
+  camera 1.12
+  use lights 2
+  use stall_open 1
+  fill g_bench g_crates g_barrels g_tarp g_sacks
+role achsaufzug works 20 120
+  light key 0.7
+  use hblift 1 at 0.5 0
+  use luggage 2
+  use s_tally 1
+  fill g_crates luggage g_barrels
+role armenklinik clinic 16 100
+  light white 0.6
+  use hbward 1 at 0.5 0
+  use basin 1
+  use g_bench 1
+  fill g_shelf g_bench
+role unterkunft pods 12 60
+  light soft 0.9
+  use s_bunk 2 at 0.5 0
+  use s_desk 1
+  fill s_lockers s_bunk
+role werkstatt_anand works 20 100
+  light amber 0.7
+  use hbhoist 1 at 0.45 0.35
+  use bench_work 2
+  use lathe 1
+  use scrap 1
+  fill g_shelf bench_work scrap
+
+# --- The survey ship: old, mended, a ship for looking.
+role sternbruecke bridge 30 200
+  light cold 0.5
+  camera 1.1
+  use hborrery 1 at 0.5 0.85
+  use s_console 1 at 0 0.35
+  use s_console 1 at 1 0.35
+  use s_console 1 at 0 0.7
+  use s_console 1 at 1 0.7
+  fill s_rail
+role sondenkammer station 12 80
+  light white 0.6
+  use hbprobes 1 at 0.5 0
+  use s_work 1
+  fill s_shelf s_lockers
+role funkraum server 9 60
+  light amber 0.5
+  use hbradio 1 at 0.75 0
+  fill s_shelf s_lockers
+role kiris_werkstatt station 20 100
+  light white 0.6
+  use hbhoist 1 at 0.4 0.4
+  use s_lathe 1
+  use s_work 1
+  fill s_shelf s_work s_lockers
+role schiffsmesse vault 16 100
+  light soft 0.9
+  use s_mess2 1 at 0.5 0.62
+  use s_board 1
+  use s_plant 1
+  fill s_bench s_plant s_shelf
+role sondenraum cargo 24 200
+  light white 0.7
+  camera 1.08
+  use s_airlock 1 at 0.5 0
+  use s_can 1
+  use hbprobes 1
+  use s_suits 1
+  fill s_rail s_lockers s_can
+role uz_gang gangway,vault,station,server,pods,cargo,bridge 1 200 corridor
+  fill s_rail s_rail s_board s_lockers
+
+# --- The ring: rich, white, room to spare.
+role aufwachzimmer clinic 16 120
+  light white 0.8
+  use hbwake 1 at 0.3 0.45
+  use hbwake2 1 at 0.75 0.45
+  use hbmirror 1
+  fill s_plant
+role einstellung clinic 9 60
+  light white 0.7
+  use hbmirror 1 at 0.8 0
+  use s_operating 1 at 0.5 0.7
+  fill s_plant s_shelf
+role klinikterrasse park 30 300
+  camera 1.15
+  use hbtram 1 at 0.9 0
+  use sgpond 1 at 0.4 0.55
+  use sgbench 2
+  use sgflowers 2
+  fill sgflowers_wall sgbench_wall
+role ringwohnung bar 16 100
+  light soft 1.0
+  use s_mess2 1 at 0.5 0.6
+  use s_galley 1 at 0.8 0
+  use s_plant 2
+  fill s_plant s_shelf
+role ringschlafzimmer pods 9 60
+  light soft 0.9
+  use s_bunk 2 at 0.5 0
+  use s_desk 1
+  fill s_plant s_lockers
+role ringgarten park 40 300
+  camera 1.2
+  use sgpond 1 at 0.3 0.6
+  use sgtree 1 at 0.75 0.7
+  use sgflowers 3
+  use sgbench 1
+  fill sgflowers_wall sgbench_wall sghedge
+role ausgabestelle clinic 16 100
+  light soft 0.9
+  use hbparcels 1 at 0.5 0
+  use s_bench 1
+  fill s_plant s_bench
+role kiris_laube works 16 100
+  light soft 0.9
+  use hbhoist 1 at 0.5 0.45
+  use s_work 1
+  use s_plant 1
+  fill s_shelf s_plant s_work
+role ringbahnhof street 20 120
+  light white 0.8
+  camera 1.1
+  use hbtram 1 at 0.5 0
+  use sgflowers 2
+  fill s_plant s_bench
+role ringpromenade street 40 400
+  camera 1.15
+  use sgflowers 3
+  fill s_plant s_bench s_plant

@@ -11,6 +11,7 @@
  */
 #include "FigureNew.h"
 #include "Game.h"
+#include "GameFoes5.h"
 #include "GameShared.h"
 #include "Journal.h"
 #include "MeshBuilder.h"
@@ -111,6 +112,9 @@ bool Game::newNative( const std::string &name, Vector3 at )
         { "sealer", FoeE::GUNNER, Sealer, 1.3f },     { "medic", FoeE::GUNNER, Medic, 1.0f },
         { "loader", FoeE::HEAVY, Loader, 0.85f },     { "lampeater", FoeE::DRONE, Eater, 1.5f },
         { "tether", FoeE::DRONE, Tether, 1.0f },      { "echo", FoeE::DRONE, Echo, 1.7f },
+        { "spotter", FoeE::GUNNER, later::Spotter, 0.9f }, { "domer", FoeE::GUNNER, later::Domer, 1.3f },
+        { "rigger", FoeE::GUNNER, later::Rigger, 1.2f },   { "magnet", FoeE::SAW, later::Magnet, 7.5f },
+        { "ladle", FoeE::SAW, later::Ladle, 8.0f },
     };
     for ( const Newcomer &n : Newcomers )
     {
@@ -128,6 +132,7 @@ bool Game::newNative( const std::string &name, Vector3 at )
 
 const char *Game::newNoun( const Foe &f ) const
 {
+    if ( later( f ) ) return laterNoun( f );
     switch ( f.m_kind )
     {
     case FoeE::BATON: return f.m_variant == Driver ? "foe.driver" : "foe.pledged";
@@ -140,23 +145,26 @@ const char *Game::newNoun( const Foe &f ) const
 float Game::newRadius( const Foe &f ) const
 {
     if ( f.m_kind == FoeE::HEAVY ) return 0.62f;
+    if ( f.m_kind == FoeE::SAW ) return f.m_variant == later::Magnet ? 0.62f : 0.7f;
     if ( f.m_kind != FoeE::DRONE ) return 0.42f;
     return f.m_variant == Eater ? 0.55f + 0.06f * f.m_stage : ( f.m_variant == Tether ? 0.55f : 0.45f );
 }
 
 float Game::newHeight( const Foe &f ) const
 {
+    if ( f.m_kind == FoeE::SAW ) return 0.95f;
     // (Of the drones: the echo stands on the floor, the others are where they fly.)
     return f.m_variant == Echo ? 1.15f : 0.0f;
 }
 
 bool Game::newMachine( const Foe &f ) const
 {
-    return f.m_kind == FoeE::DRONE && f.m_variant == Tether;
+    return ( f.m_kind == FoeE::DRONE && f.m_variant == Tether ) || f.m_kind == FoeE::SAW;
 }
 
 void Game::newResist( const Foe &f, int r[4] ) const
 {
+    if ( later( f ) ) laterResist( f, r );
     // What drinks light does not mind heat; what is made of light is torn by a spark.
     if ( f.m_kind == FoeE::DRONE && f.m_variant == Eater ) r[0] = 0, r[1] = 75, r[2] = -25, r[3] = 0;
     if ( f.m_kind == FoeE::DRONE && f.m_variant == Echo ) r[0] = 0, r[1] = 25, r[2] = -50, r[3] = 75;
@@ -164,7 +172,9 @@ void Game::newResist( const Foe &f, int r[4] ) const
 
 int Game::newXp( const Foe &f, int base ) const
 {
-    if ( newcomer( f ) )
+    if ( later( f ) )
+        base = laterXp( f );
+    else if ( newcomer( f ) )
         switch ( f.m_kind )
         {
         case FoeE::BATON: base = f.m_variant == Driver ? 26 : ( f.m_freed ? 12 : 5 ); break;   // spared: worth more
@@ -181,6 +191,7 @@ Figure &Game::newFigure( const Foe &f )
     const int   voice = f.m_id * 7 % 10 < 4 ? 0 : ( f.m_id * 7 % 10 < 7 ? 1 : 2 );
     const bool  one = f.m_kind == FoeE::BATON && f.m_variant == Pledged;
     std::string kind = one && f.m_freed ? "freed" : newNoun( f ) + 4;
+    if ( f.m_kind == FoeE::GUNNER && f.m_variant == later::Rigger && f.m_stage > 1 ) kind = "rigged";   // nothing left to put up
     std::string key = kind + ( one ? std::to_string( voice ) : "" );
     auto        known = m_newFigures.find( key );
     if ( known != m_newFigures.end() ) return *known->second;
@@ -221,8 +232,15 @@ void Game::buildNewcomers()
         eater = eater || ( f.m_kind == FoeE::DRONE && f.m_variant == Eater );
         tether = tether || ( f.m_kind == FoeE::DRONE && f.m_variant == Tether );
         m_echoes = m_echoes || ( f.m_kind == FoeE::DRONE && f.m_variant == Echo );
-        if ( f.m_kind == FoeE::DRONE ) continue;
+        if ( later( f ) ) buildLater();
+        if ( f.m_kind == FoeE::DRONE || f.m_kind == FoeE::SAW ) continue;
         newFigure( f );
+        if ( f.m_kind == FoeE::GUNNER && f.m_variant == later::Rigger )
+        {
+            Foe o = f;
+            o.m_stage = 2;
+            newFigure( o );
+        }
         if ( f.m_kind == FoeE::BATON && f.m_variant == Pledged )
         {
             Foe o = f;
@@ -309,7 +327,9 @@ void Game::updateNew( Foe &f, float dt, Vector3 dir, float dist, Vector3 path, V
 {
     fire( newNoun( f ) + 4 );   // the first one met: its hint
     f.m_spit -= dt;
-    if ( f.m_kind == FoeE::BATON )
+    if ( later( f ) )
+        updateLaterFoe( f, dt, dir, dist, path, want, faceYaw );
+    else if ( f.m_kind == FoeE::BATON )
     {
         if ( f.m_variant == Driver )
             updateDriver( f, dt, dir, dist, path, want, faceYaw );
@@ -1202,6 +1222,7 @@ void Game::updateNewcomers( float dt )
     updateFoam( dt );
     updateLamps( dt );
     updateArcs( dt );
+    updateLater( dt );
     // Whose collar hangs on whom; with no driver left it opens.
     m_linkT -= dt;
     const bool link = m_linkT <= 0.0f;
@@ -1228,6 +1249,7 @@ void Game::updateNewcomers( float dt )
 
 void Game::newHurt( Foe &f, float &amount, Vector3 dir )
 {
+    if ( later( f ) ) return laterHurt( f );
     if ( f.m_kind == FoeE::HEAVY )
     {
         // From behind the blow goes the way the loader looks: into the cell.
@@ -1259,6 +1281,7 @@ void Game::newHurt( Foe &f, float &amount, Vector3 dir )
 
 bool Game::newDown( Foe &f, bool drops )
 {
+    if ( later( f ) ) return laterDown( f );
     const int me = (int)( &f - m_foes.data() );
     if ( f.m_kind == FoeE::BATON )
     {
@@ -1325,6 +1348,7 @@ bool Game::newDown( Foe &f, bool drops )
 
 void Game::newPose( const Foe &f, FigurePose &p ) const
 {
+    if ( later( f ) ) return laterPose( f, p );
     if ( f.m_kind == FoeE::BATON && f.m_variant == Driver && f.m_job > 0.0f )
         p.m_swing = 2, p.m_swingT = 0.62f * ( 1.0f - f.m_job / GoadTime );   // the goad up, and down
     if ( f.m_kind == FoeE::GUNNER && f.m_variant == Medic && f.m_alive && f.m_mate >= 0 && f.m_job > 0.0f )
@@ -1334,6 +1358,7 @@ void Game::newPose( const Foe &f, FigurePose &p ) const
 
 void Game::newLights( std::vector<PointLight> &all ) const
 {
+    laterLights( all );
     for ( const Foe &f : m_foes )
     {
         if ( !f.m_alive || f.m_hidden || !newcomer( f ) ) continue;
@@ -1366,6 +1391,7 @@ void Game::newLights( std::vector<PointLight> &all ) const
 
 void Game::poseNewcomers( std::vector<Drawable> &out )
 {
+    poseLater( out );
     auto add = [&]( const Mesh &mesh, int surface, const Matrix &at, Vector4 glow = { -1.0f, 0.0f, 0.0f, 0.0f } )
     {
         Drawable d;
@@ -1495,6 +1521,7 @@ void Game::poseNewcomers( std::vector<Drawable> &out )
 
 void Game::drawArcs( const std::function<void( Vector3, Vector3, float, Color )> &streak ) const
 {
+    drawLater( streak );
     for ( const Foe &f : m_foes )
     {
         if ( !f.m_alive || f.m_hidden || f.m_kind != FoeE::DRONE || f.m_variant != Tether || f.m_job < 1.0f ||

@@ -66,16 +66,18 @@ genfeature    ;  0.5
 genfeature    :  0.6
 genfeature    [  3 spulenhalle
 genfeature    [  0.2
-genpack       ***     2
-genpack       **?     1.5
-genpack       ^^^     1.5
-genpack       `^      1.2
-genpack       %*      1
-natives       frost spider
-genpack       11      2.0
-genpack       222     2.0
-genpack       12*     1.5
-genpack       122     1.0
+# Frostkerne und Reifspinnen; die Wartung stellt Kugelfänge vor die Rechner. Keine Zünder, kein Sägebot-Rudel: jeder
+# Knall kostet Rechenzeit.
+natives       frost spider magnet
+genpack       11      2.4
+genpack       111     1.2
+genpack       222     2.4
+genpack       122     1.8
+genpack       12      1.2
+genpack       `^      1
+genpack       ^^^     1.3
+genpack       3^^     1.5
+genpack       322     0.7
 gendensity    1.05
 genelite      0.3
 gennote       note.cooling18 note.defence18 note.unzu18 note.codes18 note.children18
@@ -113,3 +115,4 @@ h_lowwarmth  | lowmeter
 h_turret     | turret
 h_champion   | champion
 h_stim       | hurt
+h_magnet    | magnet

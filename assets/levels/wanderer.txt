@@ -74,16 +74,19 @@ genarena      guardian
 genguard      1
 genoxygen     0.6
 genfeature    )  1.0
-genpack       ''T     2
-genpack       %T      1.5
-genpack       $TT     2
-genpack       `T      1.2
-genpack       ETT     2
-genpack       ^^      1
-natives       frost
-genpack       11      2.0
-genpack       1TT     1.5
+# Frostkerne in der Finsternis und der Werkschutz mit seinen Lampen; eine Kuppel sieht man hier von weitem. Gast: ein
+# Geschützturm. Keine Drohnen.
+natives       frost domer
+genpack       11      2.4
+genpack       111     1.2
+genpack       1TT     1.8
+genpack       ETT     2.2
+genpack       $TT     1.8
+genpack       %T      1.1
+genpack       ''T     1
+genpack       `T      1.1
 genpack       1%      0.8
+genpack       2TT     1.5
 gendensity    1.1
 genelite      0.32
 gennote       note.list note.contract note.hale note.relay12 note.shift12
@@ -124,3 +127,4 @@ h_champion  | champion
 h_stim      | hurt
 h_lowwarmth | lowmeter
 h_hale      | appear.hale
+h_domer     | domer

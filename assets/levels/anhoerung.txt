@@ -75,11 +75,15 @@ genstarttheme hall
 genarenatheme hall
 genarena      guardian
 genguard      ^
-genpack       ^^^     2
-genpack       ^^T     1.5
-genpack       ETT     1.2
-genpack       $T      1
-genpack       ''      0.8
+# Drohnen und Säuberer unter Kuppeln: Das Kollegium schützt seine Anhörung. Gast: Scharfschützen auf der Empore.
+natives       domer
+genpack       ^^^     2.2
+genpack       ^^^^    1.2
+genpack       ^^T     1.3
+genpack       ETT     1.5
+genpack       $TT     1.3
+genpack       ''T     1
+genpack       1TT     1.6
 gendensity    0.9
 genelite      0.3
 gennote       note.hearing17 note.vote17 note.witness17 note.drone17 note.public17
@@ -114,3 +118,4 @@ h_swarmling  | swarmling
 h_sniper     | sniper
 h_champion   | champion
 h_stim       | hurt
+h_domer     | domer

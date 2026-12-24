@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Rig.h"
 #include "Ledger.h"
 #include "GameShared.h"
 
@@ -46,7 +47,9 @@ const char *const Clips1[] = { "Idle_Loop",
                                "PickUp_Table",
                                "Jump_Loop",
                                "Pistol_Aim_Neutral",
-                               "Sword_Idle" };
+                               "Sword_Idle",
+                               "Fixing_Kneeling",
+                               "Spell_Simple_Idle_Loop" };
 const char *const Clips2[] = { "Idle_FoldArms_Loop",
                                "Idle_TalkingPhone_Loop",
                                "Sword_Regular_A",
@@ -60,7 +63,8 @@ const char *const Clips2[] = { "Idle_FoldArms_Loop",
                                "Zombie_Scratch",
                                "LayToIdle",
                                "Consume",
-                               "Idle_No_Loop" };
+                               "Idle_No_Loop",
+                               "Walk_Carry_Loop" };
 const char *const Bodies[2] = { "Superhero_Male_FullBody.gltf", "Superhero_Female_FullBody.gltf" };
 const char *const LightSkin[2] = { "T_Superhero_Male_Ligh.png", "T_Superhero_Female_Light_BaseColor.png" };
 /** @brief Hair per body: three to choose from, the eyebrows last (always worn). */
@@ -476,9 +480,73 @@ Vector3 Game::surfaceColour( int surface )
     return c;
 }
 
+void Game::gatherPeople()
+{
+    // Who stands within two and a half metres of another stands with them: a circle, turned to its middle.
+    m_gathered = true;
+    auto stands = [&]( const Person &q )
+    { return !q.m_walks && q.m_chair < 0.5f && q.m_sit < 0.5f && q.m_down < 0.5f && q.m_look != 3 && q.m_force < 0; };
+    int circles = 0;
+    for ( size_t i = 0; i < m_people.size(); ++i )
+    {
+        if ( m_people[i].m_circle >= 0 || !stands( m_people[i] ) ) continue;
+        std::vector<size_t> with = { i };
+        m_people[i].m_circle = circles;
+        for ( size_t k = 0; k < with.size() && with.size() < 6; ++k )
+            for ( size_t j = 0; j < m_people.size(); ++j )
+                if ( m_people[j].m_circle < 0 && stands( m_people[j] ) &&
+                     Vector3Distance( m_people[j].m_pos, m_people[with[k]].m_pos ) < 2.5f )
+                    m_people[j].m_circle = circles, with.push_back( j );
+        if ( with.size() < 2 )
+        {
+            m_people[i].m_circle = -1;
+            continue;
+        }
+        Vector3 mid = { 0.0f, 0.0f, 0.0f };
+        for ( size_t k : with ) mid = Vector3Add( mid, Vector3Scale( m_people[k].m_pos, 1.0f / with.size() ) );
+        for ( size_t k = 0; k < with.size(); ++k )
+        {
+            Person &q = m_people[with[k]];
+            q.m_place = (int)k;
+            q.m_circleOf = (int)with.size();
+            q.m_yaw = atan2f( mid.x - q.m_pos.x, mid.z - q.m_pos.z ) + ( with.size() == 2 ? 0.25f : 0.0f );
+        }
+        ++circles;
+    }
+    // One in five of those who stroll through a place carries something (no child does).
+    if ( m_level.m_peaceful )
+        for ( size_t i = 0; i < m_people.size(); ++i )
+            if ( m_people[i].m_walks && m_people[i].m_look != 8 && i % 5 == 2 ) m_people[i].m_carry = true;
+}
+
+void Game::standAbout( Person &q, unsigned h, bool attends, float dt )
+{
+    // The head: to the hero who comes near, to whoever speaks in the circle, else about, as each likes.
+    float look = 0.7f * sinf( 0.39f * m_time + ( h & 63 ) ) * ( sinf( 0.21f * m_time + ( h >> 6 & 63 ) ) > -0.2f ? 1.0f : 0.0f );
+    float bow = 0.0f;
+    if ( q.m_circle >= 0 )
+    {
+        const int speaks = (int)( m_time / 4.7f + q.m_circle * 1.7f ) % q.m_circleOf;
+        for ( const Person &o : m_people )
+            if ( &o != &q && o.m_circle == q.m_circle &&
+                 o.m_place == ( speaks == q.m_place ? ( q.m_place + 1 + (int)( m_time / 2.1f ) % std::max( 1, q.m_circleOf - 1 ) ) : speaks ) )
+                look = angleTo( q.m_yaw, atan2f( o.m_pos.x - q.m_pos.x, o.m_pos.z - q.m_pos.z ) );
+        // A listener nods now and then.
+        if ( speaks != q.m_place ) bow = 0.13f * fmaxf( 0.0f, sinf( 5.5f * m_time + h ) ) * ( sinf( 0.8f * m_time + h ) > 0.55f );
+    }
+    if ( attends )
+    {
+        const float to = angleTo( q.m_yaw, atan2f( m_pos.x - q.m_pos.x, m_pos.z - q.m_pos.z ) );
+        if ( fabsf( to ) < 1.9f ) look = to;
+    }
+    q.m_gaze += ( Clamp( look, -1.1f, 1.1f ) - q.m_gaze ) * fminf( 1.0f, 3.5f * dt );
+    q.m_nod += ( bow - q.m_nod ) * fminf( 1.0f, 12.0f * dt );
+}
+
 void Game::updateSkins( float dt )
 {
     if ( !m_skins ) return;
+    if ( !m_gathered ) gatherPeople();
     for ( size_t i = 0; i < m_people.size(); ++i )
     {
         Person &q = m_people[i];
@@ -508,12 +576,27 @@ void Game::updateSkins( float dt )
         else if ( !q.m_walks )
         {
             // Those who stand: talking, arms folded, on the phone, or just standing.
+            // In a circle one after the other speaks, the others listen; alone now this, now that.
             const char *idle[4] = { "Idle_Talking_Loop", "Idle_FoldArms_Loop", "Idle_TalkingPhone_Loop", "Idle_Loop" };
-            clip = m_clip[idle[( h >> 12 ) % 4]];
+            if ( q.m_circle >= 0 )
+            {
+                const bool speaks = (int)( m_time / 4.7f + q.m_circle * 1.7f ) % q.m_circleOf == q.m_place;
+                clip = m_clip[speaks ? idle[0] : ( ( h >> 12 ) + (unsigned)( m_time / 17.0f ) ) % 3 ? idle[3] : idle[1]];
+            }
+            else
+                clip = m_clip[idle[1 + ( ( h >> 12 ) + (unsigned)( m_time / ( 11.0f + ( h >> 20 ) % 7 ) ) ) % 3]];
         }
+        else if ( q.m_wait > 1.2f && !q.m_carry && ( ( h >> 9 ) + (unsigned)( m_time / 23.0f ) ) % 4 == 0 )
+            clip = m_clip["Idle_TalkingPhone_Loop"];   // a stroller who has stopped to take a call
+        if ( (int)i == m_barkWho && speed < 0.25f && q.m_chair < 0.5f && q.m_sit < 0.5f && q.m_fear < 1 )
+            clip = m_clip["Idle_Talking_Loop"];   // says something the hero overhears
         if ( clip < 0 ) clip = m_clip["Idle_Loop"];
         m.play( q.m_skin, clip, 0.3f );
         m.advance( q.m_skin, dt );
+        if ( q.m_down < 0.5f && q.m_cower < 0.3f )
+            standAbout( q, h, m_level.m_peaceful && ( (int)i == m_barkWho || Vector3Distance( q.m_pos, m_pos ) < 3.2f ), dt );
+        else
+            q.m_gaze *= fmaxf( 0.0f, 1.0f - 6.0f * dt );
         // Walking or running: the walk blended into the jog by the speed, the cycle as far as the body's legs carry it
         // (the planted foot stays put), as the heroes go.
         bool moving = q.m_force < 0 && q.m_down <= 0.5f && q.m_cower <= 0.3f && q.m_sit <= 0.5f && q.m_chair <= 0.5f &&
@@ -533,10 +616,43 @@ void Game::updateSkins( float dt )
         if ( q.m_body < 0 ) continue;
         bool        talking = m_talk && m_talkNpc == (int)i;
         const char *clip = talking ? "Idle_Talking_Loop" : q.m_look == 1 ? "Idle_FoldArms_Loop" : "Idle_Loop";
+        NpcState    &n = m_npcs[i];
+        const float  far = Vector3Distance( n.m_pos, m_pos );
+        const unsigned h = (unsigned)( n.m_def + 3 ) * 2654435761u;
+        // Alone they stand now so, now so; with the hero near they attend to them.
+        if ( !talking && far > 6.0f && ( ( h >> 12 ) + (unsigned)( m_time / ( 13.0f + ( h >> 20 ) % 9 ) ) ) % 3 == 0 )
+            clip = "Idle_FoldArms_Loop";
+        // Who repairs things kneels at the job until someone comes: at the nearest thing in reach.
+        if ( n.m_works < 0 )
+        {
+            const std::string &look = m_level.m_npcs[n.m_def].m_look;
+            float              best = 1.7f;
+            n.m_works = 0;
+            for ( int k = 0; k < 16 && ( look.rfind( "kiri", 0 ) == 0 || look == "tobit" ) && !n.m_seated; ++k )
+            {
+                const float a = k * PI / 8.0f;
+                Vector3     hit, normal, from = Vector3Add( n.m_pos, { 0.0f, 0.5f, 0.0f } );
+                if ( m_level.raycast( from, Vector3Add( from, { 1.7f * sinf( a ), 0.0f, 1.7f * cosf( a ) } ), hit, normal ) &&
+                     Vector3Distance( from, hit ) < best )
+                    best = Vector3Distance( from, hit ), n.m_workYaw = a, n.m_works = 1;
+            }
+        }
+        if ( n.m_works == 1 && !talking && far > 5.0f && fabsf( angleTo( n.m_yaw, n.m_workYaw ) ) < 0.3f )
+            clip = "Fixing_Kneeling";
         if ( q.m_chair > 0.5f )
             clip = talking ? "Sitting_Talking_Loop" : "Sitting_Idle_Loop";   // a companion at the table
         personModel( q ).play( q.m_skin, m_clip[clip], 0.4f );
         personModel( q ).advance( q.m_skin, dt );
+        if ( q.m_skin.m_clip == m_clip["Fixing_Kneeling"] )
+        {
+            // The clip kneels down, works and gets up: the work again and again.
+            const float all = personModel( q ).length( q.m_skin.m_clip );
+            if ( q.m_skin.m_time > 0.76f * all ) q.m_skin.m_time = 0.2f * all;
+            q.m_gaze *= fmaxf( 0.0f, 1.0f - 4.0f * dt );
+        }
+        else
+            standAbout( q, h, far < 7.0f, dt );
+        if ( talking ) q.m_nod += ( 0.05f * sinf( 4.3f * m_time ) - q.m_nod ) * fminf( 1.0f, 8.0f * dt );
     }
 }
 
@@ -557,6 +673,37 @@ void Game::poseSkin( Person &q, std::vector<Drawable> &out )
             SkinModel::mix( legs, jog, share.x );
         }
         SkinModel::mix( pose, legs, q.m_move );
+    }
+    const int carry = q.m_carry ? m_clip["Walk_Carry_Loop"] : -1;
+    if ( carry >= 0 )
+    {
+        // A crate before the chest, both hands under it.
+        m.sample( carry, q.m_cycleT * m.length( carry ), legs );
+        m.layer( pose, legs, 1.0f, 0.4f );
+        const int hands[2] = { m.bone( "hand_l" ), m.bone( "hand_r" ) };
+        if ( hands[0] >= 0 && hands[1] >= 0 )
+        {
+            Vector3  at = Vector3Lerp( pose[hands[0]].translation, pose[hands[1]].translation, 0.5f );
+            Drawable d;
+            d.m_mesh = m_seatMesh;
+            d.m_surface = S_CRATE;
+            d.m_transform = MatrixMultiply(
+                MatrixMultiply( MatrixMultiply( MatrixScale( 0.62f, 0.6f, 0.5f ),
+                                                MatrixTranslate( at.x, at.y + 0.02f, at.z + 0.1f ) ),
+                                MatrixScale( q.m_scale, q.m_scale, q.m_scale ) ),
+                MatrixMultiply( MatrixRotateY( q.m_yaw ), MatrixTranslate( q.m_pos.x, q.m_pos.y, q.m_pos.z ) ) );
+            out.push_back( d );
+        }
+    }
+    if ( q.m_cower < 0.3f && q.m_down < 0.5f && ( fabsf( q.m_gaze ) > 0.01f || fabsf( q.m_nod ) > 0.01f ) )
+    {
+        // The head's own way: half of it by the neck.
+        const int neck = m.bone( "neck_01" ), own = m.head();
+        for ( int b : { neck >= 0 ? neck : own, own } )
+            m.turn( pose, b,
+                    QuaternionMultiply( QuaternionFromAxisAngle( { 0.0f, 1.0f, 0.0f }, 0.5f * q.m_gaze ),
+                                        QuaternionFromAxisAngle( { 1.0f, 0.0f, 0.0f }, 0.5f * q.m_nod ) ),
+                    pose[b].translation );
     }
     if ( q.m_cower > 0.01f || q.m_startle > 0.01f )
     {
@@ -695,6 +842,18 @@ void Game::figureLineup( int page )
         newcomerSheet();
         return;
     }
+    if ( page == 41 )
+    {
+        m_intro = m_titleTimer = 0.0f;
+        laterSheet();
+        return;
+    }
+    if ( page == 50 )
+    {
+        m_intro = m_titleTimer = 0.0f;
+        motionSheet();
+        return;
+    }
     // A row in front of the hero, facing the camera.
     std::vector<std::pair<Figure *, FigurePose>> row;
     auto                                         add = [&]( Figure &f, auto set )
@@ -762,6 +921,46 @@ void Game::figureLineup( int page )
             p.m_vel = { sinf( p.m_yaw ) * Vector2Length( p.m_vel ), cosf( p.m_yaw ) * Vector2Length( p.m_vel ) };
     }
     m_lined = row;
+}
+
+void Game::motionSheet()
+{
+    // The motion a figure carries on by itself, held still (--figures 50): at ease and ready, turning, landing, hit;
+    // the three ways to fall, a getting up.
+    float row = 0.0f, place = 0.0f;
+    auto  add = [&]( Figure &f, auto set )
+    {
+        FigurePose p;
+        p.m_time = 1.3f;
+        p.m_motion.m_on = true;
+        p.m_yaw = 0.35f;
+        set( p );
+        p.m_vel = { sinf( p.m_yaw ) * p.m_vel.y, cosf( p.m_yaw ) * p.m_vel.y };
+        p.m_pos = { m_pos.x - 6.4f + 1.6f * place++, m_pos.y, m_pos.z - 5.6f + 2.1f * row };
+        m_lined.push_back( { &f, p } );
+    };
+    auto next = [&]() { ++row, place = 0.0f; };
+    for ( Figure *f : { &m_hero, &m_boarderGun, &m_boarderBaton } )
+    {
+        add( *f, []( FigurePose &p ) { p.m_motion.m_ready = 0.0f; } );
+        add( *f, []( FigurePose &p ) { p.m_motion.m_ready = 0.0f, p.m_motion.m_look = 0.9f; } );
+        add( *f, []( FigurePose &p ) { p.m_motion.m_ready = 0.0f, p.m_vel = { 0.0f, 1.2f }, p.m_phase = 1.2f; } );
+        add( *f, []( FigurePose &p )
+             { p.m_motion.m_ready = 0.0f, p.m_vel = { 0.0f, 4.4f }, p.m_phase = 2.0f, p.m_motion.m_lean = { 0.0f, 0.08f }; } );
+        add( *f, []( FigurePose &p ) { p.m_motion.m_ready = 1.0f; } );
+        add( *f, []( FigurePose &p ) { p.m_motion.m_turn = 3.0f, p.m_motion.m_step = 1.5f; } );
+        add( *f, []( FigurePose &p ) { p.m_motion.m_dip = 0.72f, p.m_motion.m_dipBy = 1.0f; } );
+        add( *f, []( FigurePose &p ) { p.m_hit = 0.9f, p.m_hitFrom = 0.0f; } );
+        add( *f, []( FigurePose &p ) { p.m_hit = 0.9f, p.m_hitFrom = 1.6f; } );
+        next();
+    }
+    for ( float t : { 0.15f, 0.35f, 0.5f, 0.75f, 1.0f } )
+        add( m_boarderGun, [t]( FigurePose &p ) { p.m_down = t, p.m_fall = FallE::SLUMP, p.m_yaw = 1.2f; } );
+    for ( float t : { 0.4f, 0.7f } )
+        add( m_boarderGun, [t]( FigurePose &p ) { p.m_down = t, p.m_rise = true, p.m_yaw = 1.2f; } );
+    next();
+    for ( float t : { 0.15f, 0.3f, 0.45f, 0.55f, 0.65f, 0.75f, 1.0f } )
+        add( m_boarderGun, [t]( FigurePose &p ) { p.m_down = t, p.m_fall = FallE::FACE, p.m_yaw = 1.2f; } );
 }
 
 void Game::parade()

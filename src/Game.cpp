@@ -1680,6 +1680,7 @@ void Game::hurtHero( float amount, Vector3 push, Vector3 from )
     m_hp -= amount;
     m_invuln = 0.45f;
     m_hurtFlash = 1.0f;
+    if ( hypotf( push.x, push.z ) > 0.05f ) m_hero.m_hitFrom = angleTo( m_yaw, atan2f( -push.x, -push.z ) );
     if ( m_level.m_space ) push.y = 0.0f;   // the boots hold to the deck
     if ( !m_hurtBy[0] ) m_hurtBy = "hit";
     m_vel = Vector3Add( m_vel, push );
@@ -2042,6 +2043,20 @@ void Game::shootPellet( bool first )
     }
     std::sort( along.begin(), along.end() );
     if ( !along.empty() ) tBest = along[0].first, kind = 0, index = along[0].second;
+    if ( kind == 0 )
+        if ( const int by = magnetFor( index, from ); by >= 0 )
+        {
+            // A magnet near whom it would strike: a step before them the slug bends away, into the iron.
+            Vector3 bend = Vector3Add( from, Vector3Scale( dir, fmaxf( 0.1f, tBest - 1.0f ) ) );
+            Vector3 iron = Vector3Add( m_foes[by].m_pos, { 0.0f, 1.3f, 0.0f } );
+            m_tracers.push_back( { from, bend, 0.08f } );
+            from = bend;
+            tBest = fmaxf( 0.05f, Vector3Distance( bend, iron ) - 0.3f );
+            dir = Vector3Normalize( Vector3Subtract( iron, bend ) );
+            index = by;
+            along.assign( 1, { tBest, by } );
+            ++m_laterStats[1];
+        }
     Vector3 o = m_pressModel.m_origin;
     if ( o.x != 0.0f )
     {
@@ -2103,6 +2118,12 @@ void Game::shootPellet( bool first )
         int   b = breakableOnRay( from, dir, t );
         if ( b >= 0 ) tBest = t, kind = 8, index = b;
     }
+    // Nothing gets into a dome.
+    {
+        float t = tBest;
+        int   d = domeOnRay( from, dir, t );
+        if ( d >= 0 ) tBest = t, kind = 9, index = d;
+    }
     Vector3 at = Vector3Add( from, Vector3Scale( dir, tBest ) );
     float   damage = m_stats.m_damage * ( m_inWater ? 0.6f : 1.0f );
     bool    flesh = false;   // it drew blood: no clang of metal
@@ -2154,7 +2175,9 @@ void Game::shootPellet( bool first )
                      dist > 1e-3f ? Vector3Scale( d, 1.0f / dist ) : dir, f.m_pos );
         }
     }
-    if ( kind == 8 )
+    if ( kind == 9 )
+        hitDome( index, damage, at );
+    else if ( kind == 8 )
         hitBreakable( index, damage, at, dir );
     else if ( kind == 7 )
         popBalloon( index );
@@ -2544,6 +2567,28 @@ void Game::moveHero( float dt )
     m_knockT = fmaxf( 0.0f, m_knockT - dt * 2.2f );
     m_hero.m_knock = m_knockT;
     m_hero.m_roll = m_dash > 0.0f && m_dashKind == 0 ? 1.0f - m_dash / fmaxf( m_dashLen, 0.05f ) : 0.0f;
+    // The weapon is up while there is someone to fight and a moment longer; else at ease, and the eyes go about. In a
+    // place without a fight they rest on whoever is near.
+    if ( m_level.m_peaceful )
+        m_alertT = 0.0f;
+    else if ( m_firing || m_aimTimer > 0.0f || m_swing >= 0 || m_block > 0.01f || m_target.m_kind >= 0 )
+        m_alertT = 2.5f;
+    else
+        m_alertT = fmaxf( 0.0f, m_alertT - dt );
+    m_hero.m_alert = m_alertT > 0.0f ? 1.0f : 0.0f;
+    m_hero.m_lookAt = 10.0f;
+    Vector3 seen = m_pos;
+    if ( !m_level.m_peaceful && m_target.m_kind >= 0 )
+        seen = targetPoint( m_target );
+    else if ( m_level.m_peaceful )
+    {
+        float near = 3.6f;
+        for ( const NpcState &n : m_npcs )
+            if ( !n.m_hidden && Vector3Distance( n.m_pos, m_pos ) < near )
+                near = Vector3Distance( n.m_pos, m_pos ), seen = n.m_pos;
+    }
+    if ( hypotf( seen.x - m_pos.x, seen.z - m_pos.z ) > 0.3f )
+        m_hero.m_lookAt = angleTo( m_yaw, atan2f( seen.x - m_pos.x, seen.z - m_pos.z ) );
     m_hero.animate( dt, m_pos, { m_vel.x, m_vel.z }, m_yaw, !m_ground, 0.0f, m_time );
 }
 
@@ -2917,14 +2962,30 @@ void Game::updateFoes( float dt )
             p.m_lead = f.m_lead;
             p.m_back = f.m_back;
             p.m_air = !f.m_ground;
+            // On its watch it stands at ease and looks about; awake the weapon is up and the eyes on whom it hunts.
+            p.m_time = m_time + f.m_id;
+            p.m_who = f.m_id;
+            p.m_alert = ( f.m_awake || f.m_hacked > 0.0f ) && !f.m_freed ? 1.0f : 0.0f;
+            if ( f.m_awake && f.m_hacked <= 0.0f ) p.m_lookAt = angleTo( f.m_yaw, atan2f( to.x, to.z ) );
+            p.m_recoil = f.m_burst > 0 ? 1.0f : 0.0f;
+            p.m_swing = f.m_swingT >= 0.0f ? 0 : -1;
+            p.m_swingT = f.m_swingT;
+            p.m_motion = f.m_motion;
             foeFigure( f ).step( p, dt );
             f.m_phase = p.m_phase;
             f.m_lead = p.m_lead;
             f.m_back = p.m_back;
+            f.m_motion = p.m_motion;
+        }
+        else
+        {
+            f.m_motion.follow( dt, f.m_yaw, { f.m_vel.x, f.m_vel.z } );
+            f.m_motion.m_dip = fmaxf( 0.0f, f.m_motion.m_dip - 3.5f * dt );
         }
         float floor = groundAt( f.m_pos );
         if ( f.m_pos.y <= floor && f.m_vel.y <= 0.0f && floor > -100.0f )
         {
+            if ( !man && !f.m_ground && f.m_vel.y < -1.5f ) f.m_motion.m_dip = 1.0f;   // its legs give
             f.m_pos.y = floor;
             f.m_vel.y = 0.0f;
             f.m_ground = true;
@@ -2955,7 +3016,7 @@ void Game::updateFoes( float dt )
         Vector3 o = m_pressModel.m_origin;
         if ( o.x != 0.0f ) pushOutRect( f.m_pos, 0.4f, o.x - 8.0f, o.x + 8.0f, o.z - 4.4f, o.z + 0.25f );
         float turn = f.m_kind == FoeE::SHIELD ? 2.6f : ( f.m_kind == FoeE::TAXATOR ? 3.0f : 8.0f );
-        if ( newcomer( f ) && f.m_kind == FoeE::HEAVY ) turn = 2.0f;   // a loader turns slowly: round it, to its back
+        if ( newcomer( f ) && ( f.m_kind == FoeE::HEAVY || f.m_kind == FoeE::SAW ) ) turn = 2.0f;   // a loader turns slowly: round it, to its back
         f.m_yaw += Clamp( angleTo( f.m_yaw, faceYaw ), -turn * dt, turn * dt );
         f.m_flash = fmaxf( 0.0f, f.m_flash - dt * 5.0f );
         f.m_knock = fmaxf( 0.0f, f.m_knock - dt * 2.2f );
@@ -3010,7 +3071,7 @@ void Game::updateFoes( float dt )
     for ( Foe &f : m_foes )
     {
         if ( f.m_alive && f.m_kind == FoeE::CREATURE ) stepCreatureLegs( f, dt );
-        if ( !f.m_alive || human( f ) || f.m_kind == FoeE::DRONE || f.m_kind == FoeE::SHELL ||
+        if ( !f.m_alive || human( f ) || newcomer( f ) || f.m_kind == FoeE::DRONE || f.m_kind == FoeE::SHELL ||
              f.m_kind == FoeE::CREATURE )
             continue;
         const LouseModel &model = f.m_kind == FoeE::WELDER
@@ -3050,7 +3111,13 @@ void Game::updatePress( float dt )
     if ( !m_pressActive )
     {
         // It wakes when Corvin steps into the arena (south of the housing, within its walls).
-        if ( m_pos.z > o.z - 2.0f && m_pos.z < o.z + 30.0f && fabsf( m_pos.x - o.x ) < 22.0f )
+        // (By a plan: into its hall; the way there runs along the wall outside.)
+        int pr, pc, hr, hc;
+        m_level.cellOf( { o.x, 0.0f, o.z + 1.0f }, pr, pc );
+        m_level.cellOf( m_pos, hr, hc );
+        const auto *hall = m_level.roomAt( pr, pc );
+        if ( m_pos.z > o.z - 2.0f && m_pos.z < o.z + 30.0f && fabsf( m_pos.x - o.x ) < 22.0f &&
+             ( !hall || hall == m_level.roomAt( hr, hc ) ) )
         {
             m_pressActive = true;
             m_audio.play( SfxE::KLAXON, o, m_camTarget, 1.0f );
@@ -4723,7 +4790,7 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
     poseBlobs( m_dynamic );
     for ( const Foe &f : m_foes )
     {
-        if ( !f.m_alive || human( f ) || f.m_kind == FoeE::DRONE || f.m_kind == FoeE::SHELL ||
+        if ( !f.m_alive || human( f ) || newcomer( f ) || f.m_kind == FoeE::DRONE || f.m_kind == FoeE::SHELL ||
              f.m_kind == FoeE::CREATURE )
             continue;
         LousePose pose;
@@ -4732,6 +4799,8 @@ void Game::render( Gfx &gfx, const RenderTexture2D *out )
         pose.m_crouch = f.m_crouch;
         pose.m_air = !f.m_ground;
         pose.m_pitch = f.m_ground ? -0.15f * f.m_crouch : Clamp( f.m_vel.y * 0.15f, -0.5f, 0.5f );
+        pose.m_crouch = fmaxf( pose.m_crouch, 0.8f * sinf( PI * f.m_motion.m_dip ) );
+        pose.m_tip = tipped( f );
         pose.m_flash = f.m_flash;
         pose.m_torch = f.m_torch;
         pose.m_time = m_time + f.m_id;
@@ -5203,6 +5272,9 @@ std::string Game::report() const
     std::string parts;
     for ( const BossPart &q : m_parts ) parts += TextFormat( "%.0f/", fmaxf( 0.0f, q.m_hp ) );
     // Things broken of those that break.
+    if ( m_laterStats[0] + m_laterStats[1] + m_laterStats[2] + m_laterStats[3] + m_laterStats[4] )
+        parts += TextFormat( " later=marked:%d,drawn:%d,domes:%d,turrets:%d,slag:%d", m_laterStats[0], m_laterStats[1], m_laterStats[2],
+                             m_laterStats[3], m_laterStats[4] );
     if ( m_newStats[0] + m_newStats[2] + m_newStats[3] + m_newStats[4] + m_newStats[5] + m_freedCount )
         parts += TextFormat( " new=thrown:%d,onfoes:%d,foam:%d,lamps:%d,arc:%d,echo:%d,freed:%d,raised:%d", m_newStats[0],
                              m_newStats[1], m_newStats[2], m_newStats[3], m_newStats[4], m_newStats[5], m_freedCount,

@@ -381,7 +381,7 @@ void Game::poseVariants( std::vector<Drawable> &out )
             d.m_surface = f.m_flash > 0.0f ? S_GLOW : S_DARK;
             d.m_emissive = f.m_flash > 0.0f ? Vector4{ 3.0f, 2.0f, 1.5f, 0.0f } : Vector4{ -1, 0, 0, 0 };
             d.m_transform =
-                MatrixMultiply( MatrixRotateY( f.m_yaw ), MatrixTranslate( f.m_pos.x, f.m_pos.y + 1.25f, f.m_pos.z ) );
+                MatrixMultiply( stance( f ), MatrixTranslate( f.m_pos.x, f.m_pos.y + 1.25f, f.m_pos.z ) );
             out.push_back( d );
         }
     }

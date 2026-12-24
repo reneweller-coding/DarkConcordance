@@ -68,3 +68,10 @@ sign_hold4      = CARGO HOLD 4 | 312 PERSONS · STAY CALM
 sign_blister    = OBSERVATION BLISTER | KEEP OUT UNDER THRUST
 sign_bridge     = BRIDGE | CREW ONLY
 sign_hope       = LIGHTER GOOD HOPE | HOME PORT VELM
+
+# The ship's sections.
+sec.pro_mannschaft = Crew Deck
+sec.pro_mitte      = Amidships
+sec.pro_bruecke    = Bow
+sec.pro_achtern    = The Way Aft
+sec.pro_fracht     = Holds

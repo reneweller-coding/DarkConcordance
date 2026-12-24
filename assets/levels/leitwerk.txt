@@ -66,16 +66,18 @@ gentheme      server server cryo server
 genstarttheme server
 genarenatheme server
 genarena      taxator
-genpack       ETT     1.4
-genpack       $TT     1.1
-genpack       ''T     1.3
-genpack       ""E     1.2
-genpack       %T      1
-natives       phantom glitch medic
-genpack       11T     1.5
-genpack       222     1.5
-genpack       12      1.0
+# Säuberer und Bitfehler. Gast: Trugbilder. Keine Scharfschützen.
+natives       phantom glitch medic domer
+genpack       ETT     1.6
+genpack       $TT     1.4
+genpack       ""E     1
+genpack       %T      0.8
 genpack       ET3     1.2
+genpack       222     2.2
+genpack       22T     1.5
+genpack       11      0.8
+genpack       12      0.7
+genpack       4TT     1.4
 gendensity    0.88
 genelite      0.26
 gennote       note.lullaby24 note.racks24 note.order24 note.ruul24 note.shift24
@@ -107,3 +109,4 @@ h_shield     | shieldguard
 h_champion   | champion
 h_stim       | hurt
 h_medic     | medic
+h_domer     | domer

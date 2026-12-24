@@ -1,6 +1,10 @@
 # Hub in Akt IV: die »Unzureichend Ausgestattet« auf dem alten Weg zurück, drei Monate, sieben Sprünge. Ysolde ist
 # nicht an Bord; Ansgar Ruul sitzt in der Messe und nennt die Ziele. Unzu hat seine Erinnerungen zurück. Kiri, der
-# Händlerfunk. Die Schleuse im Frachtraum führt zu den Zielen. Karte wie in unzu.txt.
+# Händlerfunk. Die Schleuse im Frachtraum führt zu den Zielen.
+#
+# Nach Plan umgebaut (24.12.2026, work/klein/hub1.py): ein Vermessungsschiff. Ein Mittelgang; vorn die Brücke mit dem Fenster
+# im Boden und dem Sternentisch, daneben die Sondenkammer und der Funkraum, zwei Kabinen; hinten Messe, Kombüse, Kiris
+# Werkstatt und der Sondenraum mit der Schleuse. Räume und Stücke: sets/hub.txt, src/LevelHub.cpp.
 
 name     u4.name
 act      act.4hub
@@ -25,48 +29,98 @@ exit     brannt.txt job21
 exit     erzstrom.txt job22
 exit     wracks.txt job20 again
 exit     tiefen.txt job20 again
-zone     2 13 7 28 bridge
-zone     13 4 18 13 bar
-zone     13 27 18 36 works
-zone     19 16 21 24 cargo
-zone     0 0 23 39 gangway
-route    9 21  11 9  13 8  14 7  11 9  11 20  16 20  20 20
+sets     hub
+tightrooms 1
+camera   0.88
+walltex  vault podwall
+walltex  bridge podwall
+walltex  gangway heavyplate
+walltex  server toolwall
+walltex  cargo container
+floortex vault rubbermat
+floortex bridge composite
+floortex pods rubbermat
+floortex station treadplate
+floortex server hulldeck
+floortex cargo deckrust
+floortex gangway treadplate
+zone 2 16 11 25 bridge
+zone 3 27 9 32 station
+zone 6 3 11 8 pods
+zone 6 9 11 14 pods
+zone 6 33 11 39 server
+zone 15 3 21 11 vault
+zone 15 12 20 17 vault
+zone 16 19 24 27 cargo
+zone 15 29 21 36 station
+zone 10 19 12 21 gangway
+zone 11 3 14 38 gangway
+zone 8 28 12 30 gangway
+zone 10 5 12 7 gangway
+zone 10 10 12 12 gangway
+zone 10 35 12 37 gangway
+zone 13 6 16 8 gangway
+zone 13 13 16 15 gangway
+zone 13 22 17 24 cargo
+zone 13 31 16 33 gangway
+roomrole 3 17 10 24 1 sternbruecke
+roomrole 11 20 11 20 1 -
+roomrole 12 4 13 37 1 -
+roomrole 4 28 8 31 1 sondenkammer
+roomrole 9 29 11 29 1 -
+roomrole 7 4 10 7 1 kabine
+roomrole 7 10 10 13 1 kabine
+roomrole 11 6 11 6 1 -
+roomrole 11 11 11 11 1 -
+roomrole 7 34 10 38 1 funkraum
+roomrole 11 36 11 36 1 -
+roomrole 16 4 20 10 1 schiffsmesse
+roomrole 14 7 15 7 1 -
+roomrole 16 13 19 16 1 kombuese
+roomrole 14 14 15 14 1 -
+roomrole 17 20 23 26 1 sondenraum
+roomrole 14 23 16 23 1 -
+roomrole 16 30 20 35 1 kiris_werkstatt
+roomrole 14 32 15 32 1 -
+route    13 21  13 14  13 7  18 9  13 7  13 20  9 20  13 20  13 32  17 33  13 32  13 23  20 23
 
 [map]
-########################################
-########################################
-#############A..............A###########
-#############................###########
-#############...__________...###########
-#############...__________...###########
-#############................###########
-#############................###########
-#####################/##################
-####A................P...............A##
-####.......aaaaa.....................A##
-####..................................##
-########/##########...#########/########
-####A.........#####...#####.........A###
-####..........#####...#####..........###
-####...++++...#####...#####..........###
-####...++++...#####...#####..........###
-####..........#####...#####..........###
-####A.........#####...#####.........A###
-################.........###############
-################....O....###############
-################R.......R###############
-########################################
-########################################
+##########################################
+##########################################
+##########################################
+#################A......A#################
+#################........###A...##########
+#################..____..###....##########
+#################..____..###....##########
+####A...##...A###.aaaaaa.###....##A....###
+####....##....###........###...A##.....###
+####....##....###........####.####.....###
+####....##....###A......A####/####....A###
+######/####/########/########.######/#####
+####A..........A.................A...A####
+####.................P....A...........####
+#######.######.########.########.#########
+#######/######/########/########/#########
+####A.....A##A...######.######A....A######
+####.......##....###A.....A###......######
+####.......##....###.......###......######
+####.......##...A###.......###......######
+####......A#########.......###A.....######
+####################...O...###############
+####################.......###############
+####################R.....R###############
+##########################################
+##########################################
 
 [npcs]
 # Name | Zeile Spalte | Aussehen | erster Knoten | Ereignis:Knoten ...
-ruul  | 14 6  | ruul     | r400 | job20:r402 done.velm2:r410 job21:r412 done.brannt:r420 job22:r422 gamedone:r430
+ruul  | 18 9  | ruul     | r400 | job20:r402 done.velm2:r410 job21:r412 done.brannt:r420 job22:r422 gamedone:r430
 unzu  | 3 20  | terminal | u400 | done.tale_unzu:u4after done.velm2:u410 done.brannt:u420 gamedone:u430
-kiri  | 16 32 | kiri     | k400
-funk  | 10 35 | terminal | f400
-dorra  | 13 5  | dorra    | cd4a | done.tale_unzu:cd4c done.velm2:cd4d done.brannt:cd4e
-corvin | 14 4  | corvin   | cc4a | done.tale_unzu:cc4b done.velm2:cc4c done.erzstrom:cc4d
-ione   | 14 5  | ione     | ci4a | done.tale_unzu:ci4b done.brannt:ci4c
+kiri  | 19 34 | kiri     | k400
+funk  | 7 35  | terminal | f400
+dorra  | 17 5  | dorra    | cd4a | done.tale_unzu:cd4c done.velm2:cd4d done.brannt:cd4e
+corvin | 19 5  | corvin   | cc4a | done.tale_unzu:cc4b done.velm2:cc4c done.erzstrom:cc4d
+ione   | 20 7  | ione     | ci4a | done.tale_unzu:ci4b done.brannt:ci4c
 
 [talk]
 r400 | ruul | -        | r400_a>r401

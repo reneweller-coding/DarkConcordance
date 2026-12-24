@@ -51,6 +51,9 @@ enum ClipE
     C_HIT,
     C_KNOCK,
     C_ROLL,
+    C_RISE,
+    C_KNEEL,
+    C_CHARM,
     C_COUNT
 };
 const char *const ClipNames[C_COUNT] = { "Idle_Loop",
@@ -71,7 +74,10 @@ const char *const ClipNames[C_COUNT] = { "Idle_Loop",
                                          "Spell_Simple_Shoot",
                                          "Hit_Chest",
                                          "Hit_Knockback",
-                                         "Roll" };
+                                         "Roll",
+                                         "LayToIdle",
+                                         "Fixing_Kneeling",
+                                         "Spell_Simple_Idle_Loop" };
 /** @brief The body's bone for each of the figure's (the weapon rides on the right forearm). */
 const char *const BodyBones[(int)BoneE::COUNT] = { "pelvis",     "spine_03",   "Head",       "lowerarm_r", "upperarm_l",
                                                    "lowerarm_l", "upperarm_r", "lowerarm_r", "thigh_l",    "calf_l",
@@ -482,7 +488,25 @@ void Figure::animate( float dt, Vector3 pos, Vector2 vel, float yaw, bool air, f
     m_phase = p.m_phase;
     m_lead = p.m_lead;
     m_back = p.m_back;
+    m_motion = p.m_motion;
     m_recoil = fmaxf( 0.0f, m_recoil - dt * 7.0f );
+}
+
+void FigureMotion::follow( float dt, float yaw, Vector2 vel )
+{
+    if ( dt <= 0.0f ) return;
+    if ( !m_on ) m_on = true, m_yaw = yaw, m_vel = vel;
+    m_turn += ( Clamp( angleTo( m_yaw, yaw ) / dt, -12.0f, 12.0f ) - m_turn ) * fminf( 1.0f, 12.0f * dt );
+    // It leans into its speeding up, against its slowing down, into its bends; in its own frame: x left, y ahead.
+    Vector2 push = Vector2Scale( Vector2Subtract( vel, m_vel ), 1.0f / dt );
+    if ( Vector2Length( push ) > 25.0f ) push = Vector2Scale( Vector2Normalize( push ), 25.0f );
+    float   s = sinf( yaw ), c = cosf( yaw );
+    Vector2 own = { push.x * c - push.y * s, push.x * s + push.y * c };
+    float   ahead = vel.x * s + vel.y * c;
+    Vector2 want = { Clamp( 0.011f * own.x, -0.2f, 0.2f ), Clamp( 0.011f * own.y + 0.012f * ahead, -0.2f, 0.24f ) };
+    m_lean = Vector2Lerp( m_lean, want, fminf( 1.0f, 9.0f * dt ) );
+    m_yaw = yaw;
+    m_vel = vel;
 }
 
 void Figure::step( FigurePose &p, float dt ) const
@@ -506,6 +530,38 @@ void Figure::step( FigurePose &p, float dt ) const
     Vector2 run = gaits( fabsf( speed ) );
     float   stride = Lerp( Lerp( m_cycle[0], m_cycle[1], run.x ), m_cycle[2], run.y );
     if ( !p.m_air ) p.m_phase = fmodf( p.m_phase + speed * dt * 2.0f * PI / stride + 2.0f * PI, 2.0f * PI );
+    if ( dt <= 0.0f ) return;
+    // What the body carries on: the lean, the turn, the small steps of a turn where it stands.
+    FigureMotion &m = p.m_motion;
+    const bool    first = !m.m_on;
+    m.follow( dt, p.m_yaw, p.m_vel );
+    if ( first ) m.m_ready = p.m_alert;
+    m.m_step = fmodf( m.m_step + fabsf( m.m_turn ) * dt * 4.0f, 2.0f * PI );
+    // The weapon comes up at once and sinks slowly; a shot or a blow never waits for it.
+    const float up = p.m_recoil > 0.01f || p.m_swing >= 0 ? 1.0f : p.m_alert;
+    m.m_ready = Clamp( m.m_ready + Clamp( up - m.m_ready, -1.5f * dt, ( p.m_recoil > 0.01f ? 20.0f : 6.0f ) * dt ),
+                       0.0f, 1.0f );
+    // Off the ground into the leap's pose and out of it; the knees give the more the longer it fell.
+    m.m_dip = fmaxf( 0.0f, m.m_dip - 2.8f * dt );
+    if ( p.m_air )
+        m.m_airT += dt;
+    else
+    {
+        if ( m.m_airT > 0.12f ) m.m_dip = 1.0f, m.m_dipBy = Clamp( 1.3f * m.m_airT, 0.3f, 1.0f );
+        m.m_airT = 0.0f;
+    }
+    m.m_air = Clamp( m.m_air + ( p.m_air ? 9.0f : -8.0f ) * dt, 0.0f, 1.0f );
+    // The head: to what it watches, as far as a neck goes; else about, now and then.
+    float look = p.m_lookAt;
+    if ( fabsf( look ) > PI )
+        look = 0.85f * sinf( 0.41f * p.m_time + 2.1f * p.m_who ) *
+               ease( -0.1f, 0.5f, sinf( 0.23f * p.m_time + 1.3f * p.m_who ) );
+    else if ( fabsf( look ) > 2.2f )
+        look = 0.0f;   // behind it
+    m.m_look += ( Clamp( look, -1.15f, 1.15f ) - m.m_look ) * fminf( 1.0f, 5.0f * dt );
+    // One blow after the other, each another.
+    if ( p.m_swingT >= 0.0f && p.m_swing >= 0 && m.m_swingT < 0.0f ) ++m.m_blows;
+    m.m_swingT = p.m_swing >= 0 ? p.m_swingT : -1.0f;
 }
 
 float Figure::slide( float way, float speed )
@@ -577,6 +633,10 @@ FigurePose Figure::own() const
     p.m_hit = m_hit;
     p.m_knock = m_knock;
     p.m_roll = m_roll;
+    p.m_alert = m_alert;
+    p.m_lookAt = m_lookAt;
+    p.m_hitFrom = m_hitFrom;
+    p.m_motion = m_motion;
     return p;
 }
 
@@ -886,13 +946,63 @@ void Figure::calibrate()
     m_grip = MatrixMultiply( grip, m_offset[(int)BoneE::FORE_R] );
 }
 
+void Figure::fallen( const FigurePose &p, std::vector<Transform> &out ) const
+{
+    const SkinModel &m = *m_body.m_model;
+    auto             at = [&]( int c, float t, std::vector<Transform> &to ) { m.sample( m_clips[c], t, to ); };
+    const float      rise = m.length( m_clips[C_RISE] ), t = p.m_down;
+    if ( p.m_rise )
+        at( C_RISE, ( 1.0f - t ) * rise, out );
+    else if ( p.m_fall == FallE::SLUMP )
+        at( C_RISE, ( 1.0f - ease( 0.0f, 0.9f, t ) * ( 0.6f + 0.4f * t ) ) * rise, out );   // getting up, backwards
+    else if ( p.m_fall == FallE::FACE )
+    {
+        // To its knees, over them, on its face: lying on its back turned about its hips.
+        static thread_local std::vector<Transform> flat;
+        const int                                  hip = m_map[(int)BoneE::PELVIS];
+        at( C_KNEEL, 0.3f * m.length( m_clips[C_KNEEL] ), out );
+        at( C_IDLE, 0.0f, flat );
+        SkinModel::mix( out, flat, 1.0f - ease( 0.0f, 0.38f, t ) );
+        const float pitch = 1.45f * powf( Clamp( ( t - 0.3f ) / 0.42f, 0.0f, 1.0f ), 1.8f );
+        const Vector3    knee = out[m_map[(int)BoneE::SHIN_R]].translation;
+        const Quaternion over = QuaternionFromAxisAngle( { 1.0f, 0.0f, 0.0f }, pitch );
+        for ( Transform &b : out )
+        {
+            b.translation = Vector3Add( knee, Vector3RotateByQuaternion( Vector3Subtract( b.translation, knee ), over ) );
+            b.rotation = QuaternionMultiply( over, b.rotation );
+        }
+        const float lies = ease( 0.6f, 0.82f, t );
+        if ( lies > 0.0f )
+        {
+            at( C_DEATH, m.length( m_clips[C_DEATH] ), flat );
+            const Quaternion belly = QuaternionFromAxisAngle( { 1.0f, 0.0f, 0.0f }, PI );
+            const Vector3    from = flat[hip].translation, to = { out[hip].translation.x, 0.0f, out[hip].translation.z };
+            const float      thick = 0.2f / m_bodyScale;
+            for ( Transform &b : flat )
+            {
+                b.translation = Vector3RotateByQuaternion( Vector3Subtract( b.translation, from ), belly );
+                b.translation = { to.x + b.translation.x, fmaxf( b.translation.y + thick - from.y * 0.5f, 0.05f ),
+                                  to.z + b.translation.z };
+                b.rotation = QuaternionMultiply( belly, b.rotation );
+            }
+            SkinModel::mix( out, flat, lies );
+        }
+    }
+    else
+        at( C_DEATH, t * m.length( m_clips[C_DEATH] ), out );
+}
+
 void Figure::solveSkin( const FigurePose &p )
 {
     const SkinModel                           &m = *m_body.m_model;
     static thread_local std::vector<Transform> other, jog;
     auto  at = [&]( int c, float t, std::vector<Transform> &out ) { m.sample( m_clips[c], t, out ); };
     auto  len = [&]( int c ) { return m.length( m_clips[c] ); };
-    float speed = p.m_air ? 0.0f : Vector2Length( p.m_vel );
+    const FigureMotion &motion = p.m_motion;
+    const bool          live = motion.m_on;   // carried on by step: it leans, looks about, lands
+    const float         ready = live ? ease( 0.0f, 1.0f, motion.m_ready ) : 1.0f;
+    const float         air = live ? ease( 0.0f, 1.0f, motion.m_air ) : ( p.m_air ? 1.0f : 0.0f );
+    float speed = p.m_air && !live ? 0.0f : Vector2Length( p.m_vel );
     float cycle = p.m_phase / ( 2.0f * PI );
     // The legs: standing, walking into a jog with the speed (the walk cycle's phase picks the frame), in the air,
     // on a chair, huddled on the floor.
@@ -939,10 +1049,32 @@ void Figure::solveSkin( const FigurePose &p )
             }
         }
     }
-    if ( p.m_air )
+    if ( live && air < 1.0f && p.m_chair <= 0.0f && p.m_sit <= 0.0f && p.m_roll <= 0.0f && p.m_down <= 0.0f )
+    {
+        // Its weight goes from one leg to the other while it stands; the knees give as it lands; turning where it
+        // stands it lifts its feet, one after the other. The feet stay where they are else.
+        const float still = 1.0f - walk, unit = 1.0f / m_bodyScale;
+        const float down = motion.m_dip > 0.72f ? ease( 1.0f, 0.72f, motion.m_dip ) : ease( 0.0f, 0.72f, motion.m_dip );
+        const float sway = 0.028f * still * sinf( 0.47f * p.m_time + 1.7f * p.m_who );
+        const float dip = 0.2f * motion.m_dipBy * down + 0.012f * still * fabsf( sinf( 0.47f * p.m_time + 1.7f * p.m_who ) );
+        const float turning = still * Clamp( fabsf( motion.m_turn ) / 2.2f, 0.0f, 1.0f );
+        const int   thigh[2] = { m_map[(int)BoneE::THIGH_L], m_map[(int)BoneE::THIGH_R] };
+        const int   shin[2] = { m_map[(int)BoneE::SHIN_L], m_map[(int)BoneE::SHIN_R] };
+        const int   foot[2] = { m_map[(int)BoneE::FOOT_L], m_map[(int)BoneE::FOOT_R] };
+        Vector3     goal[2];
+        for ( int i = 0; i < 2; ++i )
+        {
+            goal[i] = m_skinPose[foot[i]].translation;
+            goal[i].y += 0.1f * unit * turning * fmaxf( 0.0f, sinf( motion.m_step + ( i ? PI : 0.0f ) ) );
+        }
+        for ( Transform &t : m_skinPose )
+            t.translation = Vector3Add( t.translation, { sway * unit, -dip * unit, 0.0f } );
+        for ( int i = 0; i < 2; ++i ) m.reach( m_skinPose, thigh[i], shin[i], foot[i], goal[i], { 0.0f, 0.0f, 1.0f } );
+    }
+    if ( air > 0.0f )
     {
         at( C_JUMP, p.m_time, other );
-        SkinModel::mix( m_skinPose, other, 1.0f );
+        SkinModel::mix( m_skinPose, other, air );
     }
     if ( p.m_chair > 0.0f )
     {
@@ -983,7 +1115,13 @@ void Figure::solveSkin( const FigurePose &p )
     else if ( m_look.m_suit && hand )
     {
         at( C_READY, p.m_time, other );
-        m.layer( m_skinPose, other, upright * ( 1.0f - 0.5f * walk ), 0.6f );
+        m.layer( m_skinPose, other, upright * ( 1.0f - 0.5f * walk ) * ready, 0.6f );
+    }
+    else if ( m_look.m_suit && live && m_body.m_ownSize && ready > 0.0f && p.m_recoil <= 0.0f )
+    {
+        // Empty hands of a hero in a fight: raised, the swarm at their fingertips.
+        at( C_CHARM, p.m_time, other );
+        m.layer( m_skinPose, other, 0.75f * upright * ready * ( 1.0f - 0.4f * walk ), 0.6f );
     }
     else if ( m_look.m_suit && p.m_recoil > 0.0f )
     {
@@ -1010,9 +1148,29 @@ void Figure::solveSkin( const FigurePose &p )
         at( C_HIT, ( 1.0f - p.m_hit ) * fminf( len( C_HIT ), 0.5f ), other );
         m.layer( m_skinPose, other, upright * p.m_hit * 0.8f, 1.0f );
     }
+    if ( live && upright > 0.0f && m_spine >= 0 )
+    {
+        // The chest tips: into the way it goes, away from what hit it, into its own blow, back from its own shot.
+        Vector2 tip = motion.m_lean;
+        if ( p.m_hit > 0.0f )
+            tip = Vector2Subtract( tip, Vector2Scale( { sinf( p.m_hitFrom ), cosf( p.m_hitFrom ) }, 0.32f * p.m_hit ) );
+        if ( p.m_swing >= 0 ) tip.y += 0.16f * sinf( PI * Clamp( p.m_swingT * 1.25f - 0.15f, 0.0f, 1.0f ) );
+        tip.y -= 0.06f * p.m_recoil;
+        float far = Vector2Length( tip ) * upright;
+        if ( far > 0.004f )
+        {
+            Vector3 axis = Vector3Normalize( { tip.y, 0.0f, -tip.x } );
+            m.turn( m_skinPose, m_spine, QuaternionFromAxisAngle( axis, fminf( far, 0.45f ) ),
+                    m_skinPose[m_spine].translation );
+            // The eyes stay on the way.
+            int neck = m_neck >= 0 ? m_neck : m.head();
+            m.turn( m_skinPose, neck, QuaternionFromAxisAngle( axis, -0.6f * fminf( far, 0.45f ) ),
+                    m_skinPose[neck].translation );
+        }
+    }
     if ( p.m_down > 0.0f )
     {
-        at( C_DEATH, p.m_down * len( C_DEATH ), other );
+        fallen( p, other );
         SkinModel::mix( m_skinPose, other, Clamp( p.m_down * 5.0f, 0.0f, 1.0f ) );
     }
 
@@ -1097,18 +1255,30 @@ void Figure::solveSkin( const FigurePose &p )
         // The shoulders' line at a fixed angle (the clip's chest and the stride's twist taken out).
         Vector3 across = Vector3Subtract( m_skinPose[m_map[(int)BoneE::UPPER_L]].translation,
                                           m_skinPose[m_map[(int)BoneE::UPPER_R]].translation );
-        float   now = atan2f( -across.z, across.x ), want = -0.5f;
+        const float ease1 = 1.0f - ready;   // at ease: the gun low across the body; running so: up across the chest
+        float   now = atan2f( -across.z, across.x ), want = Lerp( -0.5f, -0.12f, ease1 );
         m.turn( m_skinPose, m_spine, QuaternionFromAxisAngle( { 0.0f, 1.0f, 0.0f }, want - now ),
                 m_skinPose[m_spine].translation );
         int neck = m_neck >= 0 ? m_neck : m.head();
-        m.turn( m_skinPose, neck, QuaternionFromAxisAngle( { 0.0f, 1.0f, 0.0f }, 0.4f ), m_skinPose[neck].translation );
+        m.turn( m_skinPose, neck, QuaternionFromAxisAngle( { 0.0f, 1.0f, 0.0f }, Lerp( 0.4f, 0.08f, ease1 ) ),
+                m_skinPose[neck].translation );
         // The barrel a little low while running, up with the kick; the gun rides back with it.
         float   amp = Clamp( speed / 4.2f, 0.0f, 1.0f );
         float   tilt = 0.07f + 0.025f * amp * sinf( 2.0f * p.m_phase ) - 0.14f * p.m_recoil;
         Vector3 dir = { 0.0f, -sinf( tilt ), cosf( tilt ) };
         Vector3 shoulder = m_skinPose[m_map[(int)BoneE::UPPER_R]].translation;
         float   inward = shoulder.x < 0.0f ? 1.0f : -1.0f;
-        Vector3 butt = Vector3Add( shoulder, Vector3Scale( { 0.035f * inward, -0.045f, 0.07f }, unit ) );
+        Vector3 seat = { 0.035f * inward, -0.045f, 0.07f };
+        if ( ease1 > 0.0f )
+        {
+            const float port = Clamp( ( speed - 1.6f ) / 1.6f, 0.0f, 1.0f );
+            const float nod = 0.02f * amp * sinf( 2.0f * p.m_phase ), up = Lerp( -0.5f, 0.55f, port ) + nod,
+                        over = Lerp( 0.72f, 0.95f, port );
+            seat = Vector3Lerp( seat, Vector3Lerp( { 0.02f * inward, -0.17f, -0.02f }, { 0.0f, -0.36f, 0.13f }, port ), ease1 );
+            dir = Vector3Normalize( Vector3Lerp( dir, { inward * sinf( over ) * cosf( up ), sinf( up ), cosf( over ) * cosf( up ) },
+                                                 ease1 ) );
+        }
+        Vector3 butt = Vector3Add( shoulder, Vector3Scale( seat, unit ) );
         Vector3 origin = Vector3Add( butt, Vector3Scale( dir, ( 0.4f - 0.04f * p.m_recoil ) * unit ) );
         Vector3 gunAt = Vector3Transform( origin, m_place );
         Vector3 aim =
@@ -1135,6 +1305,11 @@ void Figure::solveSkin( const FigurePose &p )
         point( m_handR, m_knuckleR, { 0.0f, -0.3f, 1.0f } );
         point( m_handL, m_knuckleL, { -0.35f, 0.25f, 1.0f } );
     }
+    // The head to what it watches, half by the neck, half by itself.
+    if ( live && fabsf( motion.m_look ) > 0.01f && upright > 0.0f )
+        for ( int b : { m_neck >= 0 ? m_neck : m.head(), m.head() } )
+            m.turn( m_skinPose, b, QuaternionFromAxisAngle( { 0.0f, 1.0f, 0.0f }, 0.5f * motion.m_look * upright ),
+                    m_skinPose[b].translation );
     for ( int b = 0; b < (int)BoneE::COUNT; ++b )
         m_bones[b] =
             MatrixMultiply( MatrixMultiply( m_offset[b], SkinModel::matrix( m_skinPose[m_map[b]] ) ), m_place );

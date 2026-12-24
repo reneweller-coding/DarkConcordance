@@ -3570,7 +3570,7 @@ GLOW = { "display_plot": 1.5, "display_holo": 2.2, "display_nav": 1.7, "display_
          "display_flare3": 1.3, "display_list3": 0.3, "display_relay3": 1.4, "display_can3": 0.5, "display_berth3": 1.6,
          "display_dose11": 1.4, "display_portion11": 1.2, "display_coils11": 1.6, "display_spek11": 1.6,
          "display_cont22": 0.4, "display_class22": 0.4, "display_mass22": 1.4, "display_sort22": 1.6,
-         "display_kinderbild4": 0.35, "display_netmilch": 0.5, "display_talgrund_schild": 0.3, "display_talgrund_pumpe": 0.3, "display_talgrund_zaehler": 0.3, "display_talgrund_61": 0.7, "display_talgrund_bogen": 0.8, "display_talgrund_protokoll": 0.9, "display_talgrund_korrektur": 1.0, "display_shift_dienstplan": 0.9, "display_shift_etikett": 0.3, "display_shift_kapitel": 0.45, "display_shift_kserie": 0.6, "display_shift_leitung": 0.8, "display_shift_strahlung": 0.7, "display_shift_dosis": 0.6, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2 }
+         "display_kinderbild4": 0.35, "display_tage42": 0.3, "display_netmilch": 0.5, "display_talgrund_schild": 0.3, "display_talgrund_pumpe": 0.3, "display_talgrund_zaehler": 0.3, "display_talgrund_61": 0.7, "display_talgrund_bogen": 0.8, "display_talgrund_protokoll": 0.9, "display_talgrund_korrektur": 1.0, "display_shift_dienstplan": 0.9, "display_shift_etikett": 0.3, "display_shift_kapitel": 0.45, "display_shift_kserie": 0.6, "display_shift_leitung": 0.8, "display_shift_strahlung": 0.7, "display_shift_dosis": 0.6, "display_kalvar_karte": 0.45, "display_kalvar_flugblatt": 0.5, "display_kalvar_raeum": 0.3, "display_kalvar_schicht": 0.6, "display_kalvar_tiefe7": 0.9, "display_kessel_boot": 0.35, "display_kessel_werbung": 1.1, "display_haus31": 0.6, "display_haus32": 0.25, "display_haus33": 0.7, "display_pegel4": 0.7, "display_taxi4": 1.2 }
 
 
 def lines():
@@ -3692,6 +3692,372 @@ def night_places():
     s.save( "display_tsweight" )
 
 
+def first_places():
+    """The two first places. The lighter: who has had their water today, the twelve ships of the chain before the red
+    dwarf, forty-two strokes on a bulkhead. The Cooling Guts: the collection list, one line of it still warm."""
+    s = Screen( 384, 304, 0 )
+    for i in range( 9 ):
+        for j in range( 7 ):
+            x, y, had = 22 + i * 39, 74 + j * 32, ( i * 5 + j * 3 ) % 7 < 4
+            s.box( x, y, x + 26, y + 22, fill=CYAN if had else None, line=CYAN if had else DIM, width=2, r=4 )
+    s.text( 24, 14, "2,0", AMBER, 44 )
+    s.text( 116, 30, "/ 3,0", DIM, 26 )
+    s.box( 226, 22, 366, 48, line=RED, width=3, r=4 )
+    s.box( 230, 26, 254, 44, fill=RED )
+    s.save( "display_rationen" )
+
+    s = Screen( 656, 232, 0 )
+    for r, k in ( ( 128, ( 60, 14, 10 ) ), ( 104, ( 120, 26, 14 ) ), ( 84, ( 200, 58, 30 ) ) ):
+        s.ring( 640, 210, r, fill=k )
+    pts = [( 34 + i * 43, 44 + 118 * ( i / 11 ) ** 1.7 ) for i in range( 12 )]
+    s.line( pts, DIM, 2 )
+    for i, ( x, y ) in enumerate( pts ):
+        k = AMBER if i == 7 else PALE
+        s.line( [( x + 5, y + 2 ), ( x + 21, y + 7 )], ( 255, 190, 110 ), 4 )
+        s.ring( x, y, 7 if i == 7 else 5, fill=k )
+        s.rows( x - 14, y - 30, x + 18, y - 14, 2, k if i == 7 else CYAN )
+    s.ring( pts[7][0], pts[7][1], 17, line=AMBER, width=3 )
+    s.save( "display_kette" )
+
+    s = Screen( 640, 128, 0, ( 74, 80, 84 ) )
+    for i in range( 42 ):
+        g, j = divmod( i, 5 )
+        x, y = 26 + ( g % 9 ) * 68, 30
+        if j < 4:
+            s.line( [( x + j * 11, y + s.rng.randint( -4, 4 ) ), ( x + j * 11 + s.rng.randint( -3, 3 ), y + 64 )], ( 224, 222, 210 ), 4 )
+        else:
+            s.line( [( x - 8, y + 50 ), ( x + 44, y + 12 )], ( 224, 222, 210 ), 4 )
+    s.save( "display_tage42", 4 )
+
+    s = Screen( 448, 288, 0 )
+    s.box( 14, 12, 434, 46, fill=( 14, 60, 74 ), r=4 )
+    s.rows( 26, 20, 250, 44, 1, PALE )
+    for i in range( 6 ):
+        y, warm = 60 + i * 37, i == 5
+        k = RED if warm else CYAN
+        s.ring( 34, y + 12, 9, fill=k )
+        s.box( 24, y + 22, 44, y + 30, fill=k, r=4 )
+        s.rows( 60, y + 4, 290, y + 26, 2, k )
+        if warm:
+            s.bars( 306, y, 360, y + 28, 6, RED )
+        else:
+            s.line( [( 306, y + 16 ), ( 360, y + 16 )], DIM, 3 )
+        s.box( 392, y, 418, y + 26, line=k, width=3, r=3 )
+        if not warm:
+            s.line( [( 397, y + 13 ), ( 404, y + 21 ), ( 415, y + 5 )], GREEN, 4 )
+    s.save( "display_abholung" )
+
+
+def first_signs():
+    def bar( d, *p, w=26, k=255 ):
+        d.line( p, fill=k, width=w, joint="curve" )
+
+    def disc( d, x, y, r, k=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=k )
+
+    def ladder( d ):
+        for x in ( 180, 332 ):
+            bar( d, ( x, 90 ), ( x, 420 ) )
+        for y in range( 130, 420, 62 ):
+            bar( d, ( 180, y ), ( 332, y ), w=20 )
+
+    def spoon( d ):
+        d.arc( ( 110, 150, 402, 420 ), 0, 180, fill=255, width=30 )
+        bar( d, ( 100, 285 ), ( 412, 285 ) )
+        for x in ( 190, 256, 322 ):
+            bar( d, ( x, 240 ), ( x + 14, 180 ), ( x, 120 ), w=16 )
+
+    def can( d ):
+        d.rounded_rectangle( ( 140, 190, 340, 420 ), 24, fill=255 )
+        bar( d, ( 180, 180 ), ( 180, 130 ), ( 290, 130 ), ( 290, 180 ) )
+        d.polygon( [( 400, 110 ), ( 436, 190 ), ( 364, 190 )], fill=255 )
+        disc( d, 400, 200, 37 )
+
+    def bay( d ):
+        d.rectangle( ( 100, 110, 412, 410 ), outline=255, width=26 )
+        d.rectangle( ( 180, 250, 332, 384 ), fill=255 )
+        d.polygon( [( 256, 130 ), ( 316, 200 ), ( 196, 200 )], fill=255 )
+
+    def dome( d ):
+        d.pieslice( ( 90, 110, 422, 442 ), 180, 360, fill=255 )
+        bar( d, ( 80, 310 ), ( 432, 310 ) )
+        for x in ( 190, 256, 322 ):
+            disc( d, x, 226, 15, 0 )
+        disc( d, 256, 380, 30 )
+
+    def homes( d ):
+        for y in ( 110, 270 ):
+            d.rectangle( ( 90, y, 422, y + 130 ), outline=255, width=22 )
+            d.rectangle( ( 226, y + 20, 286, y + 118 ), fill=255 )
+            for x in ( 150, 362 ):
+                bar( d, ( x, y + 18 ), ( x, y + 114 ), w=14 )
+
+    def hatch( d ):
+        d.ellipse( ( 96, 96, 416, 416 ), outline=255, width=30 )
+        for y in ( 190, 256, 322 ):
+            bar( d, ( 190, y ), ( 322, y ), w=24 )
+
+    def pump( d ):
+        disc( d, 230, 290, 120 )
+        disc( d, 230, 290, 52, 0 )
+        bar( d, ( 230, 180 ), ( 420, 180 ), w=50 )
+        bar( d, ( 100, 420 ), ( 370, 420 ) )
+
+    def drip( d ):
+        bar( d, ( 90, 120 ), ( 256, 200 ), ( 422, 120 ), w=30 )
+        for x, y in ( ( 256, 280 ), ( 200, 350 ), ( 312, 350 ) ):
+            d.polygon( [( x, y - 46 ), ( x + 24, y + 6 ), ( x - 24, y + 6 )], fill=255 )
+            disc( d, x, y + 12, 25 )
+        bar( d, ( 110, 420 ), ( 402, 420 ) )
+
+    def fins( d ):
+        for i in range( 6 ):
+            bar( d, ( 126 + i * 52, 130 ), ( 126 + i * 52, 382 ), w=24 )
+        bar( d, ( 80, 256 ), ( 432, 256 ), w=40 )
+
+    def valve( d ):
+        d.ellipse( ( 106, 106, 406, 406 ), outline=255, width=34 )
+        for a in range( 3 ):
+            c, q = 150 * math.cos( a * math.pi / 3 ), 150 * math.sin( a * math.pi / 3 )
+            bar( d, ( 256 - c, 256 - q ), ( 256 + c, 256 + q ), w=24 )
+
+    def shaft( d ):
+        for x in ( 120, 392 ):
+            bar( d, ( x, 90 ), ( x, 420 ), w=34 )
+        bar( d, ( 256, 100 ), ( 256, 330 ), w=34 )
+        d.polygon( [( 256, 420 ), ( 326, 310 ), ( 186, 310 )], fill=255 )
+
+    def flake( d ):
+        for a in range( 3 ):
+            c, q = math.cos( a * math.pi / 3 + math.pi / 6 ), math.sin( a * math.pi / 3 + math.pi / 6 )
+            bar( d, ( 256 - 160 * c, 256 - 160 * q ), ( 256 + 160 * c, 256 + 160 * q ) )
+            for s in ( -1, 1 ):
+                x, y = 256 + s * 110 * c, 256 + s * 110 * q
+                for t in ( 0.7, -0.7 ):
+                    u = math.atan2( s * q, s * c ) + t
+                    bar( d, ( x, y ), ( x + 52 * math.cos( u ), y + 52 * math.sin( u ) ), w=18 )
+
+    def ramp( d ):
+        d.polygon( [( 90, 400 ), ( 422, 400 ), ( 422, 230 )], fill=255 )
+        d.rounded_rectangle( ( 120, 130, 300, 210 ), 40, fill=255 )
+        disc( d, 340, 170, 34 )
+
+    def heap( d ):
+        d.polygon( [( 90, 410 ), ( 180, 270 ), ( 256, 320 ), ( 320, 240 ), ( 422, 410 )], fill=255 )
+        bar( d, ( 256, 80 ), ( 256, 150 ) )
+        bar( d, ( 180, 230 ), ( 200, 160 ), ( 312, 160 ), ( 332, 230 ) )
+
+    def press( d ):
+        d.rectangle( ( 100, 90, 412, 150 ), fill=255 )
+        d.rectangle( ( 200, 150, 312, 260 ), fill=255 )
+        d.rectangle( ( 130, 360, 382, 410 ), fill=255 )
+        d.polygon( [( 256, 340 ), ( 306, 280 ), ( 206, 280 )], fill=255 )
+
+    cream, blue, amber, cold = ( 236, 226, 200 ), ( 150, 198, 226 ), ( 240, 180, 90 ), ( 176, 226, 236 )
+    for role, draw, k in ( ( "mannschaftsgang", ladder, cream ), ( "fluechtlingsmesse", spoon, amber ), ( "wasserausgabe", can, blue ),
+                           ( "enterschleuse", bay, amber ), ( "aussichtskuppel", dome, blue ), ( "wohnfracht", homes, cream ),
+                           ( "ilkasnische", homes, amber ), ( "wartungszugang", hatch, amber ), ( "pumpenraum_k7", pump, cold ),
+                           ( "kondensatfang", drip, cold ), ( "waermetauscher", fins, amber ), ( "ventilstation", valve, amber ),
+                           ( "kuehlschacht", shaft, cold ), ( "kuehllager", flake, cold ), ( "abholrampe", ramp, cream ),
+                           ( "schrottbunker", heap, amber ), ( "drohnenwerk", press, amber ) ):
+        sign( role, draw, k )
+
+
+def glyphs():
+    """Figures shared by the signs of the places between the missions: name -> what draws it."""
+    def bar( d, *p, w=26, k=255 ):
+        d.line( p, fill=k, width=w, joint="curve" )
+
+    def disc( d, x, y, r, k=255 ):
+        d.ellipse( ( x - r, y - r, x + r, y + r ), fill=k )
+
+    def glass( d ):
+        d.polygon( [( 150, 120 ), ( 330, 120 ), ( 306, 400 ), ( 174, 400 )], fill=255 )
+        d.arc( ( 290, 170, 410, 320 ), 270, 90, fill=255, width=28 )
+        d.polygon( [( 178, 150 ), ( 302, 150 ), ( 298, 200 ), ( 182, 200 )], fill=0 )
+
+    def table( d ):
+        d.ellipse( ( 150, 170, 362, 270 ), fill=255 )
+        bar( d, ( 256, 250 ), ( 256, 390 ) )
+        d.arc( ( 80, 130, 432, 420 ), 150, 210, fill=255, width=30 )
+        d.arc( ( 80, 130, 432, 420 ), 330, 30, fill=255, width=30 )
+
+    def keg( d ):
+        d.rounded_rectangle( ( 150, 100, 362, 412 ), 60, fill=255 )
+        for y in ( 180, 320 ):
+            d.rectangle( ( 140, y, 372, y + 22 ), fill=0 )
+
+    def flame( d ):
+        d.polygon( [( 256, 80 ), ( 350, 250 ), ( 330, 370 ), ( 256, 420 ), ( 182, 370 ), ( 162, 250 ), ( 214, 210 )], fill=255 )
+        d.polygon( [( 256, 260 ), ( 296, 340 ), ( 256, 390 ), ( 216, 340 )], fill=0 )
+
+    def lift( d ):
+        d.rectangle( ( 130, 90, 382, 420 ), outline=255, width=26 )
+        d.polygon( [( 256, 130 ), ( 326, 230 ), ( 186, 230 )], fill=255 )
+        d.polygon( [( 256, 380 ), ( 326, 280 ), ( 186, 280 )], fill=255 )
+
+    def bed( d ):
+        bar( d, ( 90, 160 ), ( 90, 390 ) )
+        bar( d, ( 90, 320 ), ( 422, 320 ), ( 422, 390 ) )
+        disc( d, 156, 254, 38 )
+        d.rounded_rectangle( ( 206, 220, 422, 300 ), 30, fill=255 )
+
+    def cross( d ):
+        d.rectangle( ( 206, 96, 306, 416 ), fill=255 )
+        d.rectangle( ( 96, 206, 416, 306 ), fill=255 )
+
+    def wrench( d ):
+        bar( d, ( 170, 350 ), ( 330, 190 ), w=54 )
+        disc( d, 350, 170, 76 )
+        d.polygon( [( 350, 170 ), ( 440, 80 ), ( 440, 170 )], fill=0 )
+        disc( d, 158, 362, 46 )
+
+    def star( d ):
+        for r in ( 150, 96 ):
+            d.ellipse( ( 256 - r, 256 - r, 256 + r, 256 + r ), outline=255, width=16 )
+        disc( d, 256, 256, 44 )
+        disc( d, 256 + 106, 256 - 106, 28 )
+        disc( d, 256 - 96, 256, 20 )
+
+    def probe( d ):
+        d.arc( ( 130, 40, 382, 240 ), 20, 160, fill=255, width=30 )
+        bar( d, ( 256, 220 ), ( 256, 130 ), w=14 )
+        d.rectangle( ( 186, 240, 326, 360 ), fill=255 )
+        for x in ( 150, 362 ):
+            bar( d, ( ( x + 256 ) // 2, 350 ), ( x, 430 ), w=18 )
+
+    def radio( d ):
+        disc( d, 256, 300, 34 )
+        bar( d, ( 256, 300 ), ( 256, 430 ) )
+        for r in ( 90, 150 ):
+            d.arc( ( 256 - r, 300 - r, 256 + r, 300 + r ), 205, 335, fill=255, width=24 )
+
+    def bowl( d ):
+        d.arc( ( 110, 150, 402, 420 ), 0, 180, fill=255, width=34 )
+        bar( d, ( 100, 285 ), ( 412, 285 ) )
+        for x in ( 200, 256, 312 ):
+            bar( d, ( x, 240 ), ( x + 14, 180 ), ( x, 120 ), w=16 )
+
+    def crate( d ):
+        d.rectangle( ( 106, 146, 406, 406 ), outline=255, width=28 )
+        bar( d, ( 106, 146 ), ( 406, 406 ), w=24 )
+        bar( d, ( 406, 146 ), ( 106, 406 ), w=24 )
+
+    def leaf( d ):
+        d.pieslice( ( 130, 90, 480, 440 ), 180, 270, fill=255 )
+        d.pieslice( ( -44, -84, 306, 266 ), 0, 90, fill=255 )
+        bar( d, ( 150, 440 ), ( 256, 200 ), w=20, k=255 )
+
+    def mirror( d ):
+        d.rounded_rectangle( ( 160, 80, 352, 430 ), 90, outline=255, width=26 )
+        bar( d, ( 210, 250 ), ( 290, 160 ), w=16 )
+        bar( d, ( 220, 320 ), ( 310, 220 ), w=16 )
+
+    def house( d ):
+        d.polygon( [( 256, 90 ), ( 430, 240 ), ( 82, 240 )], fill=255 )
+        d.rectangle( ( 130, 240, 382, 410 ), fill=255 )
+        d.rectangle( ( 222, 300, 290, 410 ), fill=0 )
+
+    def parcel( d ):
+        d.rounded_rectangle( ( 106, 156, 406, 396 ), 20, fill=255 )
+        d.rectangle( ( 240, 156, 272, 396 ), fill=0 )
+        d.rectangle( ( 106, 230, 406, 256 ), fill=0 )
+        d.arc( ( 180, 90, 256, 170 ), 90, 360, fill=255, width=20 )
+        d.arc( ( 256, 90, 332, 170 ), 180, 90, fill=255, width=20 )
+
+    def tram( d ):
+        d.rounded_rectangle( ( 130, 110, 382, 370 ), 50, fill=255 )
+        d.rectangle( ( 166, 160, 346, 260 ), fill=0 )
+        for x in ( 190, 322 ):
+            disc( d, x, 315, 20, 0 )
+        bar( d, ( 100, 420 ), ( 412, 420 ), w=20 )
+
+    def people( d ):
+        for x, y, r in ( ( 170, 190, 44 ), ( 342, 190, 44 ), ( 256, 150, 52 ) ):
+            disc( d, x, y, r )
+            d.pieslice( ( x - r * 1.7, y + r * 1.2, x + r * 1.7, y + r * 5.2 ), 180, 360, fill=255 )
+
+    def scroll( d ):
+        d.rectangle( ( 140, 90, 372, 420 ), fill=255 )
+        for y in range( 140, 380, 48 ):
+            d.rectangle( ( 176, y, 336 - ( y // 48 % 3 ) * 30, y + 18 ), fill=0 )
+
+    def scales( d ):
+        bar( d, ( 256, 90 ), ( 256, 400 ) )
+        bar( d, ( 110, 160 ), ( 402, 160 ), w=22 )
+        for x in ( 130, 382 ):
+            d.pieslice( ( x - 72, 220, x + 72, 364 ), 0, 180, fill=255 )
+            bar( d, ( x, 160 ), ( x - 60, 290 ), w=8 )
+            bar( d, ( x, 160 ), ( x + 60, 290 ), w=8 )
+        bar( d, ( 170, 410 ), ( 342, 410 ) )
+
+    def clamp( d ):
+        d.arc( ( 90, 90, 422, 422 ), 130, 50, fill=255, width=46 )
+        for x in ( 150, 362 ):
+            d.rectangle( ( x - 40, 350, x + 40, 400 ), fill=255 )
+
+    def tower( d ):
+        d.polygon( [( 206, 420 ), ( 306, 420 ), ( 284, 190 ), ( 228, 190 )], fill=255 )
+        d.rounded_rectangle( ( 150, 110, 362, 190 ), 24, fill=255 )
+        bar( d, ( 256, 110 ), ( 256, 70 ), w=12 )
+
+    def rack( d ):
+        for y in ( 110, 210, 310 ):
+            d.rectangle( ( 130, y, 382, y + 76 ), fill=255 )
+            for x in ( 170, 216 ):
+                disc( d, x, y + 38, 14, 0 )
+
+    def suit( d ):
+        disc( d, 256, 190, 100 )
+        d.rounded_rectangle( ( 186, 150, 326, 230 ), 36, fill=0 )
+        d.pieslice( ( 116, 290, 396, 560 ), 180, 360, fill=255 )
+
+    def fire( d ):
+        d.rounded_rectangle( ( 176, 170, 306, 420 ), 40, fill=255 )
+        d.rectangle( ( 216, 120, 266, 170 ), fill=255 )
+        bar( d, ( 266, 140 ), ( 380, 110 ), w=20 )
+        bar( d, ( 380, 90 ), ( 380, 180 ), w=12 )
+
+    return dict( ( n, f ) for n, f in locals().items() if callable( f ) and n not in ( "bar", "disc" ) )
+
+
+def hub_signs():
+    """What the rooms of the places between the missions are for."""
+    draw = glyphs()
+    cream, blue, amber, cold, green = ( 236, 226, 200 ), ( 150, 198, 226 ), ( 240, 180, 90 ), ( 176, 226, 236 ), ( 160, 210, 150 )
+    for role, glyph, k in HUB_ROOMS:
+        sign( role, draw[glyph], locals()[k] )
+
+
+HUB_ROOMS = (
+    ( "trinkhalle", "glass", "amber" ),
+    ( "stammnische", "table", "amber" ),
+    ( "fasslager", "keg", "cold" ),
+    ( "waermeplatz", "flame", "amber" ),
+    ( "trommelgasse", "people", "cream" ),
+    ( "achsaufzug", "lift", "amber" ),
+    ( "armenklinik", "cross", "blue" ),
+    ( "unterkunft", "bed", "cream" ),
+    ( "werkstatt_anand", "wrench", "amber" ),
+    ( "sternbruecke", "star", "blue" ),
+    ( "sondenkammer", "probe", "cold" ),
+    ( "funkraum", "radio", "amber" ),
+    ( "kiris_werkstatt", "wrench", "amber" ),
+    ( "schiffsmesse", "bowl", "amber" ),
+    ( "sondenraum", "crate", "cream" ),
+    ( "aufwachzimmer", "bed", "blue" ),
+    ( "einstellung", "mirror", "blue" ),
+    ( "klinikterrasse", "leaf", "green" ),
+    ( "ringwohnung", "house", "cream" ),
+    ( "ringschlafzimmer", "bed", "cream" ),
+    ( "ringgarten", "leaf", "green" ),
+    ( "ausgabestelle", "parcel", "amber" ),
+    ( "kiris_laube", "wrench", "amber" ),
+    ( "ringbahnhof", "tram", "blue" ),
+    ( "ringpromenade", "people", "cream" ),
+)
+
+
 def main():
     main_nav()
     main_ship()
@@ -3729,6 +4095,9 @@ def main():
     shift_signs()
     talgrund_places()
     talgrund_signs()
+    first_places()
+    first_signs()
+    hub_signs()
     path = os.path.join( DECALS, "decals.txt" )
     with open( path, encoding="utf-8" ) as f:
         old = [l for l in f.read().splitlines() if not l.startswith( ( "decal display_", "decal sign_" ) )]

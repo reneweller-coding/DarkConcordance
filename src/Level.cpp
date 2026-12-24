@@ -695,6 +695,12 @@ bool Level::loadText( const std::string &text )
             kv >> th >> tex;
             ( key == "walltex" ? m_wallTex : key == "floortex" ? m_floorTex : m_hallTex ).push_back( { th, tex } );
         }
+        else if ( key == "fixed" )
+        {
+            Fixed f;
+            kv >> f.m_row >> f.m_col >> f.m_yaw >> f.m_name;
+            m_fixed.push_back( f );
+        }
         else if ( key == "thing" )
         {
             Thing th;

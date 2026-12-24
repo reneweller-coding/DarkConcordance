@@ -1,13 +1,20 @@
-# Level 1: Die Kühlgedärme (Akt I, Velm). Wärmetauscher-Tunnel nahe der Rotationsachse: kaum Schwerkraft,
-# Nebel, rostrotes Notlicht. Eine Zelle sind 2 m; Norden ist oben.
+# Level 1: Die Kühlgedärme (Akt I, Velm). Durch diese Gänge nahe der Rotationsachse gibt die Dritte Trommel ihre Wärme
+# ab: kaum Schwerkraft, Nebel, rostrotes Notlicht. Eine Zelle sind 2 m; Norden ist oben.
+#
+# Gebaut, wie die Wärme läuft (nach Plan, 24.12.2026): Wartungszugang K-7 mit Pumpen und Kondensatfang, die Halle mit den
+# Wärmetauschern, der Kühlschacht mit der Wärmesäule; dahinter das Kühllager, das jemand für etwas anderes benutzt, mit
+# seiner Abholrampe; zuletzt das Drohnenwerk: Schrottbunker, Presse, Lastenaufzug.
+# Karte, Zonen, Rollen und Schotttüren schreibt work/klein/zwei_orte.py (sets/cooling.txt richtet die Räume ein).
 #
 #   #  Fels      .  Boden      1-9  Boden so viele halbe Meter höher      ~  Schacht      =  Gitterbrücke
-#   F  Wärmetauscher (2,5 m hoch, Deckung, man kann hinaufspringen)        P  Start      C  Rettungskapsel
+#   P  Start     C  Rettungskapsel     /  Tür     !  Terminal ("note")
 #   L  Rostlaus  W  Schweißlaus  B  Drohnenpresse  H  Stim  S  Schrott  K  die Körper
 #   D  Tropfenschwarm  R  rotes Notlicht  A  Arbeitslicht  V  Dampfventil  G  Tor (öffnet nach dem Boss)
 #   X  Lastenaufzug (seine Nachbarn ~ sind der Schacht)   a-z  Auslöser der Zeilen unten
 #
-#   zone r0 c0 r1 c1 thema   (service, exchanger, shaft, coldstore, works)
+#   section n name lamp farbe stärke         ein Abschnitt; bulkhead r c richtung von nach: seine Schotttür
+#   roomrole r0 c0 r1 c1 abschnitt rolle     wozu ein Raum da ist ("-": ein Gang)
+#   fixed r c drehung name                   ein großes Stück genau dort, auch über einem Schacht
 #   sign r c name            (Bild textures/<name>.<sprache>.png)
 #   Alle Texte (Name, Akt, Zeilen, Hinweise, Schilder) stehen hier als Schlüssel, in assets/text/<sprache>/ als Text.
 
@@ -16,64 +23,132 @@ act      act.1
 gravity  3.2
 ambience coolant
 music    kuehlgedaerme
-fog      0.006 0.025 0.6 1.2
-fogcolor 0.004 0.0012 0.0009
-ambient  0.03 0.026 0.026 0.02 0.016 0.016
+fog      0.006 0.024 0.6 1.2
+fogcolor 0.004 0.0014 0.0010
+ambient  0.034 0.03 0.03 0.022 0.018 0.018
 walls    3.2
+walltex  service hullplate
+walltex  exchanger hullplate
+walltex  works heavyplate
+walltex  coldstore frostplate
+walltex  cargo heavyplate
+floortex service treadplate
+floortex exchanger catwalk
+floortex works foundryplate
+floortex coldstore frostplate
+floortex cargo treadplate
+bare     coldstore
+sets     cooling
+tightrooms 1
+camera   0.85
 next     velm.txt
-zone     17 1 37 14 service
-zone     2 1 16 25 exchanger
-zone     3 26 13 41 shaft
-zone     1 42 15 53 coldstore
-zone     16 39 38 62 works
-sign     29 11 sign_k7
-sign     3 10 sign_exchanger
-sign     8 27 sign_shaft
-sign     2 44 sign_coldstore
-sign     16 41 sign_works
-sign     32 54 sign_lift
+section  1 sec.l1_zugang lamp amber 0.7
+section  2 sec.l1_tauscher lamp white 0.8
+section  3 sec.l1_schacht lamp cold 0.8
+section  4 sec.l1_lager lamp cold 0.8
+section  5 sec.l1_werk lamp red 0.5
+zone 33 2 39 9 service
+zone 27 9 33 16 works
+zone 18 2 27 13 service
+zone 3 2 14 17 exchanger
+zone 16 14 22 21 works
+zone 3 22 14 34 shaft
+zone 3 37 11 47 coldstore
+zone 3 49 9 55 cargo
+zone 14 35 21 47 works
+zone 24 34 37 49 works
+zone 26 4 34 7 service
+zone 29 6 31 10 service
+zone 13 5 19 8 exchanger
+zone 13 15 17 17 works
+zone 7 16 10 23 shaft
+zone 6 33 9 38 coldstore
+zone 5 46 7 50 cargo
+zone 10 40 15 43 works
+zone 17 29 20 36 works
+zone 19 29 30 32 works
+zone 27 31 30 35 works
+zone 36 40 41 44 works
+roomrole 34 3 38 8 1 wartungszugang
+roomrole 27 5 33 6 1 -
+roomrole 28 10 32 15 1 pumpenraum_k7
+roomrole 30 7 30 9 1 -
+roomrole 19 3 26 12 1 kondensatfang
+roomrole 14 6 18 7 2 -
+roomrole 4 3 13 16 2 waermetauscher
+roomrole 17 15 21 20 2 ventilstation
+roomrole 14 16 16 16 2 -
+roomrole 8 17 9 22 3 -
+roomrole 4 23 13 33 3 kuehlschacht
+roomrole 7 34 8 37 4 -
+roomrole 4 38 10 46 4 kuehllager
+roomrole 4 50 8 54 4 abholrampe
+roomrole 6 47 6 49 4 -
+roomrole 11 41 14 42 5 -
+roomrole 15 36 20 46 5 schrottbunker
+roomrole 18 30 19 35 5 -
+roomrole 20 30 29 31 5 -
+roomrole 28 32 29 34 5 -
+roomrole 25 35 36 48 5 drohnenwerk
+roomrole 37 41 40 43 5 -
+bulkhead 16 6 0 1 2
+bulkhead 8 20 1 2 3
+bulkhead 7 35 1 3 4
+bulkhead 13 41 2 4 5
+fixed    5 30 0 kg_column
+sign     34 4 sign_k7
+sign     4 6 sign_exchanger
+sign     8 21 sign_shaft
+sign     7 37 sign_coldstore
+sign     28 32 sign_works
+sign     36 40 sign_lift
+note     34 6 note.k7
+note     4 53 note.pickup
 
 [map]
-################################################################
-################################################################
-##########################################R..fff...A.###########
-##RH..........R.......W333################...fff.K...###########
-##........L............333###~~~~~~~~~~~##...L..FFF..###########
-##...FFFF...FFFF...FFFF...###~~~~..~~~.A##..S...FFF..###########
-##...FFFF.A.FFFF...FFFF...###..~~.L~~~.........L.....###########
-##........V...ccccc.......###.A~~..~~~...............###########
-##S...........ccDcc.A..L.....e.~~~~~~~.W..........L..###########
-##R...........ccccc......R.R.e.~~~~~~~..##.C.......H.###########
-##..FFFF...FFFF...FFFF.....C...~~~..~~..##R..........###########
-##..FFFF...FFFF...FFFF....###..===.A~~..##...###################
-##.....A.D................###~~~~~..~~~~##...###################
-##............A.....L.FFFF###~~~~~~~~~~~##R..###################
-##....L..........V....FFFF################...###################
-##.S...........L..........################ggg###################
-##R.........R............R##############......................##
-######################...###############...........B..........##
-######################...###############......................##
-###############R.......A......A.....R###......................##
-####A......R###..FFFF..L.......33333.###....A.............A...##
-####.L..FF..###..FFFF.........L33333.###......................##
-####....FF.L###......W.....V...33333.###R....................R##
-####W...........L.........DD.......L.###......................##
-####..............S.......DD....L....###......................##
-####.L..FF.S###.......FFFF.......FFF.###....FF..........FF....##
-####....FF..###..L....FFFF...L...FFF.###....FF..........FF....##
-####R.H...LR###.......L.....W.....L.H###......................##
-###############R..bbb.......A.....SR.###R....................R##
-##R..........R####...###################.....A...22222...A....##
-##.H........V...L....###################.H.......22222......S.##
-##...................###################.........22222........##
-##............##########################R....................R##
-##.C..aaa.....####################################.G.###########
-##...Paaa.....####################################R..###########
-##....aaa.11..####################################~~~###########
-##........11VR####################################~X~###########
-################################################################
-################################################################
-################################################################
+#########################################################
+#########################################################
+#########################################################
+#########################################################
+###R.....A...V..R######~~~~~~~~~~~####A.......A###A..!.##
+###..............######~~~~..~~~.A####.......K.###.....##
+###...L..........######..~~.L~~~..####.......L../......##
+###..........L...######.A~~..~~~.../..ff.......###.....##
+###...........W...R./..e.~~~~~~~.W.#..ff.......###S...R##
+###V.....D..........#..e.~~~~~~~..####.........##########
+###S.............######..~~~..~~..####R.C....HR##########
+###....L.........######..===.A~~..#######..##############
+###..........L...######~~~~~..~~~~#######.R##############
+###A....C.R.....A######~~~~~~~~~~~#######/###############
+######..########.########################..##############
+######..########/###################R....S....A##########
+######/#########.###################........L..##########
+######R.#######A....S###############..L........##########
+######..#######...W..#########...........W.....##########
+###R........A##......#########..............L..##########
+###..L....L..##..L...#########..####A.V..H....R##########
+###..........##H....R#########.L#########################
+###....DD...V#################R.#########################
+###.W..D.....#################..#########################
+###........L.#################V.#########################
+###..ccc.....#################..###R............R########
+###A.cc..S..R#################.R###.......B......########
+#####A.#######################C.###..............########
+#####.L###R....S##############...g...............########
+#####..###...L..##############...g...............########
+#####L../.......###################A............A########
+#####..###..L...###################..............########
+#####bR###H....A###################..............########
+#####bb############################......222.....########
+###R..!11##########################......222.....########
+###.aaa.1##########################..............########
+###.aPa..##########################R.H.........SR########
+###......################################.G.#############
+###A.C..V################################R..#############
+#########################################~~~#############
+#########################################~X~#############
+#########################################################
+#########################################################
 
 [lines]
 # Schlüssel | Auslöser | Sprecher   (die Texte: assets/text/<sprache>/kuehlgedaerme.txt)

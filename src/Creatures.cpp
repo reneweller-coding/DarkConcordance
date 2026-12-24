@@ -93,7 +93,8 @@ Matrix LouseModel::body( const LousePose &pose ) const
 {
     float bob = 0.012f * m_scale * sinf( pose.m_time * 7.0f );
     float y = m_height * ( 1.0f - 0.45f * pose.m_crouch ) + bob;
-    return MatrixMultiply( MatrixMultiply( MatrixRotateX( -pose.m_pitch ), MatrixRotateY( pose.m_yaw ) ),
+    Matrix tip = MatrixMultiply( MatrixRotateX( pose.m_tip.y - pose.m_pitch ), MatrixRotateZ( -pose.m_tip.x ) );
+    return MatrixMultiply( MatrixMultiply( tip, MatrixRotateY( pose.m_yaw ) ),
                            MatrixTranslate( pose.m_pos.x, pose.m_pos.y + y, pose.m_pos.z ) );
 }
 

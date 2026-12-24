@@ -356,6 +356,143 @@ void sealer( GearKit &kit )
     kit.on( BoneE::FOOT_R, GearE::CLOTH, Cream ).blob( MatrixTranslate( 0.0f, 0.02f, 0.08f ), { 0.07f, 0.04f, 0.09f }, 0.4f, 25u, 6 );
 }
 
+/** @brief The spotter: a long grey-green cape, a mast on the back with a red lamp higher than anyone's head, a
+ *         rangefinder as wide as the arms reach before the eyes. */
+void spotter( GearKit &kit )
+{
+    const BoneE sp = BoneE::SPINE, hd = BoneE::HEAD, w = BoneE::WEAPON;
+    const Color cape = { 92, 98, 80, 255 }, strap = { 62, 50, 38, 255 };
+    boots( kit );
+    sleeves( kit, cape );
+    kit.drape( cape, { { 1.5f, 0.17f, 0.13f }, { 1.42f, 0.27f, 0.19f }, { 1.24f, 0.275f, 0.21f, 0.01f }, { 1.0f, 0.25f, 0.2f }, { 0.74f, 0.3f, 0.26f } } );
+    kit.turned( BoneE::PELVIS, GearE::CLOTH, strap, { 0.0f, 0.07f, 0.0f }, {},
+                { { 1.0f, 0.0f }, { 1.03f, 0.045f }, { 1.0f, 0.09f } }, 20, { 0.225f, 0.18f } );
+    for ( float x : { -0.15f, 0.0f, 0.15f } )
+        kit.box( BoneE::PELVIS, GearE::CLOTH, strap, { x, 0.02f, 0.2f }, { 0.055f, 0.065f, 0.035f }, 0.02f );
+    // The cap, ear cups, the visor pushed up.
+    kit.turned( hd, GearE::CLOTH, cape, { 0.0f, 0.12f, -0.005f }, {}, { { 0.13f, 0.0f }, { 0.128f, 0.06f }, { 0.1f, 0.13f }, { 0.0f, 0.16f } }, 18,
+                { 1.0f, 1.1f } );
+    for ( float x : { -0.125f, 0.125f } )
+        kit.turned( hd, GearE::DARK, WHITE, { x, 0.08f, 0.0f }, { 0.0f, 0.0f, x > 0 ? -PI * 0.5f : PI * 0.5f },
+                    { { 0.0f, -0.01f }, { 0.062f, 0.0f }, { 0.055f, 0.045f }, { 0.0f, 0.05f } }, 14 );
+    kit.box( hd, GearE::DARK, WHITE, { 0.0f, 0.18f, 0.125f }, { 0.095f, 0.03f, 0.03f }, 0.015f, { -0.4f, 0.0f, 0.0f } );
+    // The mast: a box at the back, a rod in three lengths, stays, the lamp in its hood at the top.
+    kit.box( sp, GearE::DARK, WHITE, { 0.0f, 0.22f, -0.24f }, { 0.15f, 0.19f, 0.075f }, 0.02f );
+    kit.lamp( sp, Red, { 0.09f, 0.33f, -0.318f }, { 0.018f, 0.018f, 0.006f } );
+    kit.lamp( sp, Amber, { 0.04f, 0.33f, -0.318f }, { 0.018f, 0.018f, 0.006f } );
+    kit.tube( sp, GearE::METAL, WHITE, { { 0.0f, 0.3f, -0.25f }, { 0.0f, 0.78f, -0.2f } }, 0.026f, 8 );
+    kit.tube( sp, GearE::METAL, WHITE, { { 0.0f, 0.76f, -0.2f }, { 0.0f, 1.1f, -0.15f } }, 0.018f, 8 );
+    kit.tube( sp, GearE::METAL, WHITE, { { 0.0f, 1.08f, -0.15f }, { 0.0f, 1.28f, -0.12f } }, 0.012f, 6 );
+    for ( float x : { -0.14f, 0.14f } ) kit.tube( sp, GearE::DARK, WHITE, { { x, 0.4f, -0.24f }, { 0.0f, 0.98f, -0.17f } }, 0.006f, 5 );
+    for ( float y : { 0.9f, 1.02f, 1.14f } )
+        kit.tube( sp, GearE::METAL, WHITE, { { -0.2f + 0.5f * ( y - 0.9f ), y, -0.16f }, { 0.2f - 0.5f * ( y - 0.9f ), y, -0.16f } }, 0.007f, 5 );
+    kit.box( sp, GearE::DARK, WHITE, { 0.0f, 1.32f, -0.13f }, { 0.06f, 0.055f, 0.06f }, 0.015f );
+    kit.lamp( sp, { 7.0f, 0.6f, 0.3f, 0.0f }, { 0.0f, 1.32f, -0.066f }, { 0.036f, 0.034f, 0.012f } );
+    // The rangefinder.
+    kit.turned( w, GearE::CLOTH, cape, { 0.5f, 0.05f, 0.12f }, { 0.0f, 0.0f, PI * 0.5f },
+                { { 0.0f, 0.0f }, { 0.05f, 0.0f }, { 0.05f, 1.0f }, { 0.0f, 1.0f } }, 14 );
+    for ( float x : { -0.5f, 0.5f } )
+    {
+        kit.box( w, GearE::DARK, WHITE, { x, 0.05f, 0.12f }, { 0.055f, 0.066f, 0.066f }, 0.02f );
+        kit.lamp( w, { 2.4f, 0.5f, 0.3f, 0.0f }, { x, 0.05f, 0.188f }, { 0.032f, 0.034f, 0.006f } );
+    }
+    kit.box( w, GearE::DARK, WHITE, { 0.0f, 0.05f, 0.05f }, { 0.085f, 0.055f, 0.09f }, 0.02f );
+    for ( float x : { -0.035f, 0.035f } )
+        kit.turned( w, GearE::DARK, WHITE, { x, 0.06f, -0.03f }, { -PI * 0.5f, 0.0f, 0.0f }, { { 0.024f, 0.0f }, { 0.03f, 0.05f }, { 0.0f, 0.05f } }, 10 );
+    kit.tube( w, GearE::METAL, WHITE, { { 0.0f, -0.03f, 0.0f }, { 0.0f, -0.03f, 0.34f } }, 0.017f, 7 );   // the sidearm under it
+}
+
+/** @brief The dome setter: a quilted pale blue suit, a round glass helmet, three posts with blue tips in a quiver. */
+void domer( GearKit &kit )
+{
+    const BoneE sp = BoneE::SPINE, hd = BoneE::HEAD, w = BoneE::WEAPON;
+    const Color pale = { 150, 170, 186, 255 }, dark = { 58, 70, 84, 255 };
+    const Vector4 blue = { 1.2f, 3.2f, 6.2f, 0.0f };
+    boots( kit );
+    sleeves( kit, pale );
+    for ( int i = 0; i < 5; ++i )   // quilted: roll upon roll
+        kit.turned( sp, GearE::CLOTH, i % 2 ? dark : pale, { 0.0f, -0.02f + i * 0.095f, 0.0f }, {},
+                    { { 0.93f, 0.0f }, { 1.04f, 0.048f }, { 0.93f, 0.096f } }, 20, { 0.225f + 0.008f * i, 0.175f } );
+    for ( float x : { -0.25f, 0.25f } )
+        kit.turned( sp, GearE::CLOTH, pale, { x, 0.4f, 0.0f }, { 0.0f, 0.0f, x > 0 ? -0.5f : 0.5f },
+                    { { 0.125f, 0.0f }, { 0.13f, 0.05f }, { 0.09f, 0.12f }, { 0.0f, 0.14f } }, 16 );
+    kit.turned( BoneE::PELVIS, GearE::CLOTH, dark, { 0.0f, 0.05f, 0.0f }, {}, { { 1.0f, 0.0f }, { 1.04f, 0.05f }, { 1.0f, 0.1f } }, 20, { 0.225f, 0.18f } );
+    for ( float x : { -1.0f, 1.0f } )
+        kit.tube( BoneE::PELVIS, GearE::DARK, WHITE, loop( { x * 0.25f, -0.02f, 0.0f }, { 0.02f, 0.13f, 0.0f }, { 0.0f, 0.0f, 0.13f }, 18 ), 0.026f, 7 );
+    // The helmet: a ball of dark glass in a pale collar, one blue line across it.
+    kit.turned( hd, GearE::CLOTH, pale, { 0.0f, -0.07f, 0.0f }, {}, { { 0.17f, 0.0f }, { 0.18f, 0.03f }, { 0.165f, 0.075f } }, 20 );
+    kit.turned( hd, GearE::DARK, WHITE, { 0.0f, -0.02f, 0.0f }, {},
+                { { 0.14f, 0.0f }, { 0.165f, 0.07f }, { 0.17f, 0.13f }, { 0.15f, 0.21f }, { 0.095f, 0.275f }, { 0.0f, 0.3f } }, 22 );
+    kit.on( hd, GearE::GLOW, WHITE, blue )
+        .lathe( MatrixTranslate( 0.0f, 0.1f, 0.0f ), { { 0.174f, 0.0f }, { 0.174f, 0.018f } }, 18, PI * 0.5f - 1.0f, PI * 0.5f + 1.0f );
+    // The quiver and the posts, fanned.
+    kit.box( sp, GearE::CLOTH, dark, { 0.0f, 0.18f, -0.25f }, { 0.17f, 0.22f, 0.08f }, 0.03f );
+    for ( int i = -1; i <= 1; ++i )
+    {
+        const float x = i * 0.11f;
+        kit.tube( sp, GearE::METAL, WHITE, { { x, -0.05f, -0.26f }, { x * 2.3f, 1.0f, -0.2f } }, 0.03f, 8 );
+        kit.turned( sp, GearE::DARK, WHITE, { x * 2.3f, 0.97f, -0.2f }, { 0.05f, 0.0f, -x * 1.2f }, { { 0.045f, 0.0f }, { 0.05f, 0.06f }, { 0.04f, 0.08f } }, 12 );
+        kit.lamp( sp, blue, { x * 2.38f, 1.09f, -0.195f }, { 0.036f, 0.055f, 0.036f } );
+    }
+    // A stubby emitter: a barrel with three prongs.
+    kit.box( w, GearE::CLOTH, pale, { 0.0f, 0.0f, 0.03f }, { 0.05f, 0.065f, 0.17f }, 0.022f );
+    kit.box( w, GearE::DARK, WHITE, { 0.0f, -0.1f, -0.07f }, { 0.022f, 0.06f, 0.03f }, 0.01f, { 0.3f, 0.0f, 0.0f } );
+    kit.turned( w, GearE::DARK, WHITE, { 0.0f, 0.01f, 0.18f }, { PI * 0.5f, 0.0f, 0.0f }, { { 0.055f, 0.0f }, { 0.06f, 0.1f }, { 0.04f, 0.12f } }, 14 );
+    kit.lamp( w, blue, { 0.0f, 0.01f, 0.31f }, { 0.026f, 0.026f, 0.02f } );
+    for ( int i = 0; i < 3; ++i )
+    {
+        const float a = PI * 0.5f + i * 2.0f * PI / 3.0f;
+        kit.tube( w, GearE::METAL, WHITE, { { cosf( a ) * 0.05f, 0.01f + sinf( a ) * 0.05f, 0.28f }, { cosf( a ) * 0.06f, 0.01f + sinf( a ) * 0.06f, 0.42f } }, 0.01f, 5 );
+    }
+}
+
+/** @brief The rigger: overalls, a welder's mask pushed up, a carrying frame; on it, while they have one, a turret with
+ *         its two barrels in the air. */
+void rigger( GearKit &kit, bool carries )
+{
+    const BoneE sp = BoneE::SPINE, hd = BoneE::HEAD, w = BoneE::WEAPON;
+    const Color overall = { 74, 84, 104, 255 };
+    boots( kit );
+    sleeves( kit, Leather );
+    // A leather apron, the bib to the chest, tools at the belt.
+    kit.drape( Leather, { { 1.36f, 0.19f, 0.18f }, { 1.1f, 0.215f, 0.19f }, { 0.92f, 0.235f, 0.2f }, { 0.62f, 0.25f, 0.23f } }, -0.9f, 0.9f );
+    kit.turned( BoneE::PELVIS, GearE::CLOTH, Stripe, { 0.0f, 0.06f, 0.0f }, {}, { { 1.0f, 0.0f }, { 1.05f, 0.04f }, { 1.0f, 0.085f } }, 20, { 0.225f, 0.18f } );
+    for ( int i = 0; i < 4; ++i )
+    {
+        const float a = 0.35f + i * 0.6f + ( i > 1 ? 1.1f : 0.0f );
+        kit.tube( BoneE::PELVIS, i % 2 ? GearE::BRASS : GearE::METAL, WHITE,
+                  { { cosf( a ) * 0.25f, 0.08f, sinf( a ) * 0.2f }, { cosf( a ) * 0.26f, -0.12f, sinf( a ) * 0.21f } }, 0.017f, 6 );
+    }
+    // The mask, pushed up over the brow, its dark window to the sky.
+    kit.turned( hd, GearE::CLOTH, overall, { 0.0f, 0.1f, -0.01f }, {}, { { 0.122f, 0.0f }, { 0.12f, 0.07f }, { 0.08f, 0.135f }, { 0.0f, 0.15f } }, 16, { 1.0f, 1.1f } );
+    kit.box( hd, GearE::CLOTH, Signal, { 0.0f, 0.245f, 0.1f }, { 0.105f, 0.125f, 0.035f }, 0.035f, { -1.0f, 0.0f, 0.0f } );
+    kit.box( hd, GearE::DARK, WHITE, { 0.0f, 0.282f, 0.115f }, { 0.07f, 0.035f, 0.02f }, 0.01f, { -1.0f, 0.0f, 0.0f } );
+    // The frame.
+    for ( float x : { -0.17f, 0.17f } )
+        kit.tube( sp, GearE::METAL, WHITE, { { x, -0.12f, -0.3f }, { x, -0.1f, -0.19f }, { x, 0.62f, -0.2f }, { x * 0.8f, 0.7f, -0.23f } }, 0.018f, 7 );
+    for ( float y : { 0.0f, 0.3f, 0.6f } ) kit.tube( sp, GearE::METAL, WHITE, { { -0.17f, y, -0.2f }, { 0.17f, y, -0.2f } }, 0.014f, 6 );
+    kit.box( sp, GearE::METAL, WHITE, { 0.0f, -0.11f, -0.34f }, { 0.2f, 0.014f, 0.14f }, 0.006f );
+    for ( float x : { -0.12f, 0.12f } )
+        kit.tube( sp, GearE::CLOTH, Leather, { { x, 0.5f, -0.17f }, { x * 1.2f, 0.54f, 0.0f }, { x * 1.1f, 0.38f, 0.17f }, { x * 1.2f, 0.08f, 0.17f } }, 0.026f, 6 );
+    if ( carries )
+    {
+        // The turret: the round foot flat against the frame, the head on top of it, two barrels up past the ear.
+        kit.turned( sp, GearE::METAL, WHITE, { 0.0f, 0.16f, -0.22f }, { -PI * 0.5f, 0.0f, 0.0f }, { { 0.0f, 0.0f }, { 0.25f, 0.0f }, { 0.25f, 0.06f }, { 0.12f, 0.08f }, { 0.1f, 0.2f }, { 0.0f, 0.2f } }, 20 );
+        kit.box( sp, GearE::CLOTH, Signal, { 0.0f, 0.52f, -0.4f }, { 0.19f, 0.17f, 0.13f }, 0.04f );
+        for ( float y : { 0.42f, 0.56f } ) kit.box( sp, GearE::CLOTH, Stripe, { 0.0f, y, -0.4f }, { 0.194f, 0.03f, 0.134f }, 0.03f );
+        kit.lamp( sp, Amber, { 0.0f, 0.62f, -0.534f }, { 0.05f, 0.018f, 0.008f } );
+        for ( float x : { -0.09f, 0.09f } )
+        {
+            kit.tube( sp, GearE::DARK, WHITE, { { x, 0.66f, -0.4f }, { x, 1.16f, -0.36f } }, 0.036f, 9 );
+            kit.turned( sp, GearE::METAL, WHITE, { x, 1.13f, -0.362f }, { 0.08f, 0.0f, 0.0f }, { { 0.044f, 0.0f }, { 0.05f, 0.05f }, { 0.03f, 0.08f } }, 10 );
+        }
+    }
+    // A rivet gun.
+    kit.box( w, GearE::CLOTH, Signal, { 0.0f, 0.01f, 0.02f }, { 0.045f, 0.06f, 0.14f }, 0.02f );
+    kit.turned( w, GearE::METAL, WHITE, { 0.0f, 0.02f, 0.15f }, { PI * 0.5f, 0.0f, 0.0f }, { { 0.038f, 0.0f }, { 0.038f, 0.16f }, { 0.018f, 0.18f }, { 0.018f, 0.27f } }, 12 );
+    kit.turned( w, GearE::DARK, WHITE, { 0.0f, -0.05f, 0.06f }, {}, { { 0.0f, -0.16f }, { 0.05f, -0.15f }, { 0.05f, 0.0f } }, 12 );
+}
+
 }   // namespace
 
 bool newcomerLook( const std::string &kind, int variant, GearKit &kit, NewcomerLook &out )
@@ -384,6 +521,24 @@ bool newcomerLook( const std::string &kind, int variant, GearKit &kit, NewcomerL
     {
         loader( kit );
         out = { "heavy", { 0.24f, 0.24f, 0.26f }, WeaponE::NONE, { 1.24f, 1.2f, 1.24f } };
+        return true;
+    }
+    if ( kind == "spotter" )
+    {
+        spotter( kit );
+        out = { "soldier", { 0.3f, 0.32f, 0.26f }, WeaponE::RIFLE };
+        return true;
+    }
+    if ( kind == "domer" )
+    {
+        domer( kit );
+        out = { "soldier", { 0.5f, 0.58f, 0.64f }, WeaponE::RIFLE, { 1.04f, 1.0f, 1.04f } };
+        return true;
+    }
+    if ( kind == "rigger" || kind == "rigged" )
+    {
+        rigger( kit, kind == "rigger" );
+        out = { "worn3", { 0.27f, 0.31f, 0.4f }, WeaponE::RIFLE };
         return true;
     }
     if ( kind == "sealer" )

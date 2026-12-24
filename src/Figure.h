@@ -127,6 +127,44 @@ struct FigureBody
     bool m_helmet = false;   ///< the plates' helmet stays on (the men in suits: the visor shows the faction)
 };
 
+/**
+ * @brief What a body carries on from one moment to the next (kept by Figure::step): how ready it is, how it leans into
+ *        its way, how it turns, leaps and lands, where its head looks.
+ */
+struct FigureMotion
+{
+    bool    m_on = false;             ///< kept by step (else the pose stands as it is given: a picture)
+    float   m_ready = 1.0f;           ///< 1 the weapon up .. 0 at ease
+    float   m_yaw = 0.0f;             ///< the heading a moment ago
+    float   m_turn = 0.0f;            ///< how fast it turns (radians a second)
+    float   m_step = 0.0f;            ///< the small steps while it turns where it stands (radians)
+    Vector2 m_vel = { 0.0f, 0.0f };   ///< the velocity a moment ago
+    Vector2 m_lean = { 0.0f, 0.0f };  ///< how far it leans to its left and ahead (radians)
+    float   m_air = 0.0f;             ///< 0 on the ground .. 1 in the leap's pose
+    float   m_airT = 0.0f;            ///< seconds in the air
+    float   m_dip = 0.0f;             ///< 1 just landed .. 0 (the knees give)
+    float   m_dipBy = 0.0f;           ///< how far they give
+    float   m_look = 0.0f;            ///< how far the head is turned (radians)
+    float   m_swingT = -1.0f;         ///< how far through the blow it was
+    int     m_blows = 0;              ///< blows so far (each another than the last)
+
+    /**
+     * @brief Follows a body that is no figure (a machine, a beast): its turning and leaning only.
+     * @param[in] dt    seconds
+     * @param[in] yaw   its heading
+     * @param[in] vel   its velocity on the ground
+     */
+    void follow( float dt, float yaw, Vector2 vel );
+};
+
+/** @brief How a figure falls. */
+enum class FallE : int
+{
+    BACK,    ///< thrown on its back
+    SLUMP,   ///< the legs give, it sits down and sinks over
+    FACE     ///< to its knees and on its face (hit from behind)
+};
+
 /** @brief Everything a pose depends on, so one built figure can draw many people. */
 struct FigurePose
 {
@@ -149,6 +187,13 @@ struct FigurePose
     float   m_hit = 0.0f;                   ///< 1 just hit .. 0 (a flinch of the chest)
     float   m_knock = 0.0f;                 ///< 1 just thrown back by a heavy blow .. 0
     float   m_roll = 0.0f;                  ///< 0..1 through a dodge roll (0: none)
+    float   m_alert = 1.0f;                 ///< wanted: 1 the weapon up .. 0 at ease (step brings it there)
+    float   m_lookAt = 10.0f;               ///< where it looks, from its heading (beyond PI: about, as it likes)
+    float   m_hitFrom = 0.0f;               ///< where the last hit came from, from its heading (radians)
+    FallE   m_fall = FallE::BACK;           ///< how it falls
+    bool    m_rise = false;                 ///< m_down is a getting up
+    int     m_who = 0;                      ///< another number for each: how it stands about
+    FigureMotion m_motion;                  ///< carried on by step
 };
 
 /** @brief A person. */
@@ -269,6 +314,10 @@ public:
     float   m_hit = 0.0f;                   ///< the flinch of a hit (see FigurePose)
     float   m_knock = 0.0f;                 ///< thrown back
     float   m_roll = 0.0f;                  ///< through a dodge roll
+    float   m_alert = 1.0f;                 ///< the weapon up, or at ease (see FigurePose)
+    float   m_lookAt = 10.0f;               ///< where the head turns (see FigurePose)
+    float   m_hitFrom = 0.0f;               ///< where the last hit came from
+    FigureMotion m_motion;                  ///< see FigurePose
 
 private:
     /** @brief A part: a mesh on a bone. */
@@ -290,6 +339,9 @@ private:
 
     /** @brief Computes the bones' frames from the skinned body's clips (and the body's pose in m_skinPose). */
     void solveSkin( const FigurePose &p );
+
+    /** @brief The body falling, lying or getting up (FigurePose::m_down), into a pose. */
+    void fallen( const FigurePose &p, std::vector<Transform> &out ) const;
 
     /** @brief The lamp and the muzzle from the bones. */
     void finish( const FigurePose &p );

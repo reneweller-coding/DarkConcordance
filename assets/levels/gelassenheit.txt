@@ -2,6 +2,10 @@
 # Leute, die spazieren gehen), die Promenade mit ihren Hausfronten. Kein Kampf. Ysolde nennt die Ziele, Kiri flickt im
 # Garten, die Ausgabe an der Promenade gibt Stims, Unzu spricht über das Terminal aus dem Dock. Die Bahnhaltestelle am
 # Ende des Gartens fährt zu den Zielen.
+#
+# Nach Plan umgebaut (24.12.2026, work/klein/hub1.py): die Wohnung mit Schlafzimmer, davor die Promenade, daran der Garten,
+# die Haltestelle, die Ausgabestelle und Kiris Laube. Der Ring ist reich: Promenade und Garten dürfen groß sein.
+# Räume und Stücke: sets/hub.txt, src/LevelHub.cpp.
 
 name     gel.name
 act      act.3hub
@@ -27,45 +31,86 @@ exit     werft.txt job16
 exit     anhoerung.txt job17
 exit     rechenmond.txt job18
 exit     verlies.txt job19
-zone     0 0 9 13 bar
-zone     0 14 13 43 park
-zone     10 0 13 13 park
-zone     14 0 21 43 street
-route    6 8  5 13  7 25  10 40
+sets     hub
+tightrooms 1
+camera   0.95
+walltex  bar podwall
+walltex  pods podwall
+walltex  works podwall
+walltex  clinic podwall
+walltex  street composite
+floortex bar composite
+floortex pods carpet
+floortex clinic composite
+floortex works rubbermat
+floortex street terrazzo
+zone 3 2 10 10 bar
+zone 3 11 8 16 pods
+zone 12 2 17 45 street
+zone 1 18 11 32 park
+zone 4 35 11 44 street
+zone 18 4 24 13 clinic
+zone 18 20 24 28 works
+zone 5 9 7 12 bar
+zone 9 5 13 7 bar
+zone 10 23 13 27 park
+zone 10 38 13 41 street
+zone 16 8 19 10 clinic
+zone 16 23 19 25 works
+roomrole 4 3 9 9 1 ringwohnung
+roomrole 6 10 6 11 1 -
+roomrole 4 12 7 15 1 ringschlafzimmer
+roomrole 10 6 12 6 1 -
+roomrole 13 3 16 44 1 ringpromenade
+roomrole 2 19 10 31 1 ringgarten
+roomrole 11 24 12 26 1 -
+roomrole 5 36 10 43 1 ringbahnhof
+roomrole 11 39 12 40 1 -
+roomrole 17 9 18 9 1 -
+roomrole 19 5 23 12 1 ausgabestelle
+roomrole 17 24 18 24 1 -
+roomrole 19 21 23 27 1 kiris_laube
+route    8 6  10 6  14 6  15 25  8 25  15 25  15 39  9 39
 
 [map]
-############################################
-############################################
-##A.........A#A..........................A##
-##...........#....................1111....##
-##...........#....................1111....##
-##.................#####..................##
-##......P.................................##
-##...........#.............Z..............##
-##A.........A#................####........##
-##############....Z.......................##
-##############..........................O.##
-##############A..........................A##
-##########################...###############
-##########################...###############
-##A......................................A##
-##.....M.......................J..........##
-##.............................J.......Z..##
-##..........Z.........................J...##
-##..................M.....................##
-##A......................................A##
-############################################
-############################################
+################################################
+################################################
+###################A...........A################
+###################..1111.......################
+###A.....A##A...###..1111.......################
+###.......##....###.............####A......A####
+###......./.....###...........Z.####........####
+###.......##...A###..Z..........####........####
+###...P...#########.............####....O...####
+###A......#########.............####.J......####
+######.############A...........A####.......A####
+######/#################...############..#######
+######.#################...############..#######
+###A..........A...M...........A...M.........A###
+###.................JJ......Z................###
+###.........Z.....................JJ.....Z...###
+###A.............A...............A..........A###
+#########.##############.#######################
+#########/##############/#######################
+#####A......A########A.....A####################
+#####........########.......####################
+#####........########.......####################
+#####......J.########.......####################
+#####........########A......####################
+################################################
+################################################
+################################################
+################################################
 
 [npcs]
 # Name | Zeile Spalte | Aussehen | erster Knoten | Ereignis:Knoten ...
-ysolde  | 3 9   | ysolde   | y300 | job15:y302 done.sterbegaerten:y310 job16:y312 done.werft:y320 job17:y322 done.anhoerung:y330 job18:y332 done.rechenmond:y340 job19:y342
+ysolde  | 5 7   | ysolde   | y300 | job15:y302 done.sterbegaerten:y310 job16:y312 done.werft:y320 job17:y322 done.anhoerung:y330 job18:y332 done.rechenmond:y340 job19:y342
 unzu    | 2 27  | terminal | u300 | done.sterbegaerten:u310 done.werft:u320 done.anhoerung:u330 done.rechenmond:u340
-kiri    | 9 20  | kiri     | k300
-ausgabe | 15 10 | terminal | a300
-dorra   | 2 3   | dorra    | cd3a | done.sterbegaerten:cd3c done.werft:cd3d done.tale_dorra:cd3e done.rechenmond:cd3f
-corvin  | 3 2   | corvin   | cc3a | done.sterbegaerten:cc3c done.werft:cc3d done.tale_dorra:cc3e done.anhoerung:cc3f
-ione    | 3 3   | ione     | ci3a | done.werft:ci3d done.tale_dorra:ci3e done.rechenmond:ci3f
+kiri    | 22 26 | kiri     | k300
+ausgabe | 19 11 | terminal | a300
+dorra   | 8 4   | dorra    | cd3a | done.sterbegaerten:cd3c done.werft:cd3d done.tale_dorra:cd3e done.rechenmond:cd3f
+corvin  | 9 5   | corvin   | cc3a | done.sterbegaerten:cc3c done.werft:cc3d done.tale_dorra:cc3e done.anhoerung:cc3f
+ione    | 9 8   | ione     | ci3a | done.werft:ci3d done.tale_dorra:ci3e done.rechenmond:ci3f
 
 [talk]
 y300 | ysolde  | -        | y300_a>y301

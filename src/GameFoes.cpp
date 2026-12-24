@@ -6,6 +6,7 @@
  * @author Rene Weller
  */
 #include "Game.h"
+#include "Rig.h"
 #include "GameShared.h"
 
 #include "MeshBuilder.h"
@@ -169,6 +170,8 @@ int Game::boss() const
 
 void Game::fireShot( Vector3 muzzle, Vector3 at, float speed, float hurt, float spread )
 {
+    if ( m_marked > 0.0f )   // whom a spotter has marked is led, and hardly missed
+        at = Vector3Add( at, leadOn( muzzle, speed, 0.0f ) ), spread *= 1.0f - 0.7f * m_marked;
     Vector3 aim =
         Vector3Add( at, { ( rnd() - 0.5f ) * spread, ( rnd() - 0.5f ) * spread * 0.4f, ( rnd() - 0.5f ) * spread } );
     Vector3 v = Vector3Scale( Vector3Normalize( Vector3Subtract( aim, muzzle ) ), speed );
@@ -674,6 +677,27 @@ void Game::bossDown( Foe &f )
     m_pickups.push_back( { 1, 1, Vector3Add( f.m_pos, { 0.0f, 1.0f, 0.0f } ), { -1.0f, 3.0f, -0.5f } } );
 }
 
+float Game::hitFrom( const Foe &f )
+{
+    return Vector3Length( f.m_woundDir ) > 0.1f ? angleTo( f.m_yaw, atan2f( -f.m_woundDir.x, -f.m_woundDir.z ) ) : 0.0f;
+}
+
+Vector2 Game::tipped( const Foe &f )
+{
+    // A machine or a beast: into its way, against its brakes, away from what hit it; the big ones less.
+    const bool  drone = f.m_kind == FoeE::DRONE;   // tilts into its flight already
+    const float from = hitFrom( f ), heavy = f.m_kind == FoeE::WELDER || f.m_elite == 2 ? 0.45f : 1.0f;
+    const float jolt = ( drone ? 0.4f : 0.26f ) * f.m_flash;
+    Vector2     lean = drone ? Vector2{ 0.0f, 0.0f } : f.m_motion.m_lean;
+    return Vector2Scale( Vector2Subtract( lean, { jolt * sinf( from ), jolt * cosf( from ) } ), heavy );
+}
+
+Matrix Game::stance( const Foe &f ) const
+{
+    const Vector2 tip = tipped( f );
+    return MatrixMultiply( MatrixMultiply( MatrixRotateX( tip.y ), MatrixRotateZ( -tip.x ) ), MatrixRotateY( f.m_yaw ) );
+}
+
 void Game::poseFoes( std::vector<Drawable> &out )
 {
     auto add = [&]( Mesh mesh, int surface, Matrix at, Vector4 glow = { -1, 0, 0, 0 } )
@@ -688,7 +712,7 @@ void Game::poseFoes( std::vector<Drawable> &out )
     for ( const Foe &f : m_foes )
     {
         if ( !f.m_alive || f.m_hidden || newcomer( f ) ) continue;
-        Matrix turn = MatrixRotateY( f.m_yaw );
+        Matrix turn = stance( f );
         if ( f.m_kind == FoeE::DRONE )
         {
             // Tilted into its flight; rotors spinning; the eye red, white when hit.

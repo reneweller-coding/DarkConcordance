@@ -68,15 +68,19 @@ genstarttheme works
 genarenatheme works
 genarena      column
 genoxygen     0.6
-genpack       ***     2
-genpack       ""E     1.5
-genpack       ^^T     1.2
-genpack       ETT     1.2
-genpack       %T      1
-natives       crab magma
-genpack       11      2.0
-genpack       222     1.5
-genpack       12T     1.5
+# Magmakriecher und die Räumtrupps der Konzession mit ihren Gießwagen. Gast: Panzerkrabben. Keine Drohnen.
+natives       crab magma ladle
+genpack       222     2.4
+genpack       22      1.4
+genpack       2TT     1.4
+genpack       ETT     2
+genpack       ""E     1.2
+genpack       $TT     1.1
+genpack       %T      0.8
+genpack       11      1
+genpack       1T      0.6
+genpack       3       1
+genpack       3TT     1.1
 gendensity    1.0
 genelite      0.3
 gennote       note.plan21 note.child21 note.core21 note.pop21 note.offer21
@@ -111,3 +115,4 @@ h_core21     | appear.zoegernd
 h_cutter     | cutter
 h_champion   | champion
 h_stim       | hurt
+h_ladle     | ladle

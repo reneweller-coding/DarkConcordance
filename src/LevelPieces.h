@@ -246,6 +246,30 @@ public:
      */
     bool talgrund( const std::string &name, unsigned v );
 
+    /**
+     * @brief What the rooms of the lighter Good Hope are known by (LevelLighter.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool lighter( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the Cooling Guts are known by (LevelCooling.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool cooling( const std::string &name, unsigned v );
+
+    /**
+     * @brief What the places between the missions are known by (LevelHub.cpp).
+     * @param[in] name  which
+     * @param[in] v     its variant
+     * @return false if there is no such piece
+     */
+    bool hub( const std::string &name, unsigned v );
+
 private:
     static constexpr Vector3 U = { 0.0f, 1.0f, 0.0f };
     static constexpr Color   Steel = { 150, 154, 158, 255 }, Dark = { 50, 54, 60, 255 }, Iron = { 98, 102, 106, 255 };

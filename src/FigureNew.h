@@ -24,7 +24,8 @@ struct NewcomerLook
 
 /**
  * @brief The look of a newcomer.
- * @param[in]     kind     "driver", "pledged", "freed" (its collar open, its tool gone), "medic", "loader", "sealer"
+ * @param[in]     kind     "driver", "pledged", "freed" (its collar open, its tool gone), "medic", "loader", "sealer",
+ *                         "spotter", "domer", "rigger", "rigged" (both turrets put up)
  * @param[in]     variant  0 .. 2: which of the pledged (two men, a woman)
  * @param[in,out] kit      what they wear and carry
  * @param[out]    out      the person and how they stand

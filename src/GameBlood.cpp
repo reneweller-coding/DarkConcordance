@@ -220,7 +220,20 @@ void Game::fallDown( Foe &f )
     cry( f, !pilotLives( f ) );
     // The blow turns them towards it (they fall on their back, away from it) and carries them along.
     float to = atan2f( -f.m_woundDir.x, -f.m_woundDir.z );
-    if ( Vector3Length( f.m_woundDir ) > 0.1f ) f.m_fallTurn = Clamp( angleTo( f.m_yaw, to ), -1.3f, 1.3f );
+    f.m_fall = FallE::BACK;
+    if ( Vector3Length( f.m_woundDir ) > 0.1f )
+    {
+        // Hit from behind it goes to its knees and on its face; else some sink down where they stand.
+        const float turn = angleTo( f.m_yaw, to );
+        const bool  boss = f.m_kind == FoeE::TAXATOR;
+        if ( fabsf( turn ) > 1.9f && !boss )
+            f.m_fall = FallE::FACE, f.m_fallTurn = Clamp( angleTo( f.m_yaw, to + PI ), -1.2f, 1.2f );
+        else
+        {
+            f.m_fallTurn = Clamp( turn, -1.3f, 1.3f );
+            if ( !boss && f.m_knock < 0.5f && f.m_id % 5 < 2 ) f.m_fall = FallE::SLUMP;
+        }
+    }
     if ( f.m_kind != FoeE::TAXATOR )
         f.m_vel = { f.m_vel.x * 0.5f + f.m_woundDir.x * 1.8f, fminf( f.m_vel.y, 1.5f ),
                     f.m_vel.z * 0.5f + f.m_woundDir.z * 1.8f };

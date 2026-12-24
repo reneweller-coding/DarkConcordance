@@ -34,6 +34,7 @@ struct LousePose
     float   m_yaw = 0.0f;      ///< heading
     float   m_crouch = 0.0f;   ///< 0..1 wind-up before a leap or a spit
     float   m_pitch = 0.0f;    ///< nose up (+) or down (-)
+    Vector2 m_tip = { 0, 0 };  ///< how far the body tips to its left and ahead over its feet (radians)
     bool    m_air = false;     ///< leaping
     float   m_flash = 0.0f;    ///< hit flash 0..1
     float   m_torch = 0.0f;    ///< the welder's torch glow 0..1
