@@ -1310,7 +1310,7 @@ void Game::poseCreatures( std::vector<Drawable> &out )
         const FamilyLook &look = m_familyLook[f.m_family][f.m_tier];
         int               t = f.m_tier;
         float             size = TierSize[t] * ( f.m_family == GLITCH ? powf( 0.75f, (float)f.m_stage ) : 1.0f );
-        float             flash = f.m_flash * 3.0f;
+        float             flash = f.m_flash * 0.8f;
         float             swell = 1.0f + f.m_torch * 1.5f;
         Vector4 glow = { d.m_glow[t].x * swell + flash, d.m_glow[t].y * swell + flash, d.m_glow[t].z * swell + flash,
                          0.0f };

@@ -196,7 +196,7 @@ void LouseModel::draw( const LousePose &pose, const LouseLegs &legs, std::vector
 {
     Matrix  b = body( pose );
     Vector4 flash =
-        pose.m_flash > 0.0f ? Vector4{ 3.0f * pose.m_flash, 3.0f * pose.m_flash, 3.0f * pose.m_flash, 0.0f } : Own;
+        pose.m_flash > 0.0f ? Vector4{ 0.9f * pose.m_flash, 0.75f * pose.m_flash, 0.6f * pose.m_flash, 0.0f } : Own;
     for ( const Part &p : m_parts )
     {
         Drawable d;

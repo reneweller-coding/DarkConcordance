@@ -3877,13 +3877,15 @@ void Game::autopilot( float dt, GameInput &in )
         if ( dist < near || m_wpClose > 15.0f ) ++m_waypoint, m_planTimer = 0.0f, m_wpClose = 0.0f;
     }
     m_planTimer -= dt;
-    if ( m_planTimer <= 0.0f )
+    int r, c;
+    m_level.cellOf( m_pos, r, c );
+    // Over a shaft it keeps the way it jumped for (planned anew from up there it turned round in the air, for good).
+    const bool flying = !m_ground && !m_path.empty() && m_level.cell( r, c ).m_kind == CellE::VOID;
+    if ( m_planTimer <= 0.0f && !flying )
     {
         plan();
         m_planTimer = 0.5f;
     }
-    int r, c;
-    m_level.cellOf( m_pos, r, c );
     while ( m_ground && !m_path.empty() && m_path.front() == r * cols + c ) m_path.erase( m_path.begin() );
 
     // Fight: aim at the nearest thing worth shooting, fire from the ground. One the weapon barely hurts (an eel and the
