@@ -4,7 +4,7 @@
 <a href="https://reneweller-coding.itch.io/dark-concordance"><b>itch.io</b></a> ·
 <a href="https://github.com/reneweller-coding/DarkConcordance/releases/latest"><b>Download</b></a> ·
 <a href="https://youtu.be/DDdKkxBusbA"><b>Trailer</b></a> ·
-<a href="https://youtu.be/YP7qZfRfDFk">Gameplay video</a> ·
+<a href="https://youtu.be/8UqwXl2LZzY">Gameplay video</a> ·
 <a href="docs/manual/DarkConcordance-Manual.pdf">Manual</a> ·
 <a href="LICENSE">AGPL-3.0</a>
 </p>
@@ -37,7 +37,7 @@ with at most 40 frames a second. The program is not code-signed: Windows' SmartS
 
 | | |
 |:---:|:---:|
-| [![Trailer](https://img.youtube.com/vi/DDdKkxBusbA/maxresdefault.jpg)](https://youtu.be/DDdKkxBusbA) | [![Gameplay video](https://img.youtube.com/vi/YP7qZfRfDFk/maxresdefault.jpg)](https://youtu.be/YP7qZfRfDFk) |
+| [![Trailer](https://img.youtube.com/vi/DDdKkxBusbA/maxresdefault.jpg)](https://youtu.be/DDdKkxBusbA) | [![Gameplay video](https://img.youtube.com/vi/8UqwXl2LZzY/maxresdefault.jpg)](https://youtu.be/8UqwXl2LZzY) |
 | The trailer of version 2.0 (a good minute) | Gameplay (several minutes, the game's autopilot at the controls) |
 
 ## Pictures
