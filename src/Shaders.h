@@ -1460,11 +1460,15 @@ uniform float spin;
 uniform float glow;
 uniform float ringMode;
 uniform vec3 ringSky;
+uniform vec4 ringHole[6];   // where the land is left out under a window (x0, z0, x1, z1)
+uniform int ringHoles;
 out vec4 finalColor;
 void main()
 {
     if( ringMode > 0.5 )
     {
+        for( int i = 0; i < ringHoles; ++i )
+            if( fragPos.y < 0.0 && all( greaterThan( fragPos.xz, ringHole[i].xy ) ) && all( lessThan( fragPos.xz, ringHole[i].zw ) ) ) discard;
         // The ring seen from its inside: land in daylight, fading into the sky's colour with the air the sight line
         // goes through (a layer a sixteenth of the radius deep on both sides; a chord meets the ring at the same
         // angle at both ends): long and hazy near the horizon, where the land rises out of the haze, short and clear

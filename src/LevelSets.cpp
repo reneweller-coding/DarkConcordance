@@ -349,10 +349,11 @@ void Level::placeSets( const LevelSurfaces &s, DressKit &kit )
             int   sr = r0, sc = c0;
             for ( auto [r, c] : room.m_cells ) mr += (float)r / cells, mc += (float)c / cells;
             for ( auto [r, c] : room.m_cells )
-                if ( ground( r, c ) && hypotf( r - mr, c - mc ) < near )
+                if ( ground( r, c ) && cell( r, c ).m_kind != CellE::DOOR && hypotf( r - mr, c - mc ) < near )
                     near = hypotf( r - mr, c - mc ), sr = r, sc = c;
-            TraceLog( LOG_WARNING, "ROOM: %s %d %.0f,%.0f", best->m_name.c_str(), cells, ( sc + 0.5f ) * CellSize,
-                      ( sr + 0.5f ) * CellSize + 2.0f );
+            if ( near < 1e8f )
+                TraceLog( LOG_WARNING, "ROOM: %s %d %.0f,%.0f", best->m_name.c_str(), cells, ( sc + 0.5f ) * CellSize,
+                          ( sr + 0.5f ) * CellSize + ( ground( sr + 1, sc ) && cell( sr + 1, sc ).m_kind != CellE::DOOR ? 2.0f : 0.0f ) );
         }
         // (In a room as small as aboard only the doorway itself: the way in is kept by open() below.)
         const bool small = m_tight && cells < 48;

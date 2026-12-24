@@ -1505,9 +1505,13 @@ void Gfx::planet( const Mesh &mesh, const Matrix &transform, Texture2D map, floa
     DrawMesh( mesh, m_planetMat, transform );
 }
 
-void Gfx::ring( const Mesh &mesh, Texture2D map, float radius, Vector3 sky )
+void Gfx::ring( const Mesh &mesh, Texture2D map, float radius, Vector3 sky, const std::vector<Vector4> &holes )
 {
-    static int loc = -2, skyLoc = -2;
+    static int loc = -2, skyLoc = -2, holeLoc = -2, countLoc = -2;
+    if ( holeLoc == -2 ) holeLoc = GetShaderLocation( m_planet, "ringHole" ), countLoc = GetShaderLocation( m_planet, "ringHoles" );
+    const int count = std::min( (int)holes.size(), 6 );
+    if ( countLoc >= 0 ) SetShaderValue( m_planet, countLoc, &count, SHADER_UNIFORM_INT );
+    if ( holeLoc >= 0 && count > 0 ) SetShaderValueV( m_planet, holeLoc, holes.data(), SHADER_UNIFORM_VEC4, count );
     if ( loc == -2 ) loc = GetShaderLocation( m_planet, "ringMode" );
     if ( skyLoc == -2 ) skyLoc = GetShaderLocation( m_planet, "ringSky" );
     m_planetMat.maps[MATERIAL_MAP_ALBEDO].texture = map;

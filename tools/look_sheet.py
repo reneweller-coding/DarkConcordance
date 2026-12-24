@@ -45,7 +45,8 @@ def still(name):
         return ["--autoplay", "--warm", "2"]
     vista = re.search(r"(?m)^vista\s+(\d+)", text)
     film = re.search(r"(?m)^film\s+(\S+)", text)   # seen already, else it covers the room
-    return ["--warm", str(8 + (int(vista[1]) + 12 if vista else 0))] + (["--flags", "film." + film[1]] if film else [])
+    card = 14 if re.search(r"(?m)^intro\s", text) else 0   # the opening card goes by itself
+    return ["--warm", str(8 + card + (int(vista[1]) + 12 if vista else 0))] + (["--flags", "film." + film[1]] if film else [])
 
 
 def shot(job):
@@ -84,6 +85,9 @@ if o.rooms:
         text = "".join(open(f, encoding="utf-8", errors="replace").read() for f in logs if os.path.exists(f))
         rooms = re.findall(r"ROOM: (\w+) (\d+) (\S+)", text)
         jobs += [(lv, "%s@%s" % (role, at)) for role, cells, at in rooms[:o.rooms]]
+        if not rooms:   # one hall without a part: from where the hero starts
+            grid = open(os.path.join(ROOT, "assets", "levels", lv.split(":")[0].replace(".txt", "") + ".txt"), encoding="utf-8").read().split("[map]")[-1].strip().splitlines()
+            jobs += [(lv, "start@%d,%d" % (row.index("P") * 2 + 1, r * 2 + 1)) for r, row in enumerate(grid) if row.startswith("#") and "P" in row][:1]
 with concurrent.futures.ThreadPoolExecutor(3) as pool:
     done = list(pool.map(shot, jobs))
 seen = set()

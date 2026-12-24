@@ -208,6 +208,26 @@ void Game::buildRing()
 void Game::loadAct34()
 {
     if ( m_level.m_view == "ring" ) buildRing();
+    // Down is outside on a ring: a window in its floor shows space, not the land a metre below it.
+    m_ringHoles.clear();
+    std::vector<std::pair<int, int>> panes = m_level.m_view == "ring" ? m_level.m_glass : std::vector<std::pair<int, int>>{};
+    while ( !panes.empty() && m_ringHoles.size() < 6 )
+    {
+        int r0 = panes[0].first, r1 = r0, c0 = panes[0].second, c1 = c0;
+        for ( bool grown = true; grown; )
+        {
+            grown = false;
+            for ( size_t i = panes.size(); i-- > 0; )
+            {
+                const auto [r, c] = panes[i];
+                if ( r < r0 - 1 || r > r1 + 1 || c < c0 - 1 || c > c1 + 1 ) continue;
+                r0 = std::min( r0, r ), r1 = std::max( r1, r ), c0 = std::min( c0, c ), c1 = std::max( c1, c );
+                panes.erase( panes.begin() + (long long)i );
+                grown = true;
+            }
+        }
+        m_ringHoles.push_back( { c0 * CellSize - 1.6f, r0 * CellSize - 1.6f, ( c1 + 1 ) * CellSize + 1.6f, ( r1 + 1 ) * CellSize + 1.6f } );
+    }
     m_vistaT = m_vistaMax = m_level.num( "vista" );
     m_crust = m_level.m_keys.count( "crust" ) > 0;
     m_fuel = m_fuelMax = m_level.num( "jetfuel" );
@@ -882,7 +902,7 @@ void Game::drawAct34( Gfx &gfx )
             }
             m_ringSky = Vector3Scale( sky, 0.8f );
         }
-        gfx.ring( m_ringMesh, m_ringTex, RingRadius, m_ringSky );
+        gfx.ring( m_ringMesh, m_ringTex, RingRadius, m_ringSky, m_ringHoles );
     }
 }
 

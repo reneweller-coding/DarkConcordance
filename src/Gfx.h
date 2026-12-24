@@ -285,8 +285,9 @@ public:
      * @param[in] map     its land (alpha: towns)
      * @param[in] radius  the ring's radius (m)
      * @param[in] sky     the sky's colour (linear): the land fades into it with distance
+     * @param[in] holes   where the land is left out (x0, z0, x1, z1; at most six): under the windows in the floor
      */
-    void ring( const Mesh &mesh, Texture2D map, float radius, Vector3 sky );
+    void ring( const Mesh &mesh, Texture2D map, float radius, Vector3 sky, const std::vector<Vector4> &holes = {} );
 
     /**
      * @brief Draws a ball of water (after the opaque scene; it does not write depth).
