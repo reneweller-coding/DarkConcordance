@@ -51,4 +51,4 @@ sec.l2_dock      = Cargo handling
 sec.l2_markt     = Market lanes
 sec.l2_versorgung = Services
 sec.l2_schaetzung = Cold rooms and appraisal
-sec.l2_taxator   = The Taxator's hall
+sec.l2_taxator   = The Assessor's hall

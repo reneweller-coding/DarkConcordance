@@ -711,7 +711,10 @@ void Game::drawLootHud( int w, int h, float s )
             DrawRectangleLinesEx( { x, y, size, size }, 2.0f * s,
                                   known ? Color{ 255, 190, 110, 200 } : Color{ 90, 90, 90, 160 } );
             text( tr( keys[slot] ), x + 5 * s, y + 2 * s, 26.0f, WHITE );   // the button, as the device has it
-            text( tr( std::string( skillDefs()[k].m_key ) + ".short" ), x + size * 0.5f, y + size - 24 * s, 15.0f,
+            // Its short name, smaller where it would run out of the box.
+            const char *name = tr( std::string( skillDefs()[k].m_key ) + ".short" );
+            float       fits = ( size - 6 * s ) / fmaxf( 1.0f, MeasureTextEx( m_font, name, 15.0f * s, 1.0f ).x );
+            text( name, x + size * 0.5f, y + size - 24 * s, 15.0f * fminf( 1.0f, fits ),
                   known ? Color{ 240, 230, 210, 240 } : Color{ 120, 120, 120, 200 }, true );
         }
         // The second weapon left of them: its picture and the button that brings it into the hand.
@@ -727,13 +730,13 @@ void Game::drawLootHud( int w, int h, float s )
             text( tr( "hud.keyswap" ), x + 5 * s, y + 2 * s, 26.0f, WHITE );
         }
     }
-    // A level reached.
+    // A level reached, under the name of the room one may just have come into.
     if ( m_levelUp > 0.0f )
     {
         unsigned char a = (unsigned char)( 255 * Clamp( m_levelUp, 0.0f, 1.0f ) );
-        text( TextFormat( tr( "hud.levelup" ), m_progress.m_heroLevel ), w * 0.5f, h * 0.18f, 40.0f,
+        text( TextFormat( tr( "hud.levelup" ), m_progress.m_heroLevel ), w * 0.5f, h * 0.29f, 40.0f,
               { 255, 210, 130, a }, true );
-        text( tr( "hud.levelup.sub" ), w * 0.5f, h * 0.18f + 50 * s, 22.0f, { 220, 220, 210, a }, true );
+        text( tr( "hud.levelup.sub" ), w * 0.5f, h * 0.29f + 50 * s, 22.0f, { 220, 220, 210, a }, true );
     }
 }
 

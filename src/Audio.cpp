@@ -642,6 +642,16 @@ void Audio::update()
 
 float Audio::voice( const std::string &path )
 {
+    if ( s_notes && !m_on && FileExists( ( path + ".ogg" ).c_str() ) )
+    {
+        // A film without a speaker: the line is noted, and takes as long as it would if it sounded.
+        Wave  w = LoadWave( ( path + ".ogg" ).c_str() );
+        float len = w.sampleRate > 0 ? (float)w.frameCount / w.sampleRate : 0.0f;
+        UnloadWave( w );
+        size_t at = path.rfind( "/voice/" );
+        fprintf( s_notes, "%.3f voice:%s 1 0.5\n", s_notesAt, path.c_str() + ( at == std::string::npos ? 0 : at + 7 ) );
+        return len;
+    }
     if ( !m_on ) return 0.0f;
     for ( const char *ext : { ".ogg", ".wav", ".mp3" } )
     {
@@ -662,6 +672,7 @@ float Audio::voice( const std::string &path )
 
 void Audio::stopVoice()
 {
+    if ( s_notes ) fprintf( s_notes, "%.3f hush 1 0.5\n", s_notesAt );
     if ( m_hasVoice ) StopSound( m_voice );
 }
 

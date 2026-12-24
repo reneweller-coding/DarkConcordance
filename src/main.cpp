@@ -1699,7 +1699,8 @@ int runGame( const Options &o, Gfx &gfx )
         RenderTexture2D rawTarget = {};
         if ( raw ) rawTarget = LoadRenderTexture( gfx.m_width, gfx.m_height );
         // The film's sound: a list beside the last picture, its time counted from the first frame filmed.
-        FILE *notes = raw ? fopen( ( o.m_shot + ".sound.txt" ).c_str(), "w" ) : nullptr;
+        FILE       *notes = raw ? fopen( ( o.m_shot + ".sound.txt" ).c_str(), "w" ) : nullptr;
+        std::string noted;   // the music's last line in it
         for ( int i = 0; i < frames && !( o.m_report && game->finished() ); ++i )
         {
             GameInput in;
@@ -1724,8 +1725,21 @@ int runGame( const Options &o, Gfx &gfx )
                 savePicture( gfx, TextFormat( "%s_%04d.png", base.c_str(), i / 4 ), draw );
             }
             if ( game->takeCheckpoint() && !o.m_saveFile.empty() ) saveProgress( game->checkpoint(), o.m_saveFile );
-            for ( const std::string &s : game->takeStings() ) score.sting( s );
+            const float film = ( i - ( frames - (int)( o.m_clip * 60.0f ) ) ) * dt;   // the film's time
+            for ( const std::string &s : game->takeStings() )
+            {
+                score.sting( s );
+                if ( notes && film >= 0.0f ) fprintf( notes, "%.3f sting:%s 1 0.5\n", film, s.c_str() );
+            }
             score.update( dt, game->musicCue(), game->musicHeat() );
+            if ( notes && film >= 0.0f )
+            {
+                // The music as a line where it changes: the piece, and how hot instead of how loud.
+                std::string cue = game->musicCue();
+                std::string now = TextFormat( "music:%s %.2f", cue.empty() ? "-" : cue.c_str(), game->musicHeat() );
+                if ( now != noted ) fprintf( notes, "%.3f %s 0.5\n", film, now.c_str() );
+                noted = now;
+            }
             if ( o.m_trace > 0.0f && i % std::max( 1, (int)( o.m_trace * 60.0f ) ) == 0 )
                 TraceLog( LOG_WARNING, "TRACE: %s music=%s/%.2f", game->report().c_str(), game->musicCue().c_str(),
                           game->musicHeat() );

@@ -986,7 +986,7 @@ void Game::drawAct34Hud( int w, int h, float s )
     for ( const Cut &k : m_cuts )
         if ( !k.m_fired )
         {
-            text( tr( m_level.m_keys.count( "cuts" ) ? "hud.cutwarn" : "hud.pulsewarn" ), w * 0.5f, h * 0.2f, 30,
+            text( tr( m_level.m_keys.count( "cuts" ) ? "hud.cutwarn" : "hud.pulsewarn" ), w * 0.5f, h * 0.16f, 30,
                   { 255, 120, 80, (unsigned char)( 180 + 75 * sinf( m_time * 12.0f ) ) }, true );
             break;
         }

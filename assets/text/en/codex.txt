@@ -39,7 +39,7 @@ codex.foe.heavy = Heavy skimmers: broader, taller, a rotary gun. When it spins u
 codex.foe.drone = Guard drones hover above the floor and fire from above. Fragile, but rarely alone.
 codex.foe.saw = Saw bots: small dark lice with a blade on their backs. They come low and fast.
 codex.foe.bomber = Fuses: striped yellow and black, with a charge that glows. They run into you. Their blast hits the others too.
-codex.foe.taxator = Brass and black, twice a man's height, an arm cannon. The Taxator assesses what you are worth, then leaps.
+codex.foe.taxator = Brass and black, twice a man's height, an arm cannon. The Assessor weighs up what you are worth, then leaps.
 codex.foe.shell = Shells: printed bodies Mother Sevenfold wears like clothes. While the link holds they can hardly be hurt.
 codex.foe.flamer = Clearance squads with flamethrowers. Short reach, a lot of fire. Keep your distance.
 codex.foe.sniper = Snipers: their laser rests on you for a while before they fire. Step out of the line.
@@ -66,7 +66,7 @@ codex.foe.ladle = A ladle on wheels with a ton of slag in it. It cannot steer wh
 
 # The bosses.
 codex.boss.press = The drone press in the Cooling Guts' drone works: a ram on an anvil, hatches dropping new lice. Two coolant tanks are its weak points; behind them lies the core.
-codex.boss.taxator = The Taxator of the Marrow Market guards its hall. It assesses, it shoots, it leaps; and it calls whoever helps it.
+codex.boss.taxator = The Assessor of the Marrow Market guards its hall. It assesses, it shoots, it leaps; and it calls whoever helps it.
 codex.boss.tug = The tug "Grace Period" on the Outer Skin: a gun and two engines, shells with red rings, drones. Get out of the rings.
 codex.boss.hydraulic = The Hydraulic of the Drowned Quarter: broad, oxidised green-blue, a great wrench in his fist.
 codex.boss.mother = Mother Sevenfold in the Core Bank: seven bodies and three radio masts linking them. First the masts, then the bodies.
