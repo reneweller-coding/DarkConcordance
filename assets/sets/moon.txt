@@ -92,7 +92,7 @@ role robodock station 40 400
   use s_power 1
   fill partswall s_power s_rail
   centre partspallet
-role ersatzteile station 20 200
+role ersatzteile station 20 200 closed
   light white 0.6
   use partswall 1 at 0.5 0
   use partswall 1
@@ -113,7 +113,7 @@ role archiv_saum server 26 200
   use rackwall 1
   fill rackwall s_rail
   centre datarow
-role codetresor server 26 200
+role codetresor server 26 200 closed
   light cold 0.5
   use codevault 1 at 0.5 0
   use codevault 1 at 0 0.5

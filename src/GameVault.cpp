@@ -118,19 +118,21 @@ bool Game::rackInWay( Vector3 a, Vector3 b ) const
 
 void Game::shellBody( Foe &f )
 {
-    // A shell's body: Quaternius' figures in rags, pale, a core glowing at the back of the head.
-    if ( f.m_kind != FoeE::SHELL || !m_skins || f.m_body >= 0 ) return;
-    Person   q = {};
-    unsigned seed = (unsigned)f.m_id * 2654435761u;
+    // A shell's body: one of the people there are, in what is left of their clothes, a core glowing at the back of the
+    // head. Mother's seven wear her dark red, and each is somebody else.
+    static const char *Emptied[] = { "worn1", "crowd2", "worn2", "crowd4", "worn3", "crowd1", "crowd5", "crowd3" };
+    const bool         mother = f.m_variant == 2;
+    const unsigned     seed = (unsigned)f.m_id * 2654435761u;
+    Person             q = {};
     q.m_pos = f.m_pos;
     q.m_yaw = f.m_yaw;
-    q.m_look = 0;
-    q.m_body = (int)( seed % 2 );
-    q.m_hair = f.m_variant == 2 ? -1 : (int)( ( seed >> 3 ) % 4 ) - 1;
-    q.m_tone = 1;
-    q.m_hairColour = 4;
-    q.m_cloth = f.m_variant == 2 ? Vector3{ 0.32f, 0.05f, 0.06f } : Vector3{ 0.16f, 0.17f, 0.19f };
-    q.m_scale = f.m_variant == 2 ? 1.08f : 0.97f + ( seed % 5 ) * 0.01f;
+    q.m_look = 6;
+    dressPerson( q, seed );
+    dressAs( q, Emptied[( mother ? (unsigned)f.m_id : seed >> 7 ) % std::size( Emptied )] );
+    const float grey = 0.42f + 0.05f * ( ( seed >> 11 ) % 5 );
+    q.m_cloth = mother ? Vector3{ 0.32f, 0.05f, 0.06f } : Vector3{ 0.16f, 0.17f, 0.19f };
+    q.m_dressTint = mother ? Vector3{ 0.62f, 0.13f, 0.14f } : Vector3{ grey, 1.03f * grey, 1.1f * grey };
+    q.m_scale *= mother ? 1.06f : 0.98f + ( seed % 5 ) * 0.01f;
     q.m_skin = SkinState();
     q.m_skin.m_clip = m_clip["Idle_Loop"];
     q.m_skin.m_time = ( seed % 97 ) * 0.11f;
@@ -296,12 +298,16 @@ void Game::poseVault( std::vector<Drawable> &out )
         poseSkin( q, out );
         if ( !f.m_alive ) continue;
         // The core at the back of the head: blue in a shell, red in Mother's bodies, white when hit.
-        Vector3  back = { -sinf( f.m_yaw ) * 0.13f, 1.66f * q.m_scale, -cosf( f.m_yaw ) * 0.13f };
+        // (Where the head is: they shamble bent forward.)
+        const SkinModel &m = personModel( q );
+        Vector3          nape = Vector3Add( m.m_body.bindPose[m.head()].translation, { 0.0f, 0.1f, -0.11f } );
+        nape = Vector3Scale( Vector3Transform( nape, q.m_bones[m.head()] ), q.m_scale );
         Drawable d;
         d.m_mesh = m_coreGlow;
         d.m_surface = S_GLOW;
-        d.m_transform = MatrixMultiply( MatrixRotateY( f.m_yaw ),
-                                        MatrixTranslate( f.m_pos.x + back.x, f.m_pos.y + back.y, f.m_pos.z + back.z ) );
+        d.m_transform = MatrixMultiply( MatrixTranslate( nape.x, nape.y, nape.z ),
+                                        MatrixMultiply( MatrixRotateY( f.m_yaw ),
+                                                        MatrixTranslate( f.m_pos.x, f.m_pos.y, f.m_pos.z ) ) );
         float w = 4.0f * f.m_flash;
         d.m_emissive = f.m_variant == 2 ? Vector4{ 3.0f + w, 0.3f + w, 0.2f + w, 0.0f }
                                         : Vector4{ 0.5f + w, 1.3f + w, 2.5f + w, 0.0f };

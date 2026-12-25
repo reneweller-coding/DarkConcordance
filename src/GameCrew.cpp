@@ -274,6 +274,7 @@ void Game::throwBolt( float damage, float radius )
         turnYaw( { d.x / time, ( d.y + 0.5f * g * time * time ) / time, d.z / time }, m_level.m_coriolis * time );
     m_bolts.push_back( { from, v, time + 0.6f, damage, radius } );
     m_audio.play( SfxE::THROW, from, m_camTarget, 0.7f );
+    callBlast( to );
 }
 
 float Game::weaponGrowth() const

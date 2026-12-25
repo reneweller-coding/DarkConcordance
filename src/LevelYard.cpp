@@ -318,8 +318,7 @@ bool Level::PieceFrame::yard( const std::string &name, unsigned v )
             show( i == 1 ? "lohn16" : board( v + i ), place( x, 2.42f, 0.42f ), 0.0f, 0.78f, 0.27f, 0.43f, false );
             soft( metal, Steel, place( x, 1.16f, 1.02f ), 0.3f, 0.03f, 0.14f, 0.02f );
             if ( i != 1 )
-                someone( cloth, i ? Color{ 92, 96, 104, 255 } : Color{ 120, 104, 82, 255 }, { 196, 156, 128, 255 }, x,
-                         0.45f, 0.26f, 0.0f, true );
+                someone( i ? Color{ 92, 96, 104, 255 } : Color{ 120, 104, 82, 255 }, x, 0.45f, 0.26f, 0.0f, true );
         }
         for ( float x : { -3.3f, -1.15f, 1.15f, 3.3f } )
         {

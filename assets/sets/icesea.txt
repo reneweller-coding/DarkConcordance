@@ -45,7 +45,7 @@ role bohrfeld ice 40 500
   use iheap 2
   use iheater 1
   centre iheap isledge o_bottles_mid
-role foerderbuero gangway,service 8 200
+role foerderbuero gangway,service 8 200 closed
   light teal 0.7
   use ilevelboard 1 at 0.5 0
   or s_console
@@ -85,7 +85,7 @@ role heisse_quelle ice 40 500
   use iheap 1
   use isledge 1
   centre iheap
-role wohnhuette pods 26 200
+role wohnhuette pods 26 200 closed
   light soft 0.7
   use ihome 1 at 0.5 0
   or s_bunk
@@ -94,7 +94,7 @@ role wohnhuette pods 26 200
   use s_mess2 1 at 0.5 0.65
   fill s_shelf s_lockers luggage
   centre s_mess2
-role kueche hall,service 8 200
+role kueche hall,service 8 200 closed
   light soft 0.9
   use s_galley 1 at 0.5 0
   use s_mess2 1 at 0.5 0.55

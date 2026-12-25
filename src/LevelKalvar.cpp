@@ -115,13 +115,12 @@ bool Level::PieceFrame::kalvar( const std::string &name, unsigned v )
             const float x = -2.1f + i * 2.1f;
             soft( metal, Night, place( x, 0.38f, 0.55f ), 0.4f, 0.06f, 0.9f, 0.03f );
             soft( cloth, Canvas, place( x, 0.5f, 0.55f ), 0.37f, 0.07f, 0.86f, 0.05f );
-            soft( cloth, i == 1 ? Brick2 : Olive, place( x, 0.62f, 0.75f ), 0.36f, 0.08f, 0.55f, 0.07f );
+            extra( Extra::PoseE::LIE, i == 1 ? Olive : Brick2, place( x, 0.69f, 0.62f, PI ) );
+            soft( cloth, i == 1 ? Brick2 : Olive, place( x, 0.68f, 0.98f ), 0.36f, 0.14f, 0.52f, 0.12f );
             soft( cloth, Paper, place( x, 0.62f, -0.15f ), 0.22f, 0.08f, 0.18f, 0.08f );
-            ball( enamel, Color{ 204, 156, 122, 255 }, x, 0.76f, -0.12f, { 0.14f, 0.12f, 0.15f } );
-            box( cloth, Paper, place( x, 0.82f, -0.14f ), 0.15f, 0.025f, 0.11f );
             block( x, 0.55f, 0.6f );
         }
-        someone( cloth, Olive, Color{ 204, 156, 122, 255 }, 1.05f, 0.0f, 0.6f, -1.6f );
+        someone( Olive, 1.05f, 0.0f, 0.6f, -1.6f );
         lantern( -2.9f, -0.4f, 1.9f, Lamp );
         lantern( 2.9f, -0.4f, 1.9f, Lamp );
         light( 0.0f, 2.4f, 0.6f, "soft", 4.0f, 6.0f );

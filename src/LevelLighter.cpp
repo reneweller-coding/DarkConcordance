@@ -15,28 +15,19 @@ bool Level::PieceFrame::lighter( const std::string &name, unsigned v )
 {
     const Color   Wool[6] = { { 150, 74, 58, 255 },  { 76, 104, 122, 255 },  { 172, 138, 78, 255 },
                               { 92, 112, 84, 255 },  { 132, 104, 124, 255 }, { 176, 166, 146, 255 } };
-    const Color   Skin[4] = { { 176, 132, 104, 255 }, { 116, 78, 58, 255 }, { 206, 166, 138, 255 }, { 84, 58, 46, 255 } };
-    const Color   Hair[3] = { { 38, 30, 26, 255 }, { 86, 62, 44, 255 }, { 142, 136, 130, 255 } };
     const Color   Can[4] = { { 60, 104, 150, 255 }, { 196, 160, 70, 255 }, { 190, 196, 190, 255 }, { 150, 66, 52, 255 } };
     const Vector4 Lamp = { 4.4f, 3.0f, 1.5f, 0.0f }, Water = { 0.3f, 1.9f, 2.2f, 0.0f };
     MeshBuilder  &metal = m_kit.m_metal, &enamel = m_kit.m_enamel, &cloth = m_kit.m_cloth;
     m_painted = true;
 
-    // Someone asleep under a blanket, the head towards -x (turned by `spin`); a child is smaller.
+    // Someone asleep on their side under a blanket, the head towards -x (turned by `spin`); a child is smaller.
     auto sleeper = [&]( float x, float y, float z, float spin, unsigned i, float size = 1.0f )
     {
         const Matrix m = place( x, y, z, spin );
-        soft( cloth, Wool[( i + m_seed ) % 6], by( m, 0.12f * size, 0.13f * size, 0.0f ), 0.62f * size, 0.13f * size,
-              0.23f * size, 0.1f );
-        soft( cloth, Wool[( i + m_seed ) % 6], by( m, 0.55f * size, 0.17f * size, 0.0f ), 0.16f * size, 0.15f * size,
-              0.17f * size, 0.1f );
-        const Vector3 head = Vector3Transform( { -0.66f * size, 0.14f * size, 0.0f }, m );
-        enamel.m_color = tone( enamel, Skin[( i * 3 + m_seed ) % 4] );
-        enamel.blob( MatrixTranslate( head.x, head.y, head.z ), { 0.12f * size, 0.12f * size, 0.12f * size }, 0.0f,
-                     m_seed + i, 7 );
-        cloth.m_color = Hair[( i + m_seed ) % 3];
-        cloth.blob( MatrixTranslate( head.x - 0.02f, head.y + 0.05f * size, head.z ),
-                    { 0.135f * size, 0.1f * size, 0.135f * size }, 0.12f, m_seed + i, 7 );
+        const Color  wool = Wool[( i + m_seed ) % 6];
+        extra( Extra::PoseE::CURL, Wool[( i * 5 + m_seed + 2 ) % 6], place( x, y + 0.15f * size, z, spin - PI * 0.5f ), size );
+        soft( cloth, wool, by( m, 0.02f * size, 0.17f * size, 0.0f ), 0.4f * size, 0.17f * size, 0.27f * size, 0.13f );
+        soft( cloth, wool, by( m, 0.42f * size, 0.13f * size, 0.02f ), 0.3f * size, 0.12f * size, 0.27f * size, 0.1f );
     };
     // A can for water: its body, its grip, its cap, the band of its family.
     auto can = [&]( float x, float z, float spin, unsigned i )

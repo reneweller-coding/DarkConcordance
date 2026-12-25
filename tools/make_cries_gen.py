@@ -15,9 +15,27 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import soundfile as sf  # noqa: E402
 import torch  # noqa: E402
 from diffusers import StableAudioPipeline  # noqa: E402
+from diffusers.schedulers import scheduling_cosine_dpmsolver_multistep  # noqa: E402
 
 BATCH = 5
 STEPS = 70
+
+
+class PlainNoise:
+    """The scheduler's noise, drawn step by step. Its own comes out of a Brownian tree on the processor: the same normal
+    numbers for steps that follow one another, but 24 of a batch's 30 seconds, the card idle meanwhile."""
+
+    def __init__(self, x, sigma_min=None, sigma_max=None, seed=None, transform=None):
+        seeds = seed if isinstance(seed, (list, tuple)) else [seed] * len(x)
+        self.like = x
+        self.by = [torch.Generator(x.device).manual_seed((int(s) ^ 0x5EED) & 0x7FFFFFFF) for s in seeds]
+
+    def __call__(self, sigma, sigma_next):
+        x = self.like
+        return torch.stack([torch.randn(x.shape[1:], generator=g, device=x.device, dtype=x.dtype) for g in self.by])
+
+
+scheduling_cosine_dpmsolver_multistep.BrownianTreeNoiseSampler = PlainNoise
 
 
 def main():

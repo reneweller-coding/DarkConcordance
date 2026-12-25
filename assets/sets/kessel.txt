@@ -72,7 +72,7 @@ role werbeplatz street 26 500
   use kvbarrels 1
   fill g_board kvbarrels
   centre kvcart
-role stube street 26 200
+role stube street 26 200 closed
   light soft 0.7
   use kvtable 1 at 0.5 0.45
   use g_shelf 2
@@ -87,7 +87,7 @@ role verladeplatz yard 40 500
   use crates 2
   fill crates scrap
   centre pallet
-role geraeteraum street 26 500
+role geraeteraum street 26 500 closed
   light cold 0.6
   use kvdevice 1 at 0.5 0.4
   or kvdevice_eng
@@ -111,7 +111,7 @@ role muellhof yard 26 200
   use g_sacks 2
   fill g_sacks g_crates
   centre sacks
-role kellerraum street 20 70
+role kellerraum street 20 70 closed
   light amber 1.2
   use kvjars 2
   fill kvjars g_crates

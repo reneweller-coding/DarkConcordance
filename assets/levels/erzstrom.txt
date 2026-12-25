@@ -50,6 +50,7 @@ genrooms      18
 genside       6
 gensize       10 15 8 12
 gensection 1  sec.l22_einstieg lamp cold 0.9
+# passage: containers coupled one behind the other
 genroom  kapercontainer container m @a
 gensection 2  sec.l22_erz lamp amber 0.45
 genroom  rohblockbehaelter cargo m

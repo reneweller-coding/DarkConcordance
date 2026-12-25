@@ -79,7 +79,7 @@ role notlager cargo 40 89
   use luggage 2
   use stove_mid 1
   fill luggage sacks queue bunks
-role lazarett clinic,service 26 200
+role lazarett clinic,service 26 200 closed
   light white 0.8
   use cots 2 at 0.5 0
   use cots 2

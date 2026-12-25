@@ -127,7 +127,7 @@ void Game::tactics( Foe &f, float dt, Vector3 dir, float dist, Vector3 &path )
         Vector3 turned = { dir.x * cosf( a ) - dir.z * sinf( a ), 0.0f, dir.x * sinf( a ) + dir.z * cosf( a ) };
         int     r, c;
         m_level.cellOf( Vector3Add( f.m_pos, Vector3Scale( turned, 1.4f ) ), r, c );
-        if ( m_level.walkable( r, c ) ) path = turned, ++m_tacticFrames[5];
+        if ( m_level.walkable( r, c ) ) path = turned, f.m_flanks = true, ++m_tacticFrames[5];
     }
 }
 

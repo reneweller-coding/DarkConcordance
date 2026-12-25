@@ -53,7 +53,7 @@ role landefeld snow 40 500
   use isledge 1
   use o_lash_mid 1
   centre iheap
-role flugleitung gangway,service 8 200
+role flugleitung gangway,service 8 200 closed
   light green 0.5
   use wradar 1 at 0.5 0
   or s_console
@@ -74,7 +74,7 @@ role zerfallswerk works 26 200
   use s_pump 1
   fill s_rail s_pump barrels
   centre manifold
-role brennstofflager cargo 8 200
+role brennstofflager cargo 8 200 closed
   light amber 0.5
   use wfuel 1 at 0.5 0.5
   use s_rail 1
@@ -138,7 +138,7 @@ role vertragsabteilung hall,server 26 200
   use s_desk 1
   fill wfiles s_shelf s_board
   centre s_counter
-role direktion pods,hall 8 200
+role direktion pods,hall 8 200 closed
   light amber 0.5
   use whale 1 at 0.5 0
   or s_desk

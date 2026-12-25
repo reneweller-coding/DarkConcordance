@@ -48,7 +48,7 @@ music    hesper
 bossmusic boss2
 npcafter kern bossdead
 
-genrooms      14
+genrooms      11
 genwealth     2
 genside       5
 gensize       11 17 9 14
@@ -63,8 +63,7 @@ genroom  ankerdeck deck l =^ @c
 genroom  heizwerk works m 12x10+
 genroom  rohrsteg deck g
 gensection 4  sec.l7_platt17
-genroom  wohnplattform hall m 12x8+  + kojen pods k
-genroom  steuerraum server m 12x8+ @e
+genroom  stationsgang gangway g @e : wohnplattform hall m 12x8+ + kojen pods k : steuerraum server m 12x8+
 gensection 5  sec.l7_verladung
 genroom  kugeltanks deck l =^  + pumpenraum works s 10x8+
 genroom  verladearm deck l =^

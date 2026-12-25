@@ -50,7 +50,7 @@ music    kuehltransport
 endfilm  act2
 bossmusic boss2
 
-genrooms      16
+genrooms      13
 genwealth     2
 genside       6
 gensize       12 18 10 14
@@ -66,10 +66,9 @@ gensection 3  sec.l13_technik lamp key 0.8
 genroom  lebenserhaltung server m
 genroom  maschinenraum station m 14x12  + bordwerkstatt station s
 gensection 4  sec.l13_ring lamp soft 0.8
-genroom  frachtbuero gangway s @e
-genroom  ringgang gangway g  : kabine pods k  + kabine pods k  : krankenstation clinic s
+genroom  ringgang gangway g @e : kabine pods k + kabine pods k : krankenstation clinic s
 genroom  messe vault m 12x10  : kombuese vault k
-genroom  ringgang gangway g  : kabine pods k  + waffenkammer gangway k
+genroom  ringgang gangway g : kabine pods k : frachtbuero gangway s + waffenkammer gangway k
 gensection 5  sec.l13_bruecke lamp key 0.8
 genroom  bordwache gangway m
 genroom  bruecke bridge c

@@ -57,27 +57,24 @@ gate     bossdead
 ambience market
 music    knochenmarkt
 
-genrooms      15
+genrooms      11
 genwealth     1
 genside       4
 gensize       11 17 9 14
 genmix        0.5 0.15
 gensection 1  sec.l2_dock
-genroom  umschlag cargo m 14x10
-genroom  lager cargo m  + lager cargo s 8x8+
+genroom  umschlag cargo m 14x10 : lager cargo m + lager cargo s 8x8+
 gensection 2  sec.l2_markt
 genroom  marktgasse deck a  : garkueche deck s 8x8+  : hinterhof deck s ?0.7
-genroom  garkueche deck m  : lager cargo s 8x8+
-genroom  marktgasse deck a @e  : garkueche deck s 8x8+  + hinterhof deck s
-genroom  marktgasse deck d 28x20 =_
+genroom  marktgasse deck d 28x20 =_ : garkueche deck m
+genroom  marktgasse deck a @e : garkueche deck s 8x8+ + hinterhof deck s : lager cargo s 8x8+
 gensection 3  sec.l2_versorgung
 genroom  pumpenraum works m 10x10+ @d
 genroom  werkstatt works m 10x8+  + lager cargo s 8x8+
 genroom  anbau service m 10x8+ ?0.7
 gensection 4  sec.l2_schaetzung
-genroom  kuehlraum coldstore m @c
-genroom  schaetzstube clinic m  : schaetzstube clinic s 8x8+
-genroom  kuehlraum coldstore l  + kuehlraum coldstore s
+genroom  kuehlraum coldstore l @c + kuehlraum coldstore s
+genroom  schaetzgang clinic g : schaetzstube clinic m : schaetzstube clinic s 8x8+ + kuehlraum coldstore m
 gensection 5  sec.l2_taxator
 genroom  wachstube gangway m
 genroom  taxatorhalle vault t

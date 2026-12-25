@@ -44,7 +44,7 @@ role stammnische bar 12 60
   light soft 0.5
   use hbbooth 1 at 0.5 0
   fill g_board
-role fasslager coldstore 9 60
+role fasslager coldstore 9 60 closed
   light cold 0.3
   use hbkegs 1 at 0.5 0
   use coldshelf 1
@@ -67,7 +67,7 @@ role achsaufzug works 20 120
   use luggage 2
   use s_tally 1
   fill g_crates luggage g_barrels
-role armenklinik clinic 16 100
+role armenklinik clinic 16 100 closed
   light white 0.6
   use hbward 1 at 0.5 0
   use s_operating 1 at 0.5 0.55
@@ -75,7 +75,7 @@ role armenklinik clinic 16 100
   use basin 1
   use g_bench 1
   fill g_shelf g_bench
-role unterkunft pods 12 60
+role unterkunft pods 12 60 closed
   light soft 0.9
   use s_bunk 2 at 0.5 0
   use s_desk 1
@@ -98,16 +98,16 @@ role sternbruecke bridge 30 200
   use s_console 1 at 0 0.7
   use s_console 1 at 1 0.7
   fill s_rail
-role sondenkammer station 12 80
+role sondenkammer station 12 80 closed
   light white 0.6
   use hbprobes 1 at 0.5 0
   use s_work 1
   fill s_shelf s_lockers
-role funkraum server 9 60
+role funkraum server 9 60 closed
   light amber 0.5
   use hbradio 1 at 0.75 0
   fill s_shelf s_lockers
-role kiris_werkstatt station 20 100
+role kiris_werkstatt station 20 100 closed
   light white 0.6
   use hbhoist 1 at 0.4 0.4
   use s_lathe 1
@@ -142,20 +142,20 @@ role einstellung clinic 9 60
   use hbmirror 1 at 0.8 0
   use s_operating 1 at 0.5 0.7
   fill s_plant s_shelf
-role klinikterrasse park 30 300
+role klinikterrasse park 30 300 closed
   camera 1.15
   use hbtram 1 at 0.9 0
   use sgpond 1 at 0.4 0.55
   use sgbench 2
   use sgflowers 2
   fill sgflowers_wall sgbench_wall
-role ringwohnung bar 16 100
+role ringwohnung bar 16 100 closed
   light soft 1.0
   use s_mess2 1 at 0.5 0.6
   use s_galley 1 at 0.8 0
   use s_plant 2
   fill s_plant s_shelf
-role ringschlafzimmer pods 9 60
+role ringschlafzimmer pods 9 60 closed
   light soft 0.9
   use s_bunk 2 at 0.5 0
   use s_desk 1

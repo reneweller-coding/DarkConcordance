@@ -751,6 +751,22 @@ differs with every game, the order and the neighbours do not.
   puts a feature into them only (without a role: into every room, as before).
 - Without these lines the generator draws as before: every other place stays the same, seed for seed.
 
+**A place holds together as a building.** Nobody walks through a stranger's bedroom to get to the pumps: flats, cabins,
+wards, offices, cells and stores have one door and open off a corridor (class `g`), a lane or a hall. Their roles carry
+the word `closed` at the end of their line in `assets/sets` (the game does not read it). `python tools/plan_check.py`
+checks every place: in a plan a closed room stands after a `+` or `:`, never first in its `genroom` line, and in a drawn
+map nothing is cut off when it is walled up; a place where it is meant otherwise says why (`# passage: <reason>`: a
+dream, containers coupled one behind the other). The corridors' roles have what one finds in them
+(`assets/sets/corridors.txt`): numbered doors with shoes, drawings or a plant before them (`cabindoor`), offices with a
+lit pane (`officedoor`), a handrail, a notice board, a bench. Beds are built into the wall, with drawers, a leeboard and
+a net against free fall; nothing to sleep in stands in the middle of a room.
+
+**The people who belong to a set** (guests at a table, sleepers, the wounded, the drowned adrift) are whole persons like
+all others: `extra( pose, coat, frame, size )` and `someone( ... )` in a piece put them into `Level::m_extras`, and
+`src/GameExtras.cpp` dresses, moves and poses them (`STAND, SIT, HANG, LIE, CURL, DRIFT`; a size under 0.8 is a child). They
+take no part in anything. Nobody is built of boxes and balls any more, the Concordance's emptied bodies
+(`Game::shellBody`) included.
+
 **What a room is for** has to show from its door: every role has one large thing of its own. On the ship
 ([src/LevelShip.cpp](src/LevelShip.cpp)): the reactor in its rail, the algae columns, the crane with a can on its hooks,
 the round outer lock, the mess tables, the stove, the operating table, the cell and the camera wall. The Bone Market
@@ -1544,14 +1560,41 @@ once, and then sink away; into a shaft they fall with a long scream. Bosses in f
 those who are spoken with afterwards only cry out in pain and leave no pool (`pilotLives`). The Concordance's shells
 bleed half as much and are silent.
 
-Four voices, each enemy one for good (`Game::cry`): a young man, a rough one, a woman, and a deep one for the heavies
-and the bosses, each with four cries of pain and three of dying (`assets/sound/cry_<a..d>_<pain|death>_<n>.ogg`), the
-wet hit and the falling body (`sfx_flesh.ogg`, `sfx_body.ogg`; without the files synthesised ones, and nobody cries).
-At most one cry of pain in 0.16 s, one per enemy in about a second. They are painted by Stable Audio Open 1.0 (local,
-`tools/make_cries_gen.py`), several candidates each; `tools/make_cries.py pick` cuts them, measures pitch and voicing,
-asks CLAP whether they sound like what was asked for rather than speech, music or an animal, puts them inside a helmet
-and levels them. `work/cries/picks.json` overrides its choice by seed. `--hunt baton!,heavy!` strikes the named down at
-once, to look at how they fall.
+**Voices.** Each kind of enemy sounds like itself. `assets/voice/foes.txt` says for every human kind which two or three of
+the eight voices it has (six ordinary ones, two of them women's, and two deep ones for the heavies and the bosses), what it
+speaks and cries through (a helmet, a breathing mask, a sealed suit, a loudspeaker, a radio, glass, or nothing:
+`Audio::wear`, `src/AudioThroats.cpp`; recorded is the helmet, the rest is laid over it as it sounds) and its pitch. Each enemy keeps one voice
+for good (`Game::callVoice`); neighbours never share one. Who they are and what they say stands in `tools/calls.json`;
+`tools/make_calls.py` makes both kinds of recordings with Qwen3-TTS (local, on the graphics card): `design` the voices and
+the cries' candidates, `speak` the lines, `judge` listens to all of it (Whisper: are the words right; CED: is it a shout or a
+scream, or rather a baby, a siren, a sheep), `pick` puts the best ones inside a helmet and levels them. `speak` makes one
+take a line and another only where words are missing or something is sung or laughed; how much it sounds shouted is the voice's
+own doing (six takes instead of two moved it from 0.06 to 0.10), so a flat voice needs a better recording in `tools/calls`. The listeners
+leave the card while the voices speak: together they fill 32 GB. A few voices at a time (`--voices a b c d`) take about 20 minutes.
+
+- *Cries* (`Game::cry`, `assets/sound/cry_<a..h>_<pain|death>_<n>.ogg`): six of pain and four of dying a voice, the one not
+  heard for the longest time first. Most grazes get no sound (the worse the wound, the likelier), one enemy cries out every
+  three to six seconds at most, all of them together every two to three and a half, three in ten die without a sound,
+  and some curse instead.
+- *Shouts* (`src/GameCalls.cpp`, `assets/voice/<language>/calls/<voice>_<kind>[.<people>].<n>.ogg`): what they do is what they say.
+  They report the hero, call the attack, go round the side, wait for the others, take cover, hold a ledge, warn of a
+  blast, curse over a dead comrade or a wound, call for help, lose sight, press on; another one answers over the radio.
+  A kind has sentences of its own (`<what>.<kind>`), a people has some too, the rest is everybody's; what is its own
+  goes first. Calls are the exception (the user: else it soon gets dull): most reasons to call pass in silence (`Kinds`: how
+  often, and how long before anybody says the like again; likelier where a kind has words of its own), after a call nobody says a word for 7 to 16 s (2 to 11 s before
+  something urgent; an answer and the warning of a blast come at once), who has spoken is silent for 25 to 45 s, and the same
+  words come again after three minutes at the earliest. Nobody over the story's voices. Without the recordings nobody speaks.
+
+- *Creatures and machines* (`Game::beast`, `assets/sound/foes/<kind>_<wake|strike|pain|death>_<n>.ogg`): every kind has two
+  sounds for each of the four moments, described in `tools/beasts.json`. `tools/make_beasts.py tasks` lists the candidates,
+  `tools/make_cries_gen.py` paints them (Stable Audio Open 1.0, on the graphics card), `tools/make_beasts.py pick` cuts each
+  to its event, lets CLAP judge it and levels the best. Bigger ones of a family sound deeper. Without a file: silence.
+
+`--shot x.png --sounds list.txt` writes down every sound a hidden run played (`cry_…`, `call:…`, `beast:…`, the effects), with
+its time, volume and side.
+
+The wet hit and the falling body are `sfx_flesh.ogg` and `sfx_body.ogg` (`tools/make_cries_gen.py`, `tools/make_cries.py`; without
+the files synthesised ones). `--hunt baton!,heavy!` strikes the named down at once, to look at how they fall.
 
 ## Look test (`--lookdev`)
 

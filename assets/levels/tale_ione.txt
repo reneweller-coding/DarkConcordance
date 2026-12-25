@@ -42,7 +42,7 @@ floortex hall composite
 npcafter k2281 bossdead
 autotalk k2281
 
-genrooms      11
+genrooms      9
 genwealth     2
 genside       5
 gensize       10 15 9 13
@@ -55,8 +55,7 @@ genroom  schweissbahn station m 12x8+
 genroom  pausenecke station s 12x8+
 gensection 3  sec.ti_leitung lamp accent 0.7
 genroom  kernracks server m 12x8+
-genroom  wartungsleitung server m 12x8+ @c
-genroom  handbuch works s 10x6+
+genroom  wartungsleitung server m 12x8+ @c : handbuch works s 10x6+
 gensection 4  sec.ti_zentrale lamp red 0.9
 genroom  dosisbrett station m 12x8+ @d
 genroom  relaiszentrale hall b 24x20

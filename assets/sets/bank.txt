@@ -42,7 +42,7 @@ role schalterhalle hall 40 400
   use clerk 1
   fill waiting boards specimens
   centre waiting_mid
-role wartezimmer hall 20 100
+role wartezimmer hall 20 100 closed
   light soft 0.75
   use waiting 2 at 0.5 0
   use waiting_mid 1
@@ -55,14 +55,14 @@ role kernsaal vault 30 400
   use tally 1
   fill s_cores s_cores boards
   centre s_corerow
-role huellenkammer coldstore 26 200
+role huellenkammer coldstore 26 200 closed
   light cold 0.75
   use husks 1 at 0.5 0.35
   use husks 1 at 0.5 0.75
   use drawers 1 at 0.5 0
   use basin 1
   fill lockers coldshelf specimens
-role auslese clinic 26 200
+role auslese clinic 26 200 closed
   light white 0.75
   use extractor 1 at 0.5 0.5
   use specimens 2 at 0.5 0
@@ -70,7 +70,7 @@ role auslese clinic 26 200
   use curtain 1
   use basin 1
   fill specimens lockers coldshelf
-role tresor service 26 200
+role tresor service 26 200 closed
   light soft 0.6
   use vaultdoor 1 at 0.5 0
   use s_corerow 1 at 0.5 0.6
@@ -78,7 +78,7 @@ role tresor service 26 200
   use rack 1
   fill s_cores lockers boards
   centre s_corerow
-role zaehlraum service 26 200
+role zaehlraum service 26 200 closed
   light soft 0.95
   camera 1.1
   use coresorter 1 at 0.5 0.5
@@ -99,7 +99,7 @@ role altbestand vault 30 400
   use s_cores 3
   fill s_cores coldshelf boards
   centre s_corerow
-role ausschuss cargo 20 120
+role ausschuss cargo 20 120 closed
   light amber 0.6
   use scrapcage 1 at 0.5 0
   use scrap 1
@@ -124,3 +124,14 @@ role siebenhalle vault 200 999
   fill s_cores rack
 role gang_bank vault,hall,service,coldstore,clinic,cargo,gangway 6 80 corridor
   fill g_board g_bench g_locker g_shelf
+role bankgang coldstore 6 200
+  light cold 0.7
+  use co_office_dark 2
+  use coldshelf 1
+  fill co_rail coldshelf co_office_dark
+role zaehlgang service 6 200
+  light soft 0.8
+  use co_office 2
+  use co_office_dark 2
+  use co_board 1
+  fill co_rail co_office co_lockers co_office_dark

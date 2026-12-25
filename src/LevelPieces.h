@@ -352,16 +352,25 @@ private:
         b.cylinder( MatrixMultiply( MatrixRotateX( PI * 0.5f ), place( x, y, z, spin ) ), radius, height, sides );
     }
     /**
-     * @brief Someone standing (or, by `sit`, sitting): a head, a trunk, arms that hang, legs. Too small on screen for more.
-     * @param[in,out] b     the builder of the clothes
-     * @param[in]     k     their colour
-     * @param[in]     skin  the head's and the hands'
-     * @param[in]     x,z   where
-     * @param[in]     y     the ground (sitting: the seat)
-     * @param[in]     spin  which way they look (0: the frame's front)
-     * @param[in]     sit   sitting
+     * @brief Somebody who belongs to the set: the game puts a whole person there (GameExtras.cpp).
+     * @param[in] pose   standing, sitting, lying, adrift
+     * @param[in] coat   the clothes' colour
+     * @param[in] frame  where and how (Extra::PoseE)
+     * @param[in] size   under 0.8 a child
      */
-    void someone( MeshBuilder &b, Color k, Color skin, float x, float y, float z, float spin = 0.0f, bool sit = false );
+    void extra( Extra::PoseE pose, Color coat, const Matrix &frame, float size = 1.0f )
+    {
+        m_level.m_extras.push_back( { pose, frame, coat, size } );
+    }
+    /**
+     * @brief Someone standing or sitting.
+     * @param[in] coat  their clothes' colour
+     * @param[in] x,z   where
+     * @param[in] y     the ground (sitting: the seat)
+     * @param[in] spin  which way they look (0: the frame's front)
+     * @param[in] sit   sitting
+     */
+    void someone( Color coat, float x, float y, float z, float spin = 0.0f, bool sit = false );
     /** @brief A piece of a level ring, from angle a0 to a1 (0: +x, a quarter turn: +z). */
     void arc( MeshBuilder &b, Color k, float x, float y, float z, float r, float a0, float a1, float thick )
     {
@@ -436,13 +445,14 @@ private:
     /** @brief What a piece had built at a moment (mark). */
     struct Mark
     {
-        size_t m_metal, m_enamel, m_cloth, m_hazard, m_rust, m_glows, m_lights, m_props;
+        size_t m_metal, m_enamel, m_cloth, m_hazard, m_rust, m_glows, m_lights, m_props, m_extras;
     };
     /** @return where the builders stand now */
     Mark mark() const
     {
         return { m_kit.m_metal.count(), m_kit.m_enamel.count(), m_kit.m_cloth.count(),   m_kit.m_hazard.count(),
-                 m_kit.m_rust.count(),  m_kit.m_glows.size(),   m_level.m_lights.size(), m_level.m_props.size() };
+                 m_kit.m_rust.count(),  m_kit.m_glows.size(),   m_level.m_lights.size(), m_level.m_props.size(),
+                 m_level.m_extras.size() };
     }
     /**
      * @brief Makes everything built since `from` larger about the piece's place (lamps and blocks with it).
@@ -471,6 +481,13 @@ private:
         {
             m_level.m_props[i].m_pos = at( m_level.m_props[i].m_pos );
             m_level.m_props[i].m_radius *= k;
+        }
+        for ( size_t i = from.m_extras; i < m_level.m_extras.size(); ++i )
+        {
+            // (Moved with it, but nobody grows.)
+            Matrix       &f = m_level.m_extras[i].m_frame;
+            const Vector3 to = at( { f.m12, f.m13, f.m14 } );
+            f.m12 = to.x, f.m13 = to.y, f.m14 = to.z;
         }
     }
     static std::string board( unsigned n ) { return "b" + std::to_string( 1 + n % 5 ); }

@@ -48,7 +48,7 @@ music    arche
 bossmusic boss2
 npcafter arche bossdead
 
-genrooms      15
+genrooms      11
 genwealth     2
 genside       6
 gensize       12 18 10 14
@@ -59,12 +59,10 @@ genroom  schlafhalle pods d =+  + schlafhalle pods s
 genroom  kaeltezentrale coldstore m 10x10+ @c
 genroom  weckraum clinic m  : kinderdeck pods s 8x10+
 gensection 3  sec.l9_wache lamp soft 0.8
-genroom  verbindung gangway g  + kabine pods k  : kabine pods k
-genroom  wachquartier gangway m @d
+genroom  verbindung gangway g @d + wachquartier gangway m : kabine pods k : kabine pods k
 gensection 4  sec.l9_welt lamp key 0.8
 genroom  geraetedeck cargo l  + bordwerkstatt station s
-genroom  saatkammer service m
-genroom  schule station m  : kinderdeck pods s 8x10+ ?0.6
+genroom  decksgang station g : saatkammer service m : schule station m : kinderdeck pods s 8x10+ ?0.6
 gensection 5  sec.l9_alt lamp cold 0.7
 genroom  schlafhalle pods l @e =+  + kaeltezentrale coldstore s 10x10+
 genroom  gedenkraum hall m  + schlafhalle pods s

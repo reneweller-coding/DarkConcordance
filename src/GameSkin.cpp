@@ -734,6 +734,7 @@ void Game::poseSkin( Person &q, std::vector<Drawable> &out )
             m.reach( pose, a, b, c, Vector3Lerp( pose[c].translation, goal, w ), { 0.6f * side, 0.0f, 1.0f } );
         }
     }
+    if ( q.m_rest >= Level::Extra::PoseE::HANG ) rest( q, m, pose );
     m.skin( pose, q.m_bones );
     // On a stool the pelvis sits on the seat.
     float y = q.m_pos.y;
@@ -741,6 +742,7 @@ void Game::poseSkin( Person &q, std::vector<Drawable> &out )
     float  s = q.m_scale;
     Matrix place = MatrixMultiply( MatrixMultiply( MatrixScale( s, s, s ), MatrixRotateY( q.m_yaw ) ),
                                    MatrixTranslate( q.m_pos.x, y, q.m_pos.z ) );
+    if ( q.m_framed ) place = laid( q, m );
     Matrix head = MatrixMultiply( q.m_bones[m.head()], place );
     float  neck = m.m_body.bindPose[m.head()].translation.y - 0.07f;
     // A whole person: their meshes as they are made, the clothes tinted; no garments, no hair of the game's.

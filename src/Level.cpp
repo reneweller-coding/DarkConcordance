@@ -1337,6 +1337,7 @@ void Level::planShapes()
 
 void Level::build( const LevelSurfaces &s, std::vector<Drawable> &out )
 {
+    m_extras.clear();
     MeshBuilder rock, floor, grate, metal, hazard, rust, foil, fins, crate, box, hull, cloth, drape, ground, plate;
     MeshBuilder sunk;   // the floors' sunken channels (LevelInterior.cpp), darkened by hand
     // A theme with walls or floors of its own builds them apart (key: surface * 2, + 1 for walls).

@@ -1,0 +1,26 @@
+# Corridors one lives or works along: front doors with a number and what people keep before them,
+# offices with a lit pane. Flats, cabins, wards, offices and stores have one door; they open off such a corridor, never
+# one into the next (tools/plan_check.py). Pieces: cabindoor, officedoor (src/LevelShip.cpp).
+# Format: LevelSets.cpp, loadSets.
+set co_door wall 2 0.4
+  piece cabindoor 0 0 0 0
+set co_door_shoes wall 2 0.4
+  piece cabindoor 0 0 0 1
+set co_door_child wall 2 0.4
+  piece cabindoor 0 0 0 2
+set co_door_green wall 2 0.4
+  piece cabindoor 0 0 0 3
+set co_office wall 2 0.4
+  piece officedoor 0 0 0 0
+set co_office_dark wall 2 0.4
+  piece officedoor 0 0 0 1
+set co_rail wall 2 0.4
+  piece handrail 0 0
+set co_board wall 2 0.6
+  piece board 0 0
+set co_bench wall 2 1
+  piece bench 0 0.05
+set co_plant wall 2 1
+  piece planter 0 0.05
+set co_lockers wall 2.2 1
+  piece lockers 0 0.1

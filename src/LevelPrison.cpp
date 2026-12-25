@@ -14,8 +14,7 @@ namespace spaceopera
 bool Level::PieceFrame::prison( const std::string &name, unsigned v )
 {
     const Color   Ash = { 108, 112, 116, 255 }, Bone = { 214, 212, 200, 255 }, Night = { 34, 38, 46, 255 },
-                  Overall = { 212, 112, 44, 255 }, Blanket = { 96, 110, 122, 255 }, Slate = { 84, 94, 104, 255 },
-                  Skin = { 196, 156, 128, 255 }, Grey = { 150, 150, 146, 255 }, Gold = { 220, 172, 78, 255 },
+                  Overall = { 212, 112, 44, 255 }, Blanket = { 96, 110, 122, 255 }, Slate = { 84, 94, 104, 255 }, Grey = { 150, 150, 146, 255 }, Gold = { 220, 172, 78, 255 },
                   Paper = { 230, 224, 204, 255 };
     const Vector4 White = { 5.4f, 5.8f, 6.0f, 0.0f }, Warm = { 5.2f, 3.4f, 1.6f, 0.0f },
                   Sun = { 8.0f, 4.6f, 1.6f, 0.0f };
@@ -47,7 +46,7 @@ bool Level::PieceFrame::prison( const std::string &name, unsigned v )
             soft( cloth, Bone, place( x - 0.45f, 0.58f, 0.25f ), 0.24f, 0.05f, 0.14f, 0.05f );
             soft( metal, Steel, place( x + 0.6f, 0.2f, 0.4f ), 0.18f, 0.2f, 0.2f, 0.08f );
             if ( k != empty )
-                someone( cloth, Overall, Skin, x - 0.3f, 0.58f, 0.75f, k == 1 ? 1.2f : 0.5f, true );
+                someone( Overall, x - 0.3f, 0.58f, 0.75f, k == 1 ? 1.2f : 0.5f, true );
             else
                 for ( int i = 0; i < 14; ++i )   // the days, scratched into the wall over an empty cot
                     box( enamel, Bone,

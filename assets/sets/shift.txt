@@ -82,7 +82,7 @@ role schweissbahn station 26 500
   use shtools 2
   fill shgas shtools
   centre barrelrow
-role handbuch works 26 500
+role handbuch works 26 500 closed
   light red 0.5
   use shmanual 1 at 0.5 0.25
   use shfire 3
@@ -115,7 +115,7 @@ role relaiszentrale hall 150 999
   use shrelay 1 at 0.5 0.35
   use shcable 3
   fill shcable
-role ersatzkerne works 20 90
+role ersatzkerne works 20 90 closed
   light red 0.45
   use shboxes 2
   use shfire 1

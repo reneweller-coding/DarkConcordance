@@ -69,7 +69,7 @@ role dolmetscher hall 26 200
   use s_console 1
   fill waiting s_board s_shelf
   centre tiers
-role zeugenzimmer hall 26 200
+role zeugenzimmer hall 26 200 closed
   light soft 0.55
   use witnesspods 1 at 0.5 0
   use waiting_mid 1 at 0.5 0.6
@@ -77,14 +77,14 @@ role zeugenzimmer hall 26 200
   use waiting 1
   fill waiting s_plant s_board
   centre waiting_mid
-role aktenkammer vault 20 200
+role aktenkammer vault 20 200 closed
   light white 0.6
   use exhibits 1 at 0.5 0.6
   use filewall 2 at 0.5 0
   use filewall 2
   fill filewall s_shelf
   centre ledger
-role verhandlung hall 26 200
+role verhandlung hall 26 200 closed
   light cold 0.6
   use ringtable 1 at 0.5 0.5
   use s_plant 2
@@ -108,3 +108,10 @@ role plenarsaal hall 200 999
   fill waiting s_board
 role gang_anhoerung hall,vault,gangway,server,service,clinic 6 80 corridor
   fill g_board g_bench s_rail g_locker
+role zeugengang hall 6 200
+  light soft 0.75
+  use co_office 2
+  use co_office_dark 2
+  use co_board 1
+  use waiting 1
+  fill co_office_dark waiting co_plant co_office

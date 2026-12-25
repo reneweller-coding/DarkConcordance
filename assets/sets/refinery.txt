@@ -66,7 +66,7 @@ role kolonnen deck 40 500
   use o_rail 2
   fill o_rail o_pipes o_locker
   centre o_vent hvalves
-role probenkammer gangway,coldstore,clinic 8 200
+role probenkammer gangway,coldstore,clinic 8 200 closed
   light white 0.8
   use drawers 1 at 0.5 0
   use s_cold 1
@@ -104,7 +104,7 @@ role rohrsteg deck 20 500
   use o_pipes 1
   use o_beacon 1
   fill o_rail o_pipes o_rail
-role wohnplattform hall 26 200
+role wohnplattform hall 26 200 closed
   light soft 1.0
   use htwelve 1 at 0.5 0.55
   use hnames 1 at 0.5 0
@@ -112,7 +112,7 @@ role wohnplattform hall 26 200
   use s_plant 1
   fill s_shelf s_bench s_plant
   centre s_counter
-role steuerraum server,gangway 26 200
+role steuerraum server,gangway 26 200 closed
   light green 0.5
   use hgauges 1 at 0.5 0
   or s_console
@@ -144,3 +144,9 @@ role glockendeck deck 150 999
   fill o_rail o_locker o_bottles
 role gang_hesper gangway,works,hall,server,pods,cargo,service,coldstore 6 80 corridor
   fill s_rail g_barrels s_rail s_board
+role stationsgang gangway 6 200
+  light soft 0.85
+  use co_door 3
+  use co_board 1
+  use co_door_shoes 1
+  fill co_rail co_lockers co_rail co_door

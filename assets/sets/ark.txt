@@ -66,13 +66,13 @@ role weckraum clinic 26 200
   use s_curtain 1
   use s_suits 1
   fill s_shelf s_bench s_lockers s_plant
-role kinderdeck pods 20 120
+role kinderdeck pods 20 120 closed
   light soft 0.9
   use kinder 1 at 0.5 0.5
   use s_shelf 1
   use s_bunk 1
   fill s_bench s_shelf s_plant
-role wachquartier gangway 26 200
+role wachquartier gangway 26 200 closed
   light soft 0.8
   use vigil 1 at 0.5 0
   use s_bunk 2
@@ -90,7 +90,7 @@ role geraetedeck cargo 40 400
   use s_can 2
   use s_tally 1
   fill settlergear s_can s_rail s_work
-role saatkammer service 26 200
+role saatkammer service 26 200 closed
   light green 0.42
   use seedbank 1 at 0.5 0.5
   use s_green 2 at 0.5 0
@@ -99,7 +99,7 @@ role saatkammer service 26 200
   use s_shelf 2
   use s_scrub 1
   fill s_green s_shelf s_rail s_tank
-role schule station 26 200
+role schule station 26 200 closed
   light soft 1.05
   use teachboard 1 at 0.5 0
   use classroom 1 at 0.5 0.55
@@ -132,3 +132,9 @@ role wachhalle pods 200 999
   fill s_rail s_board sleepers
 role gang_arche pods,gangway,coldstore,clinic,cargo,service,station,hall,works 6 80 corridor
   fill s_rail s_board s_rail s_plant
+role decksgang station 6 200
+  light soft 0.75
+  use co_door 2
+  use co_door_child 2
+  use ark_plaque 1
+  fill co_rail settlergear co_door co_plant

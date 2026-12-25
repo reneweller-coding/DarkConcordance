@@ -19,7 +19,7 @@ bool Level::PieceFrame::kessel( const std::string &name, unsigned v )
                   Whitewash = { 182, 186, 190, 255 }, Teal = { 62, 116, 120, 255 }, Ochre = { 196, 150, 70, 255 },
                   Brick = { 150, 76, 60, 255 }, Coat = { 236, 190, 34, 255 }, Linen = { 214, 212, 200, 255 },
                   Leaf = { 74, 128, 66, 255 }, Tomato = { 206, 54, 40, 255 }, Night = { 30, 34, 44, 255 },
-                  Rust = { 124, 84, 62, 255 }, Skin = { 216, 168, 136, 255 };
+                  Rust = { 124, 84, 62, 255 };
     const Vector4 Window = { 5.0f, 3.2f, 1.3f, 0.0f }, Pale = { 0.9f, 1.6f, 2.6f, 0.0f },
                   Hum = { 1.0f, 3.6f, 4.6f, 0.0f }, Alert = { 5.0f, 0.5f, 0.2f, 0.0f };
     MeshBuilder  &metal = m_kit.m_metal, &enamel = m_kit.m_enamel, &cloth = m_kit.m_cloth, &rock = m_kit.m_rock;
@@ -365,10 +365,7 @@ bool Level::PieceFrame::kessel( const std::string &name, unsigned v )
         for ( int i = 0; i < 4; ++i )
             ball( cloth, i % 2 ? Night : Color{ 80, 90, 80, 255 }, 0.9f + 0.2f * i, 0.24f + 0.18f * ( i == 2 ),
                   0.7f - 0.12f * i, { 0.34f, 0.27f, 0.3f }, 0.3f, 8 );
-        soft( cloth, Coat, place( 2.55f, 0.4f, 0.55f ), 0.22f, 0.34f, 0.18f, 0.12f );
-        ball( cloth, Coat, 2.55f, 0.92f, 0.55f, { 0.2f, 0.2f, 0.2f }, 0.05f, 10 );
-        ball( enamel, Skin, 2.55f, 0.9f, 0.72f, { 0.11f, 0.12f, 0.06f } );
-        for ( float x : { 2.35f, 2.75f } ) soft( enamel, Coat, place( x, 0.1f, 0.62f ), 0.09f, 0.1f, 0.14f, 0.04f );
+        extra( Extra::PoseE::STAND, Coat, place( 2.55f, 0.0f, 0.6f, 0.2f ), 0.66f );
         const std::vector<std::vector<Vector3>> bike = {
             { { 2.05f, 0.4f, 1.1f }, { 2.55f, 0.95f, 1.05f }, { 3.1f, 0.5f, 1.0f } },
             { { 2.05f, 0.4f, 1.1f }, { 2.6f, 0.35f, 1.08f }, { 3.1f, 0.5f, 1.0f } },

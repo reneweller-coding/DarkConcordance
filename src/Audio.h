@@ -11,7 +11,9 @@
 
 #include <raylib.h>
 
+#include <map>
 #include <string>
+#include <vector>
 
 namespace spaceopera
 {
@@ -92,15 +94,62 @@ public:
      */
     void play( SfxE s, Vector3 at, Vector3 listener, float volume = 1.0f );
 
+    /** @brief What somebody speaks through (assets/voice/foes.txt). */
+    enum class MaskE : int
+    {
+        HELMET,     ///< a closed helmet (as recorded)
+        OPEN,       ///< nothing before the mouth
+        BREATHER,   ///< a gas mask: dull, hollow, with its breath
+        SUIT,       ///< a sealed pressure suit
+        SPEAKER,    ///< a loudspeaker on heavy armour
+        RADIO,      ///< only over the air
+        GLASS       ///< not quite there: a wavering voice that rings on
+    };
     /**
-     * @brief A person's cry (assets/sound/cry_<voice>_<pain|death>_<n>.ogg, made by tools/make_cries.py).
-     * @param[in] voice     whose: 0, 1 two men, 2 a woman, 3 a big one
+     * @brief Changes a recording as what is worn before the mouth changes it (as loud as before).
+     * @param[in,out] w    the recording
+     * @param[in]     mask what is worn
+     */
+    static void wear( Wave &w, MaskE mask );
+
+    /**
+     * @brief A person's cry (assets/sound/cry_<voice>_<pain|death>_<n>.ogg, made by tools/make_calls.py).
+     * @param[in] voice     whose: 0 .. CryVoices - 1 (tools/calls.json's a .. h)
      * @param[in] death     the last one, else of pain
      * @param[in] at        where
      * @param[in] listener  where the ears are
      * @param[in] volume    loudness 0..1
+     * @param[in] mask      what is worn before the mouth
+     * @param[in] pitch     1: as recorded
      */
-    void cry( int voice, bool death, Vector3 at, Vector3 listener, float volume = 1.0f );
+    void cry( int voice, bool death, Vector3 at, Vector3 listener, float volume, MaskE mask, float pitch );
+
+    /**
+     * @brief A creature's or a machine's own voice (assets/sound/foes/<name>_<n>.ogg, made by tools/make_beasts.py).
+     * @param[in] name      <kind>_<wake|strike|pain|death>
+     * @param[in] at        where
+     * @param[in] listener  where the ears are
+     * @param[in] volume    loudness 0..1
+     * @param[in] pitch     1: as recorded, below 1 for a bigger one
+     * @return false: there is no such recording
+     */
+    bool beast( const std::string &name, Vector3 at, Vector3 listener, float volume, float pitch );
+
+    /**
+     * @brief Something shouted in the fight, read from its file as it is wanted.
+     * @param[in] dir       the folder of the recordings
+     * @param[in] name      the file without its extension
+     * @param[in] at        where
+     * @param[in] listener  where the ears are
+     * @param[in] volume    loudness 0..1 (the voices' slider applies)
+     * @param[in] mask      what is worn before the mouth
+     * @param[in] pitch     1: as recorded
+     * @return how long it takes in seconds
+     */
+    float call( const std::string &dir, const std::string &name, Vector3 at, Vector3 listener, float volume, MaskE mask,
+                float pitch );
+    /** @brief Breaks off the last call (whoever shouted it has fallen). */
+    void stopCall();
 
     /** @brief Keeps the ambience running (call every frame). */
     void update();
@@ -122,18 +171,36 @@ public:
     float m_effectVolume = 1.0f;   ///< the effects' and the background's share
 
 private:
-    /** @brief Plays a sound at a place: fainter with the distance, left or right of the camera. */
     /// Writes one line of the notes: what sounds, as loud and as far to the side as place() would play it.
     void note( const char *name, Vector3 at, Vector3 listener, float volume ) const;
     static inline FILE *s_notes = nullptr;     ///< where the notes go (--raw), null without
     static inline float s_notesAt = 0.0f;      ///< the film's time in seconds
+    /** @brief Plays a sound at a place: fainter with the distance, left or right of the camera. */
     void place( Sound &snd, Vector3 at, Vector3 listener, float volume, float pitch );
 
-    static constexpr int CryVoices = 4;   ///< the persons' voices
-    static constexpr int CryTakes = 4;    ///< takes of each at most
-    /// [voice][pain, death][take]; the same take is not cut off while it still sounds.
-    Sound                m_cries[CryVoices][2][CryTakes] = {};
-    int                  m_nextCry[CryVoices][2] = {};
+    static constexpr int CryVoices = 8;   ///< the persons' voices
+    static constexpr int CryTakes = 6;    ///< takes of each at most
+    /** @brief One kind of sound of a creature: its takes, heard in turn. */
+    struct Beast
+    {
+        std::vector<Wave> m_takes;
+        unsigned          m_turn = 0;
+    };
+    void loadThroats();     ///< reads the cries
+    void unloadThroats();
+    /** @brief A recording as its kind of enemy sounds, in a slot of its own. */
+    void throat( const Wave &w, MaskE mask, Vector3 at, Vector3 listener, float volume, float pitch );
+    std::string          m_assets;            ///< the assets folder
+    static constexpr int Throats = 10;        ///< cries and creatures' voices that can sound at once
+    Sound                m_throats[Throats] = {};
+    int                  m_nextThroat = 0;
+    std::map<std::string, Beast> m_beasts;    ///< by name, read when first wanted
+    Wave                 m_cries[CryVoices][2][CryTakes] = {};     ///< [voice][pain, death][take]
+    int                  m_criedAt[CryVoices][2][CryTakes] = {};   ///< when each was heard last (counted in cries)
+    int                  m_criesHeard = 0;
+    static constexpr int Calls = 4;         ///< shouts that can sound at once
+    Sound                m_calls[Calls] = {};
+    int                  m_nextCall = 0;    ///< the slot after the last one's
     static constexpr int Voices = 6;   ///< copies of each effect that can play at once
     Sound                m_sounds[(int)SfxE::COUNT][Voices] = {};
     int                  m_next[(int)SfxE::COUNT] = {};

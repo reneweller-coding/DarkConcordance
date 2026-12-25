@@ -72,7 +72,7 @@ role stromverteilung works,server 26 200
   use s_console 1
   fill s_power s_rail s_board
   centre transformer
-role schichtleitung server,gangway 26 200
+role schichtleitung server,gangway 26 200 closed
   light cold 0.5
   use shiftdesk 1 at 0.5 0
   use s_plot 1 at 0.5 0.65

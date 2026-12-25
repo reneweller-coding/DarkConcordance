@@ -88,7 +88,7 @@ role wohnfracht cargo 60 400
   use ltdrawings 2
   fill ltbundles ltdrawings s_rail
 # Ilka's container: her nook at its end.
-role ilkasnische cargo 6 60
+role ilkasnische cargo 6 60 closed
   light soft 0.6
   use ltdrawings 1
 role lt_gang gangway,vault,pods,server,station,bridge,cargo 1 80 corridor

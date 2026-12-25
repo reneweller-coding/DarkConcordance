@@ -32,7 +32,7 @@ set drnoodle middle 6 4
   piece drnoodle 0 0
 set drlaundry middle 8 4
   piece drlaundry 0 0
-set drbed middle 8 4
+set drbed wall 4 2
   piece drbed 0 0
 set drkids middle 6 4
   piece drkids 0 0
@@ -70,7 +70,7 @@ role taucherposten service 26 200
   use drpoles 1
   fill drpoles s_suits s_work
   centre workisland
-role geraetekammer station 20 70
+role geraetekammer station 20 70 closed
   light amber 0.45
   use s_suits 2
   use s_shelf 1
@@ -87,7 +87,7 @@ role ladengasse deck 40 500
   use drbaskets 1
   fill drbaskets rack
   centre barrelrow
-role nudelkueche deck 26 200
+role nudelkueche deck 26 200 closed
   light amber 0.7
   use drnoodle 1 at 0.5 0.35
   use s_galley 1
@@ -95,7 +95,7 @@ role nudelkueche deck 26 200
   use s_cold 1
   fill s_galley s_cold
   centre cabintable
-role kiosk deck 20 70
+role kiosk deck 20 70 closed
   light amber 0.5
   use s_counter 1
   use drbaskets 1
@@ -111,15 +111,15 @@ role waschgasse deck 26 500
   use g_sacks 2
   fill s_basin g_sacks
   centre waiting_mid
-role wohnung service 26 200
+role wohnung service 26 200 closed
   light soft 0.7
-  use drbed 1 at 0.5 0.45
+  use drbed 1 at 0.45 0
   use s_galley 1 at 0.2 0
   use s_desk 1 at 0.8 0
   use s_lockers 1
   fill s_lockers s_desk curtain
   centre cabintable
-role kinderzimmer service 26 200
+role kinderzimmer service 26 200 closed
   light soft 0.75
   use drkids 1 at 0.5 0.4
   use s_bunk 1
@@ -127,7 +127,7 @@ role kinderzimmer service 26 200
   use lockers 1
   fill s_bunk g_shelf lockers
   centre armtable
-role waschraum service 20 70
+role waschraum service 20 70 closed
   light soft 0.45
   use s_basin 2
   use g_locker 1
@@ -150,7 +150,7 @@ role tauscherhalle exchanger 40 500
   use drice 2
   fill s_power s_pump
   centre manifold
-role kaltlager coldstore 26 200
+role kaltlager coldstore 26 200 closed
   light cold 0.9
   use drcrates 1 at 0.5 0.4
   use crates 2
@@ -176,7 +176,7 @@ role radwand works 26 200
   use barrels 1
   fill s_pump tank barrels
   centre manifold transformer
-role abschoepferlager gangway 20 70
+role abschoepferlager gangway 20 70 closed
   light red 0.3
   use s_arms 1
   use s_bunk 1
@@ -201,3 +201,11 @@ role pumpenhalle works 150 999
   centre transformer
 role gang_drowned deck,works,service,gangway,exchanger,coldstore,station 6 80 corridor
   fill s_rail s_board s_rail
+role wohngang service 6 200
+  light soft 0.8
+  use co_door_shoes 1
+  use co_door_child 1
+  use co_door 2
+  use co_door_green 1
+  use drluggage 1
+  fill co_rail drrings co_door co_rail drpipes

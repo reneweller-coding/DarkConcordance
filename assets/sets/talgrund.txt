@@ -75,7 +75,7 @@ role scheune yard 26 500
   use tgtoys 2
   use tgcrates 2
   fill tgtoys tgcrates
-role speicher yard 20 90
+role speicher yard 20 90 closed
   light amber 0.45
   use tgcrates 2
   use g_sacks 2

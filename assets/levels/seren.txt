@@ -56,7 +56,7 @@ bossmusic boss2
 npcafter rigcore bossdead
 autotalk rigcore
 
-genrooms      14
+genrooms      10
 genwealth     1
 genside       5
 gensize       12 18 10 15
@@ -70,8 +70,7 @@ gensection 3  sec.l6_pumpwerk
 genroom  pumpwerk works m 12x8+ @d
 genroom  saugfeld ice l =^  : lager cargo s 8x8+
 gensection 4  sec.l6_quelle
-genroom  heisse_quelle ice l
-genroom  wohnhuette pods m 12x10+  : kueche hall s
+genroom  heisse_quelle ice l : wohnhuette pods m 12x10+ : kueche hall s
 gensection 5  sec.l6_trocken
 genroom  trockenfeld ice l @e
 genroom  zwischenlager coldstore m 10x8+  + werkstatt works s

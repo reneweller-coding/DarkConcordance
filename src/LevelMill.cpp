@@ -17,7 +17,7 @@ bool Level::PieceFrame::mill( const std::string &name, unsigned v )
     const Color   Soot = { 52, 48, 46, 255 }, Brick = { 118, 70, 50, 255 }, Slag = { 74, 62, 56, 255 },
                   Rust = { 168, 82, 44, 255 }, Pale = { 208, 204, 192, 255 }, Slate = { 66, 70, 76, 255 },
                   Grey = { 128, 132, 134, 255 }, Shell = { 214, 206, 190, 255 }, Leaf = { 96, 158, 72, 255 },
-                  Suit = { 94, 104, 120, 255 }, Skin = { 196, 156, 128, 255 };
+                  Suit = { 94, 104, 120, 255 };
     const Vector4 Melt = { 8.0f, 3.2f, 0.7f, 0.0f }, Hot = { 6.4f, 1.9f, 0.3f, 0.0f },
                   Ember = { 3.2f, 0.6f, 0.1f, 0.0f }, Dull = { 1.1f, 0.16f, 0.04f, 0.0f },
                   Warm = { 4.6f, 3.2f, 1.7f, 0.0f };
@@ -47,7 +47,7 @@ bool Level::PieceFrame::mill( const std::string &name, unsigned v )
     // A person behind a pane, a cup in their hand: they look out and do nothing.
     auto watcher = [&]( float x, float z, Color k, float turn )
     {
-        someone( cloth, k, Skin, x, 0.0f, z, turn );
+        someone( k, x, 0.0f, z, turn );
         cyl( enamel, Pale, x + 0.26f, 1.02f, z + 0.16f, 0.04f, 0.1f, 10 );
     };
 
@@ -395,7 +395,7 @@ bool Level::PieceFrame::mill( const std::string &name, unsigned v )
             else
             {
                 watcher( x - 0.12f, 0.6f, i % 2 ? Suit : Color{ 146, 92, 76, 255 }, 0.25f * ( rnd( i ) - 0.5f ) );
-                if ( i % 2 == 0 ) someone( cloth, Color{ 176, 160, 132, 255 }, Skin, x + 0.48f, 0.0f, 0.42f, -0.3f );
+                if ( i % 2 == 0 ) someone( Color{ 176, 160, 132, 255 }, x + 0.48f, 0.0f, 0.42f, -0.3f );
             }
             // Planters under every other window.
             if ( i % 2 )

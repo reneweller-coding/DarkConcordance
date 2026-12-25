@@ -1,0 +1,20 @@
+# How each kind of human enemy sounds (src/GameCalls.cpp, tools/make_calls.py): kind, its voices (tools/calls.json;
+# two of a kind side by side never share one), what it speaks through (helmet, open, breather, suit, speaker, radio,
+# glass) and its pitch. Its own words are the <what>.<kind> of tools/calls.json.
+baton         ag   helmet    1.00
+gunner        ce   helmet    1.00
+shield        be   suit      0.96
+heavy         dh   speaker   0.95
+shocker       fg   helmet    1.05
+flamer        bg   breather  0.95
+sniper        cf   radio     0.98
+balloon       af   open      1.06
+cutter        ab   breather  1.03
+driver        eb   speaker   1.02
+pledged       afg  open      1.02
+medic         cg   open      1.00
+loader        dh   open      1.05
+sealer        gb   suit      1.03
+spotter       fe   radio     1.03
+domer         gc   suit      0.99
+rigger        ba   helmet    1.06

@@ -135,7 +135,7 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
             const float x = s * 5.1f;
             soft( enamel, Snow, place( x, 0.6f, 0.3f ), 0.8f, 0.6f, 0.55f, 0.08f );
             soft( enamel, Sky, place( x, 1.22f, 0.6f ), 0.88f, 0.05f, 0.34f, 0.02f );
-            someone( cloth, Rose, Skin, x, 0.0f, -0.05f );
+            someone( Rose, x, 0.0f, -0.05f );
             for ( float dx : { -0.74f, 0.74f } ) cyl( metal, Steel, x + dx, 1.2f, -0.2f, 0.045f, 1.45f, 8 );
             for ( int i = 0; i < 8; ++i )
                 box( enamel, i % 2 ? Rose : Snow, place( x - 0.81f + i * 0.232f, 2.7f, 0.25f, 0.0f, 0.3f ), 0.116f,
@@ -206,7 +206,7 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
         for ( float s : { -0.3f, 0.3f } )
             pipe( cloth, Snow, { { -1.55f + s, 2.6f, 0.9f }, { -1.55f + s, 0.75f, 1.45f } }, 0.018f );
         soft( enamel, Rose, place( -1.55f, 0.72f, 1.45f ), 0.34f, 0.03f, 0.14f, 0.02f );
-        someone( cloth, Sky, Skin, -1.55f, 0.75f, 1.45f, 0.0f, true );
+        someone( Sky, -1.55f, 0.75f, 1.45f, 0.0f, true );
         for ( int i = 0; i < 20; ++i )
             box( enamel, i % 2 ? Rose : Snow,
                  place( 2.3f * cosf( i * 2.4f ) * ( 0.5f + 0.5f * rnd( i ) ), 0.015f,
@@ -246,7 +246,7 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
             box( metal, Night, place( x, 1.34f, 0.5f, 0.0f, -0.5f ), 0.24f, 0.17f, 0.012f );
             box( enamel, Snow, place( x, 1.35f, 0.52f, 0.0f, -0.5f ), 0.18f, 0.12f, 0.004f );
         }
-        someone( cloth, Plum, Skin, 0.55f, 0.4f, -0.45f );
+        someone( Plum, 0.55f, 0.4f, -0.45f );
         hoop( metal, Sun, 0.85f, 1.35f, -0.2f, 0.22f, 0.0f, 2.0f * PI, 0.06f );
         for ( int i = 0; i < 4; ++i )
         {
@@ -324,7 +324,7 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
             for ( float z : { -1.8f, -0.9f, 0.0f } ) cyl( metal, Steel, x, 4.5f, z, 0.025f, 0.7f, 6 );
             pipe( metal, Steel, { { x, 5.2f, -1.8f }, { x, 5.2f, 0.0f } }, 0.03f );
         }
-        someone( cloth, Sky, Skin, 0.0f, 4.56f, 1.45f );
+        someone( Sky, 0.0f, 4.56f, 1.45f );
         for ( float s : { -0.3f, 0.3f } ) cyl( metal, Steel, s, 0.0f, 0.02f, 0.035f, 4.5f, 8 );
         for ( int i = 0; i < 14; ++i ) rod( metal, Steel, 0.0f, 0.3f + i * 0.31f, 0.02f, 0.022f, 0.6f, 8 );
         cyl( metal, Steel, 0.8f, 4.5f, -1.6f, 0.03f, 1.3f, 8 );
@@ -443,7 +443,7 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
             drum( enamel, Snow, x, 1.45f, -0.62f, 0.78f, 0.03f, 0.0f, 30 );
             drum( enamel, Blood, x, 1.45f, -0.59f, 0.56f, 0.03f, 0.0f, 30 );
             drum( enamel, Snow, x, 1.45f, -0.56f, 0.34f, 0.03f, 0.0f, 30 );
-            someone( cloth, i == 1 ? Sun : i == 2 ? Plum : Leaf, Skin, x, 0.12f, -0.3f );
+            someone( i == 1 ? Sun : i == 2 ? Plum : Leaf, x, 0.12f, -0.3f );
             soft( metal, Dark, place( x, 0.08f, -0.3f ), 0.36f, 0.08f, 0.3f, 0.03f );
             glow( x, 2.55f, -0.55f, { 0.12f, 0.06f, 0.06f }, i == 1 ? Pink : Warm );
         }
@@ -849,8 +849,8 @@ bool Level::PieceFrame::gardens( const std::string &name, unsigned v )
         cyl( enamel, Snow, -0.3f, 0.04f, -0.2f, 0.2f, 0.12f, 20 );
         cyl( enamel, Rose, -0.3f, 0.16f, -0.2f, 0.15f, 0.07f, 20 );
         for ( int i = 0; i < 3; ++i ) cyl( enamel, Sky, -0.1f + i * 0.14f, 0.04f, 0.12f * ( i % 2 ), 0.035f, 0.13f, 8 );
-        someone( cloth, v % 2 ? Plum : Leaf, Skin, -0.45f, 0.04f, 0.4f, 2.4f, true );
-        if ( v % 2 ) someone( cloth, Snow, Skin, 0.55f, 0.04f, 0.3f, -2.2f, true );
+        someone( v % 2 ? Plum : Leaf, -0.45f, 0.04f, 0.4f, 2.4f, true );
+        if ( v % 2 ) someone( Snow, 0.55f, 0.04f, 0.3f, -2.2f, true );
         block( 0.0f, 0.0f, 0.95f );
     }
     else if ( name == "sgflowers" )

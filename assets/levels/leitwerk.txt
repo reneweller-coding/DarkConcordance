@@ -39,7 +39,7 @@ talkmusic ysolde
 npcafter ysolde bossdead
 autotalk ysolde
 
-genrooms      17
+genrooms      12
 genwealth     2
 genside       6
 gensize       12 18 10 14
@@ -53,9 +53,8 @@ gensection 3  sec.l24_gestell41
 genroom  gestellhalle server l @c  + ersatzteile station s
 genroom  kernwerkstatt server m  + kernlager server s 10x6+
 gensection 4  sec.l24_schicht
-genroom  verbindung gangway g  : ausruestung station s ?0.6
-genroom  stromverteilung works m  + bordwerkstatt station s
-genroom  schichtleitung server m
+genroom  verbindung gangway g : ausruestung station s ?0.6 : schichtleitung server m
+genroom  stromverteilung works m + bordwerkstatt station s
 gensection 5  sec.l24_einwahl
 genroom  wiegenkammer server m
 genroom  einwahl server m 10x10+  : kaeltezentrale cryo s 10x10+ ?0.6

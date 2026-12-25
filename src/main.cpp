@@ -133,6 +133,7 @@ struct Options
     int                      m_heroLevel = 0;   ///< tests: the hero's level at the start
     float                    m_trace = 0.0f;    ///< tests: log the run's state every so many seconds
     float                    m_clip = 0.0f;     ///< with --shot: the warm-up's last seconds as pictures (15 a second)
+    std::string              m_sounds;          ///< with --shot: a list of all that was heard on the way, line by line
     std::string              m_raw;             ///< with --clip: the pictures as raw RGBA into this file (a pipe to ffmpeg)
     int                      m_every = 1;       ///< with --raw: every n-th of the 60 frames a second
     bool                     m_noHud = false;   ///< no gauges and texts over the picture (for films)
@@ -187,6 +188,8 @@ Options parse( int argc, char **argv )
             o.m_autoplay = true;
         else if ( a == "--report" )
             o.m_report = true;
+        else if ( a == "--sounds" )
+            o.m_sounds = next();
         else if ( a == "--mute" )
             o.m_mute = true;
         else if ( a == "--silent" )
@@ -1597,6 +1600,7 @@ int runGame( const Options &o, Gfx &gfx )
     game->m_camYaw = o.m_camYaw * DEG2RAD;
     if ( o.m_camRise > 0.0f ) game->m_camRise = o.m_camRise;
     if ( o.m_hasAt ) game->putHero( o.m_x, o.m_z, o.m_face );
+    if ( o.m_hasAt && !o.m_shot.empty() ) game->skipIntro();   // (a test's picture of a spot: no card over it)
     if ( o.m_lineup ) game->lineup();
     if ( o.m_parade ) game->parade();
     if ( !o.m_hunt.empty() ) game->hunt( o.m_hunt );
@@ -1667,7 +1671,7 @@ int runGame( const Options &o, Gfx &gfx )
             for ( int i = 0; i < (int)( o.m_warm * 60.0f ) && !game->finished() && !game->fallen(); ++i )
             {
                 GameInput in;
-                game->update( dt, in );
+            game->update( dt, in );
                 game->takeStings();
                 if ( o.m_trace > 0.0f && i % std::max( 1, (int)( o.m_trace * 60.0f ) ) == 0 )
                     TraceLog( LOG_WARNING, "TRACE: %s %s", Path[k], game->report().c_str() );
@@ -1701,6 +1705,7 @@ int runGame( const Options &o, Gfx &gfx )
         // The film's sound: a list beside the last picture, its time counted from the first frame filmed.
         FILE       *notes = raw ? fopen( ( o.m_shot + ".sound.txt" ).c_str(), "w" ) : nullptr;
         std::string noted;   // the music's last line in it
+        FILE *heard = o.m_sounds.empty() ? nullptr : fopen( o.m_sounds.c_str(), "w" );
         for ( int i = 0; i < frames && !( o.m_report && game->finished() ); ++i )
         {
             GameInput in;
@@ -1713,6 +1718,7 @@ int runGame( const Options &o, Gfx &gfx )
                 Audio::notesAt( ( i - from ) * dt );
                 Audio::notes( i >= from ? notes : nullptr );
             }
+            if ( heard ) Audio::notesAt( i * dt ), Audio::notes( heard );
             game->update( dt, in );
             if ( raw && i >= frames - (int)( o.m_clip * 60.0f ) && i % o.m_every == 0 )
             {
@@ -1747,6 +1753,7 @@ int runGame( const Options &o, Gfx &gfx )
         if ( raw ) fclose( raw ), UnloadRenderTexture( rawTarget );
         Audio::notes( nullptr );
         if ( notes ) fclose( notes );
+        if ( heard ) Audio::notes( nullptr ), fclose( heard );
         if ( o.m_report ) TraceLog( LOG_WARNING, "RUN: %s", game->report().c_str() );
         if ( !o.m_talk.empty() || o.m_shop ) game->openForPicture( o.m_talk, o.m_shop );
         if ( o.m_bench > 0 ) bench( gfx, o.m_bench, o, draw );

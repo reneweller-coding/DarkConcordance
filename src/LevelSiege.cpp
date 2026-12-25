@@ -16,7 +16,7 @@ bool Level::PieceFrame::siege( const std::string &name, unsigned v )
 {
     const Color   Foil = { 196, 200, 204, 255 }, Foam = { 214, 122, 50, 255 }, Char = { 30, 27, 26, 255 },
                   Red_ = { 176, 58, 44, 255 }, Teal = { 66, 122, 126, 255 }, Linen = { 222, 220, 210, 255 },
-                  Olive = { 112, 118, 78, 255 }, Skin = { 192, 150, 120, 255 }, White = { 226, 230, 230, 255 },
+                  Olive = { 112, 118, 78, 255 }, White = { 226, 230, 230, 255 },
                   Slate = { 70, 80, 92, 255 }, Mustard = { 206, 160, 74, 255 };
     const Vector4 Ember = { 6.0f, 1.8f, 0.35f, 0.0f }, Warm = { 5.0f, 3.2f, 1.4f, 0.0f },
                   Bright = { 5.6f, 6.0f, 6.2f, 0.0f };
@@ -197,9 +197,8 @@ bool Level::PieceFrame::siege( const std::string &name, unsigned v )
             soft( cloth, Linen, place( x, 0.52f, 0.32f ), 0.27f, 0.06f, 0.16f, 0.05f );
             if ( ( v + k ) % 3u != 0u )
             {
-                ball( cloth, Skin, x, 0.62f, 0.34f, { 0.1f, 0.1f, 0.12f } );
-                box( cloth, White, place( x, 0.66f, 0.3f ), 0.105f, 0.05f, 0.06f );
-                soft( cloth, k ? Red_ : Slate, place( x, 0.58f, 1.12f ), 0.33f, 0.12f, 0.66f, 0.1f );
+                extra( Extra::PoseE::LIE, Olive, place( x, 0.6f, 1.06f, PI ) );
+                soft( cloth, k ? Red_ : Slate, place( x, 0.6f, 1.36f ), 0.35f, 0.14f, 0.6f, 0.12f );
             }
             else
                 soft( cloth, Slate, place( x, 0.49f, 1.62f ), 0.34f, 0.06f, 0.2f, 0.04f );

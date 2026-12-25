@@ -183,9 +183,8 @@ bool Level::PieceFrame::hub( const std::string &name, unsigned v )
             box( metal, Iron, place( x, 0.75f, 0.1f ), 0.42f, 0.3f, 0.025f );
         }
         // Someone is in the left one.
-        soft( cloth, Felt[v % 4], place( -0.98f, 0.66f, 1.2f ), 0.25f, 0.13f, 0.62f, 0.11f );
-        ball( enamel, { 176, 132, 104, 255 }, -0.98f, 0.72f, 0.4f, { 0.12f, 0.12f, 0.13f } );
-        ball( cloth, { 60, 46, 38, 255 }, -0.98f, 0.75f, 0.35f, { 0.135f, 0.12f, 0.12f } );
+        extra( Extra::PoseE::LIE, White, place( -0.98f, 0.65f, 1.08f, PI ) );
+        soft( cloth, Felt[v % 4], place( -0.98f, 0.66f, 1.4f ), 0.36f, 0.14f, 0.56f, 0.12f );
         // The scanner on the rail: an arch above the bed that needs it.
         box( enamel, White, place( -0.98f, 2.2f, 1.0f ), 0.16f, 0.14f, 0.2f );
         hoop( enamel, White, -0.98f, 0.95f, 0.95f, 0.66f, 0.1f, PI - 0.1f, 0.075f );

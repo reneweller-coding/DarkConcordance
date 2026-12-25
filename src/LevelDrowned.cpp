@@ -18,7 +18,7 @@ bool Level::PieceFrame::drowned( const std::string &name, unsigned v )
     const Color   Teal = { 42, 128, 128, 255 }, Deep = { 22, 74, 82, 255 }, Foam = { 150, 206, 200, 255 },
                   Pale = { 196, 206, 198, 255 }, Slate = { 66, 78, 84, 255 }, Rust = { 128, 90, 66, 255 },
                   Ochre = { 204, 154, 74, 255 }, Signal = { 214, 110, 48, 255 }, Blue = { 62, 100, 132, 255 },
-                  Linen = { 214, 218, 206, 255 }, Brick = { 168, 60, 50, 255 }, Skin = { 148, 170, 160, 255 },
+                  Linen = { 214, 218, 206, 255 }, Brick = { 168, 60, 50, 255 },
                   Ice = { 188, 220, 232, 255 };
     const Vector4 Glint = { 0.9f, 3.0f, 2.8f, 0.0f }, Warm = { 4.6f, 3.0f, 1.2f, 0.0f },
                   Frost = { 1.4f, 3.4f, 4.6f, 0.0f }, Go = { 0.4f, 3.4f, 1.2f, 0.0f };
@@ -51,23 +51,9 @@ bool Level::PieceFrame::drowned( const std::string &name, unsigned v )
         arc( enamel, Foam, x, y, z, r * 1.08f, 0.6f, 3.6f, 0.012f );
         glow( x - r * 0.3f, y + r * 0.4f, z + r * 0.6f, { 0.03f, 0.03f, 0.01f }, Glint );
     };
-    // Someone who drowned, adrift on their back: a coat, pale hands, hair.
+    // Someone who drowned, adrift on their back.
     auto drifter = [&]( float x, float y, float z, float spin, Color coat )
-    {
-        const Matrix m = place( x, y, z, spin, -0.28f );
-        soft( cloth, coat, m, 0.22f, 0.11f, 0.36f, 0.07f );
-        soft( cloth, Slate, by( m, 0.0f, -0.02f, -0.62f, 0.12f ), 0.16f, 0.08f, 0.34f, 0.05f );
-        for ( float s : { -1.0f, 1.0f } )
-        {
-            soft( cloth, coat, by( m, s * 0.34f, 0.06f, 0.12f, s * 0.35f ), 0.18f, 0.045f, 0.06f, 0.03f );
-            soft( cloth, Skin, by( m, s * 0.56f, 0.13f, 0.16f, s * 0.35f ), 0.06f, 0.035f, 0.05f, 0.025f );
-        }
-        const Vector3 head = Vector3Transform( { 0.0f, 0.06f, 0.52f }, m );
-        enamel.m_color = tone( enamel, Skin );
-        enamel.blob( MatrixTranslate( head.x, head.y, head.z ), { 0.14f, 0.15f, 0.14f }, 0.0f, m_seed, 8 );
-        cloth.m_color = { 46, 38, 34, 255 };
-        cloth.blob( MatrixTranslate( head.x, head.y + 0.05f, head.z ), { 0.17f, 0.12f, 0.17f }, 0.15f, m_seed + 3, 8 );
-    };
+    { extra( Extra::PoseE::DRIFT, coat, place( x, y, z, spin, -0.28f ) ); };
     // Lines on a wall where the water stood: a band of colour and its date ticks.
     auto marks = [&]( float x, float z, float hw, const float *heights, int n )
     {
@@ -345,58 +331,73 @@ bool Level::PieceFrame::drowned( const std::string &name, unsigned v )
     }
     else if ( name == "drbed" )
     {
-        // The bed has lifted off its bolts and turns; blanket, pillows, the lamp; someone who did not wake.
-        box( metal, Dark, place( -0.6f, 0.03f, -0.5f ), 0.22f, 0.03f, 0.22f );
-        box( metal, Dark, place( 0.6f, 0.03f, -0.5f ), 0.22f, 0.03f, 0.22f );
-        const Matrix m =
-            MatrixMultiply( MatrixScale( 1.28f, 1.28f, 1.28f ), place( 0.0f, 0.95f, 0.0f, 0.35f, -0.22f ) );
-        soft( metal, Iron, m, 1.25f, 0.07f, 0.72f, 0.04f );
-        for ( float x : { -1.2f, 1.2f } )
-            for ( float z : { -0.66f, 0.66f } ) box( metal, Steel, by( m, x, -0.2f, z ), 0.045f, 0.2f, 0.045f );
-        soft( metal, Steel, by( m, -1.28f, 0.32f, 0.0f ), 0.05f, 0.34f, 0.72f, 0.04f );
-        soft( cloth, Linen, by( m, 0.0f, 0.16f, 0.0f ), 1.14f, 0.1f, 0.66f, 0.07f );
-        soft( cloth, Brick, by( m, 0.36f, 0.34f, 0.0f, 0.14f ), 0.86f, 0.09f, 0.76f, 0.07f );
-        soft( cloth, Brick, by( m, 1.2f, 0.56f, 0.3f, 0.7f ), 0.32f, 0.05f, 0.34f, 0.04f );
-        soft( cloth, Pale, by( m, -0.85f, 0.45f, -0.1f, -0.25f ), 0.26f, 0.09f, 0.34f, 0.09f );
-        drifter( -0.05f, 2.05f, -0.35f, 1.3f, Color{ 110, 84, 100, 255 } );
-        // The lamp by the bed, lit, floating away; a slipper; a cup.
-        const Matrix lamp = place( 1.5f, 1.55f, -0.55f, 0.5f, 0.55f );
-        metal.m_color = Dark;
-        metal.cylinder( lamp, 0.11f, 0.05f, 12 );
-        metal.cylinder( lamp, 0.02f, 0.42f, 8 );
-        enamel.m_color = tone( enamel, Ochre );
-        enamel.lathe( by( lamp, 0.0f, 0.38f, 0.0f ), { { 0.24f, 0.0f }, { 0.12f, 0.24f } }, 18 );
-        glow( 1.5f, 1.92f, -0.55f, { 0.08f, 0.05f, 0.08f }, Warm );
-        light( 1.4f, 2.2f, -0.4f, "amber", 4.4f, 5.5f, 0.2f );
-        soft( cloth, Brick, place( -1.5f, 1.3f, 0.7f, 0.9f, 0.7f ), 0.09f, 0.05f, 0.18f, 0.04f );
-        cyl( enamel, Pale, -1.2f, 2.0f, 0.2f, 0.07f, 0.11f, 12 );
-        // What the flat lost with it: the wardrobe tipped against the air, the table with its chairs gone up, shoes.
-        const Matrix robe = place( -2.6f, 0.95f, -0.45f, 0.5f, 0.0f );
-        soft( enamel, Slate, by( robe, 0.0f, 0.0f, 0.0f, 0.42f ), 0.5f, 0.9f, 0.34f, 0.05f );
-        soft( enamel, Pale, by( robe, 0.32f, 0.04f, 0.4f, 0.42f ), 0.22f, 0.78f, 0.03f, 0.02f );
-        const Matrix top = place( 2.55f, 0.75f, 0.35f, -0.4f, 0.5f );
-        soft( enamel, Ochre, top, 0.75f, 0.05f, 0.5f, 0.03f );
-        for ( float x : { -0.62f, 0.62f } )
-            for ( float z : { -0.38f, 0.38f } ) box( metal, Iron, by( top, x, -0.32f, z ), 0.035f, 0.3f, 0.035f );
-        for ( int i = 0; i < 2; ++i )
+        // The berth is built into the wall, as everybody's here: a tray with drawers under it, a leeboard, a reading
+        // lamp, lockers over it, a net to hold one when the spin falters. It did not hold: what was loose has risen out
+        // of it, the mattress, the blanket, the pillow, and somebody who did not wake.
+        const Color case_ = Hull;
+        soft( enamel, case_, place( -0.75f, 0.24f, 0.52f ), 1.25f, 0.24f, 0.5f, 0.03f );
+        for ( float x : { -1.38f, -0.75f, -0.12f } )
         {
-            const Matrix c = place( 1.9f + i * 1.25f, 0.55f + i * 0.9f, 1.25f - i * 0.4f, 1.3f * i, 0.8f - 1.5f * i );
-            soft( enamel, Teal, c, 0.22f, 0.03f, 0.22f, 0.015f );
-            soft( enamel, Teal, by( c, 0.0f, 0.25f, -0.21f ), 0.22f, 0.24f, 0.025f, 0.015f );
+            box( enamel, Slate, place( x, 0.24f, 1.025f ), 0.28f, 0.16f, 0.012f );
+            soft( metal, Steel, place( x, 0.32f, 1.045f ), 0.09f, 0.014f, 0.014f, 0.01f );
         }
-        for ( int i = 0; i < 5; ++i )
-            soft( cloth, i % 2 ? Black : Signal,
-                  place( -2.2f + i * 0.35f, 0.1f + 0.5f * rnd( i + 33 ), 1.3f, i * 1.1f, 0.4f ), 0.07f, 0.05f, 0.16f,
-                  0.03f );
-        pool( -2.4f, 0.4f, 0.9f, 0.8f );
-        pool( 2.5f, 0.6f, 0.9f, 0.9f );
-        block( -2.6f, -0.45f, 0.65f );
-        block( 2.55f, 0.35f, 0.8f );
-        pool( 0.0f, 0.0f, 1.95f, 1.6f );
-        ripple( 0.0f, 0.2f, 0.7f );
-        blob( -1.4f, 2.3f, -0.8f, 0.3f );
-        light( -1.2f, 1.6f, 1.4f, "cold", 3.0f, 5.0f );
-        for ( float x : { -1.0f, 0.0f, 1.0f } ) block( x, 0.0f, 0.75f );
+        box( metal, Dark, place( -0.75f, 0.495f, 0.5f ), 1.14f, 0.015f, 0.44f );
+        for ( int i = 0; i < 5; ++i ) box( metal, Iron, place( -1.65f + i * 0.45f, 0.515f, 0.5f ), 0.03f, 0.012f, 0.43f );
+        soft( metal, Steel, place( -0.75f, 0.6f, 1.0f ), 1.2f, 0.09f, 0.025f, 0.02f );
+        for ( float x : { -2.0f, 0.5f } ) soft( enamel, case_, place( x, 1.1f, 0.4f ), 0.05f, 1.1f, 0.4f, 0.03f );
+        box( cloth, Teal, place( -0.75f, 1.12f, 0.03f ), 1.2f, 0.56f, 0.03f );
+        soft( enamel, case_, place( -0.75f, 1.98f, 0.2f ), 1.25f, 0.22f, 0.2f, 0.03f );
+        for ( float x : { -1.38f, -0.12f } ) box( enamel, Slate, place( x, 1.98f, 0.405f ), 0.29f, 0.17f, 0.01f );
+        // (The middle locker has sprung open.)
+        box( metal, Dark, place( -0.75f, 1.98f, 0.402f ), 0.29f, 0.17f, 0.004f );
+        box( enamel, Slate, place( -0.75f, 2.2f, 0.55f, 0.0f, -1.2f ), 0.29f, 0.17f, 0.01f );
+        glow( -1.62f, 1.7f, 0.2f, { 0.12f, 0.02f, 0.05f }, Warm );
+        light( -1.5f, 1.45f, 0.7f, "amber", 3.4f, 4.2f, 0.2f );
+        // The net on its rail, torn from the lower corner; its cords reach after them.
+        pipe( metal, Orange, { { -1.95f, 1.72f, 0.82f }, { 0.45f, 1.72f, 0.82f } }, 0.018f );
+        for ( int i = 0; i < 9; ++i )
+        {
+            const float x = -1.9f + i * 0.28f, out = 0.06f + 0.075f * i;
+            pipe( cloth, Ochre,
+                  { { x, 1.71f, 0.82f },
+                    { x + 0.02f * i, 1.42f + 0.03f * i, 0.84f + out },
+                    { x + 0.045f * i, 1.2f + 0.085f * i, 0.86f + 1.5f * out } },
+                  0.011f );
+        }
+        for ( int k = 1; k < 4; ++k )
+        {
+            std::vector<Vector3> cord;
+            for ( int i = 0; i < 9; ++i )
+            {
+                const float t = k / 3.0f, x = -1.9f + i * 0.28f, out = 0.06f + 0.075f * i;
+                cord.push_back( { x + 0.045f * i * t, 1.71f + ( 0.085f * i - 0.51f ) * t, 0.82f + ( 0.04f + 1.5f * out ) * t } );
+            }
+            pipe( cloth, Ochre, cord, 0.011f );
+        }
+        // What has risen.
+        const Matrix m = place( -0.9f, 0.98f, 0.86f, 0.12f, 0.3f );
+        soft( cloth, Linen, m, 1.02f, 0.07f, 0.4f, 0.06f );
+        for ( int i = 0; i < 4; ++i ) box( cloth, Pale, by( m, -0.75f + i * 0.5f, 0.072f, 0.0f ), 0.012f, 0.004f, 0.38f );
+        soft( cloth, Brick, place( -0.15f, 1.32f, 1.2f, 0.5f, 0.5f ), 0.42f, 0.035f, 0.5f, 0.03f );
+        soft( cloth, Brick, place( 0.26f, 1.54f, 1.42f, 0.8f, 0.05f ), 0.36f, 0.035f, 0.42f, 0.03f );
+        soft( cloth, Pale, place( -1.6f, 1.5f, 1.25f, 0.6f, -0.5f ), 0.27f, 0.08f, 0.19f, 0.075f );
+        drifter( -0.75f, 1.95f, 1.5f, 1.35f - PI, Color{ 150, 112, 134, 255 } );   // the head still over the pillow's end
+        // Beside it the wardrobe, built in as well, its door swung out and the clothes on their way; the folding table
+        // with its clips, and what they did not hold.
+        soft( enamel, case_, place( 1.05f, 1.1f, 0.3f ), 0.48f, 1.1f, 0.3f, 0.03f );
+        box( metal, Dark, place( 1.05f, 1.12f, 0.602f ), 0.42f, 0.98f, 0.006f );
+        soft( enamel, Slate, place( 1.5f, 1.12f, 0.98f, 1.25f ), 0.42f, 0.98f, 0.02f, 0.015f );
+        for ( int i = 0; i < 4; ++i )
+            soft( cloth, i == 0 ? Teal : i == 1 ? Ochre : i == 2 ? Slate : Pale,
+                  place( 0.82f + 0.17f * i, 1.2f + 0.3f * i, 0.66f + 0.22f * i, 0.5f * i, 0.35f * i - 0.3f ), 0.23f, 0.3f, 0.035f, 0.03f );
+        for ( int i = 0; i < 2; ++i )
+            soft( cloth, Brick, place( -0.3f + 0.5f * i, 0.25f + 0.2f * i, 1.62f, 0.9f - i, 0.5f ), 0.06f, 0.05f, 0.15f, 0.035f );
+        cyl( enamel, Pale, 0.5f, 1.05f, 1.75f, 0.05f, 0.1f, 12 );
+        pool( -0.6f, 1.6f, 1.2f, 0.5f );
+        blob( 0.95f, 2.25f, 1.6f, 0.16f );
+        blob( -1.75f, 2.1f, 1.7f, 0.1f );
+        light( 0.8f, 1.6f, 1.6f, "cold", 1.8f, 4.0f );
+        for ( float x : { -1.5f, -0.4f, 1.0f } ) block( x, 0.45f, 0.55f );
     }
     else if ( name == "drkids" )
     {

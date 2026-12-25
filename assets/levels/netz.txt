@@ -54,6 +54,7 @@ genwealth     2
 genside       5
 gensize       12 18 10 14
 gensection 1  sec.l25_kantine lamp amber 0.7
+# passage: a memory of rooms, one after the other as one remembers them
 genroom  erinnerte_kantine hall m 12x8+
 genroom  ausgabetheke hall m 14x8+  + vorratsraum hall k
 gensection 2  sec.l25_klasse lamp green 0.45

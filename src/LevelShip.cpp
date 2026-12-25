@@ -44,31 +44,9 @@ void Level::PieceFrame::desk( float x, float z, float spin, float hw, unsigned f
         show( board( first + i ), top, -hw + 0.05f + each * ( 2 * i + 1 ), each - 0.03f, 0.36f, 0.046f, true );
 }
 
-void Level::PieceFrame::someone( MeshBuilder &b, Color k, Color skin, float x, float y, float z, float spin, bool sit )
+void Level::PieceFrame::someone( Color coat, float x, float y, float z, float spin, bool sit )
 {
-    const float  hip = sit ? 0.06f : 0.86f, size = 0.94f + 0.1f * rnd( (unsigned)( ( x + 9.0f ) * 7.0f + z * 13.0f ) );
-    const Matrix base = place( x, y, z, spin );
-    auto         in = [&]( float px, float py, float pz, float lean = 0.0f )
-    { return MatrixMultiply( MatrixMultiply( MatrixRotateX( lean ), MatrixTranslate( px, py * size, pz ) ), base ); };
-    soft( b, k, in( 0.0f, hip + 0.32f, 0.0f, 0.05f ), 0.19f, 0.32f * size, 0.115f, 0.09f );
-    soft( b, k, in( 0.0f, hip + 0.54f, 0.0f ), 0.23f, 0.09f, 0.11f, 0.08f );
-    b.m_color = tone( b, skin );
-    b.blob( in( 0.0f, hip + 0.8f, 0.02f ), { 0.1f, 0.13f, 0.115f }, 0.0f, m_seed, 8 );
-    for ( float s : { -1.0f, 1.0f } )
-    {
-        soft( b, k, in( s * 0.25f, hip + 0.32f, sit ? 0.08f : 0.0f, sit ? -0.5f : 0.0f ), 0.055f, 0.27f * size, 0.06f,
-              0.05f );
-        b.m_color = tone( b, skin );
-        b.blob( in( s * 0.25f, hip + ( sit ? 0.12f : 0.0f ), sit ? 0.26f : 0.02f ), { 0.05f, 0.07f, 0.05f }, 0.0f,
-                m_seed, 5 );
-        if ( sit )
-        {
-            soft( b, k, in( s * 0.11f, hip + 0.02f, 0.24f ), 0.08f, 0.08f, 0.26f, 0.07f );
-            soft( b, k, in( s * 0.11f, hip - 0.24f, 0.46f ), 0.07f, 0.24f, 0.07f, 0.06f );
-        }
-        else
-            soft( b, k, in( s * 0.1f, 0.43f, 0.0f ), 0.085f, 0.43f * size, 0.09f, 0.07f );
-    }
+    extra( sit ? Extra::PoseE::SIT : Extra::PoseE::STAND, coat, place( x, y, z, spin ) );
 }
 
 bool Level::PieceFrame::ship( const std::string &name, unsigned v )
@@ -533,6 +511,75 @@ bool Level::PieceFrame::ship( const std::string &name, unsigned v )
         light( 0.0f, 1.6f, 0.7f, "soft", 1.8f, 3.2f );
         block( -0.45f, 0.32f, 0.45f );
         block( 0.45f, 0.32f, 0.45f );
+    }
+    else if ( name == "cabindoor" )
+    {
+        // Somebody's front door on a corridor: a sliding hatch in its frame with a number and a name, the lamp that
+        // says whether they are in, and what they keep before it (1: shoes, 2: a child's drawings, 3: a pot of green).
+        const Color leaf = v % 4 == 1   ? Color{ 118, 138, 140, 255 }
+                           : v % 4 == 2 ? Color{ 156, 132, 92, 255 }
+                           : v % 4 == 3 ? Color{ 104, 128, 108, 255 }
+                                        : Color{ 134, 122, 116, 255 };
+        box( m_kit.m_metal, Dark, place( 0.0f, 1.08f, 0.03f ), 0.6f, 1.08f, 0.03f );
+        for ( float x : { -0.6f, 0.6f } ) soft( m_kit.m_metal, Iron, place( x, 1.1f, 0.07f ), 0.07f, 1.12f, 0.07f, 0.03f );
+        soft( m_kit.m_metal, Iron, place( 0.0f, 2.2f, 0.09f ), 0.72f, 0.09f, 0.1f, 0.03f );
+        soft( m_kit.m_metal, Steel, place( 0.0f, 0.04f, 0.12f ), 0.6f, 0.04f, 0.13f, 0.02f );
+        soft( m_kit.m_enamel, leaf, place( 0.0f, 1.09f, 0.07f ), 0.52f, 1.0f, 0.03f, 0.03f );
+        for ( float y : { 0.62f, 1.62f } ) soft( m_kit.m_enamel, leaf, place( 0.0f, y, 0.1f ), 0.4f, 0.36f, 0.015f, 0.03f );
+        soft( m_kit.m_metal, Steel, place( 0.4f, 1.1f, 0.13f ), 0.035f, 0.13f, 0.025f, 0.02f );
+        box( m_kit.m_enamel, { 222, 220, 208, 255 }, place( -0.1f, 1.76f, 0.119f ), 0.16f, 0.1f, 0.004f );
+        for ( int i = 0; i < 3; ++i )
+            box( m_kit.m_metal, Black, place( -0.2f + i * 0.1f, 1.76f, 0.124f ), 0.012f + 0.02f * rnd( i ), 0.055f, 0.003f );
+        box( m_kit.m_metal, { 206, 168, 84, 255 }, place( 0.86f, 1.42f, 0.03f ), 0.12f, 0.05f, 0.01f );
+        glow( 0.86f, 1.24f, 0.045f, { 0.03f, 0.03f, 0.01f }, rnd( 7 ) > 0.4f ? Green : Red );
+        glow( 0.0f, 2.105f, 0.13f, { 0.34f, 0.01f, 0.03f }, { 3.4f, 2.5f, 1.6f, 0.0f } );
+        light( 0.0f, 1.95f, 0.45f, "soft", 1.1f, 2.4f );
+        if ( v % 4 == 1 )
+            for ( int i = 0; i < 4; ++i )
+                soft( m_kit.m_cloth, i < 2 ? Color{ 92, 60, 44, 255 } : Color{ 58, 66, 84, 255 },
+                      place( -0.98f + 0.13f * i + ( i > 1 ? 0.07f : 0.0f ), 0.07f, 0.24f, 0.1f * ( rnd( i ) - 0.5f ) ),
+                      0.05f, 0.06f, 0.14f, 0.035f );
+        else if ( v % 4 == 2 )
+            for ( int i = 0; i < 5; ++i )
+            {
+                const float x = -0.3f + 0.3f * ( i % 3 ), y = 0.62f + 0.34f * ( i / 3 ) + 0.05f * rnd( i );
+                box( m_kit.m_cloth, { 232, 226, 206, 255 }, place( x, y, 0.12f ), 0.12f, 0.09f, 0.003f );
+                box( m_kit.m_cloth,
+                     i % 3 == 0   ? Color{ 214, 92, 60, 255 }
+                     : i % 3 == 1 ? Color{ 70, 120, 176, 255 }
+                                  : Color{ 226, 178, 62, 255 },
+                     place( x + 0.03f, y - 0.01f, 0.124f ), 0.05f, 0.04f, 0.003f );
+            }
+        else if ( v % 4 == 3 )
+        {
+            soft( m_kit.m_enamel, Hull, place( -0.92f, 0.16f, 0.22f ), 0.15f, 0.16f, 0.15f, 0.05f );
+            for ( int i = 0; i < 5; ++i )
+            {
+                m_kit.m_cloth.m_color = i % 2 ? Color{ 84, 138, 74, 255 } : Color{ 112, 156, 74, 255 };
+                m_kit.m_cloth.blob( place( -1.0f + 0.05f * i, 0.42f + 0.1f * rnd( i ), 0.18f + 0.08f * rnd( i + 9 ) ),
+                                    { 0.1f, 0.16f, 0.1f }, 0.4f, m_seed + i * 7, 6 );
+            }
+        }
+    }
+    else if ( name == "officedoor" )
+    {
+        // An office's door on a corridor: a pane of frosted glass, lit where somebody works late (even variants), its
+        // plate, a lamp for "free" or "engaged", a slot for papers.
+        const bool lit = v % 2 == 0;
+        for ( float x : { -0.62f, 0.62f } ) box( m_kit.m_metal, Steel, place( x, 1.1f, 0.05f ), 0.045f, 1.1f, 0.05f );
+        box( m_kit.m_metal, Steel, place( 0.0f, 2.22f, 0.05f ), 0.665f, 0.045f, 0.05f );
+        soft( m_kit.m_enamel, { 176, 182, 182, 255 }, place( 0.0f, 0.52f, 0.05f ), 0.57f, 0.5f, 0.03f, 0.02f );
+        box( m_kit.m_enamel, { 196, 210, 212, 255 }, place( 0.0f, 1.6f, 0.04f ), 0.56f, 0.55f, 0.012f );
+        if ( lit ) glow( 0.0f, 1.6f, 0.056f, { 0.5f, 0.5f, 0.004f }, { 1.05f, 0.92f, 0.7f, 0.0f } );
+        for ( float y : { 1.04f, 2.16f } ) box( m_kit.m_metal, Steel, place( 0.0f, y, 0.06f ), 0.57f, 0.025f, 0.03f );
+        box( m_kit.m_metal, Dark, place( 0.0f, 1.6f, 0.066f ), 0.012f, 0.55f, 0.01f );
+        soft( m_kit.m_metal, Dark, place( 0.44f, 0.98f, 0.12f ), 0.09f, 0.025f, 0.03f, 0.02f );
+        box( m_kit.m_metal, Dark, place( -0.1f, 0.78f, 0.084f ), 0.18f, 0.03f, 0.006f );
+        box( m_kit.m_enamel, { 232, 230, 220, 255 }, place( 0.92f, 1.6f, 0.02f ), 0.2f, 0.13f, 0.012f );
+        for ( int i = 0; i < 3; ++i )
+            box( m_kit.m_metal, Black, place( 0.92f - 0.05f * rnd( i ), 1.67f - i * 0.06f, 0.034f ), 0.13f - 0.05f * rnd( i ), 0.012f, 0.003f );
+        glow( 0.92f, 1.36f, 0.035f, { 0.12f, 0.025f, 0.01f }, lit ? Red : Green );
+        if ( lit ) light( 0.0f, 1.7f, 0.6f, "soft", 1.0f, 2.4f );
     }
     else
         return false;

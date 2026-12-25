@@ -315,7 +315,7 @@ bool Level::PieceFrame::rogue( const std::string &name, unsigned v )
             glow( x, 0.12f, z + 0.2f, { 0.24f, 0.02f, 0.03f }, Quiet );
             block( x, z, 0.42f );
         }
-        someone( cloth, Night, { 196, 156, 128, 255 }, -0.5f, 0.0f, 0.72f );
+        someone( Night, -0.5f, 0.0f, 0.72f );
         soft( metal, Dark, place( 0.55f, 1.3f, 1.6f, 0.0f, -0.2f ), 0.26f, 0.19f, 0.02f, 0.02f );
         light( 0.0f, 2.3f, 1.2f, "soft", 4.6f, 6.0f );
         block( -0.5f, 0.72f, 0.4f );

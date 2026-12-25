@@ -656,6 +656,24 @@ public:
     std::string m_planetTex = "reddwarf";     ///< the body in the sky ("star")
     float       m_planetGlow = 2.2f;          ///< its own light
     float       m_turns = 0.0f;               ///< a turning station: seconds for one turn; the stars pass below its floor (0: still)
+    /** @brief Somebody who belongs to a set (a guest, a sleeper, one adrift): the game draws a whole person there. */
+    struct Extra
+    {
+        enum class PoseE
+        {
+            STAND,   ///< the feet in the frame's origin, looking along its z
+            SIT,     ///< the seat's top in the origin
+            HANG,    ///< standing without will, the head bowed (a body whose core is gone)
+            LIE,     ///< on the back, the middle of the body in the origin, the head towards z
+            CURL,    ///< the same on the side, the knees drawn up: asleep in a narrow bunk
+            DRIFT    ///< on the back, limp and without weight
+        };
+        PoseE  m_pose;
+        Matrix m_frame;
+        Color  m_coat;          ///< the clothes' colour
+        float  m_size = 1.0f;   ///< under 0.8 a child
+    };
+    std::vector<Extra> m_extras;   ///< from the sets, filled by build()
     std::string m_faction;                    ///< whose men: "" the Skimmers, "concession", "clearance", "security"
     float       m_pressure = 0.0f;            ///< seconds between the guard's reinforcements (0 none)
     std::string m_machine = "tug";            ///< the machine at the berth: tug, rig, bell, lance

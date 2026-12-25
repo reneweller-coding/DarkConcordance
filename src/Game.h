@@ -166,6 +166,8 @@ public:
      * @param[in] yaw  heading (degrees, 0 = south)
      */
     void putHero( float x, float z, float yaw );
+    /** @brief Tests: no opening card, title or look at the sky (a picture of a spot without them over it). */
+    void skipIntro() { m_intro = m_titleTimer = m_vistaT = 0.0f; }
 
     /** @brief Wakes every enemy (pictures). */
     void wakeAll();
@@ -508,6 +510,14 @@ private:
         float   m_fallTurn = 0.0f;          ///< how far it still turns as it falls
         float   m_bleed = 0.0f;             ///< wounds not shown yet (a share of its health)
         float   m_cryAt = 0.0f;             ///< when it may cry out again
+        // What it shouts (GameCalls.cpp).
+        float   m_callAt = 0.0f;            ///< when it may shout again
+        float   m_unseen = 0.0f;            ///< seconds the hero has been out of its sight
+        int     m_toldTactic = 0;           ///< the tactic it last spoke of
+        bool    m_sawHero = false;          ///< has seen the hero (and said so)
+        bool    m_flanks = false;           ///< goes round the side this frame
+        bool    m_struck = false;           ///< was already striking or shooting the frame before
+        bool    m_toldWeak = false;         ///< has asked for help
         Vector3 m_woundDir = { 0, 0, 0 };   ///< which way the last blow went
         int     m_group = 0;                ///< 1 the bridge's, 2 coming aboard later
         bool    m_hidden = false;           ///< not aboard yet
@@ -712,6 +722,9 @@ private:
         float            m_crateYaw = 0.0f;                   ///< facing so (from a crate, towards a table)
         float            m_cycleT = 0.0f;   ///< 0..1 through a walk or run cycle (as far as their legs carry them)
         float            m_move = 0.0f;     ///< 0..1 walking or running (over the clip they stand in)
+        bool             m_framed = false;  ///< lies in m_frame instead of standing at m_pos (GameExtras.cpp)
+        Matrix           m_frame = {};
+        Level::Extra::PoseE m_rest = Level::Extra::PoseE::STAND;   ///< how one of a set's people is there
     };
     /** @brief A ship braking far below (the view through the window). */
     struct Ship
@@ -770,6 +783,74 @@ private:
      * @return whether there is one
      */
     bool findCover( const Foe &f, Vector3 &out ) const;
+
+    // GameCalls.cpp: what the people who fight shout.
+    /** @brief Why one shouts (the recordings' kinds, tools/calls.json). */
+    enum class CallE
+    {
+        SPOT,
+        ATTACK,
+        FLANK,
+        WAIT,
+        COVER,
+        HIGH,
+        BLAST,
+        DOWN,
+        HURT,
+        WEAK,
+        LOST,
+        PRESS,
+        REPLY,
+        COUNT
+    };
+    /** @brief Something to be said a little later. */
+    struct CallPlan
+    {
+        float m_at;
+        int   m_foe;
+        CallE m_what;
+    };
+    /** @brief Lets the people near the hero say what they see and do (every frame, after updateFoes). */
+    void updateCalls( float dt );
+    /** @return whether this one shouts something now (it may have spoken lately, or somebody else is speaking) */
+    bool callOut( Foe &f, CallE what );
+    void callBlast( Vector3 at );           ///< a grenade or a charge is about to go off there
+    void callFallen( const Foe &f );        ///< one has fallen: its words break off, another one says something
+    void loadFoeVoices();                   ///< reads assets/voice/foes.txt
+    void loadCalls();                       ///< finds the recordings of the chosen language
+    int callMate( const Foe &f ) const;     ///< the nearest other one that speaks (-1: none)
+    bool speaks( const Foe &f ) const;      ///< a person in the fight without lines of their own
+    char callVoice( const Foe &f ) const;   ///< the letter of its voice
+    /** @brief How a kind of human enemy sounds (assets/voice/foes.txt). */
+    struct FoeVoice
+    {
+        std::string  m_voices;                         ///< their letters; empty: any
+        Audio::MaskE m_mask = Audio::MaskE::HELMET;    ///< what it speaks through
+        float        m_pitch = 1.0f;
+    };
+    FoeVoice    foeVoice( const Foe &f ) const;
+    std::string foeKind( const Foe &f ) const;   ///< "netter", "baton", "eel" ... (its text key without foe. and people)
+    std::map<std::string, FoeVoice> m_foeVoices;
+    /** @brief When a creature or a machine is heard. */
+    enum class BeastE
+    {
+        WAKE,
+        STRIKE,
+        PAIN,
+        DEATH
+    };
+    void beast( Foe &f, BeastE when, float share = 0.3f );   ///< its own voice (nothing for people)
+    std::map<std::string, float> m_beastSaid;                ///< when each kind was last heard so
+    std::string callPeople() const;         ///< whose people they are (the lines of their own)
+    float callRnd();                        ///< 0 .. 1; the fight itself draws from other numbers
+    unsigned              m_callSeed = 20u;
+    std::string           m_callLang, m_callDir;
+    std::map<std::string, std::vector<std::string>> m_callLines;   ///< by "<voice>_<kind>[.<people>]"
+    std::map<std::string, float>                    m_callSaid;    ///< when each was last said
+    std::vector<CallPlan>                           m_callPlan;
+    float m_callBusy = 0.0f, m_callQuiet = 0.0f;   ///< somebody is speaking; the pause after it
+    float m_callNext[(int)CallE::COUNT] = {};      ///< when the like may be said again
+    int   m_callBy = -1;                           ///< who spoke last
     /** @brief Fighting together, before the foe's own ways: which way it goes (flanking, waiting, cover). */
     void tactics( Foe &f, float dt, Vector3 dir, float dist, Vector3 &path );
     /** @brief And after them: what waiting, cover or a ledge make of its wish to move. */
@@ -946,8 +1027,9 @@ private:
      * @brief Its voice: in pain (at intervals) or dying.
      * @param[in,out] f      who cries
      * @param[in]     death  dying
+     * @param[in]     hurt   how bad the wound is (0 a graze .. 1): the worse, the likelier and louder
      */
-    void cry( Foe &f, bool death );
+    void cry( Foe &f, bool death, float hurt = 0.2f );
     /** @brief Killed: it screams, bleeds and falls the way the blow went. */
     void fallDown( Foe &f );
     /** @brief The body: falling, lying on its pool, sinking away in the end. */
@@ -968,6 +1050,7 @@ private:
     const Vector3       *m_hitAt = nullptr;     ///< where the shot being dealt struck (none: a blast, a fire)
     bool                 m_bled = false;        ///< the last hit drew blood (no metal's clang, hardly a spark)
     float                m_cryQuiet = 0.0f;     ///< no other cry of pain before this time
+    float                m_deathQuiet = 0.0f;   ///< ... of dying (a blast kills several at once)
     float                m_fleshQuiet = 0.0f;   ///< ... no other wet hit
 
     // GameFoes.cpp: the later enemies (guards, heavies, drones, saws, bombers, the Taxator), champions and guardians,
@@ -1830,6 +1913,15 @@ private:
     static Vector2 tipped( const Foe &f );
     static float   hitFrom( const Foe &f );
     void poseSkin( Person &q, std::vector<Drawable> &out );
+    // The people who belong to the sets (GameExtras.cpp).
+    void castExtras();              ///< dresses them (after the bodies, the waters)
+    void updateExtras( float dt );
+    void poseExtras( std::vector<Drawable> &out );
+    /** @brief Bends a standing body's pose to that of one asleep, hanging or adrift. */
+    void rest( const Person &q, const SkinModel &m, std::vector<Transform> &pose ) const;
+    /** @return where a lying body's model goes */
+    Matrix laid( const Person &q, const SkinModel &m ) const;
+    std::vector<Person> m_extras;
     /**
      * @brief Whether a figure standing there can show: in the picture or near enough to its edge to lay a shadow
      *        into it. The ones that cannot are not posed (their bones cost the processor every frame).

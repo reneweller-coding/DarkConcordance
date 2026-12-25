@@ -49,7 +49,7 @@ ambience yard
 music    werft
 bossmusic purge
 
-genrooms      19
+genrooms      13
 genwealth     2
 genside       7
 gensize       11 17 9 14
@@ -62,7 +62,7 @@ genroom  traegerlager yard l  + lager cargo s 8x8+
 genroom  schweissplatz yard l
 genroom  brennhalle works m 12x10  : bordwerkstatt station s
 gensection 3  sec.l16_schicht
-genroom  schichtquartier hall m 12x8+ @c  + kojen pods k
+genroom  schichtgang gangway g @c : schichtquartier hall m 12x8+ + kojen pods k
 genroom  lohnstelle gangway m 12x8+
 genroom  drohnenstock yard l
 gensection 4  sec.l16_tor

@@ -43,7 +43,7 @@ floortex yard wetcobble
 npcafter mira bossdead
 autotalk mira
 
-genrooms      11
+genrooms      8
 genwealth     1
 genside       5
 gensize       10 15 9 13
@@ -52,11 +52,9 @@ genroom  ankunft_gasse street m 12x10+
 genroom  hausnummern street s 12x8+ @a
 gensection 2  sec.tc_haeuser lamp amber 0.6
 genroom  bootsgarten yard m 10x8+ @b  : kellerraum street s
-genroom  werbeplatz street s 10x8+
-genroom  stube street m 10x8+
+genroom  werbeplatz street s 10x8+ : stube street m 10x8+
 gensection 3  sec.tc_geraet lamp white 0.6
-genroom  verladeplatz yard m 16x14 @c
-genroom  geraeteraum street s 10x8+
+genroom  verladeplatz yard m 16x14 @c : geraeteraum street s 10x8+
 gensection 4  sec.tc_haus33 lamp amber 0.55
 genroom  haus33 street m 10x8+ @d
 genroom  muellhof yard s 10x6+

@@ -17,7 +17,7 @@ bool Level::PieceFrame::bank( const std::string &name, unsigned v )
     const Color   Brass = { 206, 160, 78, 255 }, Night = { 44, 42, 50, 255 }, Panel = { 128, 74, 44, 255 },
                   Slate = { 78, 48, 34, 255 }, Film = { 232, 222, 196, 255 }, White = { 226, 230, 230, 255 },
                   Crimson = { 148, 36, 40, 255 }, Slab = { 92, 98, 106, 255 }, Teal = { 70, 134, 134, 255 },
-                  Shroud = { 176, 172, 160, 255 }, Pale = { 186, 168, 154, 255 };
+                  Shroud = { 176, 172, 160, 255 };
     const Vector4 Core = { 0.6f, 2.2f, 3.6f, 0.0f }, Gold = { 5.0f, 3.2f, 1.1f, 0.0f },
                   Bright = { 5.6f, 6.0f, 6.2f, 0.0f };
     MeshBuilder  &metal = m_kit.m_metal, &enamel = m_kit.m_enamel, &cloth = m_kit.m_cloth;
@@ -67,7 +67,7 @@ bool Level::PieceFrame::bank( const std::string &name, unsigned v )
             for ( int i = 0; i < 3; ++i ) core( x - 0.4f + 0.18f * i, 1.12f, 1.28f, rnd( k * 5 + i ) > 0.3f );
             light( x, 1.7f, 1.9f, "soft", 1.9f, 3.4f );
         }
-        someone( cloth, { 58, 62, 76, 255 }, Pale, -1.93f, 0.0f, 0.42f );
+        someone( { 58, 62, 76, 255 }, -1.93f, 0.0f, 0.42f );
         for ( float x : { -2.4f, -1.45f, -0.5f, 0.5f, 1.45f, 2.4f } ) block( x, 1.05f, 0.55f );
     }
     else if ( name == "ropes" )
@@ -140,8 +140,7 @@ bool Level::PieceFrame::bank( const std::string &name, unsigned v )
             pipe( metal, Steel, { { x, 2.42f, -0.06f }, { x, 1.72f, -0.16f } }, 0.02f );
             arc( metal, Steel, x, 1.5f, -0.02f, 0.29f, PI, 2.0f * PI, 0.022f );
             if ( i == gone ) continue;
-            someone( cloth, Shroud, Pale, x, 0.05f, 0.0f, 0.12f * ( rnd( i ) - 0.5f ) );
-            soft( cloth, Shroud, place( x, 0.72f, 0.0f ), 0.23f, 0.34f, 0.14f, 0.09f );
+            extra( Extra::PoseE::HANG, Shroud, place( x, 0.05f, 0.0f, 0.12f * ( rnd( i ) - 0.5f ) ) );
             glow( x, 1.78f, -0.16f, { 0.09f, 0.045f, 0.02f }, i % 3 == 2 ? Amber : Core );
             box( enamel, Film, place( x + 0.1f, 1.18f, 0.135f, 0.0f, 0.0f ), 0.05f, 0.035f, 0.004f );
         }

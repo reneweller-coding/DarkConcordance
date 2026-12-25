@@ -46,7 +46,7 @@ music    anhoerung
 bossmusic swarm
 autotalk bedauern
 
-genrooms      17
+genrooms      11
 genwealth     3
 genside       6
 gensize       12 18 10 15
@@ -57,16 +57,13 @@ genroom  wandelhalle hall l  : messe hall s 10x10+
 genroom  einlass hall m  + wachstube gangway s
 gensection 3  sec.l17_medien
 genroom  nachspiel hall m @c
-genroom  dolmetscher hall m  : kabine gangway k
+genroom  dolmetscher hall m : kabine gangway k : verhandlung hall m
 genroom  messe hall m  : kombuese service s
 gensection 4  sec.l17_zeugen
-genroom  zeugenzimmer hall m  : krankenstation clinic s
-genroom  aktenkammer vault s @d  + aktenkammer vault s
-genroom  verhandlung hall m
+genroom  zeugengang hall g @d : zeugenzimmer hall m : krankenstation clinic s + aktenkammer vault s
 gensection 5  sec.l17_technik
-genroom  verbindung gangway g  + ausruestung station s
-genroom  drohnendock gangway m  + waffenkammer gangway k
-genroom  lebenserhaltung server s ?0.7
+genroom  verbindung gangway g + ausruestung station s : lebenserhaltung server s ?0.7
+genroom  drohnendock gangway m + waffenkammer gangway k
 gensection 6  sec.l17_plenum
 genroom  wandelhalle hall m  + wachstube gangway s
 genroom  plenarsaal hall h

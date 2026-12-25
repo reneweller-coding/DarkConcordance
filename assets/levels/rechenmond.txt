@@ -34,7 +34,7 @@ autotalk bedauern unzu
 npcafter bedauern bossdead
 npcafter unzu bossdead
 
-genrooms      19
+genrooms      12
 genwealth     1 server cryo
 genside       7
 gensize       12 18 10 14
@@ -53,8 +53,7 @@ genroom  abwehr station m
 genroom  heliumwerk cryo m  + kaeltezentrale cryo s
 gensection 5  sec.l18_archiv
 genroom  rechenhalle server l =_  + kaeltezentrale cryo s
-genroom  archiv_saum server m
-genroom  codetresor server m  + ersatzteile station s 10x8+
+genroom  archiv_saum server m + codetresor server m : ersatzteile station s 10x8+
 gensection 6  sec.l18_kern
 genroom  kernhalle cryo r
 gentheme      cryo server cryo station

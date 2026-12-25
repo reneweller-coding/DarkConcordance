@@ -17,8 +17,7 @@ bool Level::PieceFrame::court( const std::string &name, unsigned v )
 {
     const Color   Slate = { 58, 66, 78, 255 }, Night = { 34, 38, 46, 255 }, Pale = { 206, 208, 204, 255 },
                   Blue = { 70, 104, 142, 255 }, Film = { 232, 228, 210, 255 }, Gold = { 204, 162, 84, 255 },
-                  Grey = { 128, 136, 144, 255 }, Teal = { 66, 128, 130, 255 }, Rust = { 176, 74, 52, 255 },
-                  Skin = { 194, 154, 126, 255 };
+                  Grey = { 128, 136, 144, 255 }, Teal = { 66, 128, 130, 255 }, Rust = { 176, 74, 52, 255 };
     const Vector4 Archon = { 0.5f, 1.7f, 2.7f, 0.0f }, Ochre = { 2.9f, 1.7f, 0.5f, 0.0f },
                   Lilac = { 1.6f, 0.9f, 2.9f, 0.0f }, Mint = { 0.5f, 2.6f, 1.1f, 0.0f },
                   White = { 3.4f, 3.7f, 3.9f, 0.0f }, Core = { 0.6f, 2.2f, 3.6f, 0.0f };
@@ -242,8 +241,7 @@ bool Level::PieceFrame::court( const std::string &name, unsigned v )
             soft( enamel, Slate, place( x, 2.52f, 0.78f ), 0.97f, 0.06f, 0.8f, 0.03f );
             soft( enamel, Night, place( x, 0.86f, 1.42f ), 0.9f, 0.27f, 0.1f, 0.03f );
             soft( enamel, Pale, place( x, 1.14f, 1.3f ), 0.88f, 0.025f, 0.24f, 0.02f );
-            someone( cloth, on ? Color{ 170, 88, 58, 255 } : Color{ 78, 96, 112, 255 }, Skin, x, 1.02f, 0.62f, 0.0f,
-                     true );
+            someone( on ? Color{ 170, 88, 58, 255 } : Color{ 78, 96, 112, 255 }, x, 1.02f, 0.62f, 0.0f, true );
             hoop( metal, Black, x, 1.9f, 0.64f, 0.13f, 0.0f, PI, 0.018f );
             pipe( metal, Dark, { { x + 0.3f, 1.16f, 1.3f }, { x + 0.24f, 1.4f, 1.2f }, { x + 0.12f, 1.44f, 1.1f } },
                   0.012f );

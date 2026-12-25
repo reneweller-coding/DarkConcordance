@@ -257,7 +257,7 @@ role marktgasse deck,street 100 999
   use boards 1
   fill stall sacks queue crates barrels stall_open
   centre stallpair eating
-role garkueche deck,street,service 26 130
+role garkueche deck,street,service 26 130 closed
   light fire 0.35
   use cookhouse 1 at 0.5 0.55
   use hearth 1 at 0.5 0
@@ -266,7 +266,7 @@ role garkueche deck,street,service 26 130
   use lights 1
   use basin 1
   fill queue barrels sacks larder crates
-role schaetzstube clinic 26 140
+role schaetzstube clinic 26 140 closed
   light white 0.55
   use assay 1 at 0.5 0.5
   use specimens 2 at 0.5 0
@@ -275,7 +275,7 @@ role schaetzstube clinic 26 140
   use curtain 1
   use basin 1
   fill specimens larder lockers specimens boards
-role hinterhof deck,street 26 60
+role hinterhof deck,street 26 60 closed
   light soft 0.7
   use aviary 1 at 0.7 0.5
   use laundry 1 at 0.3 0.5
@@ -293,7 +293,7 @@ role anbau service 26 140
   use trays 2 at 0.5 0
   use hopper 1
   fill trays sacks trays barrels bench_work
-role lager cargo 26 400
+role lager cargo 26 400 closed
   light key 0.7
   use forklift 1 at 0.5 0.6
   use rackrow 2
@@ -363,3 +363,10 @@ role gang_markt deck,street,cargo,service,works,clinic,gangway,vault 8 80 corrid
   fill g_barrels g_board g_sacks g_crates g_bench g_tarp
 role gang_kalt coldstore 8 80 corridor
   fill g_shelf g_board g_locker g_crates g_bench
+role schaetzgang clinic 6 200
+  light white 0.6
+  use co_office 1
+  use co_office_dark 2
+  use queue 1
+  use co_bench 1
+  fill co_bench lading co_office_dark queue

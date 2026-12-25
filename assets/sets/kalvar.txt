@@ -62,7 +62,7 @@ role stollenlazarett works 26 500
   use klbeds 2
   fill kldrums klbeds
   centre sacks
-role stollenlager works 20 90
+role stollenlager works 20 90 closed
   light amber 0.45
   use g_sacks 2
   use g_crates 2

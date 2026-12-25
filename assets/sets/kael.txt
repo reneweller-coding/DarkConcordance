@@ -72,14 +72,14 @@ role anzugwaesche service 26 200
   use s_suits 2
   fill s_suits s_basin
   centre fkl_waste
-role abschirmlager cargo 8 200
+role abschirmlager cargo 8 200 closed
   light amber 0.9
   use kaelshield 1 at 0.5 0
   use fkl_waste 1
   use s_shelf 2
   fill s_shelf
   centre fkl_waste
-role bleikojen pods 26 200
+role bleikojen pods 26 200 closed
   light soft 0.8
   use kaelbunks 1 at 0.5 0
   use fkl_laundry 2
@@ -93,7 +93,7 @@ role durchreiche hall 26 200
   use fkl_cards 2
   fill s_bench
   centre fkl_cards
-role dosisrevier clinic 26 200
+role dosisrevier clinic 26 200 closed
   camera 1.05
   light cold 0.6
   use kaelmed 1 at 0.5 0
@@ -120,7 +120,7 @@ role kondensatorbank station 40 500
   use o_vent 2
   fill o_locker o_pipes
   centre fkl_insulators
-role spulensteuerung gangway 26 200
+role spulensteuerung gangway 26 200 closed
   camera 1.08
   light cold 0.8
   use kaelctrl 1 at 0.5 0
@@ -191,3 +191,9 @@ role lanzenhalle station 40 2000
   fill o_lash o_bottles
 role gang_kael gangway,works,hall,service,cargo,pods,clinic 6 80 corridor
   fill s_rail s_board s_rail
+role bleigang gangway 6 200
+  light soft 0.7
+  use co_door 3
+  use co_board 1
+  use co_door_shoes 1
+  fill co_rail co_lockers co_door co_rail

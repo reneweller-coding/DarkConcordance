@@ -170,7 +170,7 @@ void Game::wound( Foe &f, float amount, Vector3 dir )
         m_audio.play( SfxE::FLESH, at, m_camTarget, 0.45f + 0.35f * share );
         m_fleshQuiet = m_time + 0.06f;
     }
-    if ( f.m_hp > 0.0f ) cry( f, false );
+    if ( f.m_hp > 0.0f ) cry( f, false, share );
 }
 
 void Game::bleed( Vector3 at, Vector3 dir, int drops, float size )
@@ -193,18 +193,34 @@ void Game::bleed( Vector3 at, Vector3 dir, int drops, float size )
     }
 }
 
-void Game::cry( Foe &f, bool death )
+void Game::cry( Foe &f, bool death, float hurt )
 {
     if ( !human( f ) ) return;
-    if ( !death && ( m_time < f.m_cryAt || m_time < m_cryQuiet ) ) return;
-    f.m_cryAt = m_time + 0.8f + 0.9f * rnd();
-    m_cryQuiet = m_time + 0.16f;
-    // Each has a voice of its own for good: two men, a woman; the big ones a deep one.
-    int voice = f.m_id * 7 % 10 < 4 ? 0 : f.m_id * 7 % 10 < 7 ? 1 : 2;
-    if ( f.m_kind == FoeE::HEAVY || f.m_kind == FoeE::TAXATOR ) voice = 3;
-    if ( f.m_kind == FoeE::TAXATOR && ( f.m_variant == 2 || f.m_variant == 8 ) ) voice = 2;   // Okafor, Ysolde
+    const bool boss = f.m_kind == FoeE::TAXATOR;
+    if ( death )
+    {
+        // Now and then one falls without a sound, and of several at once not everybody is heard.
+        if ( !boss && ( m_time < m_deathQuiet || callRnd() < 0.3f ) ) return;
+        m_deathQuiet = m_time + 0.35f;
+    }
+    else
+    {
+        if ( m_time < f.m_cryAt || m_time < m_cryQuiet ) return;
+        // Not every graze gets a sound: the worse the wound, the likelier. Some curse instead of crying out.
+        if ( callRnd() > 0.15f + 0.85f * hurt )
+        {
+            f.m_cryAt = m_time + 0.8f;
+            return;
+        }
+        if ( callRnd() < 0.15f && callOut( f, CallE::HURT ) ) return;
+        f.m_cryAt = m_time + 3.0f + 3.0f * callRnd();
+        m_cryQuiet = m_time + 2.0f + 1.5f * callRnd();
+    }
+    int voice = callVoice( f ) - 'a';
+    if ( boss && ( f.m_variant == 2 || f.m_variant == 8 ) ) voice = 2;   // Okafor, Ysolde
+    const FoeVoice own = foeVoice( f );
     m_audio.cry( voice, death, Vector3Add( f.m_pos, { 0.0f, foeTall( f ) * 0.9f, 0.0f } ), m_camTarget,
-                 death ? 1.0f : 0.8f );
+                 death ? 0.95f : 0.55f + 0.35f * hurt, own.m_mask, own.m_pitch );
 }
 
 void Game::fallDown( Foe &f )
@@ -218,6 +234,7 @@ void Game::fallDown( Foe &f )
     bleed( chest, f.m_woundDir, pilotLives( f ) ? 10 : 26, f.m_kind == FoeE::TAXATOR ? 1.7f : 1.25f );
     m_audio.play( SfxE::FLESH, chest, m_camTarget, 0.9f );
     cry( f, !pilotLives( f ) );
+    callFallen( f );
     // The blow turns them towards it (they fall on their back, away from it) and carries them along.
     float to = atan2f( -f.m_woundDir.x, -f.m_woundDir.z );
     f.m_fall = FallE::BACK;

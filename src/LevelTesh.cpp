@@ -402,7 +402,7 @@ bool Level::PieceFrame::tesh( const std::string &name, unsigned v )
         }
         for ( int i = 0; i < 4; ++i )
             box( enamel, Pale, place( -0.7f + i * 0.45f, 1.005f, 0.75f, 0.2f * ( i - 2 ) ), 0.14f, 0.006f, 0.19f );
-        someone( cloth, Orange2, { 206, 164, 134, 255 }, 0.2f, 0.45f, 1.35f, PI, true );
+        someone( Orange2, 0.2f, 0.45f, 1.35f, PI, true );
         cyl( metal, Iron, 0.2f, 0.0f, 1.35f, 0.24f, 0.45f, 14 );
         soft( enamel, Steel2, place( -2.9f, 0.55f, 0.4f ), 0.62f, 0.55f, 0.5f, 0.08f );
         for ( int i = 0; i < 6; ++i )

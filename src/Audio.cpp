@@ -486,6 +486,7 @@ Wave loop( Wave w )
 void Audio::init( bool on, const std::string &ambienceName, const std::string &assets )
 {
     m_on = on && IsAudioDeviceReady();
+    m_assets = assets;
     if ( !m_on ) return;
     SetMasterVolume( 0.8f );
     for ( int s = 0; s < (int)SfxE::COUNT; ++s )
@@ -499,17 +500,7 @@ void Audio::init( bool on, const std::string &ambienceName, const std::string &a
         UnloadWave( w );
         for ( int v = 1; v < Voices; ++v ) m_sounds[s][v] = LoadSoundAlias( m_sounds[s][0] );
     }
-    int loaded = 0;
-    for ( int v = 0; v < CryVoices; ++v )
-        for ( int d = 0; d < 2; ++d )
-            for ( int t = 0; t < CryTakes; ++t )
-            {
-                std::string file =
-                    assets + TextFormat( "/sound/cry_%c_%s_%d.ogg", 'a' + v, d ? "death" : "pain", t + 1 );
-                if ( FileExists( file.c_str() ) ) m_cries[v][d][t] = LoadSound( file.c_str() );
-                loaded += IsSoundValid( m_cries[v][d][t] ) ? 1 : 0;
-            }
-    TraceLog( LOG_WARNING, "SOUND: %d cries loaded", loaded );
+    loadThroats();
     // The recorded background, streamed in a loop; levelled by make_audio.py to sit where the synthesised one did.
     std::string bed = assets + "/sound/amb_" + ambienceName + ".ogg";
     if ( !assets.empty() && FileExists( bed.c_str() ) )
@@ -561,10 +552,7 @@ void Audio::shutdown()
         for ( int v = 1; v < Voices; ++v ) UnloadSoundAlias( m_sounds[s][v] );
         UnloadSound( m_sounds[s][0] );
     }
-    for ( auto &voice : m_cries )
-        for ( auto &kind : voice )
-            for ( Sound &take : kind )
-                if ( take.frameCount > 0 ) UnloadSound( take ), take = {};
+    unloadThroats();
     if ( m_hasBed )
         UnloadMusicStream( m_bed ), m_hasBed = false;
     else
@@ -604,23 +592,6 @@ void Audio::play( SfxE s, Vector3 at, Vector3 listener, float volume )
     Sound &snd = m_sounds[i][m_next[i]];
     m_next[i] = ( m_next[i] + 1 ) % Voices;
     place( snd, at, listener, volume, 0.94f + 0.12f * ( rand() % 100 ) / 100.0f );
-}
-
-void Audio::cry( int voice, bool death, Vector3 at, Vector3 listener, float volume )
-{
-    if ( s_notes && voice >= 0 && voice < CryVoices )
-        note( TextFormat( "cry_%c_%s", 'a' + voice, death ? "death" : "pain" ), at, listener, volume );
-    if ( !m_on || voice < 0 || voice >= CryVoices ) return;
-    // The next take that is there and silent; with all of them sounding it is loud enough.
-    int &next = m_nextCry[voice][death ? 1 : 0];
-    for ( int i = 0; i < CryTakes; ++i )
-    {
-        Sound &snd = m_cries[voice][death ? 1 : 0][next];
-        next = ( next + 1 ) % CryTakes;
-        if ( snd.frameCount == 0 || IsSoundPlaying( snd ) ) continue;
-        place( snd, at, listener, volume, 0.95f + 0.1f * ( rand() % 100 ) / 100.0f );
-        return;
-    }
 }
 
 void Audio::update()
