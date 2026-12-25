@@ -39,7 +39,9 @@ Made with these tools (the results belong to the game)
   locally); encoded as AV1.
 - Music: ACE-Step 1.5 (run locally, the soundtrack mode of the AudioGenerator), tools/music.json.
 - The places' sound beds: Stable Audio Open 1.0 by Stability AI (run locally), tools/ambience.txt.
-- Voices: Qwen3-TTS by the Qwen team, Alibaba Cloud (Apache 2.0, run locally), tools/make_voices.py.
+- The voices of creatures and machines: Stable Audio Open 1.0 by Stability AI (run locally), tools/beasts.json.
+- Voices: Qwen3-TTS by the Qwen team, Alibaba Cloud (Apache 2.0, run locally), tools/make_voices.py
+  and, for the cries and calls of the enemies, tools/make_calls.py.
 - Sound effects: synthesised by the game itself.
 
 Thanks to everyone who gives their work away.
