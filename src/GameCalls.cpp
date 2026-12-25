@@ -262,10 +262,15 @@ void Game::beast( Foe &f, BeastE when, float share )
     const std::string name = foeKind( f ) + way.m_name;
     auto              last = m_beastSaid.find( name );
     if ( last != m_beastSaid.end() && m_time >= last->second && m_time < last->second + way.m_again ) return;
-    if ( when == BeastE::PAIN && ( m_time < f.m_cryAt || callRnd() > way.m_chance + 1.5f * share ) ) return;
+    // (Whoever is hit, only one is heard at a time: the people's cries and theirs share the pause.)
+    if ( when == BeastE::PAIN && ( m_time < f.m_cryAt || m_time < m_cryQuiet || callRnd() > way.m_chance + 1.5f * share ) ) return;
     m_beastSaid[name] = m_time;
     if ( when != BeastE::PAIN && callRnd() > way.m_chance ) return;   // (nor the next one of the pack at once)
-    if ( when == BeastE::PAIN ) f.m_cryAt = m_time + 3.0f + 3.0f * callRnd();
+    if ( when == BeastE::PAIN )
+    {
+        f.m_cryAt = m_time + 3.0f + 3.0f * callRnd();
+        m_cryQuiet = m_time + 2.5f + 2.5f * callRnd();
+    }
     // The bigger one of a family is the deeper one.
     const float pitch = ( 1.0f - 0.1f * ( f.m_kind == FoeE::CREATURE ? f.m_tier : 0 ) ) * ( f.m_elite ? 0.9f : 1.0f );
     const float volume = way.m_volume + ( when == BeastE::PAIN ? 0.3f * fminf( 1.0f, 3.0f * share ) : 0.0f );

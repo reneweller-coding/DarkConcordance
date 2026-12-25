@@ -1588,7 +1588,8 @@ leave the card while the voices speak: together they fill 32 GB. A few voices at
 - *Creatures and machines* (`Game::beast`, `assets/sound/foes/<kind>_<wake|strike|pain|death>_<n>.ogg`): every kind has two
   sounds for each of the four moments, described in `tools/beasts.json`. `tools/make_beasts.py tasks` lists the candidates,
   `tools/make_cries_gen.py` paints them (Stable Audio Open 1.0, on the graphics card), `tools/make_beasts.py pick` cuts each
-  to its event, lets CLAP judge it and levels the best. Bigger ones of a family sound deeper. Without a file: silence.
+  to its event, lets CLAP judge it and levels the best. Bigger ones of a family sound deeper. Hit ones share the people's
+  pause between two cries, and of a pack only one is heard as it wakes. Without a file: silence.
 
 `--shot x.png --sounds list.txt` writes down every sound a hidden run played (`cry_…`, `call:…`, `beast:…`, the effects), with
 its time, volume and side.
